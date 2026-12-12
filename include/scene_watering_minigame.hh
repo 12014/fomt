@@ -195,7 +195,7 @@ struct HarvestSpriteWateringCore : HardwareContext {
     i32 motion_state;
     u32 watering_motion_state;
     u8 direction_changed;
-    u8 unk_8C5;
+    u8 show_cell_effect;
     u8 unk_8C6[2];
     WateringMinigamePlant plants[NUM_PLANT_SLOTS];
     WateringMinigameCellAnimationState cell_animations[GRID_WIDTH * GRID_WIDTH];
@@ -222,8 +222,6 @@ struct HarvestSpriteWateringCore : HardwareContext {
     u32 instruction_portrait_index;
     u8 experience;
 };
-
-// The UI methods below still have native implementations with these actual ABIs.
 
 struct WateringMinigameDifficulty {
     u8 unk_00;
