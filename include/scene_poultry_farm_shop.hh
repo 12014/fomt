@@ -49,11 +49,10 @@ struct PoultryFarmShopSceneCore : ShopScreenCore {
     i32 Run();
 
     i32 phase;
-    u8 unk_6A8;
+    u8 has_purchased;
     // Native capacity is eight chickens; -1 marks an unused sale entry.
     PoultryShopChickenSaleEntry chickens[8];
-    u32 chicken_menu_count;
-    u32 chicken_menu_codes[8];
+    ShopScreenList<u32, 8> chicken_menu;
     PoultryShopNameTiles name_tiles[9];
     // Original append paths enforce these byte limits, including one NUL.
     FixedStr<127> description;
