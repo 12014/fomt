@@ -1,7 +1,13 @@
+#include <algorithm>
+#include <new>
+#include "npc_collection.hh"
+#include "hardware_blend_owner.hh"
+#include "thumb_register_scope.h"
 #include "obj_palette_collection.hh"
 // The native core reads this actual saved-image layout and its existing API.
 #include "game_state.hh"
 #include "scene_calendar_core.hh"
+
 #include "hardware_display_state.hh"
 #include "hardware_dma.hh"
 #include "compression.hh"
@@ -17,909 +23,219 @@ inline CalendarSprite::CalendarSprite(IndexedResourceProvider * archive)
 {
 }
 
-asm_unified(
-    ".text\n"
-    ".include \"asm/macro.inc\"\n"
-    ".include \"asm/gba.inc\"\n"
-    "thumb_func_start __17CalendarSceneCoreP18GameStateSaveImage\n"
-    "__17CalendarSceneCoreP18GameStateSaveImage:\n"
-    "push {r4, r5, r6, r7, lr}\n"
-    "mov r7, sl\n"
-    "mov r6, sb\n"
-    "mov r5, r8\n"
-    "push {r5, r6, r7}\n"
-    "sub sp, #0x20\n"
-    "adds r7, r0, #0\n"
-    "adds r4, r1, #0\n"
-    "add r1, sp, #0x14\n"
-    "movs r0, #0x1e\n"
-    "movs r2, #1\n"
-    "movs r3, #0\n"
-    "mov r8, r3\n"
-    "movs r5, #0\n"
-    "strh r0, [r1]\n"
-    "strh r2, [r1, #2]\n"
-    "adds r0, r7, #0\n"
-    "bl __15HardwareContextRC29HardwareInputRepeatParameters\n"
-    "ldr r0, .Lcalendar_0_0250\n"
-    "str r0, [r7, #4]\n"
-    "str r4, [r7, #8]\n"
-    "str r5, [r7, #0xc]\n"
-    "movs r0, #4\n"
-    "bl __builtin_new\n"
-    "adds r6, r0, #0\n"
-    "add r0, sp, #0xc\n"
-    "bl __17ObjTileCollection\n"
-    "add r4, sp, #0x10\n"
-    "adds r0, r4, #0\n"
-    "bl __20ObjPaletteCollection\n"
-    "ldr r0, [r7, #0xc]\n"
-    "str r0, [sp]\n"
-    "add r0, sp, #0xc\n"
-    "str r0, [sp, #4]\n"
-    "str r4, [sp, #8]\n"
-    "adds r0, r6, #0\n"
-    "movs r1, #0\n"
-    "movs r2, #0x1f\n"
-    "movs r3, #0xf\n"
-    "bl __12UiStateOwnerUiUiUiUiRC17ObjTileCollectionRC20ObjPaletteCollection\n"
-    "str r0, [r7, #0x10]\n"
-    "adds r0, r4, #0\n"
-    "movs r1, #2\n"
-    "bl _._20ObjPaletteCollection\n"
-    "add r0, sp, #0xc\n"
-    "movs r1, #2\n"
-    "bl _._17ObjTileCollection\n"
-    "adds r0, r7, #0\n"
-    "adds r0, #0x14\n"
-    "movs r1, #1\n"
-    "bl __23HardwareMusicPlayerSlotUc\n"
-    "adds r0, r7, #0\n"
-    "adds r0, #0x18\n"
-    "movs r1, #0\n"
-    "bl __23HardwareMusicPlayerSlotUc\n"
-    "adds r0, r7, #0\n"
-    "adds r0, #0x1c\n"
-    "movs r1, #2\n"
-    "bl __23HardwareMusicPlayerSlotUc\n"
-    "adds r4, r7, #0\n"
-    "adds r4, #0x20\n"
-    "ldr r1, .Lcalendar_0_0254\n"
-    "adds r0, r4, #0\n"
-    "bl __22IndexedResourceArchivePCUc\n"
-    "adds r6, r7, #0\n"
-    "adds r6, #0x50\n"
-    "ldr r1, .Lcalendar_0_0258\n"
-    "adds r0, r6, #0\n"
-    "bl __22IndexedResourceArchivePCUc\n"
-    "movs r1, #0x80\n"
-    "adds r1, r1, r7\n"
-    "mov sb, r1\n"
-    "ldr r1, .Lcalendar_0_025c\n"
-    "mov r0, sb\n"
-    "bl __22IndexedResourceArchivePCUc\n"
-    "adds r0, r7, #0\n"
-    "adds r0, #0xb0\n"
-    "adds r1, r4, #0\n"
-    "movs r2, #0\n"
-    "movs r3, #0x80\n"
-    "lsls r3, r3, #1\n"
-    "bl __21IndexedResourceHandleP23IndexedResourceProviderUii\n"
-    "adds r0, r7, #0\n"
-    "adds r0, #0xc4\n"
-    "strh r5, [r0]\n"
-    "strh r5, [r0, #2]\n"
-    "strh r5, [r0, #4]\n"
-    "strh r5, [r0, #6]\n"
-    "strh r5, [r0, #8]\n"
-    "str r5, [r0, #0xc]\n"
-    "mov r2, r8\n"
-    "strb r2, [r0, #0x10]\n"
-    "strb r2, [r0, #0x11]\n"
-    "str r5, [r0, #0x14]\n"
-    "strb r2, [r0, #0x18]\n"
-    "adds r0, #0x1c\n"
-    "adds r1, r6, #0\n"
-    "movs r2, #0\n"
-    "movs r3, #0x80\n"
-    "lsls r3, r3, #1\n"
-    "bl __21IndexedResourceHandleP23IndexedResourceProviderUii\n"
-    "adds r0, r7, #0\n"
-    "adds r0, #0xf4\n"
-    "strh r5, [r0]\n"
-    "strh r5, [r0, #2]\n"
-    "strh r5, [r0, #4]\n"
-    "strh r5, [r0, #6]\n"
-    "strh r5, [r0, #8]\n"
-    "str r5, [r0, #0xc]\n"
-    "mov r3, r8\n"
-    "strb r3, [r0, #0x10]\n"
-    "strb r3, [r0, #0x11]\n"
-    "str r5, [r0, #0x14]\n"
-    "strb r3, [r0, #0x18]\n"
-    "movs r1, #0x88\n"
-    "lsls r1, r1, #1\n"
-    "adds r0, r7, r1\n"
-    "mov r1, sb\n"
-    "movs r2, #0\n"
-    "movs r3, #0x80\n"
-    "lsls r3, r3, #1\n"
-    "bl __21IndexedResourceHandleP23IndexedResourceProviderUii\n"
-    "movs r2, #0x92\n"
-    "lsls r2, r2, #1\n"
-    "adds r0, r7, r2\n"
-    "strh r5, [r0]\n"
-    "strh r5, [r0, #2]\n"
-    "strh r5, [r0, #4]\n"
-    "strh r5, [r0, #6]\n"
-    "strh r5, [r0, #8]\n"
-    "str r5, [r0, #0xc]\n"
-    "mov r3, r8\n"
-    "strb r3, [r0, #0x10]\n"
-    "strb r3, [r0, #0x11]\n"
-    "str r5, [r0, #0x14]\n"
-    "strb r3, [r0, #0x18]\n"
-    "movs r0, #0xba\n"
-    "lsls r0, r0, #1\n"
-    "adds r4, r7, r0\n"
-    "adds r0, r4, #0\n"
-    "bl InitializeObjTilePoolOwner\n"
-    "adds r0, r4, #0\n"
-    "movs r1, #7\n"
-    "bl AllocateObjTileHandle\n"
-    "str r0, [r4, #4]\n"
-    "movs r1, #0xbe\n"
-    "lsls r1, r1, #1\n"
-    "adds r4, r7, r1\n"
-    "adds r0, r4, #0\n"
-    "bl ConstructObjPalettePoolOwner\n"
-    "adds r0, r4, #0\n"
-    "bl AllocateObjPaletteHandle\n"
-    "str r0, [r4, #4]\n"
-    "movs r2, #0xc2\n"
-    "lsls r2, r2, #1\n"
-    "adds r4, r7, r2\n"
-    "adds r0, r4, #0\n"
-    "bl ConstructObjPalettePoolOwner\n"
-    "adds r0, r4, #0\n"
-    "bl AllocateObjPaletteHandle\n"
-    "str r0, [r4, #4]\n"
-    "movs r3, #0xc6\n"
-    "lsls r3, r3, #1\n"
-    "adds r4, r7, r3\n"
-    "adds r0, r4, #0\n"
-    "bl ConstructObjPalettePoolOwner\n"
-    "adds r0, r4, #0\n"
-    "bl AllocateObjPaletteHandle\n"
-    "str r0, [r4, #4]\n"
-    "movs r0, #0xca\n"
-    "lsls r0, r0, #1\n"
-    "adds r4, r7, r0\n"
-    "adds r0, r4, #0\n"
-    "bl InitializeObjTilePoolOwner\n"
-    "adds r0, r4, #0\n"
-    "movs r1, #6\n"
-    "bl AllocateObjTileHandle\n"
-    "str r0, [r4, #4]\n"
-    "movs r1, #0xce\n"
-    "lsls r1, r1, #1\n"
-    "adds r4, r7, r1\n"
-    "adds r0, r4, #0\n"
-    "bl ConstructObjPalettePoolOwner\n"
-    "adds r0, r4, #0\n"
-    "bl AllocateObjPaletteHandle\n"
-    "str r0, [r4, #4]\n"
-    "movs r2, #0xd2\n"
-    "lsls r2, r2, #1\n"
-    "adds r4, r7, r2\n"
-    "adds r0, r4, #0\n"
-    "bl InitializeObjTilePoolOwner\n"
-    "adds r0, r4, #0\n"
-    "movs r1, #4\n"
-    "bl AllocateObjTileHandle\n"
-    "str r0, [r4, #4]\n"
-    "movs r3, #0xd6\n"
-    "lsls r3, r3, #1\n"
-    "adds r4, r7, r3\n"
-    "adds r0, r4, #0\n"
-    "bl ConstructObjPalettePoolOwner\n"
-    "adds r0, r4, #0\n"
-    "bl AllocateObjPaletteHandle\n"
-    "str r0, [r4, #4]\n"
-    "movs r0, #0xef\n"
-    "lsls r0, r0, #1\n"
-    "adds r3, r7, r0\n"
-    "ldrb r1, [r3]\n"
-    "movs r6, #4\n"
-    "rsbs r6, r6, #0\n"
-    "adds r0, r6, #0\n"
-    "ands r0, r1\n"
-    "movs r1, #0x7d\n"
-    "rsbs r1, r1, #0\n"
-    "ands r0, r1\n"
-    "strb r0, [r3]\n"
-    "movs r1, #0x87\n"
-    "lsls r1, r1, #2\n"
-    "adds r0, r7, r1\n"
-    "ldr r1, .Lcalendar_0_0260\n"
-    "str r1, [r0]\n"
-    "mov r2, r8\n"
-    "strb r2, [r0, #4]\n"
-    "strb r2, [r0, #5]\n"
-    "str r5, [r0, #8]\n"
-    "ldr r0, [r7, #8]\n"
-    "ldrb r0, [r0, #0x11]\n"
-    "strb r0, [r3]\n"
-    "ldr r0, [r7, #8]\n"
-    "ldrb r0, [r0, #0x10]\n"
-    "lsls r1, r0, #0x1d\n"
-    "lsrs r0, r0, #3\n"
-    "lsls r2, r0, #3\n"
-    "subs r2, r2, r0\n"
-    "lsrs r1, r1, #0x1d\n"
-    "adds r1, r1, r2\n"
-    "subs r1, #1\n"
-    "movs r2, #0xf0\n"
-    "lsls r2, r2, #1\n"
-    "adds r0, r7, r2\n"
-    "strh r1, [r0]\n"
-    "ldr r0, [r7, #8]\n"
-    "ldrb r0, [r0, #0x12]\n"
-    "lsls r0, r0, #0x1b\n"
-    "lsrs r0, r0, #0x1b\n"
-    "cmp r0, #5\n"
-    "bhi .Lcalendar_0_029c\n"
-    "adds r4, r3, #0\n"
-    "ldrb r3, [r4]\n"
-    "lsls r0, r3, #0x19\n"
-    "lsrs r2, r0, #0x1b\n"
-    "cmp r2, #0\n"
-    "bne .Lcalendar_0_0264\n"
-    "lsls r0, r3, #0x1e\n"
-    "lsrs r0, r0, #0x1e\n"
-    "subs r0, #1\n"
-    "movs r1, #3\n"
-    "ands r0, r1\n"
-    "adds r1, r6, #0\n"
-    "ands r1, r3\n"
-    "orrs r1, r0\n"
-    "strb r1, [r4]\n"
-    "movs r2, #0x1d\n"
-    "b .Lcalendar_0_0266\n"
-    ".align 2, 0\n"
-    ".Lcalendar_0_0250: .word __vt_17CalendarSceneCore\n"
-    ".Lcalendar_0_0254: .word gCalendarUiIndexedResourceArchive\n"
-    ".Lcalendar_0_0258: .word gCalendarMarkerIndexedResourceArchive\n"
-    ".Lcalendar_0_025c: .word gUiHandCursorArchive\n"
-    ".Lcalendar_0_0260: .word __vt_21CalendarTextVariables\n"
-    ".Lcalendar_0_0264:\n"
-    "subs r2, #1\n"
-    ".Lcalendar_0_0266:\n"
-    "movs r0, #0x1f\n"
-    "ands r2, r0\n"
-    "lsls r2, r2, #2\n"
-    "ldrb r1, [r4]\n"
-    "movs r0, #0x7d\n"
-    "rsbs r0, r0, #0\n"
-    "ands r0, r1\n"
-    "orrs r0, r2\n"
-    "strb r0, [r4]\n"
-    "movs r3, #0xef\n"
-    "lsls r3, r3, #1\n"
-    "adds r0, r7, r3\n"
-    "ldrb r1, [r0]\n"
-    "lsls r0, r1, #0x1e\n"
-    "lsrs r0, r0, #0x1e\n"
-    "cmp r0, #3\n"
-    "bne .Lcalendar_0_029c\n"
-    "lsls r0, r1, #0x19\n"
-    "lsrs r0, r0, #0x1b\n"
-    "cmp r0, #0x1d\n"
-    "bne .Lcalendar_0_029c\n"
-    "movs r0, #0xf0\n"
-    "lsls r0, r0, #1\n"
-    "adds r1, r7, r0\n"
-    "ldrh r0, [r1]\n"
-    "subs r0, #1\n"
-    "strh r0, [r1]\n"
-    ".Lcalendar_0_029c:\n"
-    "movs r1, #0xef\n"
-    "lsls r1, r1, #1\n"
-    "adds r0, r7, r1\n"
-    "ldrb r0, [r0]\n"
-    "lsls r0, r0, #0x1e\n"
-    "lsrs r0, r0, #0x1e\n"
-    "cmp r0, #1\n"
-    "beq .Lcalendar_0_02d0\n"
-    "cmp r0, #1\n"
-    "bgt .Lcalendar_0_02b6\n"
-    "cmp r0, #0\n"
-    "beq .Lcalendar_0_02c0\n"
-    "b .Lcalendar_0_02d8\n"
-    ".Lcalendar_0_02b6:\n"
-    "cmp r0, #2\n"
-    "beq .Lcalendar_0_02c8\n"
-    "cmp r0, #3\n"
-    "beq .Lcalendar_0_02d0\n"
-    "b .Lcalendar_0_02d8\n"
-    ".Lcalendar_0_02c0:\n"
-    "movs r2, #0xf1\n"
-    "lsls r2, r2, #1\n"
-    "adds r1, r7, r2\n"
-    "b .Lcalendar_0_02d6\n"
-    ".Lcalendar_0_02c8:\n"
-    "movs r2, #0xf1\n"
-    "lsls r2, r2, #1\n"
-    "adds r1, r7, r2\n"
-    "b .Lcalendar_0_02d6\n"
-    ".Lcalendar_0_02d0:\n"
-    "movs r3, #0xf1\n"
-    "lsls r3, r3, #1\n"
-    "adds r1, r7, r3\n"
-    ".Lcalendar_0_02d6:\n"
-    "strh r0, [r1]\n"
-    ".Lcalendar_0_02d8:\n"
-    "ldr r0, [r7, #8]\n"
-    "ldr r1, .Lcalendar_0_0308\n"
-    "adds r0, r0, r1\n"
-    "bl GetPartnerCharacterId__C13NpcCollection\n"
-    "cmp r0, #0\n"
-    "bne .Lcalendar_0_0310\n"
-    "movs r2, #0xf3\n"
-    "lsls r2, r2, #1\n"
-    "adds r1, r7, r2\n"
-    "ldr r0, .Lcalendar_0_030c\n"
-    "strh r0, [r1]\n"
-    "movs r3, #0xf4\n"
-    "lsls r3, r3, #1\n"
-    "adds r1, r7, r3\n"
-    "movs r0, #1\n"
-    "rsbs r0, r0, #0\n"
-    "strh r0, [r1]\n"
-    "movs r0, #0xf5\n"
-    "lsls r0, r0, #1\n"
-    "adds r1, r7, r0\n"
-    "movs r0, #1\n"
-    "rsbs r0, r0, #0\n"
-    "b .Lcalendar_0_0390\n"
-    ".align 2, 0\n"
-    ".Lcalendar_0_0308: .word 0x1cd4\n"
-    ".Lcalendar_0_030c: .word 0xffff\n"
-    ".Lcalendar_0_0310:\n"
-    "ldr r0, [r7, #8]\n"
-    "ldr r1, .Lcalendar_0_035c\n"
-    "adds r0, r0, r1\n"
-    "bl GetWeddingDate__C13NpcCollection\n"
-    "adds r4, r0, #0\n"
-    "movs r3, #0xc8\n"
-    "str r3, [sp, #0x18]\n"
-    "ldrb r0, [r4]\n"
-    "lsrs r2, r0, #3\n"
-    "lsls r1, r2, #3\n"
-    "subs r1, r1, r2\n"
-    "lsls r0, r0, #0x1d\n"
-    "lsrs r0, r0, #0x1d\n"
-    "adds r1, r1, r0\n"
-    "str r1, [sp, #0x1c]\n"
-    "add r2, sp, #0x1c\n"
-    "add r0, sp, #0x18\n"
-    "cmp r3, r1\n"
-    "bls .Lcalendar_0_033a\n"
-    "adds r0, r2, #0\n"
-    ".Lcalendar_0_033a:\n"
-    "ldr r0, [r0]\n"
-    "subs r0, #1\n"
-    "movs r2, #0xf3\n"
-    "lsls r2, r2, #1\n"
-    "adds r1, r7, r2\n"
-    "strh r0, [r1]\n"
-    "ldrb r0, [r4, #1]\n"
-    "lsls r0, r0, #0x1e\n"
-    "lsrs r1, r0, #0x1e\n"
-    "cmp r1, #1\n"
-    "beq .Lcalendar_0_037a\n"
-    "cmp r1, #1\n"
-    "bgt .Lcalendar_0_0360\n"
-    "cmp r1, #0\n"
-    "beq .Lcalendar_0_036a\n"
-    "b .Lcalendar_0_0382\n"
-    ".align 2, 0\n"
-    ".Lcalendar_0_035c: .word 0x1cd4\n"
-    ".Lcalendar_0_0360:\n"
-    "cmp r1, #2\n"
-    "beq .Lcalendar_0_0372\n"
-    "cmp r1, #3\n"
-    "beq .Lcalendar_0_037a\n"
-    "b .Lcalendar_0_0382\n"
-    ".Lcalendar_0_036a:\n"
-    "movs r3, #0xf4\n"
-    "lsls r3, r3, #1\n"
-    "adds r0, r7, r3\n"
-    "b .Lcalendar_0_0380\n"
-    ".Lcalendar_0_0372:\n"
-    "movs r3, #0xf4\n"
-    "lsls r3, r3, #1\n"
-    "adds r0, r7, r3\n"
-    "b .Lcalendar_0_0380\n"
-    ".Lcalendar_0_037a:\n"
-    "movs r2, #0xf4\n"
-    "lsls r2, r2, #1\n"
-    "adds r0, r7, r2\n"
-    ".Lcalendar_0_0380:\n"
-    "strh r1, [r0]\n"
-    ".Lcalendar_0_0382:\n"
-    "ldrb r0, [r4, #1]\n"
-    "lsls r0, r0, #0x19\n"
-    "lsrs r0, r0, #0x1b\n"
-    "adds r0, #1\n"
-    "movs r3, #0xf5\n"
-    "lsls r3, r3, #1\n"
-    "adds r1, r7, r3\n"
-    ".Lcalendar_0_0390:\n"
-    "strh r0, [r1]\n"
-    "adds r0, r7, #0\n"
-    "add sp, #0x20\n"
-    "pop {r3, r4, r5}\n"
-    "mov r8, r3\n"
-    "mov sb, r4\n"
-    "mov sl, r5\n"
-    "pop {r4, r5, r6, r7}\n"
-    "pop {r1}\n"
-    "bx r1\n"
-    "\n"
-    "thumb_func_start Run__17CalendarSceneCore\n"
-    "Run__17CalendarSceneCore:\n"
-    "push {r4, r5, r6, r7, lr}\n"
-    "mov r7, sl\n"
-    "mov r6, sb\n"
-    "mov r5, r8\n"
-    "push {r5, r6, r7}\n"
-    "sub sp, #0x18\n"
-    "mov sl, r0\n"
-    "adds r7, r1, #0\n"
-    "adds r0, r7, #0\n"
-    "bl EnableHardwareForcedBlank\n"
-    "adds r0, r7, #0\n"
-    "bl LoadGraphics__17CalendarSceneCore\n"
-    "adds r0, r7, #0\n"
-    "bl BuildMonthGrid__17CalendarSceneCore\n"
-    "adds r0, r7, #0\n"
-    "bl GetHardwareDisplayState\n"
-    "mov r1, sp\n"
-    "movs r2, #0x3f\n"
-    "strh r2, [r1]\n"
-    "adds r0, #0x50\n"
-    "strh r2, [r0]\n"
-    "movs r0, #0x10\n"
-    "bl __builtin_new\n"
-    "adds r4, r0, #0\n"
-    "adds r0, r7, #0\n"
-    "bl GetHardwareDisplayState\n"
-    "adds r1, r0, #0\n"
-    "movs r6, #0\n"
-    "str r6, [r4]\n"
-    "str r6, [r4, #4]\n"
-    "ldr r0, .Lcalendar_1_00b8\n"
-    "str r0, [r4, #8]\n"
-    "adds r5, r4, #0\n"
-    "adds r5, #0xc\n"
-    "adds r0, r5, #0\n"
-    "bl __23HardwareBlendControllerP20HardwareDisplayState\n"
-    "str r4, [sp, #4]\n"
-    "ldr r1, .Lcalendar_1_00bc\n"
-    "adds r0, r5, #0\n"
-    "movs r2, #1\n"
-    "movs r3, #1\n"
-    "bl BeginHardwareBlend\n"
-    "adds r0, r7, #0\n"
-    "bl GetHardwareCommandList\n"
-    "ldr r2, [r0, #8]\n"
-    "ldr r1, [sp, #4]\n"
-    "ldr r2, [r2, #0x10]\n"
-    "bl _call_via_r2\n"
-    "ldr r0, .Lcalendar_1_00c0\n"
-    "adds r1, r7, r0\n"
-    "movs r0, #2\n"
-    "strb r0, [r1]\n"
-    "movs r1, #0x85\n"
-    "lsls r1, r1, #2\n"
-    "adds r0, r7, r1\n"
-    "strh r6, [r0]\n"
-    "mov r8, r6\n"
-    "add r2, sp, #8\n"
-    "mov sb, r2\n"
-    "mov r3, sp\n"
-    "adds r3, #0xc\n"
-    "str r3, [sp, #0x14]\n"
-    ".Lcalendar_1_0090:\n"
-    "adds r0, r7, #0\n"
-    "bl UpdateHardwareFrame\n"
-    "adds r0, r7, #0\n"
-    "bl UpdateHardwareInput\n"
-    "movs r6, #0x85\n"
-    "lsls r6, r6, #2\n"
-    "adds r0, r7, r6\n"
-    "movs r1, #0\n"
-    "ldrsh r0, [r0, r1]\n"
-    "cmp r0, #4\n"
-    "bls .Lcalendar_1_00ac\n"
-    "b .Lcalendar_1_0334\n"
-    ".Lcalendar_1_00ac:\n"
-    "lsls r0, r0, #2\n"
-    "ldr r1, .Lcalendar_1_00c4\n"
-    "adds r0, r0, r1\n"
-    "ldr r0, [r0]\n"
-    "mov pc, r0\n"
-    ".align 2, 0\n"
-    ".Lcalendar_1_00b8: .word __vt_19HardwareBlendObject\n"
-    ".Lcalendar_1_00bc: .word 0x889\n"
-    ".Lcalendar_1_00c0: .word 0x216\n"
-    ".Lcalendar_1_00c4: .word .Lcalendar_1_00c8\n"
-    ".Lcalendar_1_00c8: .word .Lcalendar_1_00dc\n"
-    ".word .Lcalendar_1_0120\n"
-    ".word .Lcalendar_1_02d4\n"
-    ".word .Lcalendar_1_02f4\n"
-    ".word .Lcalendar_1_0324\n"
-    ".Lcalendar_1_00dc:\n"
-    "ldr r0, [sp, #4]\n"
-    "ldr r1, [r0]\n"
-    "rsbs r0, r1, #0\n"
-    "orrs r0, r1\n"
-    "cmp r0, #0\n"
-    "bge .Lcalendar_1_00ea\n"
-    "b .Lcalendar_1_0334\n"
-    ".Lcalendar_1_00ea:\n"
-    "movs r2, #0x85\n"
-    "lsls r2, r2, #2\n"
-    "adds r1, r7, r2\n"
-    "b .Lcalendar_1_02e8\n"
-    ".Lcalendar_1_00f2:\n"
-    "ldr r3, .Lcalendar_1_011c\n"
-    "adds r0, r1, r3\n"
-    "ldrb r1, [r0]\n"
-    "movs r6, #0x88\n"
-    "lsls r6, r6, #2\n"
-    "adds r0, r7, r6\n"
-    "strb r1, [r0]\n"
-    "movs r1, #0xf1\n"
-    "lsls r1, r1, #1\n"
-    "adds r0, r7, r1\n"
-    "ldrh r1, [r0]\n"
-    "adds r3, #0x34\n"
-    "adds r0, r7, r3\n"
-    "strb r1, [r0]\n"
-    "movs r1, #0\n"
-    "ldrsb r1, [r2, r1]\n"
-    "subs r6, #8\n"
-    "adds r0, r7, r6\n"
-    "strh r1, [r0]\n"
-    "b .Lcalendar_1_0282\n"
-    ".align 2, 0\n"
-    ".Lcalendar_1_011c: .word 0x1ed\n"
-    ".Lcalendar_1_0120:\n"
-    "movs r5, #0\n"
-    "movs r4, #0xff\n"
-    ".Lcalendar_1_0124:\n"
-    "adds r0, r7, #0\n"
-    "bl GetHardwareRepeatedKeys\n"
-    "movs r1, #0x10\n"
-    "ands r0, r1\n"
-    "cmp r0, #0\n"
-    "beq .Lcalendar_1_0150\n"
-    "movs r0, #0xf2\n"
-    "lsls r0, r0, #1\n"
-    "adds r1, r7, r0\n"
-    "ldrb r0, [r1]\n"
-    "cmp r0, #5\n"
-    "bhi .Lcalendar_1_0148\n"
-    "adds r0, #1\n"
-    "strb r0, [r1]\n"
-    "adds r1, r4, #0\n"
-    "ands r1, r0\n"
-    "b .Lcalendar_1_014a\n"
-    ".Lcalendar_1_0148:\n"
-    "movs r1, #0\n"
-    ".Lcalendar_1_014a:\n"
-    "movs r2, #0xf2\n"
-    "lsls r2, r2, #1\n"
-    "b .Lcalendar_1_01a8\n"
-    ".Lcalendar_1_0150:\n"
-    "adds r0, r7, #0\n"
-    "bl GetHardwareRepeatedKeys\n"
-    "movs r1, #0x20\n"
-    "ands r0, r1\n"
-    "cmp r0, #0\n"
-    "beq .Lcalendar_1_017e\n"
-    "movs r3, #0xf2\n"
-    "lsls r3, r3, #1\n"
-    "adds r1, r7, r3\n"
-    "ldrb r0, [r1]\n"
-    "cmp r0, #0\n"
-    "beq .Lcalendar_1_0174\n"
-    "subs r0, #1\n"
-    "strb r0, [r1]\n"
-    "adds r1, r4, #0\n"
-    "ands r1, r0\n"
-    "b .Lcalendar_1_0176\n"
-    ".Lcalendar_1_0174:\n"
-    "movs r1, #6\n"
-    ".Lcalendar_1_0176:\n"
-    "movs r6, #0xf2\n"
-    "lsls r6, r6, #1\n"
-    "adds r0, r7, r6\n"
-    "b .Lcalendar_1_01aa\n"
-    ".Lcalendar_1_017e:\n"
-    "adds r0, r7, #0\n"
-    "bl GetHardwareRepeatedKeys\n"
-    "movs r1, #0x80\n"
-    "ands r0, r1\n"
-    "cmp r0, #0\n"
-    "beq .Lcalendar_1_01bc\n"
-    "ldr r0, .Lcalendar_1_01a0\n"
-    "adds r1, r7, r0\n"
-    "ldrb r0, [r1]\n"
-    "cmp r0, #4\n"
-    "bhi .Lcalendar_1_01a4\n"
-    "adds r0, #1\n"
-    "strb r0, [r1]\n"
-    "adds r1, r4, #0\n"
-    "ands r1, r0\n"
-    "b .Lcalendar_1_01a6\n"
-    ".align 2, 0\n"
-    ".Lcalendar_1_01a0: .word 0x1e5\n"
-    ".Lcalendar_1_01a4:\n"
-    "movs r1, #0\n"
-    ".Lcalendar_1_01a6:\n"
-    "ldr r2, .Lcalendar_1_01b8\n"
-    ".Lcalendar_1_01a8:\n"
-    "adds r0, r7, r2\n"
-    ".Lcalendar_1_01aa:\n"
-    "strb r1, [r0]\n"
-    "adds r0, r7, #0\n"
-    "adds r0, #0x1c\n"
-    "movs r1, #0xcb\n"
-    "bl Start__23HardwareMusicPlayerSlotUs\n"
-    "b .Lcalendar_1_01f6\n"
-    ".align 2, 0\n"
-    ".Lcalendar_1_01b8: .word 0x1e5\n"
-    ".Lcalendar_1_01bc:\n"
-    "adds r0, r7, #0\n"
-    "bl GetHardwareRepeatedKeys\n"
-    "movs r1, #0x40\n"
-    "ands r0, r1\n"
-    "cmp r0, #0\n"
-    "beq .Lcalendar_1_01f6\n"
-    "ldr r3, .Lcalendar_1_01e0\n"
-    "adds r1, r7, r3\n"
-    "ldrb r0, [r1]\n"
-    "cmp r0, #0\n"
-    "beq .Lcalendar_1_01e4\n"
-    "subs r0, #1\n"
-    "strb r0, [r1]\n"
-    "adds r1, r4, #0\n"
-    "ands r1, r0\n"
-    "b .Lcalendar_1_01e6\n"
-    ".align 2, 0\n"
-    ".Lcalendar_1_01e0: .word 0x1e5\n"
-    ".Lcalendar_1_01e4:\n"
-    "movs r1, #5\n"
-    ".Lcalendar_1_01e6:\n"
-    "ldr r6, .Lcalendar_1_0298\n"
-    "adds r0, r7, r6\n"
-    "strb r1, [r0]\n"
-    "adds r0, r7, #0\n"
-    "adds r0, #0x1c\n"
-    "movs r1, #0xcb\n"
-    "bl Start__23HardwareMusicPlayerSlotUs\n"
-    ".Lcalendar_1_01f6:\n"
-    "movs r0, #0xf2\n"
-    "lsls r0, r0, #1\n"
-    "adds r2, r7, r0\n"
-    "ldr r1, .Lcalendar_1_0298\n"
-    "adds r0, r7, r1\n"
-    "ldrb r1, [r0]\n"
-    "lsls r0, r1, #3\n"
-    "subs r0, r0, r1\n"
-    "ldrb r2, [r2]\n"
-    "adds r0, r0, r2\n"
-    "movs r2, #0xda\n"
-    "lsls r2, r2, #1\n"
-    "adds r1, r7, r2\n"
-    "adds r1, r1, r0\n"
-    "ldrb r0, [r1]\n"
-    "cmp r0, #0\n"
-    "beq .Lcalendar_1_021a\n"
-    "movs r5, #1\n"
-    ".Lcalendar_1_021a:\n"
-    "cmp r5, #0\n"
-    "bne .Lcalendar_1_0220\n"
-    "b .Lcalendar_1_0124\n"
-    ".Lcalendar_1_0220:\n"
-    "adds r0, r7, #0\n"
-    "bl GetHardwarePressedKeys\n"
-    "movs r1, #1\n"
-    "ands r0, r1\n"
-    "cmp r0, #0\n"
-    "beq .Lcalendar_1_02a4\n"
-    "movs r3, #0x86\n"
-    "lsls r3, r3, #2\n"
-    "adds r1, r7, r3\n"
-    "movs r0, #0x63\n"
-    "strh r0, [r1]\n"
-    "movs r3, #1\n"
-    "movs r6, #1\n"
-    "rsbs r6, r6, #0\n"
-    "mov ip, r6\n"
-    "movs r0, #0xf2\n"
-    "lsls r0, r0, #1\n"
-    "adds r5, r7, r0\n"
-    "adds r1, r7, #4\n"
-    "ldr r2, .Lcalendar_1_0298\n"
-    "adds r4, r7, r2\n"
-    ".Lcalendar_1_024c:\n"
-    "movs r6, #0xf6\n"
-    "lsls r6, r6, #1\n"
-    "adds r2, r1, r6\n"
-    "movs r0, #0\n"
-    "ldrsb r0, [r2, r0]\n"
-    "cmp r0, ip\n"
-    "beq .Lcalendar_1_027a\n"
-    "adds r6, #2\n"
-    "adds r0, r1, r6\n"
-    "ldrb r0, [r0]\n"
-    "lsrs r0, r0, #4\n"
-    "ldrb r6, [r5]\n"
-    "cmp r0, r6\n"
-    "bne .Lcalendar_1_027a\n"
-    "ldr r6, .Lcalendar_1_029c\n"
-    "adds r0, r1, r6\n"
-    "ldrb r0, [r0]\n"
-    "lsls r0, r0, #0x1c\n"
-    "lsrs r0, r0, #0x1c\n"
-    "ldrb r6, [r4]\n"
-    "cmp r0, r6\n"
-    "bne .Lcalendar_1_027a\n"
-    "b .Lcalendar_1_00f2\n"
-    ".Lcalendar_1_027a:\n"
-    "adds r1, #4\n"
-    "adds r3, #1\n"
-    "cmp r3, #9\n"
-    "ble .Lcalendar_1_024c\n"
-    ".Lcalendar_1_0282:\n"
-    "ldr r0, .Lcalendar_1_02a0\n"
-    "adds r1, r7, r0\n"
-    "movs r0, #0\n"
-    "strb r0, [r1]\n"
-    "movs r2, #0x85\n"
-    "lsls r2, r2, #2\n"
-    "adds r1, r7, r2\n"
-    "movs r0, #2\n"
-    "strh r0, [r1]\n"
-    "b .Lcalendar_1_0334\n"
-    ".align 2, 0\n"
-    ".Lcalendar_1_0298: .word 0x1e5\n"
-    ".Lcalendar_1_029c: .word 0x1ef\n"
-    ".Lcalendar_1_02a0: .word 0x216\n"
-    ".Lcalendar_1_02a4:\n"
-    "movs r4, #0\n"
-    "adds r0, r7, #0\n"
-    "bl GetHardwarePressedKeys\n"
-    "movs r1, #2\n"
-    "ands r0, r1\n"
-    "cmp r0, #0\n"
-    "bne .Lcalendar_1_02c2\n"
-    "adds r0, r7, #0\n"
-    "bl GetHardwarePressedKeys\n"
-    "movs r1, #8\n"
-    "ands r0, r1\n"
-    "cmp r0, #0\n"
-    "beq .Lcalendar_1_02c4\n"
-    ".Lcalendar_1_02c2:\n"
-    "movs r4, #1\n"
-    ".Lcalendar_1_02c4:\n"
-    "cmp r4, #0\n"
-    "beq .Lcalendar_1_0334\n"
-    "movs r3, #0x85\n"
-    "lsls r3, r3, #2\n"
-    "adds r1, r7, r3\n"
-    "movs r0, #3\n"
-    "strh r0, [r1]\n"
-    "b .Lcalendar_1_0334\n"
-    ".Lcalendar_1_02d4:\n"
-    "ldr r6, .Lcalendar_1_02f0\n"
-    "adds r0, r7, r6\n"
-    "ldrb r0, [r0]\n"
-    "lsls r0, r0, #0x18\n"
-    "asrs r0, r0, #0x18\n"
-    "cmp r0, #2\n"
-    "bne .Lcalendar_1_0334\n"
-    "movs r0, #0x85\n"
-    "lsls r0, r0, #2\n"
-    "adds r1, r7, r0\n"
-    ".Lcalendar_1_02e8:\n"
-    "movs r0, #1\n"
-    "strh r0, [r1]\n"
-    "b .Lcalendar_1_0334\n"
-    ".align 2, 0\n"
-    ".Lcalendar_1_02f0: .word 0x216\n"
-    ".Lcalendar_1_02f4:\n"
-    "ldr r0, [sp, #4]\n"
-    "ldr r1, .Lcalendar_1_0320\n"
-    "adds r0, #0xc\n"
-    "movs r2, #1\n"
-    "movs r3, #1\n"
-    "bl EndHardwareBlend\n"
-    "adds r0, r7, #0\n"
-    "bl GetHardwareCommandList\n"
-    "ldr r2, [r0, #8]\n"
-    "ldr r1, [sp, #4]\n"
-    "ldr r2, [r2, #0x10]\n"
-    "bl _call_via_r2\n"
-    "movs r2, #0x85\n"
-    "lsls r2, r2, #2\n"
-    "adds r1, r7, r2\n"
-    "movs r0, #4\n"
-    "strh r0, [r1]\n"
-    "b .Lcalendar_1_0334\n"
-    ".align 2, 0\n"
-    ".Lcalendar_1_0320: .word 0x889\n"
-    ".Lcalendar_1_0324:\n"
-    "ldr r0, [sp, #4]\n"
-    "ldr r1, [r0]\n"
-    "rsbs r0, r1, #0\n"
-    "orrs r0, r1\n"
-    "cmp r0, #0\n"
-    "blt .Lcalendar_1_0334\n"
-    "movs r3, #1\n"
-    "mov r8, r3\n"
-    ".Lcalendar_1_0334:\n"
-    "adds r0, r7, #0\n"
-    "bl UpdateDialogue__17CalendarSceneCore\n"
-    "adds r0, r7, #0\n"
-    "bl Draw__17CalendarSceneCore\n"
-    "mov r6, r8\n"
-    "cmp r6, #0\n"
-    "bne .Lcalendar_1_0348\n"
-    "b .Lcalendar_1_0090\n"
-    ".Lcalendar_1_0348:\n"
-    "movs r0, #0\n"
-    "str r0, [sp, #8]\n"
-    "mov r1, sb\n"
-    "str r1, [sp, #0xc]\n"
-    "ldr r2, [sp, #0x14]\n"
-    "str r0, [r2, #4]\n"
-    "str r0, [r1]\n"
-    "mov r3, sl\n"
-    "str r0, [r3]\n"
-    "ldr r1, [sp, #8]\n"
-    "cmp r1, #0\n"
-    "beq .Lcalendar_1_036c\n"
-    "ldr r0, [r1]\n"
-    "ldr r2, [r0, #8]\n"
-    "adds r0, r1, #0\n"
-    "movs r1, #3\n"
-    "bl _call_via_r2\n"
-    ".Lcalendar_1_036c:\n"
-    "ldr r1, [sp, #4]\n"
-    "cmp r1, #0\n"
-    "beq .Lcalendar_1_037e\n"
-    "ldr r0, [r1, #8]\n"
-    "ldr r2, [r0, #0xc]\n"
-    "adds r0, r1, #0\n"
-    "movs r1, #3\n"
-    "bl _call_via_r2\n"
-    ".Lcalendar_1_037e:\n"
-    "mov r0, sl\n"
-    "add sp, #0x18\n"
-    "pop {r3, r4, r5}\n"
-    "mov r8, r3\n"
-    "mov sb, r4\n"
-    "mov sl, r5\n"
-    "pop {r4, r5, r6, r7}\n"
-    "pop {r1}\n"
-    "bx r1\n"
-    "\n"
-);
+extern "C" u8 const gCalendarUiIndexedResourceArchive[];
+extern "C" u8 const gCalendarMarkerIndexedResourceArchive[];
+extern "C" u8 const gUiHandCursorArchive[];
+
+CalendarSceneCore::CalendarSceneCore(GameStateSaveImage * image)
+    : HardwareContext(HardwareInputRepeatParameters(30, 1)), image(image), dialogue_mode(0),
+      ui(::operator new(sizeof(UiStateOwner)), 15, dialogue_mode),
+      music_player_1(1), music_player_0(0), music_player_2(2),
+      glyph_archive(gCalendarUiIndexedResourceArchive),
+      marker_archive(gCalendarMarkerIndexedResourceArchive),
+      cursor_archive(gUiHandCursorArchive),
+      glyph_sprite(&glyph_archive), marker_sprite(&marker_archive), cursor_sprite(&cursor_archive),
+      glyph_tiles(7), marker_tiles(6), cursor_tiles(4), date(SEASON_SPRING, 0)
+{
+    // Preserve the original saved register set during member construction.
+    asm("" : : : "r10");
+    date = this->image->clock.calendar.date;
+    u32 value = this->image->clock.calendar.year.encoded;
+    u32 remainder = value << 29;
+    u32 cycles = value >> 3;
+    u32 elapsed = cycles * 7;
+    year = (remainder >> 29) + elapsed - 1;
+    // The date rolls over at 06:00. Only the low five bits of the first clock byte hold the hour.
+    if ((static_cast<u32>(*reinterpret_cast<u8 const *>(&this->image->clock.calendar.time))
+            << 27 >> 27) < 6) {
+        GameDate & current = date;
+        u32 previous_day = current.GetDay();
+        if (previous_day == 0) {
+            current.season = static_cast<Season>(current.GetSeason() - 1);
+            previous_day = 29;
+        } else {
+            --previous_day;
+        }
+        current.day = previous_day;
+        if (date.GetSeason() == SEASON_WINTER && date.GetDay() == 29)
+            --year;
+    }
+
+    switch (date.GetSeason()) {
+    case SEASON_SPRING: season = SEASON_SPRING; break;
+    case SEASON_SUMMER: season = SEASON_SUMMER; break;
+    case SEASON_FALL:   season = SEASON_FALL;   break;
+    case SEASON_WINTER: season = SEASON_WINTER; break;
+    }
+
+    if (this->image->npcs.GetPartnerCharacterId() == 0) {
+        // Keep the unsigned year sentinel and the two signed date stores separate.
+        i16 * year_slot = &wedding_year;
+        i32 missing_year = 0xFFFF;
+        asm("" : "+l"(missing_year));
+        *year_slot = missing_year;
+        i16 * season_slot = &wedding_season;
+        i32 missing_season = -1;
+        asm("" : "+l"(missing_season));
+        *season_slot = missing_season;
+        i16 * day_slot = &wedding_day;
+        i32 missing_day = -1;
+        *day_slot = missing_day;
+    } else {
+        WeddingDate const & wedding = this->image->npcs.GetWeddingDate();
+        u32 max_year = 200;
+        u32 encoded = wedding.encoded_year;
+        u32 anniversary = (encoded >> 3) * 7 + (encoded << 29 >> 29);
+        wedding_year = std::min(max_year, anniversary) - 1;
+        switch (wedding.date.GetSeason()) {
+        case SEASON_SPRING: wedding_season = SEASON_SPRING; break;
+        case SEASON_SUMMER: wedding_season = SEASON_SUMMER; break;
+        case SEASON_FALL:   wedding_season = SEASON_FALL;   break;
+        case SEASON_WINTER: wedding_season = SEASON_WINTER; break;
+        }
+        wedding_day = wedding.date.GetDay() + 1;
+    }
+}
+
+// The caller always supplies storage for the transition owner. Placement must not test it for null.
+struct CalendarPlacement {};
+
+inline void * operator new(size_t, void * pointer, CalendarPlacement)
+{
+    return pointer;
+}
+
+static inline u32 AdvanceCalendarCursor(u8 & cursor, u32 last)
+{
+    u32 next = cursor;
+    if (next <= last - 1) {
+        ++next;
+        cursor = next;
+        return next & 0xFF;
+    }
+    return 0;
+}
+
+static inline u32 RetreatCalendarCursor(u8 & cursor, u32 last)
+{
+    u32 next = cursor;
+    if (next != 0) {
+        --next;
+        cursor = next;
+        return next & 0xFF;
+    }
+    return last;
+}
+
+// Expose the hidden result slot so the final transfer constructs the owner in place.
+extern "C" SceneTransitionOwner * RunCalendarScene(SceneTransitionOwner * result,
+    CalendarSceneCore * core) asm("Run__17CalendarSceneCore");
+
+extern "C" SceneTransitionOwner * RunCalendarScene(SceneTransitionOwner * result,
+    CalendarSceneCore * core)
+{
+    EnableHardwareForcedBlank(core);
+    core->LoadGraphics();
+    core->BuildMonthGrid();
+    HardwareDisplayState * display = GetHardwareDisplayState(&core->state);
+    HardwareDisplayRegisterValue mask(BLDCNT_TGT1_ALL);
+    display->SetBlendControl(mask);
+    HardwareBlendOwner blend(new HardwareBlendObject(GetHardwareDisplayState(&core->state)));
+    blend.object->blend.Begin(0x889, 1, 1);
+    GetHardwareCommandList(&core->state)->Append(blend.object);
+    core->dialogue_phase = 2;
+    core->phase = 0;
+    u32 finished = 0;
+    do {
+        UpdateHardwareFrame(core);
+        UpdateHardwareInput(&core->state);
+        switch (core->phase) {
+        case 0: {
+            if (!blend.IsQueued())
+                core->phase = 1;
+            break;
+        }
+        case 1: {
+            i32 valid = 0;
+            do {
+                if (static_cast<u16>(GetHardwareRepeatedKeys(&core->state)) & DPAD_RIGHT) {
+                    u32 next = AdvanceCalendarCursor(core->cursor_column, 6);
+                    // Keep the wrapped column store separate from the in-range update.
+                    (&core->cursor_column)[static_cast<u16>(next) >> 16] = next;
+                    core->music_player_2.Start(AUDIO_SFX_MENU_CURSOR);
+                } else if (static_cast<u16>(GetHardwareRepeatedKeys(&core->state)) & DPAD_LEFT) {
+                    u32 next = RetreatCalendarCursor(core->cursor_column, 6);
+                    // Keep the wrapped column store separate from the in-range update.
+                    (&core->cursor_column)[static_cast<u16>(next) >> 16] = next;
+                    core->music_player_2.Start(AUDIO_SFX_MENU_CURSOR);
+                } else if (static_cast<u16>(GetHardwareRepeatedKeys(&core->state)) & DPAD_DOWN) {
+                    core->cursor_row = AdvanceCalendarCursor(core->cursor_row, 5);
+                    core->music_player_2.Start(AUDIO_SFX_MENU_CURSOR);
+                } else if (static_cast<u16>(GetHardwareRepeatedKeys(&core->state)) & DPAD_UP) {
+                    core->cursor_row = RetreatCalendarCursor(core->cursor_row, 5);
+                    core->music_player_2.Start(AUDIO_SFX_MENU_CURSOR);
+                }
+                if (core->days[core->cursor_row][core->cursor_column])
+                    valid = 1;
+            } while (!valid);
+            if (static_cast<u16>(GetHardwarePressedKeys(&core->state)) & A_BUTTON) {
+                core->selected_event = 99;
+                for (i32 index = 1; index < 10; ++index) {
+                    u8 const * base = reinterpret_cast<u8 const *>(core) + index * sizeof(CalendarEventMarker);
+                    CalendarEventMarker const & event = *reinterpret_cast<CalendarEventMarker const *>(
+                        base + offsetof(CalendarSceneCore, events));
+                    // Both offsets fold to zero, keeping the packed row and column reads separate.
+                    if (event.event_id != -1
+                        && static_cast<u32>(core->events[index].icon.column)
+                            + (static_cast<u16>(index) >> 16) == core->cursor_column
+                        && static_cast<u32>(core->events[index].position.row)
+                            + (static_cast<u16>(reinterpret_cast<uptr>(&event)) >> 16) == core->cursor_row) {
+                        core->text_variables.day = base[offsetof(CalendarSceneCore, events)
+                            + offsetof(CalendarEventMarker, day)];
+                        core->text_variables.season = core->season;
+                        core->selected_event = event.event_id;
+                        break;
+                    }
+                }
+                core->dialogue_phase = 0;
+                core->phase = 2;
+            } else {
+                i32 cancel = 0;
+                if ((static_cast<u16>(GetHardwarePressedKeys(&core->state)) & B_BUTTON)
+                    || (static_cast<u16>(GetHardwarePressedKeys(&core->state)) & START_BUTTON))
+                    cancel = 1;
+                if (cancel)
+                    core->phase = 3;
+            }
+            break;
+        }
+        case 2:
+            if (core->dialogue_phase == 2)
+                core->phase = 1;
+            break;
+        case 3:
+            {
+                HardwareBlendObject * active = blend.object;
+                i32 speed = 0x889;
+                active->blend.End(speed, 1, 1);
+            }
+            GetHardwareCommandList(&core->state)->Append(blend.object);
+            core->phase = 4;
+            break;
+        case 4: {
+            if (!blend.IsQueued())
+                finished = 1;
+            break;
+        }
+        }
+        core->UpdateDialogue();
+        core->Draw();
+    } while (!finished);
+    SceneTransitionOwner next;
+    SceneTransitionOwnerTransfer handoff = next;
+    new (result, CalendarPlacement()) SceneTransitionOwner(handoff.release());
+    return result;
+}
 
 void CalendarSceneCore::UpdateDialogue()
 {
@@ -1152,324 +468,97 @@ void CalendarSceneCore::LoadGraphics()
 }
 
 
-asm_unified(
-    "thumb_func_start BuildMonthGrid__17CalendarSceneCore\n"
-    "BuildMonthGrid__17CalendarSceneCore:\n"
-    "push {r4, r5, r6, r7, lr}\n"
-    "mov r7, sl\n"
-    "mov r6, sb\n"
-    "mov r5, r8\n"
-    "push {r5, r6, r7}\n"
-    "sub sp, #0x30\n"
-    "mov r8, r0\n"
-    "movs r1, #0\n"
-    "movs r3, #0\n"
-    "movs r4, #0xda\n"
-    "lsls r4, r4, #1\n"
-    "add r4, r8\n"
-    ".Lcalendar_4_0018:\n"
-    "lsls r0, r1, #3\n"
-    "adds r2, r1, #1\n"
-    "subs r0, r0, r1\n"
-    "movs r1, #6\n"
-    "adds r0, r0, r4\n"
-    "adds r0, #6\n"
-    ".Lcalendar_4_0024:\n"
-    "strb r3, [r0]\n"
-    "subs r0, #1\n"
-    "subs r1, #1\n"
-    "cmp r1, #0\n"
-    "bge .Lcalendar_4_0024\n"
-    "adds r1, r2, #0\n"
-    "cmp r1, #5\n"
-    "ble .Lcalendar_4_0018\n"
-    "movs r3, #0xff\n"
-    "movs r1, #0xf6\n"
-    "lsls r1, r1, #1\n"
-    "add r1, r8\n"
-    "movs r2, #9\n"
-    ".Lcalendar_4_003e:\n"
-    "ldrb r0, [r1]\n"
-    "orrs r0, r3\n"
-    "strb r0, [r1]\n"
-    "adds r1, #4\n"
-    "subs r2, #1\n"
-    "cmp r2, #0\n"
-    "bge .Lcalendar_4_003e\n"
-    "movs r0, #0xf0\n"
-    "lsls r0, r0, #1\n"
-    "add r0, r8\n"
-    "movs r2, #0\n"
-    "ldrsh r1, [r0, r2]\n"
-    "lsls r1, r1, #2\n"
-    "movs r4, #0xf1\n"
-    "lsls r4, r4, #1\n"
-    "mov r3, r8\n"
-    "adds r5, r3, r4\n"
-    "movs r7, #0\n"
-    "ldrsh r0, [r5, r7]\n"
-    "adds r1, r1, r0\n"
-    "lsls r0, r1, #1\n"
-    "movs r1, #7\n"
-    "bl __modsi3\n"
-    "mov sb, r0\n"
-    "movs r0, #0\n"
-    "str r0, [sp]\n"
-    "movs r1, #1\n"
-    "str r1, [sp, #4]\n"
-    "movs r2, #1\n"
-    "str r2, [sp, #8]\n"
-    "movs r3, #0xef\n"
-    "lsls r3, r3, #1\n"
-    "add r3, r8\n"
-    "str r3, [sp, #0xc]\n"
-    "movs r7, #4\n"
-    "add r7, r8\n"
-    "mov sl, r7\n"
-    "movs r6, #0xf9\n"
-    "lsls r6, r6, #1\n"
-    "add r6, r8\n"
-    "str r5, [sp, #0x18]\n"
-    "str r0, [sp, #0x24]\n"
-    ".Lcalendar_4_0094:\n"
-    "ldr r1, [sp, #0x24]\n"
-    "add r1, sb\n"
-    "movs r0, #0xda\n"
-    "lsls r0, r0, #1\n"
-    "add r0, r8\n"
-    "adds r0, r0, r1\n"
-    "mov r1, sp\n"
-    "ldrb r1, [r1, #8]\n"
-    "strb r1, [r0]\n"
-    "ldr r2, [sp, #0xc]\n"
-    "ldrb r0, [r2]\n"
-    "lsls r0, r0, #0x19\n"
-    "lsrs r0, r0, #0x1b\n"
-    "adds r0, #1\n"
-    "ldr r3, [sp, #8]\n"
-    "cmp r0, r3\n"
-    "bne .Lcalendar_4_00ca\n"
-    "movs r0, #0xf2\n"
-    "lsls r0, r0, #1\n"
-    "add r0, r8\n"
-    "mov r4, sb\n"
-    "strb r4, [r0]\n"
-    "ldr r0, .Lcalendar_4_01c8\n"
-    "add r0, r8\n"
-    "mov r7, sp\n"
-    "ldrb r7, [r7]\n"
-    "strb r7, [r0]\n"
-    ".Lcalendar_4_00ca:\n"
-    "movs r5, #0\n"
-    "mov r0, sb\n"
-    "adds r0, #1\n"
-    "str r0, [sp, #0x20]\n"
-    "ldr r1, [sp, #8]\n"
-    "adds r1, #1\n"
-    "str r1, [sp, #0x1c]\n"
-    "movs r2, #0xf1\n"
-    "lsls r2, r2, #1\n"
-    "add r2, r8\n"
-    "str r2, [sp, #0x10]\n"
-    "movs r0, #0xf\n"
-    "ldr r3, [sp]\n"
-    "adds r4, r3, #0\n"
-    "ands r4, r0\n"
-    "str r4, [sp, #0x2c]\n"
-    "ldr r4, .Lcalendar_4_01cc\n"
-    "ldr r7, [sp, #4]\n"
-    "lsls r0, r7, #2\n"
-    "add r0, r8\n"
-    "mov ip, r0\n"
-    "mov r0, sb\n"
-    "lsls r0, r0, #4\n"
-    "str r0, [sp, #0x14]\n"
-    "movs r2, #0xf7\n"
-    "lsls r2, r2, #1\n"
-    "add r2, ip\n"
-    ".Lcalendar_4_0100:\n"
-    "lsls r1, r5, #1\n"
-    "str r1, [sp, #0x28]\n"
-    "ldrb r1, [r4]\n"
-    "ldr r3, [sp, #0x10]\n"
-    "movs r7, #0\n"
-    "ldrsh r0, [r3, r7]\n"
-    "cmp r1, r0\n"
-    "bne .Lcalendar_4_0166\n"
-    "ldr r0, .Lcalendar_4_01cc\n"
-    "adds r0, #1\n"
-    "ldr r1, [sp, #0x28]\n"
-    "adds r0, r1, r0\n"
-    "ldrb r0, [r0]\n"
-    "ldr r3, [sp, #8]\n"
-    "cmp r0, r3\n"
-    "bne .Lcalendar_4_0166\n"
-    "movs r0, #0xf6\n"
-    "lsls r0, r0, #1\n"
-    "add r0, ip\n"
-    "strb r5, [r0]\n"
-    "ldr r0, .Lcalendar_4_01d0\n"
-    "add r0, ip\n"
-    "strb r3, [r0]\n"
-    "ldrb r1, [r2]\n"
-    "movs r0, #0x10\n"
-    "rsbs r0, r0, #0\n"
-    "ands r0, r1\n"
-    "movs r1, #1\n"
-    "orrs r0, r1\n"
-    "movs r1, #0xf\n"
-    "ands r0, r1\n"
-    "ldr r3, [sp, #0x14]\n"
-    "orrs r0, r3\n"
-    "strb r0, [r2]\n"
-    "ldr r3, .Lcalendar_4_01d4\n"
-    "add r3, ip\n"
-    "ldrb r1, [r3]\n"
-    "movs r0, #0x10\n"
-    "rsbs r0, r0, #0\n"
-    "ands r0, r1\n"
-    "ldr r7, [sp, #0x2c]\n"
-    "orrs r0, r7\n"
-    "strb r0, [r3]\n"
-    "adds r2, #4\n"
-    "movs r0, #4\n"
-    "add ip, r0\n"
-    "add sl, r0\n"
-    "adds r6, #4\n"
-    "ldr r1, [sp, #4]\n"
-    "adds r1, #1\n"
-    "str r1, [sp, #4]\n"
-    ".Lcalendar_4_0166:\n"
-    "adds r4, #2\n"
-    "adds r5, #1\n"
-    "cmp r5, #0x10\n"
-    "ble .Lcalendar_4_0100\n"
-    "movs r0, #0xf0\n"
-    "lsls r0, r0, #1\n"
-    "add r0, r8\n"
-    "movs r3, #0\n"
-    "ldrsh r2, [r0, r3]\n"
-    "movs r0, #1\n"
-    "rsbs r0, r0, #0\n"
-    "cmp r2, r0\n"
-    "beq .Lcalendar_4_0228\n"
-    "movs r0, #0xf4\n"
-    "lsls r0, r0, #1\n"
-    "add r0, r8\n"
-    "ldr r4, [sp, #0x18]\n"
-    "movs r7, #0\n"
-    "ldrsh r1, [r4, r7]\n"
-    "movs r3, #0\n"
-    "ldrsh r0, [r0, r3]\n"
-    "cmp r1, r0\n"
-    "bne .Lcalendar_4_0228\n"
-    "movs r0, #0xf5\n"
-    "lsls r0, r0, #1\n"
-    "add r0, r8\n"
-    "movs r4, #0\n"
-    "ldrsh r0, [r0, r4]\n"
-    "ldr r7, [sp, #8]\n"
-    "cmp r7, r0\n"
-    "bne .Lcalendar_4_0228\n"
-    "movs r0, #0xf3\n"
-    "lsls r0, r0, #1\n"
-    "add r0, r8\n"
-    "movs r1, #0\n"
-    "ldrsh r0, [r0, r1]\n"
-    "cmp r2, r0\n"
-    "bne .Lcalendar_4_01d8\n"
-    "movs r1, #0xf6\n"
-    "lsls r1, r1, #1\n"
-    "add r1, sl\n"
-    "movs r0, #0x11\n"
-    "strb r0, [r1]\n"
-    "ldrb r1, [r6]\n"
-    "subs r0, #0x21\n"
-    "ands r0, r1\n"
-    "movs r1, #2\n"
-    "b .Lcalendar_4_01ea\n"
-    ".align 2, 0\n"
-    ".Lcalendar_4_01c8: .word 0x1e5\n"
-    ".Lcalendar_4_01cc: .word gCalendarFestivalDates\n"
-    ".Lcalendar_4_01d0: .word 0x1ed\n"
-    ".Lcalendar_4_01d4: .word 0x1ef\n"
-    ".Lcalendar_4_01d8:\n"
-    "movs r1, #0xf6\n"
-    "lsls r1, r1, #1\n"
-    "add r1, sl\n"
-    "movs r0, #0x12\n"
-    "strb r0, [r1]\n"
-    "ldrb r1, [r6]\n"
-    "subs r0, #0x22\n"
-    "ands r0, r1\n"
-    "movs r1, #3\n"
-    ".Lcalendar_4_01ea:\n"
-    "orrs r0, r1\n"
-    "strb r0, [r6]\n"
-    "ldr r0, .Lcalendar_4_0260\n"
-    "add r0, sl\n"
-    "mov r2, sp\n"
-    "ldrb r2, [r2, #8]\n"
-    "strb r2, [r0]\n"
-    "mov r3, sb\n"
-    "lsls r2, r3, #4\n"
-    "ldrb r1, [r6]\n"
-    "movs r0, #0xf\n"
-    "ands r0, r1\n"
-    "orrs r0, r2\n"
-    "strb r0, [r6]\n"
-    "ldr r3, .Lcalendar_4_0264\n"
-    "add r3, sl\n"
-    "ldr r1, [sp]\n"
-    "movs r4, #0xf\n"
-    "ands r1, r4\n"
-    "ldrb r2, [r3]\n"
-    "movs r0, #0x10\n"
-    "rsbs r0, r0, #0\n"
-    "ands r0, r2\n"
-    "orrs r0, r1\n"
-    "strb r0, [r3]\n"
-    "movs r7, #4\n"
-    "add sl, r7\n"
-    "adds r6, #4\n"
-    "ldr r0, [sp, #4]\n"
-    "adds r0, #1\n"
-    "str r0, [sp, #4]\n"
-    ".Lcalendar_4_0228:\n"
-    "ldr r1, [sp, #0x20]\n"
-    "mov sb, r1\n"
-    "cmp r1, #6\n"
-    "ble .Lcalendar_4_0240\n"
-    "movs r2, #0\n"
-    "mov sb, r2\n"
-    "ldr r3, [sp, #0x24]\n"
-    "adds r3, #7\n"
-    "str r3, [sp, #0x24]\n"
-    "ldr r4, [sp]\n"
-    "adds r4, #1\n"
-    "str r4, [sp]\n"
-    ".Lcalendar_4_0240:\n"
-    "ldr r7, [sp, #0x1c]\n"
-    "lsls r0, r7, #0x18\n"
-    "lsrs r0, r0, #0x18\n"
-    "str r0, [sp, #8]\n"
-    "cmp r0, #0x1e\n"
-    "bhi .Lcalendar_4_024e\n"
-    "b .Lcalendar_4_0094\n"
-    ".Lcalendar_4_024e:\n"
-    "add sp, #0x30\n"
-    "pop {r3, r4, r5}\n"
-    "mov r8, r3\n"
-    "mov sb, r4\n"
-    "mov sl, r5\n"
-    "pop {r4, r5, r6, r7}\n"
-    "pop {r0}\n"
-    "bx r0\n"
-    ".align 2, 0\n"
-    ".Lcalendar_4_0260: .word 0x1ed\n"
-    ".Lcalendar_4_0264: .word 0x1ef\n"
-    "\n"
-);
+void CalendarSceneCore::BuildMonthGrid()
+{
+    // Clear each week right to left, retaining the row displacement before advancing the line.
+    i32 line = 0;
+    u8 blank = 0;
+    u8 * cells = reinterpret_cast<u8 *>(this) + offsetof(CalendarSceneCore, days);
+    do {
+        i32 offset = line * 8;
+        i32 next = line + 1;
+        offset -= line;
+        i32 remaining = 6;
+        u8 * cell = reinterpret_cast<u8 *>(offset + reinterpret_cast<uptr>(cells));
+        cell += 6;
+        do {
+            *cell = blank;
+            --cell;
+        } while (--remaining >= 0);
+        line = next;
+    } while (line < 6);
+    for (i32 index = 0; index < 10; ++index)
+        events[index].event_id = -1;
+
+    // Keep the elapsed month count in r1 up to the weekday calculation.
+    register i32 months asm("r1") = year * 4;
+    months += season;
+    asm("" : "+l"(months));
+
+    i32 row;
+    i32 event_index;
+    i32 day;
+    i32 column = months * 2 % 7;
+    CalendarFestivalDate const * festivals = gCalendarFestivalDates;
+    row = 0;
+    event_index = 1;
+    day = 1;
+    GameDate const & current = date;
+    do {
+        days[row][column] = day;
+        if (current.GetDay() + 1 == day) {
+            // Keep the original cursor store order inside the month loop.
+            THUMB_REGISTER_SCOPE(2, cursor_column = column);
+            cursor_row = row;
+        }
+
+        for (i32 festival = 0; festival < 17; ++festival) {
+            i32 offset = festival * static_cast<i32>(sizeof(CalendarFestivalDate));
+            if (festivals[festival].season != season)
+                continue;
+            u8 const * day_table = &festivals[0].day;
+            if (*reinterpret_cast<u8 const *>(offset + reinterpret_cast<uptr>(day_table)) == day) {
+                // The festival ID uses a single byte store at the start of the marker.
+                u8 * base = reinterpret_cast<u8 *>(this) + event_index * sizeof(CalendarEventMarker);
+                u32 field = offsetof(CalendarSceneCore, events);
+                base[field] = festival;
+                field = row;
+                events[event_index].day = day;
+                events[event_index].icon.index = 1;
+                events[event_index].icon.column = column;
+                events[event_index].position.row = row;
+
+                // This unused key folds away but keeps the two marker cursors in separate registers.
+                u32 packed = field;
+                u32 key = (packed << 4) | column;
+                packed = (key << 8) | day;
+                key = (packed << 8) | static_cast<u8>(festival);
+                ++event_index;
+            }
+        }
+
+        i32 this_year = year;
+        if (this_year != -1 && season == wedding_season && day == wedding_day) {
+            if (this_year == wedding_year) {
+                events[event_index].event_id = 17;
+                events[event_index].icon.index = 2;
+            } else {
+                events[event_index].event_id = 18;
+                events[event_index].icon.index = 3;
+            }
+            events[event_index].day = day;
+            events[event_index].icon.column = column;
+            events[event_index].position.row = row;
+            ++event_index;
+        }
+        ++column;
+        if (column > 6) {
+            column = 0;
+            ++row;
+        }
+        day = static_cast<u8>(day + 1);
+    } while (static_cast<u32>(day) <= 30);
+}
 
 void CalendarSceneCore::Draw()
 {
@@ -1489,13 +578,15 @@ void CalendarSceneCore::Draw()
     for (i32 index = 0; index < 10; ++index) {
         CalendarEventMarker const & event = events[index];
         if (event.event_id != -1) {
-            ResolveIndexedResourceHandle(&marker_sprite.resource, event.icon_index);
+            CalendarEventMarker::Position const & position = event.position;
+            CalendarEventMarker::Icon const & icon = event.icon;
+            ResolveIndexedResourceHandle(&marker_sprite.resource, icon.index);
             group = marker_sprite.resource.GetGroupData();
             parameters = marker_sprite.parameters;
-            parameters.x = event.column * 34 + 10;
-            parameters.y = event.row * 20 + 42;
+            parameters.x = icon.column * 34 + 10;
+            parameters.y = position.row * 20 + 42;
             u32 first_tile = marker_tiles.GetTileIndex();
-            parameters.tile_offset = marker_tile_offsets[event.icon_index] + first_tile;
+            parameters.tile_offset = marker_tile_offsets[icon.index] + first_tile;
             parameters.palette_offset = marker_palette.GetIndex();
             parameters.priority = 1;
             parameters.mosaic = 1;
