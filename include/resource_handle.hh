@@ -30,6 +30,21 @@ struct IndexedResourceSpriteParameters
     IndexedResourceSpriteParameters()
         : x(0), y(0), palette_offset(0), tile_offset(0), priority(0),
           object_mode(0), flips(0), affine_index(0), affine_mode(0), mosaic(0) {}
+
+    // Keep the five halfword stores separate from the two supplied word modes on agbcp.
+    IndexedResourceSpriteParameters(u32 object, u32 affine)
+    {
+        static_cast<i16 &>(x) = 0;
+        static_cast<i16 &>(y) = 0;
+        static_cast<u16 &>(palette_offset) = 0;
+        static_cast<u16 &>(tile_offset) = 0;
+        static_cast<u16 &>(priority) = 0;
+        object_mode = object;
+        flips = 0;
+        affine_index = 0;
+        affine_mode = affine;
+        mosaic = 0;
+    }
 };
 
 
