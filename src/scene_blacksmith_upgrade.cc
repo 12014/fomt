@@ -1,14 +1,11 @@
+#include "hardware_blend_owner.hh"
+#include "decimal_text.hh"
+#include "scene_menu_transitions.hh"
 #include "rucksack.hh"
 #include "prelude.h"
 #include "scene_blacksmith_upgrade.hh"
 #include "game_state.hh"
 #include "game_menu_panels.hh"
-
-asm_unified(
-    ".text\n"
-    ".include \"asm/macro.inc\"\n"
-    ".include \"asm/gba.inc\"\n"
-);
 
 BlacksmithShopResultSceneCore::BlacksmithShopResultSceneCore(
     SceneTransitionOwner next, GameStateSaveImage * image, u8 purchased)
@@ -233,1972 +230,429 @@ u32 BlacksmithShopResultSceneCore::GetUpgradeWorkDays(u32 tool_id, u32 ore_id) c
     return result;
 }
 
-asm_unified(
-    "thumb_func_start Run__29BlacksmithShopResultSceneCore\n"
-    "Run__29BlacksmithShopResultSceneCore:\n"
-    "push {r4, r5, r6, r7, lr}\n"
-    "mov r7, sl\n"
-    "mov r6, sb\n"
-    "mov r5, r8\n"
-    "push {r5, r6, r7}\n"
-    "sub sp, #0x68\n"
-    "str r0, [sp, #0x40]\n"
-    "adds r7, r1, #0\n"
-    "adds r0, r7, #0\n"
-    "bl EnableHardwareForcedBlank\n"
-    "adds r0, r7, #0\n"
-    "bl InitializeItemSelectionMenuDisplay\n"
-    "movs r1, #0x82\n"
-    "lsls r1, r1, #1\n"
-    "adds r0, r7, r1\n"
-    "ldr r0, [r0]\n"
-    "bl GetSize__C8Rucksack\n"
-    "mov r8, r0\n"
-    "movs r0, #0xa7\n"
-    "lsls r0, r0, #2\n"
-    "bl __builtin_new\n"
-    "adds r6, r0, #0\n"
-    "adds r0, r7, #0\n"
-    "bl GetHardwareDmaQueue\n"
-    "adds r5, r0, #0\n"
-    "adds r0, r7, #0\n"
-    "bl GetHardwareCommandList\n"
-    "adds r2, r0, #0\n"
-    "ldr r0, .Lblacksmith_upgrade_9_02b8\n"
-    "str r0, [sp]\n"
-    "add r4, sp, #4\n"
-    "movs r0, #1\n"
-    "strb r0, [r4]\n"
-    "adds r0, r6, #0\n"
-    "adds r1, r5, #0\n"
-    "mov r3, r8\n"
-    "bl __20GameMenuTilemapPanelP16HardwareDmaQueueP18HardwareLinkedListUiPCcb\n"
-    "adds r6, r7, #0\n"
-    "adds r6, #0x78\n"
-    "adds r5, r0, #0\n"
-    "ldr r1, [r7, #0x78]\n"
-    "mov sb, r4\n"
-    "cmp r5, r1\n"
-    "beq .Lblacksmith_upgrade_9_007c\n"
-    "cmp r1, #0\n"
-    "beq .Lblacksmith_upgrade_9_007c\n"
-    "movs r2, #0x84\n"
-    "lsls r2, r2, #2\n"
-    "adds r0, r1, r2\n"
-    "ldr r0, [r0]\n"
-    "ldr r2, [r0, #8]\n"
-    "adds r0, r1, #0\n"
-    "movs r1, #3\n"
-    "bl _call_via_r2\n"
-    ".Lblacksmith_upgrade_9_007c:\n"
-    "str r5, [r6]\n"
-    "ldr r0, [r7, #0x78]\n"
-    "bl DrawFrame__20GameMenuTilemapPanel\n"
-    "adds r0, r7, #0\n"
-    "mov r1, r8\n"
-    "bl DrawTools__29BlacksmithShopResultSceneCoreUi\n"
-    "movs r0, #0xcb\n"
-    "lsls r0, r0, #2\n"
-    "bl __builtin_new\n"
-    "adds r5, r0, #0\n"
-    "adds r0, r7, #0\n"
-    "bl GetHardwareDmaQueue\n"
-    "adds r4, r0, #0\n"
-    "adds r0, r7, #0\n"
-    "bl GetHardwareCommandList\n"
-    "adds r2, r0, #0\n"
-    "ldr r0, .Lblacksmith_upgrade_9_02bc\n"
-    "str r0, [sp]\n"
-    "movs r0, #1\n"
-    "mov r1, sb\n"
-    "strb r0, [r1]\n"
-    "adds r0, r5, #0\n"
-    "adds r1, r4, #0\n"
-    "mov r3, r8\n"
-    "bl __19GameMenuSpritePanelP16HardwareDmaQueueP18HardwareLinkedListUiPCcb\n"
-    "adds r5, r7, #0\n"
-    "adds r5, #0x7c\n"
-    "adds r4, r0, #0\n"
-    "ldr r1, [r7, #0x7c]\n"
-    "cmp r4, r1\n"
-    "beq .Lblacksmith_upgrade_9_00dc\n"
-    "cmp r1, #0\n"
-    "beq .Lblacksmith_upgrade_9_00dc\n"
-    "movs r2, #0x84\n"
-    "lsls r2, r2, #2\n"
-    "adds r0, r1, r2\n"
-    "ldr r0, [r0]\n"
-    "ldr r2, [r0, #8]\n"
-    "adds r0, r1, #0\n"
-    "movs r1, #3\n"
-    "bl _call_via_r2\n"
-    ".Lblacksmith_upgrade_9_00dc:\n"
-    "str r4, [r5]\n"
-    "ldr r0, [r7, #0x7c]\n"
-    "bl DrawFrame__19GameMenuSpritePanel\n"
-    "adds r0, r7, #0\n"
-    "mov r1, r8\n"
-    "bl DrawItems__29BlacksmithShopResultSceneCoreUi\n"
-    "movs r0, #0x8c\n"
-    "bl __builtin_new\n"
-    "adds r1, r7, #0\n"
-    "movs r2, #1\n"
-    "bl __23GameSceneMenuCursorDataP23GameSceneMenuCorePrefixUi\n"
-    "adds r6, r7, #0\n"
-    "adds r6, #0x8c\n"
-    "mov r8, r0\n"
-    "ldr r5, [r6]\n"
-    "str r6, [sp, #0x60]\n"
-    "cmp r8, r5\n"
-    "beq .Lblacksmith_upgrade_9_013c\n"
-    "cmp r5, #0\n"
-    "beq .Lblacksmith_upgrade_9_013c\n"
-    "ldr r0, .Lblacksmith_upgrade_9_02c0\n"
-    "str r0, [r5, #0x24]\n"
-    "adds r4, r5, #0\n"
-    "adds r4, #0x1c\n"
-    "ldr r1, [r4, #4]\n"
-    "adds r0, r4, #0\n"
-    "bl ReleaseObjPaletteHandle\n"
-    "adds r0, r4, #0\n"
-    "movs r1, #2\n"
-    "bl _._19ObjPalettePoolOwner\n"
-    "subs r4, #8\n"
-    "ldr r1, [r4, #4]\n"
-    "adds r0, r4, #0\n"
-    "bl ReleaseObjTileHandle\n"
-    "adds r0, r4, #0\n"
-    "movs r1, #2\n"
-    "bl _._16ObjTilePoolOwner\n"
-    "adds r0, r5, #0\n"
-    "bl __builtin_delete\n"
-    ".Lblacksmith_upgrade_9_013c:\n"
-    "mov r0, r8\n"
-    "str r0, [r6]\n"
-    "movs r0, #0x88\n"
-    "bl __builtin_new\n"
-    "adds r1, r7, #0\n"
-    "bl __23GameSceneMenuSpriteDataP23GameSceneMenuCorePrefix\n"
-    "adds r6, r7, #0\n"
-    "adds r6, #0x90\n"
-    "mov r8, r0\n"
-    "ldr r5, [r6]\n"
-    "str r6, [sp, #0x64]\n"
-    "cmp r8, r5\n"
-    "beq .Lblacksmith_upgrade_9_018e\n"
-    "cmp r5, #0\n"
-    "beq .Lblacksmith_upgrade_9_018e\n"
-    "adds r4, r5, #0\n"
-    "adds r4, #0x74\n"
-    "ldr r1, [r4, #4]\n"
-    "adds r0, r4, #0\n"
-    "bl ReleaseObjPaletteHandle\n"
-    "adds r0, r4, #0\n"
-    "movs r1, #2\n"
-    "bl _._19ObjPalettePoolOwner\n"
-    "subs r4, #8\n"
-    "ldr r1, [r4, #4]\n"
-    "adds r0, r4, #0\n"
-    "bl ReleaseObjTileHandle\n"
-    "adds r0, r4, #0\n"
-    "movs r1, #2\n"
-    "bl _._16ObjTilePoolOwner\n"
-    "ldr r0, .Lblacksmith_upgrade_9_02c0\n"
-    "str r0, [r5, #4]\n"
-    "adds r0, r5, #0\n"
-    "bl __builtin_delete\n"
-    ".Lblacksmith_upgrade_9_018e:\n"
-    "mov r1, r8\n"
-    "str r1, [r6]\n"
-    "movs r0, #0x88\n"
-    "bl __builtin_new\n"
-    "adds r1, r7, #0\n"
-    "bl __23GameSceneMenuSpriteDataP23GameSceneMenuCorePrefix\n"
-    "movs r2, #0x86\n"
-    "lsls r2, r2, #1\n"
-    "adds r2, r2, r7\n"
-    "mov r8, r2\n"
-    "adds r6, r0, #0\n"
-    "ldr r5, [r2]\n"
-    "cmp r6, r5\n"
-    "beq .Lblacksmith_upgrade_9_01e2\n"
-    "cmp r5, #0\n"
-    "beq .Lblacksmith_upgrade_9_01e2\n"
-    "adds r4, r5, #0\n"
-    "adds r4, #0x74\n"
-    "ldr r1, [r4, #4]\n"
-    "adds r0, r4, #0\n"
-    "bl ReleaseObjPaletteHandle\n"
-    "adds r0, r4, #0\n"
-    "movs r1, #2\n"
-    "bl _._19ObjPalettePoolOwner\n"
-    "subs r4, #8\n"
-    "ldr r1, [r4, #4]\n"
-    "adds r0, r4, #0\n"
-    "bl ReleaseObjTileHandle\n"
-    "adds r0, r4, #0\n"
-    "movs r1, #2\n"
-    "bl _._16ObjTilePoolOwner\n"
-    "ldr r0, .Lblacksmith_upgrade_9_02c0\n"
-    "str r0, [r5, #4]\n"
-    "adds r0, r5, #0\n"
-    "bl __builtin_delete\n"
-    ".Lblacksmith_upgrade_9_01e2:\n"
-    "mov r0, r8\n"
-    "str r6, [r0]\n"
-    "ldr r1, [sp, #0x60]\n"
-    "ldr r0, [r1]\n"
-    "ldr r1, [r0, #4]\n"
-    "adds r0, r7, #0\n"
-    "bl UpdateDescription__29BlacksmithShopResultSceneCorei\n"
-    "adds r0, r7, #0\n"
-    "bl GetHardwareDisplayState\n"
-    "add r1, sp, #0x10\n"
-    "movs r2, #0x3f\n"
-    "strh r2, [r1]\n"
-    "adds r0, #0x50\n"
-    "strh r2, [r0]\n"
-    "movs r0, #0x10\n"
-    "bl __builtin_new\n"
-    "adds r4, r0, #0\n"
-    "adds r0, r7, #0\n"
-    "bl GetHardwareDisplayState\n"
-    "adds r1, r0, #0\n"
-    "movs r0, #0\n"
-    "str r0, [r4]\n"
-    "str r0, [r4, #4]\n"
-    "ldr r0, .Lblacksmith_upgrade_9_02c4\n"
-    "str r0, [r4, #8]\n"
-    "adds r5, r4, #0\n"
-    "adds r5, #0xc\n"
-    "adds r0, r5, #0\n"
-    "bl __23HardwareBlendControllerP20HardwareDisplayState\n"
-    "str r4, [sp, #0x14]\n"
-    "ldr r1, .Lblacksmith_upgrade_9_02c8\n"
-    "adds r0, r5, #0\n"
-    "movs r2, #1\n"
-    "movs r3, #1\n"
-    "bl BeginHardwareBlend\n"
-    "adds r0, r7, #0\n"
-    "bl GetHardwareCommandList\n"
-    "ldr r2, [r0, #8]\n"
-    "ldr r1, [sp, #0x14]\n"
-    "ldr r2, [r2, #0x10]\n"
-    "bl _call_via_r2\n"
-    "movs r2, #0\n"
-    "str r2, [sp, #0x44]\n"
-    "movs r0, #0\n"
-    "str r0, [sp, #0x48]\n"
-    "movs r1, #0x51\n"
-    "str r1, [sp, #0x4c]\n"
-    "movs r2, #0x5f\n"
-    "str r2, [sp, #0x50]\n"
-    "str r0, [sp, #0x54]\n"
-    "movs r1, #0\n"
-    "str r1, [sp, #0x58]\n"
-    "movs r2, #0\n"
-    "str r2, [sp, #0x5c]\n"
-    ".Lblacksmith_upgrade_9_025e:\n"
-    "adds r0, r7, #0\n"
-    "bl UpdateHardwareFrame\n"
-    "adds r0, r7, #0\n"
-    "bl UpdateHardwareInput\n"
-    "adds r0, r7, #0\n"
-    "bl Update__26GameSceneMenuSelectionCore\n"
-    "ldr r0, [sp, #0x14]\n"
-    "ldr r1, [r0]\n"
-    "rsbs r0, r1, #0\n"
-    "orrs r0, r1\n"
-    "lsrs r5, r0, #0x1f\n"
-    "cmp r5, #0\n"
-    "bne .Lblacksmith_upgrade_9_025e\n"
-    "ldr r0, [sp, #0x5c]\n"
-    "cmp r0, #0\n"
-    "beq .Lblacksmith_upgrade_9_02d0\n"
-    "movs r0, #0x20\n"
-    "bl __builtin_new\n"
-    "movs r2, #0x88\n"
-    "lsls r2, r2, #1\n"
-    "adds r1, r7, r2\n"
-    "ldr r3, [r1]\n"
-    "str r5, [r1]\n"
-    "adds r2, #4\n"
-    "adds r1, r7, r2\n"
-    "ldrb r4, [r1]\n"
-    "ldr r2, [r7, #8]\n"
-    "ldr r1, .Lblacksmith_upgrade_9_02cc\n"
-    "str r1, [r0]\n"
-    "str r5, [sp, #0x1c]\n"
-    "str r3, [r0, #4]\n"
-    "str r2, [r0, #8]\n"
-    "movs r1, #0x51\n"
-    "str r1, [r0, #0xc]\n"
-    "movs r1, #0x5f\n"
-    "str r1, [r0, #0x10]\n"
-    "str r5, [r0, #0x14]\n"
-    "str r5, [r0, #0x18]\n"
-    "bl .Lblacksmith_upgrade_9_0fc8\n"
+extern "C" u32 GetMenuHighlightSlot(GameSceneMenuSpriteData const *);
+
+SceneTransitionOwner BlacksmithShopResultSceneCore::Run()
+{
+    EnableHardwareForcedBlank(this);
+    InitializeItemSelectionMenuDisplay(this);
+    u32 count = rucksack->GetSize();
+    left_panel = new GameMenuTilemapPanel(
+        GetHardwareDmaQueue(&state),
+        GetHardwareCommandList(&state),
+        count, gText_BlacksmithUpgrade_Tools, true);
+    left_panel.value->DrawFrame();
+    DrawTools(count);
+    right_panel = new GameMenuSpritePanel(
+        GetHardwareDmaQueue(&state),
+        GetHardwareCommandList(&state),
+        count, gText_BlacksmithUpgrade_Items, true);
+    right_panel.value->DrawFrame();
+    DrawItems(count);
+    cursor = new GameSceneMenuCursorData(this, 1);
+    sprite = new GameSceneMenuSpriteData(this);
+    ore_sprite = new GameSceneMenuSpriteData(this);
+    UpdateDescription(cursor.value->selection);
+
+    HardwareDisplayRegisterValue display_value;
+    GetHardwareDisplayState(&state)->SetBlendControl(display_value = BLDCNT_TGT1_ALL);
+    HardwareBlendOwner blend(new HardwareBlendObject(GetHardwareDisplayState(&state)));
+    blend.Begin(0x889, 1, 1);
+    GetHardwareCommandList(&state)->Append(blend.object);
+    enum Phase {
+        SELECT_ITEMS,
+        CHECK_EXPERIENCE,
+        DISPLAY_WORK_ORDER,
+        DISPLAY_CONFIRMATION,
+        WAIT_FOR_ANSWER,
+        CLOSE_MESSAGE,
+        LEAVE_WITH_ORDER,
+        LEAVE_WITHOUT_ORDER
+    };
+
+    i32 price = 0;
+    u32 days = 0;
+    u32 tool_id = ITEM_TOOL_NONE;
+    u32 ore_id = ITEM_ARTICLE_NONE;
+    bool confirm_downgrade = false;
+    bool used_base_tool = false;
+    bool finished = false;
+    for (;;) {
+        UpdateHardwareFrame(this);
+        UpdateHardwareInput(&state);
+        Update();
+        if (blend.IsQueued())
+            continue;
+        if (finished) {
+            SceneTransitionOwner result(new BlacksmithShopTransition(continuation, save,
+                has_purchased));
+            return result;
+        }
+        i32 previous = cursor.value->selection;
+        if (sprite.value != nullptr)
+            UpdateMenuSpriteRendering(ore_sprite.value);
+
+        switch (phase) {
+        case SELECT_ITEMS: {
+            if (static_cast<u8>(GetHardwareRepeatedKeys(&state) & DPAD_UP)) {
+                cursor.value->MoveUp();
+                music.Start(0xCB);
+            } else if (static_cast<u8>(GetHardwareRepeatedKeys(&state) & DPAD_DOWN)) {
+                cursor.value->MoveDown();
+                music.Start(0xCB);
+            } else if (static_cast<u8>(GetHardwareRepeatedKeys(&state) & DPAD_RIGHT)) {
+                cursor.value->MoveRight();
+                music.Start(0xCB);
+            } else if (static_cast<u8>(GetHardwareRepeatedKeys(&state) & DPAD_LEFT)) {
+                cursor.value->MoveLeft();
+                music.Start(0xCB);
+            } else {
+                bool switch_panel = false;
+                if (HardwareKeySnapshot::ShoulderBits(GetHardwareRepeatedKeys(&state), R_BUTTON)
+                        || HardwareKeySnapshot::ShoulderBits(GetHardwareRepeatedKeys(&state), L_BUTTON))
+                    switch_panel = true;
+                if (switch_panel) {
+                    cursor.value->SwitchPanel();
+                    music.Start(0xCB);
+                } else if (static_cast<u8>(GetHardwarePressedKeys(&state) & A_BUTTON)) {
+                    if (!sprite.value->highlight_visible) {
+                        i32 selection = cursor.value->selection;
+                        if (selection > 8) {
+                            bool empty = true;
+                            if (selection == 9)
+                                empty = IsHeldItemEmpty(held_item) != 0;
+                            else if (!rucksack->GetItemAt(GetItemIndex(selection, 0)).IsEmpty())
+                                empty = false;
+                            if (!empty) {
+                                SetUiWindowText(&ui, gText_BlacksmithUpgrade_SelectTool);
+                                ui.ShowPortrait(TALK_PORTRAIT_SAIBARA_NORMAL);
+                                music.Start(0xC7);
+                                phase = CLOSE_MESSAGE;
+                            }
+                        } else if (selection == 0) {
+                            if (!held_tool->IsEmpty()) {
+                                if (held_tool->GetTool().GetId() <= ITEM_TOOL_FISHING_ROD_MYTHIC) {
+                                    if (IsCursedTool(held_tool->GetTool())) {
+                                        SetUiWindowText(&ui, gText_BlacksmithUpgrade_CursedTool);
+                                        ui.ShowPortrait(TALK_PORTRAIT_SAIBARA_ANGRY);
+                                        music.Start(0xC7);
+                                        phase = CLOSE_MESSAGE;
+                                    } else {
+                                        sprite.value->Show(cursor.value->selection, 0);
+                                        if ((held_tool->GetTool().GetId() & 7) == 0) {
+                                            tool_id = save->farmer.GetUpgradedTool(
+                                                held_tool->GetTool()).GetId();
+                                            used_base_tool = true;
+                                        } else {
+                                            tool_id = held_tool->GetTool().GetId();
+                                        }
+                                        SetUiWindowText(&ui, gText_BlacksmithUpgrade_SelectOre);
+                                        ui.ShowPortrait(TALK_PORTRAIT_SAIBARA_NORMAL);
+                                        music.Start(0xC5);
+                                        phase = CLOSE_MESSAGE;
+                                    }
+                                } else {
+                                    SetUiWindowText(&ui, gText_BlacksmithUpgrade_CannotUpgradeTool);
+                                    ui.ShowPortrait(TALK_PORTRAIT_SAIBARA_NORMAL);
+                                    music.Start(0xC7);
+                                    phase = CLOSE_MESSAGE;
+                                }
+                            }
+                        } else if (!rucksack->GetToolAt(GetItemIndex(selection, 0)).IsEmpty()) {
+                            i32 slot = cursor.value->selection;
+                            Tool tool = rucksack->GetToolAt(GetItemIndex(slot, 0)).GetTool();
+                            if (tool.GetId() <= ITEM_TOOL_FISHING_ROD_MYTHIC) {
+                                if (IsCursedTool(rucksack->GetToolAt(GetItemIndex(slot, 0)).GetTool())) {
+                                    SetUiWindowText(&ui, gText_BlacksmithUpgrade_CursedTool);
+                                    ui.ShowPortrait(TALK_PORTRAIT_SAIBARA_NORMAL);
+                                    music.Start(0xC7);
+                                    phase = CLOSE_MESSAGE;
+                                } else {
+                                    sprite.value->Show(cursor.value->selection, 0);
+                                    if ((rucksack->GetToolAt(GetItemIndex(slot, 0)).GetTool().GetId() & 7) == 0) {
+                                        tool_id = save->farmer.GetUpgradedTool(
+                                            rucksack->GetToolAt(GetItemIndex(slot, 0)).GetTool()).GetId();
+                                        used_base_tool = true;
+                                    } else {
+                                        tool_id = rucksack->GetToolAt(GetItemIndex(slot, 0)).GetTool().GetId();
+                                    }
+                                    SetUiWindowText(&ui, gText_BlacksmithUpgrade_SelectOre);
+                                    ui.ShowPortrait(TALK_PORTRAIT_SAIBARA_NORMAL);
+                                    music.Start(0xC5);
+                                    phase = CLOSE_MESSAGE;
+                                }
+                            } else {
+                                SetUiWindowText(&ui, gText_BlacksmithUpgrade_CannotUpgradeTool);
+                                ui.ShowPortrait(TALK_PORTRAIT_SAIBARA_NORMAL);
+                                music.Start(0xC7);
+                                phase = CLOSE_MESSAGE;
+                            }
+                        }
+                    } else {
+                        i32 const current_selection = cursor.value->selection;
+                        if (current_selection != static_cast<i32>(GetMenuHighlightSlot(sprite.value))) {
+                            i32 selection = cursor.value->selection;
+                            if (selection <= 8) {
+                                bool occupied = false;
+                                if (selection == 0) {
+                                    if (!held_tool->IsEmpty())
+                                        occupied = true;
+                                } else if (!rucksack->GetToolAt(GetItemIndex(selection, 0)).IsEmpty()) {
+                                    occupied = true;
+                                }
+                                if (occupied) {
+                                    SetUiWindowText(&ui, gText_BlacksmithUpgrade_InvalidUpgradeOre);
+                                    ui.ShowPortrait(TALK_PORTRAIT_SAIBARA_NORMAL);
+                                    music.Start(0xC7);
+                                    phase = CLOSE_MESSAGE;
+                                }
+                            } else if (selection == 9) {
+                                if (!IsHeldItemEmpty(held_item)) {
+                                    if (held_item->GetKind() == HeldItem::KIND_ARTICLE
+                                        && IsUpgradeOre(held_item->GetArticle())) {
+                                        ore_sprite.value->Hide();
+                                        ore_sprite.value->Show(cursor.value->selection, 0);
+                                        ore_id = held_item->GetArticle().GetId();
+                                        music.Start(0xC5);
+                                        phase = CHECK_EXPERIENCE;
+                                    } else {
+                                        SetUiWindowText(&ui, gText_BlacksmithUpgrade_InvalidUpgradeOre);
+                                        ui.ShowPortrait(TALK_PORTRAIT_SAIBARA_NORMAL);
+                                        music.Start(0xC7);
+                                        phase = CLOSE_MESSAGE;
+                                    }
+                                }
+                            } else if (!rucksack->GetItemAt(GetItemIndex(selection, 0)).IsEmpty()) {
+                                i32 slot = cursor.value->selection;
+                                if (rucksack->GetItemAt(GetItemIndex(slot, 0)).GetKind()
+                                        == RucksackItem::KIND_ARTICLE
+                                    && IsUpgradeOre(rucksack->GetItemAt(GetItemIndex(slot, 0)).GetArticle())) {
+                                    ore_sprite.value->Hide();
+                                    ore_sprite.value->Show(cursor.value->selection, 0);
+                                    ore_id = rucksack->GetItemAt(
+                                        GetItemIndex(GetMenuHighlightSlot(ore_sprite.value), 0))
+                                        .GetArticle().GetId();
+                                    music.Start(0xC5);
+                                    phase = CHECK_EXPERIENCE;
+                                } else {
+                                    SetUiWindowText(&ui, gText_BlacksmithUpgrade_InvalidUpgradeOre);
+                                    ui.ShowPortrait(TALK_PORTRAIT_SAIBARA_NORMAL);
+                                    music.Start(0xC7);
+                                    phase = CLOSE_MESSAGE;
+                                }
+                            }
+                        }
+                    }
+                } else if (static_cast<u8>(GetHardwarePressedKeys(&state) & B_BUTTON)) {
+                    if (ore_sprite.value->highlight_visible) {
+                        ore_sprite.value->Hide();
+                    } else if (sprite.value->highlight_visible) {
+                        sprite.value->Hide();
+                        used_base_tool = false;
+                    } else {
+                        ui.ShowPortrait(TALK_PORTRAIT_SAIBARA_NORMAL);
+                        SetUiWindowText(&ui, gText_BlacksmithUpgrade_CannotChangeMind);
+                        phase = LEAVE_WITHOUT_ORDER;
+                    }
+                }
+            }
+            if (previous != cursor.value->selection)
+                UpdateDescription(cursor.value->selection);
+            break;
+        }
+        case CHECK_EXPERIENCE: {
+            u32 needed = 0;
+            i32 experience_slot = 1;
+            switch (tool_id >> 3) {
+            case ITEM_TOOL_SICKLE_IRON >> 3:
+                experience_slot = 1;
+                break;
+            case ITEM_TOOL_HOE_IRON >> 3:
+                experience_slot = 0;
+                break;
+            case ITEM_TOOL_AXE_IRON >> 3:
+                experience_slot = 2;
+                break;
+            case ITEM_TOOL_HAMMER_IRON >> 3:
+                experience_slot = 3;
+                break;
+            case ITEM_TOOL_WATERING_CAN_IRON >> 3:
+                experience_slot = 4;
+                break;
+            case ITEM_TOOL_FISHING_ROD_IRON >> 3:
+                experience_slot = 5;
+                break;
+            }
+            switch (ore_id) {
+            case ITEM_ARTICLE_COPPER:
+                needed = 6000;
+                break;
+            case ITEM_ARTICLE_SILVER:
+                needed = 18000;
+                break;
+            case ITEM_ARTICLE_GOLD:
+                needed = 36000;
+                break;
+            case ITEM_ARTICLE_MYSTRILE:
+            case ITEM_ARTICLE_MYTHIC_STONE:
+                needed = 65535;
+                break;
+            }
+            if (needed > GetToolUpgradeExperience(GetMutableFarmerToolLevel(save->farmer, experience_slot))) {
+                SetUiWindowText(&ui, gText_BlacksmithUpgrade_InsufficientExperience);
+                ui.ShowPortrait(TALK_PORTRAIT_SAIBARA_NORMAL);
+                ore_sprite.value->Hide();
+                phase = CLOSE_MESSAGE;
+            } else {
+                switch (CompareUpgradeLevel(tool_id, ore_id)) {
+                case 1:
+                    SetUiWindowText(&ui, gText_BlacksmithUpgrade_AlreadyUpgradedWithOre);
+                    ui.ShowPortrait(TALK_PORTRAIT_SAIBARA_NORMAL);
+                    ore_sprite.value->Hide();
+                    phase = CLOSE_MESSAGE;
+                    break;
+                case 2:
+                    SetUiWindowText(&ui, gText_BlacksmithUpgrade_DowngradeConfirmation);
+                    ui.ShowPortrait(TALK_PORTRAIT_SAIBARA_NORMAL);
+                    confirm_downgrade = true;
+                    phase = DISPLAY_CONFIRMATION;
+                    break;
+                case 3:
+                    phase = DISPLAY_WORK_ORDER;
+                    break;
+                }
+            }
+            break;
+        }
+        case DISPLAY_WORK_ORDER: {
+            switch (ore_id) {
+            case ITEM_ARTICLE_COPPER:
+                price = 1000;
+                break;
+            case ITEM_ARTICLE_SILVER:
+                price = 2000;
+                break;
+            case ITEM_ARTICLE_GOLD:
+                price = 3000;
+                break;
+            case ITEM_ARTICLE_MYSTRILE:
+                price = 5000;
+                break;
+            case ITEM_ARTICLE_MYTHIC_STONE:
+                price = 50000;
+                break;
+            }
+
+            char number[20];
+            char * start = &work_order_description[0];
+            u8 terminator = 0;
+            *start = terminator;
+            work_order_description += gText_BlacksmithUpgrade_WorkOrderPrefix;
 #if defined(REGION_JP)
-    "movs r0, r0\n"
+            FormatFullWidthDecimal(price, number, 0);
+            (work_order_description += number) += gText_BlacksmithUpgrade_WorkOrderGoldSuffix;
 #elif defined(REGION_US) || defined(REGION_EU) || defined(REGION_DE)
-    ".align 2, 0\n"
+            FormatSignedDecimal(price, number, 0);
+            ((work_order_description += number) += gText_BlacksmithUpgrade_WorkOrderGoldSuffix)
+                += gText_BlacksmithUpgrade_WorkOrderDaysPrefix;
 #endif
-    ".Lblacksmith_upgrade_9_02b8: .word gText_BlacksmithUpgrade_Tools\n"
-    ".Lblacksmith_upgrade_9_02bc: .word gText_BlacksmithUpgrade_Items\n"
-    ".Lblacksmith_upgrade_9_02c0: .word __vt_23IndexedResourceProvider\n"
-    ".Lblacksmith_upgrade_9_02c4: .word __vt_19HardwareBlendObject\n"
-    ".Lblacksmith_upgrade_9_02c8: .word 0x889\n"
-    ".Lblacksmith_upgrade_9_02cc: .word __vt_24BlacksmithShopTransition\n"
-    ".Lblacksmith_upgrade_9_02d0:\n"
-    "ldr r2, [sp, #0x60]\n"
-    "ldr r0, [r2]\n"
-    "ldr r0, [r0, #4]\n"
-    "mov sb, r0\n"
-    "ldr r1, [sp, #0x64]\n"
-    "ldr r0, [r1]\n"
-    "cmp r0, #0\n"
-    "beq .Lblacksmith_upgrade_9_02ec\n"
-    "movs r2, #0x86\n"
-    "lsls r2, r2, #1\n"
-    "adds r0, r7, r2\n"
-    "ldr r0, [r0]\n"
-    "bl UpdateMenuSpriteRendering\n"
-    ".Lblacksmith_upgrade_9_02ec:\n"
-    "movs r1, #0x84\n"
-    "lsls r1, r1, #1\n"
-    "adds r0, r7, r1\n"
-    "ldr r0, [r0]\n"
-    "cmp r0, #7\n"
-    "bhi .Lblacksmith_upgrade_9_025e\n"
-    "lsls r0, r0, #2\n"
-    "ldr r1, .Lblacksmith_upgrade_9_0304\n"
-    "adds r0, r0, r1\n"
-    "ldr r0, [r0]\n"
-    "mov pc, r0\n"
-    ".align 2, 0\n"
-    ".Lblacksmith_upgrade_9_0304: .word .Lblacksmith_upgrade_9_0308\n"
-    ".Lblacksmith_upgrade_9_0308: .word .Lblacksmith_upgrade_9_0328\n"
-    ".word .Lblacksmith_upgrade_9_09d4\n"
-    ".word .Lblacksmith_upgrade_9_0b28\n"
-    ".word .Lblacksmith_upgrade_9_0e26\n"
-    ".word .Lblacksmith_upgrade_9_0e6c\n"
-    ".word .Lblacksmith_upgrade_9_0f58\n"
-    ".word .Lblacksmith_upgrade_9_0f88\n"
-    ".word .Lblacksmith_upgrade_9_0fe8\n"
-    ".Lblacksmith_upgrade_9_0328:\n"
-    "adds r0, r7, #0\n"
-    "bl GetHardwareRepeatedKeys\n"
-    "movs r1, #0x40\n"
-    "ands r0, r1\n"
-    "cmp r0, #0\n"
-    "beq .Lblacksmith_upgrade_9_0340\n"
-    "ldr r2, [sp, #0x60]\n"
-    "ldr r0, [r2]\n"
-    "bl MoveUp__23GameSceneMenuCursorData\n"
-    "b .Lblacksmith_upgrade_9_03b8\n"
-    ".Lblacksmith_upgrade_9_0340:\n"
-    "adds r0, r7, #0\n"
-    "bl GetHardwareRepeatedKeys\n"
-    "movs r1, #0x80\n"
-    "ands r0, r1\n"
-    "cmp r0, #0\n"
-    "beq .Lblacksmith_upgrade_9_0358\n"
-    "ldr r1, [sp, #0x60]\n"
-    "ldr r0, [r1]\n"
-    "bl MoveDown__23GameSceneMenuCursorData\n"
-    "b .Lblacksmith_upgrade_9_03b8\n"
-    ".Lblacksmith_upgrade_9_0358:\n"
-    "adds r0, r7, #0\n"
-    "bl GetHardwareRepeatedKeys\n"
-    "movs r1, #0x10\n"
-    "ands r0, r1\n"
-    "cmp r0, #0\n"
-    "beq .Lblacksmith_upgrade_9_0370\n"
-    "ldr r2, [sp, #0x60]\n"
-    "ldr r0, [r2]\n"
-    "bl MoveRight__23GameSceneMenuCursorData\n"
-    "b .Lblacksmith_upgrade_9_03b8\n"
-    ".Lblacksmith_upgrade_9_0370:\n"
-    "adds r0, r7, #0\n"
-    "bl GetHardwareRepeatedKeys\n"
-    "movs r1, #0x20\n"
-    "ands r0, r1\n"
-    "cmp r0, #0\n"
-    "beq .Lblacksmith_upgrade_9_0388\n"
-    "ldr r1, [sp, #0x60]\n"
-    "ldr r0, [r1]\n"
-    "bl MoveLeft__23GameSceneMenuCursorData\n"
-    "b .Lblacksmith_upgrade_9_03b8\n"
-    ".Lblacksmith_upgrade_9_0388:\n"
-    "movs r4, #0\n"
-    "adds r0, r7, #0\n"
-    "bl GetHardwareRepeatedKeys\n"
-    "lsrs r0, r0, #8\n"
-    "movs r1, #1\n"
-    "ands r1, r0\n"
-    "cmp r1, #0\n"
-    "bne .Lblacksmith_upgrade_9_03aa\n"
-    "adds r0, r7, #0\n"
-    "bl GetHardwareRepeatedKeys\n"
-    "lsrs r0, r0, #8\n"
-    "movs r1, #2\n"
-    "ands r1, r0\n"
-    "cmp r1, #0\n"
-    "beq .Lblacksmith_upgrade_9_03ac\n"
-    ".Lblacksmith_upgrade_9_03aa:\n"
-    "movs r4, #1\n"
-    ".Lblacksmith_upgrade_9_03ac:\n"
-    "cmp r4, #0\n"
-    "beq .Lblacksmith_upgrade_9_03c4\n"
-    "ldr r2, [sp, #0x60]\n"
-    "ldr r0, [r2]\n"
-    "bl SwitchPanel__23GameSceneMenuCursorData\n"
-    ".Lblacksmith_upgrade_9_03b8:\n"
-    "adds r0, r7, #0\n"
-    "adds r0, #0xc\n"
-    "movs r1, #0xcb\n"
-    "bl Start__23HardwareMusicPlayerSlotUs\n"
-    "b .Lblacksmith_upgrade_9_09bc\n"
-    ".Lblacksmith_upgrade_9_03c4:\n"
-    "adds r0, r7, #0\n"
-    "bl GetHardwarePressedKeys\n"
-    "movs r1, #1\n"
-    "ands r0, r1\n"
-    "cmp r0, #0\n"
-    "bne .Lblacksmith_upgrade_9_03d4\n"
-    "b .Lblacksmith_upgrade_9_095c\n"
-    ".Lblacksmith_upgrade_9_03d4:\n"
-    "ldr r0, [sp, #0x64]\n"
-    "ldr r1, [r0]\n"
-    "adds r0, r1, #0\n"
-    "adds r0, #0x84\n"
-    "ldrb r0, [r0]\n"
-    "cmp r0, #0\n"
-    "beq .Lblacksmith_upgrade_9_03e4\n"
-    "b .Lblacksmith_upgrade_9_0734\n"
-    ".Lblacksmith_upgrade_9_03e4:\n"
-    "ldr r1, [sp, #0x60]\n"
-    "ldr r0, [r1]\n"
-    "ldr r1, [r0, #4]\n"
-    "cmp r1, #8\n"
-    "ble .Lblacksmith_upgrade_9_0464\n"
-    "movs r5, #1\n"
-    "cmp r1, #9\n"
-    "bne .Lblacksmith_upgrade_9_040c\n"
-    "movs r2, #0x80\n"
-    "lsls r2, r2, #1\n"
-    "adds r0, r7, r2\n"
-    "ldr r0, [r0]\n"
-    "bl IsHeldItemEmpty\n"
-    "lsls r0, r0, #0x18\n"
-    "lsrs r0, r0, #0x18\n"
-    "rsbs r1, r0, #0\n"
-    "orrs r1, r0\n"
-    "lsrs r5, r1, #0x1f\n"
-    "b .Lblacksmith_upgrade_9_0430\n"
-    ".Lblacksmith_upgrade_9_040c:\n"
-    "movs r2, #0x82\n"
-    "lsls r2, r2, #1\n"
-    "adds r0, r7, r2\n"
-    "ldr r4, [r0]\n"
-    "adds r0, r7, #0\n"
-    "movs r2, #0\n"
-    "bl GetItemIndex__C23GameSceneMenuCorePrefixii\n"
-    "adds r1, r0, #0\n"
-    "adds r0, r4, #0\n"
-    "bl GetItemAt__8RucksackUi\n"
-    "bl IsEmpty__C12RucksackItem\n"
-    "lsls r0, r0, #0x18\n"
-    "cmp r0, #0\n"
-    "bne .Lblacksmith_upgrade_9_0430\n"
-    "movs r5, #0\n"
-    ".Lblacksmith_upgrade_9_0430:\n"
-    "cmp r5, #0\n"
-    "beq .Lblacksmith_upgrade_9_0436\n"
-    "b .Lblacksmith_upgrade_9_09bc\n"
-    ".Lblacksmith_upgrade_9_0436:\n"
-    "adds r4, r7, #0\n"
-    "adds r4, #0x80\n"
-    "ldr r1, .Lblacksmith_upgrade_9_0460\n"
-    "adds r0, r4, #0\n"
-    "bl SetUiWindowText\n"
-    "adds r0, r4, #0\n"
-    "movs r1, #0xa8\n"
-    "bl ShowPortrait__C12UiStateOwnerUi\n"
-    "adds r0, r7, #0\n"
-    "adds r0, #0xc\n"
-    "movs r1, #0xc7\n"
-    "bl Start__23HardwareMusicPlayerSlotUs\n"
-    "movs r0, #0x84\n"
-    "lsls r0, r0, #1\n"
-    "adds r1, r7, r0\n"
-    "movs r0, #5\n"
-    "b .Lblacksmith_upgrade_9_09ba\n"
-    ".align 2, 0\n"
-    ".Lblacksmith_upgrade_9_0460: .word gText_BlacksmithUpgrade_SelectTool\n"
-    ".Lblacksmith_upgrade_9_0464:\n"
-    "cmp r1, #0\n"
-    "beq .Lblacksmith_upgrade_9_046a\n"
-    "b .Lblacksmith_upgrade_9_0594\n"
-    ".Lblacksmith_upgrade_9_046a:\n"
-    "adds r5, r7, #0\n"
-    "adds r5, #0xfc\n"
-    "ldr r0, [r5]\n"
-    "bl IsEmpty__C9ToolStack\n"
-    "lsls r0, r0, #0x18\n"
-    "cmp r0, #0\n"
-    "beq .Lblacksmith_upgrade_9_047c\n"
-    "b .Lblacksmith_upgrade_9_09bc\n"
-    ".Lblacksmith_upgrade_9_047c:\n"
-    "ldr r0, [r5]\n"
-    "bl GetTool__C9ToolStack\n"
-    "adds r1, r0, #0\n"
-    "add r0, sp, #0x34\n"
-    "strb r1, [r0]\n"
-    "bl GetId__C4Tool\n"
-    "cmp r0, #0x2f\n"
-    "bgt .Lblacksmith_upgrade_9_0568\n"
-    "ldr r0, [r5]\n"
-    "bl GetTool__C9ToolStack\n"
-    "adds r1, r0, #0\n"
-    "adds r0, r7, #0\n"
-    "bl IsCursedTool__C29BlacksmithShopResultSceneCoreG4Tool\n"
-    "lsls r0, r0, #0x18\n"
-    "cmp r0, #0\n"
-    "beq .Lblacksmith_upgrade_9_04d0\n"
-    "adds r4, r7, #0\n"
-    "adds r4, #0x80\n"
-    "ldr r1, .Lblacksmith_upgrade_9_04cc\n"
-    "adds r0, r4, #0\n"
-    "bl SetUiWindowText\n"
-    "adds r0, r4, #0\n"
-    "movs r1, #0xaa\n"
-    "bl ShowPortrait__C12UiStateOwnerUi\n"
-    "adds r0, r7, #0\n"
-    "adds r0, #0xc\n"
-    "movs r1, #0xc7\n"
-    "bl Start__23HardwareMusicPlayerSlotUs\n"
-    "movs r2, #0x84\n"
-    "lsls r2, r2, #1\n"
-    "adds r1, r7, r2\n"
-    "movs r0, #5\n"
-    "b .Lblacksmith_upgrade_9_09ba\n"
-    ".align 2, 0\n"
-    ".Lblacksmith_upgrade_9_04cc: .word gText_BlacksmithUpgrade_CursedTool\n"
-    ".Lblacksmith_upgrade_9_04d0:\n"
-    "ldr r1, [sp, #0x64]\n"
-    "ldr r0, [r1]\n"
-    "ldr r2, [sp, #0x60]\n"
-    "ldr r1, [r2]\n"
-    "ldr r1, [r1, #4]\n"
-    "movs r2, #0\n"
-    "bl Show__23GameSceneMenuSpriteDataiUi\n"
-    "ldr r0, [r5]\n"
-    "bl GetTool__C9ToolStack\n"
-    "adds r1, r0, #0\n"
-    "mov r0, sp\n"
-    "adds r0, #0x35\n"
-    "strb r1, [r0]\n"
-    "bl GetId__C4Tool\n"
-    "movs r1, #7\n"
-    "ands r1, r0\n"
-    "cmp r1, #0\n"
-    "bne .Lblacksmith_upgrade_9_0528\n"
-    "ldr r4, [r7, #8]\n"
-    "ldr r0, .Lblacksmith_upgrade_9_0524\n"
-    "adds r4, r4, r0\n"
-    "ldr r0, [r5]\n"
-    "bl GetTool__C9ToolStack\n"
-    "adds r1, r0, #0\n"
-    "adds r0, r4, #0\n"
-    "bl GetUpgradedTool__C6FarmerG4Tool\n"
-    "adds r1, r0, #0\n"
-    "mov r0, sp\n"
-    "adds r0, #0x36\n"
-    "strb r1, [r0]\n"
-    "bl GetId__C4Tool\n"
-    "str r0, [sp, #0x4c]\n"
-    "movs r1, #1\n"
-    "str r1, [sp, #0x58]\n"
-    "b .Lblacksmith_upgrade_9_053c\n"
-    ".align 2, 0\n"
-    ".Lblacksmith_upgrade_9_0524: .word 0x1bd8\n"
-    ".Lblacksmith_upgrade_9_0528:\n"
-    "ldr r0, [r5]\n"
-    "bl GetTool__C9ToolStack\n"
-    "adds r1, r0, #0\n"
-    "mov r0, sp\n"
-    "adds r0, #0x37\n"
-    "strb r1, [r0]\n"
-    "bl GetId__C4Tool\n"
-    "str r0, [sp, #0x4c]\n"
-    ".Lblacksmith_upgrade_9_053c:\n"
-    "adds r4, r7, #0\n"
-    "adds r4, #0x80\n"
-    "ldr r1, .Lblacksmith_upgrade_9_0564\n"
-    "adds r0, r4, #0\n"
-    "bl SetUiWindowText\n"
-    "adds r0, r4, #0\n"
-    "movs r1, #0xa8\n"
-    "bl ShowPortrait__C12UiStateOwnerUi\n"
-    "adds r0, r7, #0\n"
-    "adds r0, #0xc\n"
-    "movs r1, #0xc5\n"
-    "bl Start__23HardwareMusicPlayerSlotUs\n"
-    "movs r2, #0x84\n"
-    "lsls r2, r2, #1\n"
-    "adds r1, r7, r2\n"
-    "movs r0, #5\n"
-    "b .Lblacksmith_upgrade_9_09ba\n"
-    ".align 2, 0\n"
-    ".Lblacksmith_upgrade_9_0564: .word gText_BlacksmithUpgrade_SelectOre\n"
-    ".Lblacksmith_upgrade_9_0568:\n"
-    "adds r4, r7, #0\n"
-    "adds r4, #0x80\n"
-    "ldr r1, .Lblacksmith_upgrade_9_0590\n"
-    "adds r0, r4, #0\n"
-    "bl SetUiWindowText\n"
-    "adds r0, r4, #0\n"
-    "movs r1, #0xa8\n"
-    "bl ShowPortrait__C12UiStateOwnerUi\n"
-    "adds r0, r7, #0\n"
-    "adds r0, #0xc\n"
-    "movs r1, #0xc7\n"
-    "bl Start__23HardwareMusicPlayerSlotUs\n"
-    "movs r0, #0x84\n"
-    "lsls r0, r0, #1\n"
-    "adds r1, r7, r0\n"
-    "movs r0, #5\n"
-    "b .Lblacksmith_upgrade_9_09ba\n"
-    ".align 2, 0\n"
-    ".Lblacksmith_upgrade_9_0590: .word gText_BlacksmithUpgrade_CannotUpgradeTool\n"
-    ".Lblacksmith_upgrade_9_0594:\n"
-    "movs r2, #0x82\n"
-    "lsls r2, r2, #1\n"
-    "adds r5, r7, r2\n"
-    "ldr r4, [r5]\n"
-    "adds r0, r7, #0\n"
-    "movs r2, #0\n"
-    "bl GetItemIndex__C23GameSceneMenuCorePrefixii\n"
-    "adds r1, r0, #0\n"
-    "adds r0, r4, #0\n"
-    "bl GetToolAt__8RucksackUi\n"
-    "bl IsEmpty__C9ToolStack\n"
-    "lsls r0, r0, #0x18\n"
-    "cmp r0, #0\n"
-    "beq .Lblacksmith_upgrade_9_05b8\n"
-    "b .Lblacksmith_upgrade_9_09bc\n"
-    ".Lblacksmith_upgrade_9_05b8:\n"
-    "ldr r1, [sp, #0x60]\n"
-    "ldr r0, [r1]\n"
-    "ldr r6, [r0, #4]\n"
-    "ldr r4, [r5]\n"
-    "adds r0, r7, #0\n"
-    "adds r1, r6, #0\n"
-    "movs r2, #0\n"
-    "bl GetItemIndex__C23GameSceneMenuCorePrefixii\n"
-    "adds r1, r0, #0\n"
-    "adds r0, r4, #0\n"
-    "bl GetToolAt__8RucksackUi\n"
-    "bl GetTool__C9ToolStack\n"
-    "adds r1, r0, #0\n"
-    "add r0, sp, #0x38\n"
-    "strb r1, [r0]\n"
-    "bl GetId__C4Tool\n"
-    "cmp r0, #0x2f\n"
-    "ble .Lblacksmith_upgrade_9_05e6\n"
-    "b .Lblacksmith_upgrade_9_0708\n"
-    ".Lblacksmith_upgrade_9_05e6:\n"
-    "ldr r4, [r5]\n"
-    "adds r0, r7, #0\n"
-    "adds r1, r6, #0\n"
-    "movs r2, #0\n"
-    "bl GetItemIndex__C23GameSceneMenuCorePrefixii\n"
-    "adds r1, r0, #0\n"
-    "adds r0, r4, #0\n"
-    "bl GetToolAt__8RucksackUi\n"
-    "bl GetTool__C9ToolStack\n"
-    "adds r1, r0, #0\n"
-    "adds r0, r7, #0\n"
-    "bl IsCursedTool__C29BlacksmithShopResultSceneCoreG4Tool\n"
-    "lsls r0, r0, #0x18\n"
-    "cmp r0, #0\n"
-    "beq .Lblacksmith_upgrade_9_0638\n"
-    "adds r4, r7, #0\n"
-    "adds r4, #0x80\n"
-    "ldr r1, .Lblacksmith_upgrade_9_0634\n"
-    "adds r0, r4, #0\n"
-    "bl SetUiWindowText\n"
-    "adds r0, r4, #0\n"
-    "movs r1, #0xa8\n"
-    "bl ShowPortrait__C12UiStateOwnerUi\n"
-    "adds r0, r7, #0\n"
-    "adds r0, #0xc\n"
-    "movs r1, #0xc7\n"
-    "bl Start__23HardwareMusicPlayerSlotUs\n"
-    "movs r2, #0x84\n"
-    "lsls r2, r2, #1\n"
-    "adds r1, r7, r2\n"
-    "movs r0, #5\n"
-    "b .Lblacksmith_upgrade_9_09ba\n"
-    ".align 2, 0\n"
-    ".Lblacksmith_upgrade_9_0634: .word gText_BlacksmithUpgrade_CursedTool\n"
-    ".Lblacksmith_upgrade_9_0638:\n"
-    "ldr r1, [sp, #0x64]\n"
-    "ldr r0, [r1]\n"
-    "ldr r2, [sp, #0x60]\n"
-    "ldr r1, [r2]\n"
-    "ldr r1, [r1, #4]\n"
-    "movs r2, #0\n"
-    "bl Show__23GameSceneMenuSpriteDataiUi\n"
-    "ldr r4, [r5]\n"
-    "adds r0, r7, #0\n"
-    "adds r1, r6, #0\n"
-    "movs r2, #0\n"
-    "bl GetItemIndex__C23GameSceneMenuCorePrefixii\n"
-    "adds r1, r0, #0\n"
-    "adds r0, r4, #0\n"
-    "bl GetToolAt__8RucksackUi\n"
-    "bl GetTool__C9ToolStack\n"
-    "adds r1, r0, #0\n"
-    "mov r0, sp\n"
-    "adds r0, #0x39\n"
-    "strb r1, [r0]\n"
-    "bl GetId__C4Tool\n"
-    "movs r1, #7\n"
-    "ands r1, r0\n"
-    "cmp r1, #0\n"
-    "bne .Lblacksmith_upgrade_9_06b4\n"
-    "ldr r4, [r7, #8]\n"
-    "ldr r0, .Lblacksmith_upgrade_9_06b0\n"
-    "adds r4, r4, r0\n"
-    "ldr r5, [r5]\n"
-    "adds r0, r7, #0\n"
-    "adds r1, r6, #0\n"
-    "movs r2, #0\n"
-    "bl GetItemIndex__C23GameSceneMenuCorePrefixii\n"
-    "adds r1, r0, #0\n"
-    "adds r0, r5, #0\n"
-    "bl GetToolAt__8RucksackUi\n"
-    "bl GetTool__C9ToolStack\n"
-    "adds r1, r0, #0\n"
-    "adds r0, r4, #0\n"
-    "bl GetUpgradedTool__C6FarmerG4Tool\n"
-    "adds r1, r0, #0\n"
-    "mov r0, sp\n"
-    "adds r0, #0x3a\n"
-    "strb r1, [r0]\n"
-    "bl GetId__C4Tool\n"
-    "str r0, [sp, #0x4c]\n"
-    "movs r1, #1\n"
-    "str r1, [sp, #0x58]\n"
-    "b .Lblacksmith_upgrade_9_06da\n"
-    ".align 2, 0\n"
-    ".Lblacksmith_upgrade_9_06b0: .word 0x1bd8\n"
-    ".Lblacksmith_upgrade_9_06b4:\n"
-    "ldr r4, [r5]\n"
-    "adds r0, r7, #0\n"
-    "adds r1, r6, #0\n"
-    "movs r2, #0\n"
-    "bl GetItemIndex__C23GameSceneMenuCorePrefixii\n"
-    "adds r1, r0, #0\n"
-    "adds r0, r4, #0\n"
-    "bl GetToolAt__8RucksackUi\n"
-    "bl GetTool__C9ToolStack\n"
-    "adds r1, r0, #0\n"
-    "mov r0, sp\n"
-    "adds r0, #0x3b\n"
-    "strb r1, [r0]\n"
-    "bl GetId__C4Tool\n"
-    "str r0, [sp, #0x4c]\n"
-    ".Lblacksmith_upgrade_9_06da:\n"
-    "adds r4, r7, #0\n"
-    "adds r4, #0x80\n"
-    "ldr r1, .Lblacksmith_upgrade_9_0704\n"
-    "adds r0, r4, #0\n"
-    "bl SetUiWindowText\n"
-    "adds r0, r4, #0\n"
-    "movs r1, #0xa8\n"
-    "bl ShowPortrait__C12UiStateOwnerUi\n"
-    "adds r0, r7, #0\n"
-    "adds r0, #0xc\n"
-    "movs r1, #0xc5\n"
-    "bl Start__23HardwareMusicPlayerSlotUs\n"
-    "movs r2, #0x84\n"
-    "lsls r2, r2, #1\n"
-    "adds r1, r7, r2\n"
-    "movs r0, #5\n"
-    "b .Lblacksmith_upgrade_9_09ba\n"
-    ".align 2, 0\n"
-    ".Lblacksmith_upgrade_9_0704: .word gText_BlacksmithUpgrade_SelectOre\n"
-    ".Lblacksmith_upgrade_9_0708:\n"
-    "adds r4, r7, #0\n"
-    "adds r4, #0x80\n"
-    "ldr r1, .Lblacksmith_upgrade_9_0730\n"
-    "adds r0, r4, #0\n"
-    "bl SetUiWindowText\n"
-    "adds r0, r4, #0\n"
-    "movs r1, #0xa8\n"
-    "bl ShowPortrait__C12UiStateOwnerUi\n"
-    "adds r0, r7, #0\n"
-    "adds r0, #0xc\n"
-    "movs r1, #0xc7\n"
-    "bl Start__23HardwareMusicPlayerSlotUs\n"
-    "movs r0, #0x84\n"
-    "lsls r0, r0, #1\n"
-    "adds r1, r7, r0\n"
-    "movs r0, #5\n"
-    "b .Lblacksmith_upgrade_9_09ba\n"
-    ".align 2, 0\n"
-    ".Lblacksmith_upgrade_9_0730: .word gText_BlacksmithUpgrade_CannotUpgradeTool\n"
-    ".Lblacksmith_upgrade_9_0734:\n"
-    "ldr r2, [sp, #0x60]\n"
-    "ldr r0, [r2]\n"
-    "ldr r4, [r0, #4]\n"
-    "adds r0, r1, #0\n"
-    "bl GetMenuHighlightSlot\n"
-    "cmp r4, r0\n"
-    "bne .Lblacksmith_upgrade_9_0746\n"
-    "b .Lblacksmith_upgrade_9_09bc\n"
-    ".Lblacksmith_upgrade_9_0746:\n"
-    "ldr r1, [sp, #0x60]\n"
-    "ldr r0, [r1]\n"
-    "ldr r1, [r0, #4]\n"
-    "cmp r1, #8\n"
-    "bgt .Lblacksmith_upgrade_9_07c0\n"
-    "movs r5, #0\n"
-    "cmp r1, #0\n"
-    "bne .Lblacksmith_upgrade_9_0768\n"
-    "adds r0, r7, #0\n"
-    "adds r0, #0xfc\n"
-    "ldr r0, [r0]\n"
-    "bl IsEmpty__C9ToolStack\n"
-    "lsls r0, r0, #0x18\n"
-    "cmp r0, #0\n"
-    "bne .Lblacksmith_upgrade_9_078c\n"
-    "b .Lblacksmith_upgrade_9_0792\n"
-    ".Lblacksmith_upgrade_9_0768:\n"
-    "movs r2, #0x82\n"
-    "lsls r2, r2, #1\n"
-    "adds r0, r7, r2\n"
-    "ldr r4, [r0]\n"
-    "adds r0, r7, #0\n"
-    "movs r2, #0\n"
-    "bl GetItemIndex__C23GameSceneMenuCorePrefixii\n"
-    "adds r1, r0, #0\n"
-    "adds r0, r4, #0\n"
-    "bl GetToolAt__8RucksackUi\n"
-    "bl IsEmpty__C9ToolStack\n"
-    "lsls r0, r0, #0x18\n"
-    "cmp r0, #0\n"
-    "bne .Lblacksmith_upgrade_9_078c\n"
-    "movs r5, #1\n"
-    ".Lblacksmith_upgrade_9_078c:\n"
-    "cmp r5, #0\n"
-    "bne .Lblacksmith_upgrade_9_0792\n"
-    "b .Lblacksmith_upgrade_9_09bc\n"
-    ".Lblacksmith_upgrade_9_0792:\n"
-    "adds r4, r7, #0\n"
-    "adds r4, #0x80\n"
-    "ldr r1, .Lblacksmith_upgrade_9_07bc\n"
-    "adds r0, r4, #0\n"
-    "bl SetUiWindowText\n"
-    "adds r0, r4, #0\n"
-    "movs r1, #0xa8\n"
-    "bl ShowPortrait__C12UiStateOwnerUi\n"
-    "adds r0, r7, #0\n"
-    "adds r0, #0xc\n"
-    "movs r1, #0xc7\n"
-    "bl Start__23HardwareMusicPlayerSlotUs\n"
-    "movs r0, #0x84\n"
-    "lsls r0, r0, #1\n"
-    "adds r1, r7, r0\n"
-    "movs r0, #5\n"
-    "b .Lblacksmith_upgrade_9_09ba\n"
-    ".align 2, 0\n"
-    ".Lblacksmith_upgrade_9_07bc: .word gText_BlacksmithUpgrade_InvalidUpgradeOre\n"
-    ".Lblacksmith_upgrade_9_07c0:\n"
-    "cmp r1, #9\n"
-    "bne .Lblacksmith_upgrade_9_0864\n"
-    "movs r1, #0x80\n"
-    "lsls r1, r1, #1\n"
-    "adds r5, r7, r1\n"
-    "ldr r0, [r5]\n"
-    "bl IsHeldItemEmpty\n"
-    "lsls r0, r0, #0x18\n"
-    "cmp r0, #0\n"
-    "beq .Lblacksmith_upgrade_9_07d8\n"
-    "b .Lblacksmith_upgrade_9_09bc\n"
-    ".Lblacksmith_upgrade_9_07d8:\n"
-    "ldr r0, [r5]\n"
-    "bl GetKind__C8HeldItem\n"
-    "adds r6, r0, #0\n"
-    "cmp r6, #1\n"
-    "bne .Lblacksmith_upgrade_9_0838\n"
-    "ldr r0, [r5]\n"
-    "bl GetArticle__C8HeldItem\n"
-    "adds r1, r0, #0\n"
-    "adds r0, r7, #0\n"
-    "bl IsUpgradeOre__C29BlacksmithShopResultSceneCoreG7Article\n"
-    "lsls r0, r0, #0x18\n"
-    "cmp r0, #0\n"
-    "beq .Lblacksmith_upgrade_9_0838\n"
-    "movs r2, #0x86\n"
-    "lsls r2, r2, #1\n"
-    "adds r4, r7, r2\n"
-    "ldr r0, [r4]\n"
-    "bl Hide__23GameSceneMenuSpriteData\n"
-    "ldr r0, [r4]\n"
-    "ldr r2, [sp, #0x60]\n"
-    "ldr r1, [r2]\n"
-    "ldr r1, [r1, #4]\n"
-    "movs r2, #0\n"
-    "bl Show__23GameSceneMenuSpriteDataiUi\n"
-    "ldr r0, [r5]\n"
-    "bl GetArticle__C8HeldItem\n"
-    "adds r1, r0, #0\n"
-    "add r0, sp, #0x3c\n"
-    "strb r1, [r0]\n"
-    "bl GetId__C7Article\n"
-    "str r0, [sp, #0x50]\n"
-    "adds r0, r7, #0\n"
-    "adds r0, #0xc\n"
-    "movs r1, #0xc5\n"
-    "bl Start__23HardwareMusicPlayerSlotUs\n"
-    "movs r1, #0x84\n"
-    "lsls r1, r1, #1\n"
-    "adds r0, r7, r1\n"
-    "str r6, [r0]\n"
-    "b .Lblacksmith_upgrade_9_09bc\n"
-    ".Lblacksmith_upgrade_9_0838:\n"
-    "adds r4, r7, #0\n"
-    "adds r4, #0x80\n"
-    "ldr r1, .Lblacksmith_upgrade_9_0860\n"
-    "adds r0, r4, #0\n"
-    "bl SetUiWindowText\n"
-    "adds r0, r4, #0\n"
-    "movs r1, #0xa8\n"
-    "bl ShowPortrait__C12UiStateOwnerUi\n"
-    "adds r0, r7, #0\n"
-    "adds r0, #0xc\n"
-    "movs r1, #0xc7\n"
-    "bl Start__23HardwareMusicPlayerSlotUs\n"
-    "movs r2, #0x84\n"
-    "lsls r2, r2, #1\n"
-    "adds r1, r7, r2\n"
-    "movs r0, #5\n"
-    "b .Lblacksmith_upgrade_9_09ba\n"
-    ".align 2, 0\n"
-    ".Lblacksmith_upgrade_9_0860: .word gText_BlacksmithUpgrade_InvalidUpgradeOre\n"
-    ".Lblacksmith_upgrade_9_0864:\n"
-    "movs r0, #0x82\n"
-    "lsls r0, r0, #1\n"
-    "adds r5, r7, r0\n"
-    "ldr r4, [r5]\n"
-    "adds r0, r7, #0\n"
-    "movs r2, #0\n"
-    "bl GetItemIndex__C23GameSceneMenuCorePrefixii\n"
-    "adds r1, r0, #0\n"
-    "adds r0, r4, #0\n"
-    "bl GetItemAt__8RucksackUi\n"
-    "bl IsEmpty__C12RucksackItem\n"
-    "lsls r0, r0, #0x18\n"
-    "cmp r0, #0\n"
-    "beq .Lblacksmith_upgrade_9_0888\n"
-    "b .Lblacksmith_upgrade_9_09bc\n"
-    ".Lblacksmith_upgrade_9_0888:\n"
-    "ldr r1, [sp, #0x60]\n"
-    "ldr r0, [r1]\n"
-    "ldr r6, [r0, #4]\n"
-    "ldr r4, [r5]\n"
-    "adds r0, r7, #0\n"
-    "adds r1, r6, #0\n"
-    "movs r2, #0\n"
-    "bl GetItemIndex__C23GameSceneMenuCorePrefixii\n"
-    "adds r1, r0, #0\n"
-    "adds r0, r4, #0\n"
-    "bl GetItemAt__8RucksackUi\n"
-    "bl GetKind__C12RucksackItem\n"
-    "mov r8, r0\n"
-    "cmp r0, #1\n"
-    "bne .Lblacksmith_upgrade_9_092e\n"
-    "ldr r4, [r5]\n"
-    "adds r0, r7, #0\n"
-    "adds r1, r6, #0\n"
-    "movs r2, #0\n"
-    "bl GetItemIndex__C23GameSceneMenuCorePrefixii\n"
-    "adds r1, r0, #0\n"
-    "adds r0, r4, #0\n"
-    "bl GetItemAt__8RucksackUi\n"
-    "bl GetArticle__C12RucksackItem\n"
-    "adds r1, r0, #0\n"
-    "adds r0, r7, #0\n"
-    "bl IsUpgradeOre__C29BlacksmithShopResultSceneCoreG7Article\n"
-    "lsls r0, r0, #0x18\n"
-    "cmp r0, #0\n"
-    "beq .Lblacksmith_upgrade_9_092e\n"
-    "movs r2, #0x86\n"
-    "lsls r2, r2, #1\n"
-    "adds r4, r7, r2\n"
-    "ldr r0, [r4]\n"
-    "bl Hide__23GameSceneMenuSpriteData\n"
-    "ldr r0, [r4]\n"
-    "ldr r2, [sp, #0x60]\n"
-    "ldr r1, [r2]\n"
-    "ldr r1, [r1, #4]\n"
-    "movs r2, #0\n"
-    "bl Show__23GameSceneMenuSpriteDataiUi\n"
-    "ldr r5, [r5]\n"
-    "ldr r0, [r4]\n"
-    "bl GetMenuHighlightSlot\n"
-    "adds r1, r0, #0\n"
-    "adds r0, r7, #0\n"
-    "movs r2, #0\n"
-    "bl GetItemIndex__C23GameSceneMenuCorePrefixii\n"
-    "adds r1, r0, #0\n"
-    "adds r0, r5, #0\n"
-    "bl GetItemAt__8RucksackUi\n"
-    "bl GetArticle__C12RucksackItem\n"
-    "adds r1, r0, #0\n"
-    "mov r0, sp\n"
-    "adds r0, #0x3d\n"
-    "strb r1, [r0]\n"
-    "bl GetId__C7Article\n"
-    "str r0, [sp, #0x50]\n"
-    "adds r0, r7, #0\n"
-    "adds r0, #0xc\n"
-    "movs r1, #0xc5\n"
-    "bl Start__23HardwareMusicPlayerSlotUs\n"
-    "movs r1, #0x84\n"
-    "lsls r1, r1, #1\n"
-    "adds r0, r7, r1\n"
-    "mov r2, r8\n"
-    "str r2, [r0]\n"
-    "b .Lblacksmith_upgrade_9_09bc\n"
-    ".Lblacksmith_upgrade_9_092e:\n"
-    "adds r4, r7, #0\n"
-    "adds r4, #0x80\n"
-    "ldr r1, .Lblacksmith_upgrade_9_0958\n"
-    "adds r0, r4, #0\n"
-    "bl SetUiWindowText\n"
-    "adds r0, r4, #0\n"
-    "movs r1, #0xa8\n"
-    "bl ShowPortrait__C12UiStateOwnerUi\n"
-    "adds r0, r7, #0\n"
-    "adds r0, #0xc\n"
-    "movs r1, #0xc7\n"
-    "bl Start__23HardwareMusicPlayerSlotUs\n"
-    "movs r0, #0x84\n"
-    "lsls r0, r0, #1\n"
-    "adds r1, r7, r0\n"
-    "movs r0, #5\n"
-    "b .Lblacksmith_upgrade_9_09ba\n"
-    ".align 2, 0\n"
-    ".Lblacksmith_upgrade_9_0958: .word gText_BlacksmithUpgrade_InvalidUpgradeOre\n"
-    ".Lblacksmith_upgrade_9_095c:\n"
-    "adds r0, r7, #0\n"
-    "bl GetHardwarePressedKeys\n"
-    "movs r1, #2\n"
-    "ands r0, r1\n"
-    "cmp r0, #0\n"
-    "beq .Lblacksmith_upgrade_9_09bc\n"
-    "movs r1, #0x86\n"
-    "lsls r1, r1, #1\n"
-    "adds r0, r7, r1\n"
-    "ldr r1, [r0]\n"
-    "adds r0, r1, #0\n"
-    "adds r0, #0x84\n"
-    "ldrb r0, [r0]\n"
-    "cmp r0, #0\n"
-    "beq .Lblacksmith_upgrade_9_0984\n"
-    "adds r0, r1, #0\n"
-    "bl Hide__23GameSceneMenuSpriteData\n"
-    "b .Lblacksmith_upgrade_9_09bc\n"
-    ".Lblacksmith_upgrade_9_0984:\n"
-    "ldr r2, [sp, #0x64]\n"
-    "ldr r1, [r2]\n"
-    "adds r0, r1, #0\n"
-    "adds r0, #0x84\n"
-    "ldrb r0, [r0]\n"
-    "cmp r0, #0\n"
-    "beq .Lblacksmith_upgrade_9_099e\n"
-    "adds r0, r1, #0\n"
-    "bl Hide__23GameSceneMenuSpriteData\n"
-    "movs r0, #0\n"
-    "str r0, [sp, #0x58]\n"
-    "b .Lblacksmith_upgrade_9_09bc\n"
-    ".Lblacksmith_upgrade_9_099e:\n"
-    "adds r4, r7, #0\n"
-    "adds r4, #0x80\n"
-    "adds r0, r4, #0\n"
-    "movs r1, #0xa8\n"
-    "bl ShowPortrait__C12UiStateOwnerUi\n"
-    "ldr r1, .Lblacksmith_upgrade_9_09d0\n"
-    "adds r0, r4, #0\n"
-    "bl SetUiWindowText\n"
-    "movs r2, #0x84\n"
-    "lsls r2, r2, #1\n"
-    "adds r1, r7, r2\n"
-    "movs r0, #7\n"
-    ".Lblacksmith_upgrade_9_09ba:\n"
-    "str r0, [r1]\n"
-    ".Lblacksmith_upgrade_9_09bc:\n"
-    "ldr r1, [sp, #0x60]\n"
-    "ldr r0, [r1]\n"
-    "ldr r1, [r0, #4]\n"
-    "cmp sb, r1\n"
-    "bne .Lblacksmith_upgrade_9_09c8\n"
-    "b .Lblacksmith_upgrade_9_025e\n"
-    ".Lblacksmith_upgrade_9_09c8:\n"
-    "adds r0, r7, #0\n"
-    "bl UpdateDescription__29BlacksmithShopResultSceneCorei\n"
-    "b .Lblacksmith_upgrade_9_025e\n"
-    ".align 2, 0\n"
-    ".Lblacksmith_upgrade_9_09d0: .word gText_BlacksmithUpgrade_CannotChangeMind\n"
-    ".Lblacksmith_upgrade_9_09d4:\n"
-    "movs r4, #0\n"
-    "movs r2, #1\n"
-    "ldr r1, [sp, #0x4c]\n"
-    "lsrs r0, r1, #3\n"
-    "cmp r0, #5\n"
-    "bhi .Lblacksmith_upgrade_9_0a1e\n"
-    "lsls r0, r0, #2\n"
-    "ldr r1, .Lblacksmith_upgrade_9_09ec\n"
-    "adds r0, r0, r1\n"
-    "ldr r0, [r0]\n"
-    "mov pc, r0\n"
-    ".align 2, 0\n"
-    ".Lblacksmith_upgrade_9_09ec: .word .Lblacksmith_upgrade_9_09f0\n"
-    ".Lblacksmith_upgrade_9_09f0: .word .Lblacksmith_upgrade_9_0a08\n"
-    ".word .Lblacksmith_upgrade_9_0a0c\n"
-    ".word .Lblacksmith_upgrade_9_0a10\n"
-    ".word .Lblacksmith_upgrade_9_0a14\n"
-    ".word .Lblacksmith_upgrade_9_0a18\n"
-    ".word .Lblacksmith_upgrade_9_0a1c\n"
-    ".Lblacksmith_upgrade_9_0a08:\n"
-    "movs r2, #1\n"
-    "b .Lblacksmith_upgrade_9_0a1e\n"
-    ".Lblacksmith_upgrade_9_0a0c:\n"
-    "movs r2, #0\n"
-    "b .Lblacksmith_upgrade_9_0a1e\n"
-    ".Lblacksmith_upgrade_9_0a10:\n"
-    "movs r2, #2\n"
-    "b .Lblacksmith_upgrade_9_0a1e\n"
-    ".Lblacksmith_upgrade_9_0a14:\n"
-    "movs r2, #3\n"
-    "b .Lblacksmith_upgrade_9_0a1e\n"
-    ".Lblacksmith_upgrade_9_0a18:\n"
-    "movs r2, #4\n"
-    "b .Lblacksmith_upgrade_9_0a1e\n"
-    ".Lblacksmith_upgrade_9_0a1c:\n"
-    "movs r2, #5\n"
-    ".Lblacksmith_upgrade_9_0a1e:\n"
-    "ldr r0, [sp, #0x50]\n"
-    "subs r0, #0x12\n"
-    "cmp r0, #0xa\n"
-    "bhi .Lblacksmith_upgrade_9_0a7a\n"
-    "lsls r0, r0, #2\n"
-    "ldr r1, .Lblacksmith_upgrade_9_0a30\n"
-    "adds r0, r0, r1\n"
-    "ldr r0, [r0]\n"
-    "mov pc, r0\n"
-    ".align 2, 0\n"
-    ".Lblacksmith_upgrade_9_0a30: .word .Lblacksmith_upgrade_9_0a34\n"
-    ".Lblacksmith_upgrade_9_0a34: .word .Lblacksmith_upgrade_9_0a60\n"
-    ".word .Lblacksmith_upgrade_9_0a68\n"
-    ".word .Lblacksmith_upgrade_9_0a70\n"
-    ".word .Lblacksmith_upgrade_9_0a78\n"
-    ".word .Lblacksmith_upgrade_9_0a7a\n"
-    ".word .Lblacksmith_upgrade_9_0a7a\n"
-    ".word .Lblacksmith_upgrade_9_0a7a\n"
-    ".word .Lblacksmith_upgrade_9_0a7a\n"
-    ".word .Lblacksmith_upgrade_9_0a7a\n"
-    ".word .Lblacksmith_upgrade_9_0a7a\n"
-    ".word .Lblacksmith_upgrade_9_0a78\n"
-    ".Lblacksmith_upgrade_9_0a60:\n"
-    "ldr r4, .Lblacksmith_upgrade_9_0a64\n"
-    "b .Lblacksmith_upgrade_9_0a7a\n"
-    ".align 2, 0\n"
-    ".Lblacksmith_upgrade_9_0a64: .word 0x1770\n"
-    ".Lblacksmith_upgrade_9_0a68:\n"
-    "ldr r4, .Lblacksmith_upgrade_9_0a6c\n"
-    "b .Lblacksmith_upgrade_9_0a7a\n"
-    ".align 2, 0\n"
-    ".Lblacksmith_upgrade_9_0a6c: .word 0x4650\n"
-    ".Lblacksmith_upgrade_9_0a70:\n"
-    "ldr r4, .Lblacksmith_upgrade_9_0a74\n"
-    "b .Lblacksmith_upgrade_9_0a7a\n"
-    ".align 2, 0\n"
-    ".Lblacksmith_upgrade_9_0a74: .word 0x8ca0\n"
-    ".Lblacksmith_upgrade_9_0a78:\n"
-    "ldr r4, .Lblacksmith_upgrade_9_0ab8\n"
-    ".Lblacksmith_upgrade_9_0a7a:\n"
-    "ldr r0, [r7, #8]\n"
-    "ldr r1, .Lblacksmith_upgrade_9_0abc\n"
-    "adds r0, r0, r1\n"
-    "adds r1, r2, #0\n"
-    "bl GetMutableFarmerToolLevel\n"
-    "bl GetToolUpgradeExperience\n"
-    "cmp r4, r0\n"
-    "bls .Lblacksmith_upgrade_9_0ac4\n"
-    "adds r4, r7, #0\n"
-    "adds r4, #0x80\n"
-    "ldr r1, .Lblacksmith_upgrade_9_0ac0\n"
-    "adds r0, r4, #0\n"
-    "bl SetUiWindowText\n"
-    "adds r0, r4, #0\n"
-    "movs r1, #0xa8\n"
-    "bl ShowPortrait__C12UiStateOwnerUi\n"
-    "movs r2, #0x86\n"
-    "lsls r2, r2, #1\n"
-    "adds r0, r7, r2\n"
-    "ldr r0, [r0]\n"
-    "bl Hide__23GameSceneMenuSpriteData\n"
-    "movs r0, #0x84\n"
-    "lsls r0, r0, #1\n"
-    "adds r1, r7, r0\n"
-    "b .Lblacksmith_upgrade_9_0f4a\n"
-    ".align 2, 0\n"
-    ".Lblacksmith_upgrade_9_0ab8: .word 0xffff\n"
-    ".Lblacksmith_upgrade_9_0abc: .word 0x1bd8\n"
-    ".Lblacksmith_upgrade_9_0ac0: .word gText_BlacksmithUpgrade_InsufficientExperience\n"
-    ".Lblacksmith_upgrade_9_0ac4:\n"
-    "adds r0, r7, #0\n"
-    "ldr r1, [sp, #0x4c]\n"
-    "ldr r2, [sp, #0x50]\n"
-    "bl CompareUpgradeLevel__C29BlacksmithShopResultSceneCoreUiUi\n"
-    "cmp r0, #2\n"
-    "beq .Lblacksmith_upgrade_9_0af4\n"
-    "cmp r0, #2\n"
-    "bhi .Lblacksmith_upgrade_9_0ade\n"
-    "cmp r0, #1\n"
-    "beq .Lblacksmith_upgrade_9_0ae6\n"
-    "bl .Lblacksmith_upgrade_9_025e\n"
-    ".Lblacksmith_upgrade_9_0ade:\n"
-    "cmp r0, #3\n"
-    "beq .Lblacksmith_upgrade_9_0b20\n"
-    "bl .Lblacksmith_upgrade_9_025e\n"
-    ".Lblacksmith_upgrade_9_0ae6:\n"
-    "adds r4, r7, #0\n"
-    "adds r4, #0x80\n"
-    "ldr r1, .Lblacksmith_upgrade_9_0af0\n"
-    "b .Lblacksmith_upgrade_9_0f2a\n"
-    ".align 2, 0\n"
-    ".Lblacksmith_upgrade_9_0af0: .word gText_BlacksmithUpgrade_AlreadyUpgradedWithOre\n"
-    ".Lblacksmith_upgrade_9_0af4:\n"
-    "adds r4, r7, #0\n"
-    "adds r4, #0x80\n"
-    "ldr r1, .Lblacksmith_upgrade_9_0b1c\n"
-    "adds r0, r4, #0\n"
-    "bl SetUiWindowText\n"
-    "adds r0, r4, #0\n"
-    "movs r1, #0xa8\n"
-    "bl ShowPortrait__C12UiStateOwnerUi\n"
-    "movs r0, #1\n"
-    "str r0, [sp, #0x54]\n"
-    "movs r2, #0x84\n"
-    "lsls r2, r2, #1\n"
-    "adds r1, r7, r2\n"
-    "movs r0, #3\n"
-    "str r0, [r1]\n"
-    "bl .Lblacksmith_upgrade_9_025e\n"
+            days = GetUpgradeWorkDays(tool_id, ore_id);
 #if defined(REGION_JP)
-    "movs r0, r0\n"
+            FormatFullWidthDecimal(days, number, 0);
+            (work_order_description += number) += gText_BlacksmithUpgrade_WorkOrderDaysSuffix;
 #elif defined(REGION_US) || defined(REGION_EU) || defined(REGION_DE)
-    ".align 2, 0\n"
+            FormatSignedDecimal(days, number, 0);
+            ((work_order_description += number) += gText_BlacksmithUpgrade_WorkOrderDaysSuffix)
+                += gText_BlacksmithUpgrade_WorkOrderDaysSuffix_2;
 #endif
-    ".Lblacksmith_upgrade_9_0b1c: .word gText_BlacksmithUpgrade_DowngradeConfirmation\n"
-    ".Lblacksmith_upgrade_9_0b20:\n"
-    "movs r0, #0x84\n"
-    "lsls r0, r0, #1\n"
-    "adds r1, r7, r0\n"
-    "b .Lblacksmith_upgrade_9_0ea0\n"
-    ".Lblacksmith_upgrade_9_0b28:\n"
-    "ldr r0, [sp, #0x50]\n"
-    "subs r0, #0x12\n"
-    "cmp r0, #0xa\n"
-    "bhi .Lblacksmith_upgrade_9_0b94\n"
-    "lsls r0, r0, #2\n"
-    "ldr r1, .Lblacksmith_upgrade_9_0b3c\n"
-    "adds r0, r0, r1\n"
-    "ldr r0, [r0]\n"
-    "mov pc, r0\n"
-    ".align 2, 0\n"
-    ".Lblacksmith_upgrade_9_0b3c: .word .Lblacksmith_upgrade_9_0b40\n"
-    ".Lblacksmith_upgrade_9_0b40: .word .Lblacksmith_upgrade_9_0b6c\n"
-    ".word .Lblacksmith_upgrade_9_0b74\n"
-    ".word .Lblacksmith_upgrade_9_0b7a\n"
-    ".word .Lblacksmith_upgrade_9_0b84\n"
-    ".word .Lblacksmith_upgrade_9_0b94\n"
-    ".word .Lblacksmith_upgrade_9_0b94\n"
-    ".word .Lblacksmith_upgrade_9_0b94\n"
-    ".word .Lblacksmith_upgrade_9_0b94\n"
-    ".word .Lblacksmith_upgrade_9_0b94\n"
-    ".word .Lblacksmith_upgrade_9_0b94\n"
-    ".word .Lblacksmith_upgrade_9_0b90\n"
-    ".Lblacksmith_upgrade_9_0b6c:\n"
-    "movs r1, #0xfa\n"
-    "lsls r1, r1, #2\n"
-    "str r1, [sp, #0x44]\n"
-    "b .Lblacksmith_upgrade_9_0b94\n"
-    ".Lblacksmith_upgrade_9_0b74:\n"
-    "movs r2, #0xfa\n"
-    "lsls r2, r2, #3\n"
-    "b .Lblacksmith_upgrade_9_0b92\n"
-    ".Lblacksmith_upgrade_9_0b7a:\n"
-    "ldr r0, .Lblacksmith_upgrade_9_0b80\n"
-    "str r0, [sp, #0x44]\n"
-    "b .Lblacksmith_upgrade_9_0b94\n"
-    ".align 2, 0\n"
-    ".Lblacksmith_upgrade_9_0b80: .word 0xbb8\n"
-    ".Lblacksmith_upgrade_9_0b84:\n"
-    "ldr r1, .Lblacksmith_upgrade_9_0b8c\n"
-    "str r1, [sp, #0x44]\n"
-    "b .Lblacksmith_upgrade_9_0b94\n"
-    ".align 2, 0\n"
-    ".Lblacksmith_upgrade_9_0b8c: .word 0x1388\n"
-    ".Lblacksmith_upgrade_9_0b90:\n"
-    "ldr r2, .Lblacksmith_upgrade_9_0ddc\n"
-    ".Lblacksmith_upgrade_9_0b92:\n"
-    "str r2, [sp, #0x44]\n"
-    ".Lblacksmith_upgrade_9_0b94:\n"
-    "movs r0, #0x8c\n"
-    "lsls r0, r0, #1\n"
-    "adds r4, r7, r0\n"
-    "movs r1, #0\n"
-    "mov sb, r1\n"
-    "mov r2, sb\n"
-    "strb r2, [r4]\n"
-    "ldr r0, .Lblacksmith_upgrade_9_0de0\n"
-    "mov r8, r0\n"
-    "adds r0, r4, #0\n"
-    "bl strlen\n"
-    "adds r6, r4, r0\n"
-    "movs r1, #0x9f\n"
-    "subs r5, r1, r0\n"
-    "cmp r5, #0\n"
-    "beq .Lblacksmith_upgrade_9_0bd4\n"
-    "mov r0, r8\n"
-    "bl strlen\n"
-    "adds r4, r0, #0\n"
-    "cmp r4, r5\n"
-    "bls .Lblacksmith_upgrade_9_0bc4\n"
-    "adds r4, r5, #0\n"
-    ".Lblacksmith_upgrade_9_0bc4:\n"
-    "adds r0, r6, #0\n"
-    "mov r1, r8\n"
-    "adds r2, r4, #0\n"
-    "bl memcpy\n"
-    "adds r0, r6, r4\n"
-    "mov r1, sb\n"
-    "strb r1, [r0]\n"
-    ".Lblacksmith_upgrade_9_0bd4:\n"
-    "add r4, sp, #0x20\n"
-    "ldr r0, [sp, #0x44]\n"
-    "adds r1, r4, #0\n"
-    "movs r2, #0\n"
-#if defined(REGION_JP)
-    "bl FormatFullWidthDecimal\n"
-#elif defined(REGION_US) || defined(REGION_EU) || defined(REGION_DE)
-    "bl FormatSignedDecimal\n"
-#endif
-    "movs r2, #0x8c\n"
-    "lsls r2, r2, #1\n"
-    "adds r2, r2, r7\n"
-    "mov r8, r2\n"
-    "mov r0, r8\n"
-    "bl strlen\n"
-    "mov r1, r8\n"
-    "adds r1, r1, r0\n"
-    "mov sb, r1\n"
-    "movs r1, #0x9f\n"
-    "subs r6, r1, r0\n"
-    "mov sl, r4\n"
-    "cmp r6, #0\n"
-    "beq .Lblacksmith_upgrade_9_0c1e\n"
-    "mov r0, sl\n"
-    "bl strlen\n"
-    "adds r5, r0, #0\n"
-    "cmp r5, r6\n"
-    "bls .Lblacksmith_upgrade_9_0c0c\n"
-    "adds r5, r6, #0\n"
-    ".Lblacksmith_upgrade_9_0c0c:\n"
-    "mov r0, sb\n"
-    "mov r1, sl\n"
-    "adds r2, r5, #0\n"
-    "bl memcpy\n"
-    "mov r2, sb\n"
-    "adds r1, r2, r5\n"
-    "movs r0, #0\n"
-    "strb r0, [r1]\n"
-    ".Lblacksmith_upgrade_9_0c1e:\n"
-#if defined(REGION_JP)
-#elif defined(REGION_US) || defined(REGION_EU) || defined(REGION_DE)
-    "mov r4, r8\n"
-#endif
-    "ldr r0, .Lblacksmith_upgrade_9_0de4\n"
-    "mov sb, r0\n"
-#if defined(REGION_JP)
-    "mov r0, r8\n"
-#elif defined(REGION_US) || defined(REGION_EU) || defined(REGION_DE)
-    "adds r0, r4, #0\n"
-#endif
-    "bl strlen\n"
-#if defined(REGION_JP)
-    "mov r1, r8\n"
-    "adds r4, r1, r0\n"
-#elif defined(REGION_US) || defined(REGION_EU) || defined(REGION_DE)
-    "adds r1, r4, r0\n"
-    "mov r8, r1\n"
-#endif
-    "movs r1, #0x9f\n"
-    "subs r6, r1, r0\n"
-    "cmp r6, #0\n"
-#if defined(REGION_JP)
-    "beq .Lblacksmith_upgrade_9_0c88\n"
-#elif defined(REGION_US) || defined(REGION_EU) || defined(REGION_DE)
-    "beq .Lblacksmith_upgrade_9_0c56\n"
-#endif
-    "mov r0, sb\n"
-    "bl strlen\n"
-    "adds r5, r0, #0\n"
-    "cmp r5, r6\n"
-    "bls .Lblacksmith_upgrade_9_0c44\n"
-    "adds r5, r6, #0\n"
-    ".Lblacksmith_upgrade_9_0c44:\n"
-#if defined(REGION_JP)
-    "adds r0, r4, #0\n"
-#elif defined(REGION_US) || defined(REGION_EU) || defined(REGION_DE)
-    "mov r0, r8\n"
-#endif
-    "mov r1, sb\n"
-#if defined(REGION_JP)
-#elif defined(REGION_US) || defined(REGION_EU) || defined(REGION_DE)
-    "adds r2, r5, #0\n"
-    "bl memcpy\n"
-    "mov r2, r8\n"
-    "adds r1, r2, r5\n"
-    "movs r0, #0\n"
-    "strb r0, [r1]\n"
-    ".Lblacksmith_upgrade_9_0c56:\n"
-    "ldr r0, .Lblacksmith_upgrade_9_0de8\n"
-    "mov r8, r0\n"
-    "adds r0, r4, #0\n"
-    "bl strlen\n"
-    "adds r4, r4, r0\n"
-    "movs r1, #0x9f\n"
-    "subs r6, r1, r0\n"
-    "cmp r6, #0\n"
-    "beq .Lblacksmith_upgrade_9_0c88\n"
-    "mov r0, r8\n"
-    "bl strlen\n"
-    "adds r5, r0, #0\n"
-    "cmp r5, r6\n"
-    "bls .Lblacksmith_upgrade_9_0c78\n"
-    "adds r5, r6, #0\n"
-    ".Lblacksmith_upgrade_9_0c78:\n"
-    "adds r0, r4, #0\n"
-    "mov r1, r8\n"
-#endif
-    "adds r2, r5, #0\n"
-    "bl memcpy\n"
-    "adds r1, r4, r5\n"
-    "movs r0, #0\n"
-    "strb r0, [r1]\n"
-    ".Lblacksmith_upgrade_9_0c88:\n"
-    "adds r0, r7, #0\n"
-    "ldr r1, [sp, #0x4c]\n"
-    "ldr r2, [sp, #0x50]\n"
-    "bl GetUpgradeWorkDays__C29BlacksmithShopResultSceneCoreUiUi\n"
-    "str r0, [sp, #0x48]\n"
-    "mov r5, sl\n"
-    "adds r1, r5, #0\n"
-    "movs r2, #0\n"
-#if defined(REGION_JP)
-    "bl FormatFullWidthDecimal\n"
-    "movs r2, #0x8c\n"
-    "lsls r2, r2, #1\n"
-    "adds r4, r7, r2\n"
-#elif defined(REGION_US) || defined(REGION_EU) || defined(REGION_DE)
-    "bl FormatSignedDecimal\n"
-    "movs r1, #0x8c\n"
-    "lsls r1, r1, #1\n"
-    "adds r4, r7, r1\n"
-#endif
-    "adds r0, r4, #0\n"
-    "bl strlen\n"
-#if defined(REGION_JP)
-    "adds r1, r4, r0\n"
-    "mov r8, r1\n"
-#elif defined(REGION_US) || defined(REGION_EU) || defined(REGION_DE)
-    "adds r2, r4, r0\n"
-    "mov r8, r2\n"
-#endif
-    "movs r1, #0x9f\n"
-    "subs r6, r1, r0\n"
-    "cmp r6, #0\n"
-    "beq .Lblacksmith_upgrade_9_0cd6\n"
-    "adds r0, r5, #0\n"
-    "bl strlen\n"
-    "adds r5, r0, #0\n"
-    "cmp r5, r6\n"
-    "bls .Lblacksmith_upgrade_9_0cc4\n"
-    "adds r5, r6, #0\n"
-    ".Lblacksmith_upgrade_9_0cc4:\n"
-    "mov r0, r8\n"
-    "mov r1, sl\n"
-    "adds r2, r5, #0\n"
-    "bl memcpy\n"
-#if defined(REGION_JP)
-    "mov r2, r8\n"
-    "adds r1, r2, r5\n"
-#elif defined(REGION_US) || defined(REGION_EU) || defined(REGION_DE)
-    "mov r0, r8\n"
-    "adds r1, r0, r5\n"
-#endif
-    "movs r0, #0\n"
-    "strb r0, [r1]\n"
-    ".Lblacksmith_upgrade_9_0cd6:\n"
-#if defined(REGION_JP)
-    "ldr r0, .Lblacksmith_upgrade_9_0dec\n"
-    "mov r8, r0\n"
-    "adds r0, r4, #0\n"
-#elif defined(REGION_US) || defined(REGION_EU) || defined(REGION_DE)
-    "adds r6, r4, #0\n"
-    "ldr r1, .Lblacksmith_upgrade_9_0dec\n"
-    "mov sb, r1\n"
-    "adds r0, r6, #0\n"
-#endif
-    "bl strlen\n"
-#if defined(REGION_JP)
-    "adds r6, r4, r0\n"
-#elif defined(REGION_US) || defined(REGION_EU) || defined(REGION_DE)
-    "adds r2, r6, r0\n"
-    "mov r8, r2\n"
-    "movs r1, #0x9f\n"
-    "subs r5, r1, r0\n"
-    "cmp r5, #0\n"
-    "beq .Lblacksmith_upgrade_9_0d0e\n"
-    "mov r0, sb\n"
-    "bl strlen\n"
-    "adds r4, r0, #0\n"
-    "cmp r4, r5\n"
-    "bls .Lblacksmith_upgrade_9_0cfc\n"
-    "adds r4, r5, #0\n"
-    ".Lblacksmith_upgrade_9_0cfc:\n"
-    "mov r0, r8\n"
-    "mov r1, sb\n"
-    "adds r2, r4, #0\n"
-    "bl memcpy\n"
-    "mov r0, r8\n"
-    "adds r1, r0, r4\n"
-    "movs r0, #0\n"
-    "strb r0, [r1]\n"
-    ".Lblacksmith_upgrade_9_0d0e:\n"
-    "ldr r1, .Lblacksmith_upgrade_9_0df0\n"
-    "mov r8, r1\n"
-    "adds r0, r6, #0\n"
-    "bl strlen\n"
-    "adds r6, r6, r0\n"
-#endif
-    "movs r1, #0x9f\n"
-    "subs r5, r1, r0\n"
-    "cmp r5, #0\n"
-    "beq .Lblacksmith_upgrade_9_0d40\n"
-    "mov r0, r8\n"
-    "bl strlen\n"
-    "adds r4, r0, #0\n"
-    "cmp r4, r5\n"
-    "bls .Lblacksmith_upgrade_9_0d30\n"
-    "adds r4, r5, #0\n"
-    ".Lblacksmith_upgrade_9_0d30:\n"
-    "adds r0, r6, #0\n"
-    "mov r1, r8\n"
-    "adds r2, r4, #0\n"
-    "bl memcpy\n"
-    "adds r1, r6, r4\n"
-    "movs r0, #0\n"
-    "strb r0, [r1]\n"
-    ".Lblacksmith_upgrade_9_0d40:\n"
-    "ldr r0, [r7, #8]\n"
-#if defined(REGION_JP)
-    "ldr r1, .Lblacksmith_upgrade_9_0df4\n"
-    "adds r0, r0, r1\n"
-#elif defined(REGION_US) || defined(REGION_EU) || defined(REGION_DE)
-    "ldr r2, .Lblacksmith_upgrade_9_0df4\n"
-    "adds r0, r0, r2\n"
-#endif
-    "ldr r0, [r0]\n"
-    "movs r1, #0\n"
-    "ldr r2, [sp, #0x44]\n"
-    "cmp r0, r2\n"
-    "bhs .Lblacksmith_upgrade_9_0d52\n"
-    "movs r1, #1\n"
-    ".Lblacksmith_upgrade_9_0d52:\n"
-    "cmp r1, #0\n"
-    "beq .Lblacksmith_upgrade_9_0e00\n"
-    "movs r0, #0x8c\n"
-    "lsls r0, r0, #1\n"
-    "adds r6, r7, r0\n"
-    "ldr r1, .Lblacksmith_upgrade_9_0df8\n"
-    "mov sb, r1\n"
-    "adds r0, r6, #0\n"
-    "bl strlen\n"
-    "adds r2, r6, r0\n"
-    "mov r8, r2\n"
-    "movs r1, #0x9f\n"
-    "subs r5, r1, r0\n"
-    "cmp r5, #0\n"
-    "beq .Lblacksmith_upgrade_9_0d92\n"
-    "mov r0, sb\n"
-    "bl strlen\n"
-    "adds r4, r0, #0\n"
-    "cmp r4, r5\n"
-    "bls .Lblacksmith_upgrade_9_0d80\n"
-    "adds r4, r5, #0\n"
-    ".Lblacksmith_upgrade_9_0d80:\n"
-    "mov r0, r8\n"
-    "mov r1, sb\n"
-    "adds r2, r4, #0\n"
-    "bl memcpy\n"
-    "mov r0, r8\n"
-    "adds r1, r0, r4\n"
-    "movs r0, #0\n"
-    "strb r0, [r1]\n"
-    ".Lblacksmith_upgrade_9_0d92:\n"
-    "ldr r1, .Lblacksmith_upgrade_9_0dfc\n"
-    "mov r8, r1\n"
-    "mov r4, r8\n"
-    "adds r0, r6, #0\n"
-    "bl strlen\n"
-    "adds r6, r6, r0\n"
-    "movs r1, #0x9f\n"
-    "subs r5, r1, r0\n"
-    "cmp r5, #0\n"
-    "beq .Lblacksmith_upgrade_9_0dc6\n"
-    "adds r0, r4, #0\n"
-    "bl strlen\n"
-    "adds r4, r0, #0\n"
-    "cmp r4, r5\n"
-    "bls .Lblacksmith_upgrade_9_0db6\n"
-    "adds r4, r5, #0\n"
-    ".Lblacksmith_upgrade_9_0db6:\n"
-    "adds r0, r6, #0\n"
-    "mov r1, r8\n"
-    "adds r2, r4, #0\n"
-    "bl memcpy\n"
-    "adds r1, r6, r4\n"
-    "movs r0, #0\n"
-    "strb r0, [r1]\n"
-    ".Lblacksmith_upgrade_9_0dc6:\n"
-    "movs r2, #0x86\n"
-    "lsls r2, r2, #1\n"
-    "adds r0, r7, r2\n"
-    "ldr r0, [r0]\n"
-    "bl Hide__23GameSceneMenuSpriteData\n"
-    "movs r0, #0x84\n"
-    "lsls r0, r0, #1\n"
-    "adds r1, r7, r0\n"
-    "movs r0, #5\n"
-    "b .Lblacksmith_upgrade_9_0e08\n"
-    ".align 2, 0\n"
-    ".Lblacksmith_upgrade_9_0ddc: .word 0xc350\n"
-    ".Lblacksmith_upgrade_9_0de0: .word gText_BlacksmithUpgrade_WorkOrderPrefix\n"
-    ".Lblacksmith_upgrade_9_0de4: .word gText_BlacksmithUpgrade_WorkOrderGoldSuffix\n"
-#if defined(REGION_JP)
-#elif defined(REGION_US) || defined(REGION_EU) || defined(REGION_DE)
-    ".Lblacksmith_upgrade_9_0de8: .word gText_BlacksmithUpgrade_WorkOrderDaysPrefix\n"
-#endif
-    ".Lblacksmith_upgrade_9_0dec: .word gText_BlacksmithUpgrade_WorkOrderDaysSuffix\n"
-#if defined(REGION_JP)
-#elif defined(REGION_US) || defined(REGION_EU) || defined(REGION_DE)
-    ".Lblacksmith_upgrade_9_0df0: .word gText_BlacksmithUpgrade_WorkOrderDaysSuffix_2\n"
-#endif
-    ".Lblacksmith_upgrade_9_0df4: .word 0x1aa8\n"
-    ".Lblacksmith_upgrade_9_0df8: .word gText_BlacksmithUpgrade_InsufficientGoldPageBreak\n"
-    ".Lblacksmith_upgrade_9_0dfc: .word gText_BlacksmithUpgrade_InsufficientGold\n"
-    ".Lblacksmith_upgrade_9_0e00:\n"
-    "movs r2, #0x84\n"
-    "lsls r2, r2, #1\n"
-    "adds r1, r7, r2\n"
-    "movs r0, #3\n"
-    ".Lblacksmith_upgrade_9_0e08:\n"
-    "str r0, [r1]\n"
-    "adds r4, r7, #0\n"
-    "adds r4, #0x80\n"
-    "movs r0, #0x8c\n"
-    "lsls r0, r0, #1\n"
-    "adds r1, r7, r0\n"
-    "adds r0, r4, #0\n"
-    "bl SetUiWindowText\n"
-    "adds r0, r4, #0\n"
-    "movs r1, #0xa8\n"
-    "bl ShowPortrait__C12UiStateOwnerUi\n"
-    "bl .Lblacksmith_upgrade_9_025e\n"
-    ".Lblacksmith_upgrade_9_0e26:\n"
-    "adds r0, r7, #0\n"
-    "adds r0, #0x88\n"
-    "ldr r0, [r0]\n"
-    "cmp r0, #3\n"
-    "beq .Lblacksmith_upgrade_9_0e34\n"
-    "bl .Lblacksmith_upgrade_9_025e\n"
-    ".Lblacksmith_upgrade_9_0e34:\n"
-    "adds r4, r7, #0\n"
-    "adds r4, #0x80\n"
-    "adds r0, r4, #0\n"
-    "bl HideUiWindowPortrait\n"
-    "ldr r1, .Lblacksmith_upgrade_9_0e64\n"
-    "ldr r2, .Lblacksmith_upgrade_9_0e68\n"
-    "movs r0, #0\n"
-    "str r0, [sp]\n"
-    "str r0, [sp, #4]\n"
-    "str r0, [sp, #8]\n"
-    "str r0, [sp, #0xc]\n"
-    "adds r0, r4, #0\n"
-    "movs r3, #0\n"
-    "bl SetUiWindowChoices\n"
-    "movs r2, #0x84\n"
-    "lsls r2, r2, #1\n"
-    "adds r1, r7, r2\n"
-    "movs r0, #4\n"
-    "str r0, [r1]\n"
-    "bl .Lblacksmith_upgrade_9_025e\n"
-#if defined(REGION_JP)
-    "movs r0, r0\n"
-#elif defined(REGION_US) || defined(REGION_EU) || defined(REGION_DE)
-    ".align 2, 0\n"
-#endif
-    ".Lblacksmith_upgrade_9_0e64: .word gText_BlacksmithUpgrade_ResultYes\n"
-    ".Lblacksmith_upgrade_9_0e68: .word gText_BlacksmithUpgrade_ResultNo\n"
-    ".Lblacksmith_upgrade_9_0e6c:\n"
-    "adds r0, r7, #0\n"
-    "adds r0, #0x88\n"
-    "ldr r0, [r0]\n"
-    "cmp r0, #3\n"
-    "beq .Lblacksmith_upgrade_9_0e7a\n"
-    "bl .Lblacksmith_upgrade_9_025e\n"
-    ".Lblacksmith_upgrade_9_0e7a:\n"
-    "adds r4, r7, #0\n"
-    "adds r4, #0x80\n"
-    "adds r0, r4, #0\n"
-    "bl GetChoiceResult__C12UiStateOwner\n"
-    "cmp r0, #1\n"
-    "beq .Lblacksmith_upgrade_9_0e90\n"
-    "cmp r0, #2\n"
-    "beq .Lblacksmith_upgrade_9_0f28\n"
-    "bl .Lblacksmith_upgrade_9_025e\n"
-    ".Lblacksmith_upgrade_9_0e90:\n"
-    "ldr r0, [sp, #0x54]\n"
-    "cmp r0, #0\n"
-    "beq .Lblacksmith_upgrade_9_0ea8\n"
-    "movs r1, #0\n"
-    "str r1, [sp, #0x54]\n"
-    "movs r2, #0x84\n"
-    "lsls r2, r2, #1\n"
-    "adds r1, r7, r2\n"
-    ".Lblacksmith_upgrade_9_0ea0:\n"
-    "movs r0, #2\n"
-    "str r0, [r1]\n"
-    "bl .Lblacksmith_upgrade_9_025e\n"
-    ".Lblacksmith_upgrade_9_0ea8:\n"
-    "ldr r1, [sp, #0x64]\n"
-    "ldr r0, [r1]\n"
-    "bl GetMenuHighlightSlot\n"
-    "cmp r0, #0\n"
-    "bne .Lblacksmith_upgrade_9_0ec2\n"
-    "adds r0, r7, #0\n"
-    "adds r0, #0xfc\n"
-    "ldr r0, [r0]\n"
-    "movs r1, #1\n"
-    "bl SubtractAmount__9ToolStackUi\n"
-    "b .Lblacksmith_upgrade_9_0eea\n"
-    ".Lblacksmith_upgrade_9_0ec2:\n"
-    "movs r2, #0x82\n"
-    "lsls r2, r2, #1\n"
-    "adds r0, r7, r2\n"
-    "ldr r4, [r0]\n"
-    "ldr r1, [sp, #0x64]\n"
-    "ldr r0, [r1]\n"
-    "bl GetMenuHighlightSlot\n"
-    "adds r1, r0, #0\n"
-    "adds r0, r7, #0\n"
-    "movs r2, #0\n"
-    "bl GetItemIndex__C23GameSceneMenuCorePrefixii\n"
-    "adds r1, r0, #0\n"
-    "adds r0, r4, #0\n"
-    "bl GetToolAt__8RucksackUi\n"
-    "movs r1, #1\n"
-    "bl SubtractAmount__9ToolStackUi\n"
-    ".Lblacksmith_upgrade_9_0eea:\n"
-    "ldr r2, [sp, #0x58]\n"
-    "cmp r2, #0\n"
-    "beq .Lblacksmith_upgrade_9_0ef8\n"
-    "ldr r1, [sp, #0x4c]\n"
-    "lsrs r0, r1, #3\n"
-    "lsls r0, r0, #3\n"
-    "str r0, [sp, #0x4c]\n"
-    ".Lblacksmith_upgrade_9_0ef8:\n"
-    "ldr r0, [sp, #0x14]\n"
-    "ldr r1, .Lblacksmith_upgrade_9_0f24\n"
-    "adds r0, #0xc\n"
-    "movs r2, #1\n"
-    "movs r3, #1\n"
-    "bl EndHardwareBlend\n"
-    "adds r0, r7, #0\n"
-    "bl GetHardwareCommandList\n"
-    "ldr r2, [r0, #8]\n"
-    "ldr r1, [sp, #0x14]\n"
-    "ldr r2, [r2, #0x10]\n"
-    "bl _call_via_r2\n"
-    "movs r2, #0x84\n"
-    "lsls r2, r2, #1\n"
-    "adds r1, r7, r2\n"
-    "movs r0, #6\n"
-    "str r0, [r1]\n"
-    "bl .Lblacksmith_upgrade_9_025e\n"
-    ".align 2, 0\n"
-    ".Lblacksmith_upgrade_9_0f24: .word 0x889\n"
-    ".Lblacksmith_upgrade_9_0f28:\n"
-    "ldr r1, .Lblacksmith_upgrade_9_0f54\n"
-    ".Lblacksmith_upgrade_9_0f2a:\n"
-    "adds r0, r4, #0\n"
-    "bl SetUiWindowText\n"
-    "adds r0, r4, #0\n"
-    "movs r1, #0xa8\n"
-    "bl ShowPortrait__C12UiStateOwnerUi\n"
-    "movs r1, #0x86\n"
-    "lsls r1, r1, #1\n"
-    "adds r0, r7, r1\n"
-    "ldr r0, [r0]\n"
-    "bl Hide__23GameSceneMenuSpriteData\n"
-    "movs r2, #0x84\n"
-    "lsls r2, r2, #1\n"
-    "adds r1, r7, r2\n"
-    ".Lblacksmith_upgrade_9_0f4a:\n"
-    "movs r0, #5\n"
-    "str r0, [r1]\n"
-    "bl .Lblacksmith_upgrade_9_025e\n"
-#if defined(REGION_JP)
-    "movs r0, r0\n"
-#elif defined(REGION_US) || defined(REGION_EU) || defined(REGION_DE)
-    ".align 2, 0\n"
-#endif
-    ".Lblacksmith_upgrade_9_0f54: .word gText_BlacksmithUpgrade_CannotChangeMind\n"
-    ".Lblacksmith_upgrade_9_0f58:\n"
-    "adds r0, r7, #0\n"
-    "adds r0, #0x88\n"
-    "ldr r0, [r0]\n"
-    "cmp r0, #3\n"
-    "beq .Lblacksmith_upgrade_9_0f66\n"
-    "bl .Lblacksmith_upgrade_9_025e\n"
-    ".Lblacksmith_upgrade_9_0f66:\n"
-    "adds r0, r7, #0\n"
-    "adds r0, #0x80\n"
-    "bl HideUiWindowPortrait\n"
-    "ldr r1, [sp, #0x60]\n"
-    "ldr r0, [r1]\n"
-    "ldr r1, [r0, #4]\n"
-    "adds r0, r7, #0\n"
-    "bl UpdateDescription__29BlacksmithShopResultSceneCorei\n"
-    "movs r2, #0x84\n"
-    "lsls r2, r2, #1\n"
-    "adds r1, r7, r2\n"
-    "movs r0, #0\n"
-    "str r0, [r1]\n"
-    "bl .Lblacksmith_upgrade_9_025e\n"
-    ".Lblacksmith_upgrade_9_0f88:\n"
-    "ldr r0, [sp, #0x14]\n"
-    "ldr r1, [r0]\n"
-    "rsbs r0, r1, #0\n"
-    "orrs r0, r1\n"
-    "lsrs r5, r0, #0x1f\n"
-    "cmp r5, #0\n"
-    "bne .Lblacksmith_upgrade_9_0fe8\n"
-    "movs r0, #0x20\n"
-    "bl __builtin_new\n"
-    "movs r2, #0x88\n"
-    "lsls r2, r2, #1\n"
-    "adds r1, r7, r2\n"
-    "ldr r3, [r1]\n"
-    "str r5, [r1]\n"
-    "adds r2, #4\n"
-    "adds r1, r7, r2\n"
-    "ldrb r4, [r1]\n"
-    "ldr r2, [r7, #8]\n"
-    "ldr r1, .Lblacksmith_upgrade_9_0fe4\n"
-    "str r1, [r0]\n"
-    "str r5, [sp, #0x1c]\n"
-    "str r3, [r0, #4]\n"
-    "str r2, [r0, #8]\n"
-    "ldr r1, [sp, #0x4c]\n"
-    "str r1, [r0, #0xc]\n"
-    "ldr r2, [sp, #0x50]\n"
-    "str r2, [r0, #0x10]\n"
-    "ldr r1, [sp, #0x44]\n"
-    "str r1, [r0, #0x14]\n"
-    "ldr r2, [sp, #0x48]\n"
-    "str r2, [r0, #0x18]\n"
-    ".Lblacksmith_upgrade_9_0fc8:\n"
-    "strb r4, [r0, #0x1c]\n"
-    "str r5, [sp, #0x18]\n"
-    "ldr r1, [sp, #0x40]\n"
-    "str r0, [r1]\n"
-    "ldr r1, [sp, #0x14]\n"
-    "cmp r1, #0\n"
-    "beq .Lblacksmith_upgrade_9_1030\n"
-    "ldr r0, [r1, #8]\n"
-    "ldr r2, [r0, #0xc]\n"
-    "adds r0, r1, #0\n"
-    "movs r1, #3\n"
-    "bl _call_via_r2\n"
-    "b .Lblacksmith_upgrade_9_1030\n"
-    ".align 2, 0\n"
-    ".Lblacksmith_upgrade_9_0fe4: .word __vt_24BlacksmithShopTransition\n"
-    ".Lblacksmith_upgrade_9_0fe8:\n"
-    "adds r0, r7, #0\n"
-    "adds r0, #0x88\n"
-    "ldr r0, [r0]\n"
-    "cmp r0, #3\n"
-    "beq .Lblacksmith_upgrade_9_0ff6\n"
-    "bl .Lblacksmith_upgrade_9_025e\n"
-    ".Lblacksmith_upgrade_9_0ff6:\n"
-    "ldr r2, [sp, #0x14]\n"
-    "ldr r1, [r2]\n"
-    "rsbs r0, r1, #0\n"
-    "orrs r0, r1\n"
-    "cmp r0, #0\n"
-    "bge .Lblacksmith_upgrade_9_1006\n"
-    "bl .Lblacksmith_upgrade_9_025e\n"
-    ".Lblacksmith_upgrade_9_1006:\n"
-    "movs r0, #1\n"
-    "str r0, [sp, #0x5c]\n"
-    "ldr r1, .Lblacksmith_upgrade_9_102c\n"
-    "adds r0, r2, #0\n"
-    "adds r0, #0xc\n"
-    "movs r2, #1\n"
-    "movs r3, #1\n"
-    "bl EndHardwareBlend\n"
-    "adds r0, r7, #0\n"
-    "bl GetHardwareCommandList\n"
-    "ldr r2, [r0, #8]\n"
-    "ldr r1, [sp, #0x14]\n"
-    "ldr r2, [r2, #0x10]\n"
-    "bl _call_via_r2\n"
-    "bl .Lblacksmith_upgrade_9_025e\n"
-    ".align 2, 0\n"
-    ".Lblacksmith_upgrade_9_102c: .word 0x889\n"
-    ".Lblacksmith_upgrade_9_1030:\n"
-    "ldr r0, [sp, #0x40]\n"
-    "add sp, #0x68\n"
-    "pop {r3, r4, r5}\n"
-    "mov r8, r3\n"
-    "mov sb, r4\n"
-    "mov sl, r5\n"
-    "pop {r4, r5, r6, r7}\n"
-    "pop {r1}\n"
-    "bx r1\n"
-    ".align 2, 0\n"
-);
+            u32 const balance = save->money_account.GetBalance();
+            // Materialize the comparison before choosing the warning page.
+            bool insufficient = false;
+            if (balance < static_cast<u32>(price))
+                insufficient = true;
+            if (insufficient) {
+                FixedStr<159> & warning =
+                    (work_order_description += gText_BlacksmithUpgrade_InsufficientGoldPageBreak);
+                char const * text = gText_BlacksmithUpgrade_InsufficientGold;
+                char const * length_source = text;
+                // Keep the strlen argument in a low register and preserve the source for memcpy.
+                asm("" : "+l"(length_source));
+                warning.AppendClipped(text, length_source);
+                ore_sprite.value->Hide();
+                phase = CLOSE_MESSAGE;
+            } else {
+                phase = DISPLAY_CONFIRMATION;
+            }
+            SetUiWindowText(&ui, work_order_description);
+            ui.ShowPortrait(TALK_PORTRAIT_SAIBARA_NORMAL);
+            break;
+        }
+        case DISPLAY_CONFIRMATION:
+            if (ui_update_state == 3) {
+                HideUiWindowPortrait(&ui);
+                SetUiWindowChoices(&ui, gText_BlacksmithUpgrade_ResultYes,
+                    gText_BlacksmithUpgrade_ResultNo, nullptr, nullptr, nullptr, nullptr, nullptr);
+                phase = WAIT_FOR_ANSWER;
+            }
+            break;
+        case WAIT_FOR_ANSWER:
+            if (ui_update_state == 3) {
+                switch (ui.GetChoiceResult()) {
+                case 1:
+                    if (confirm_downgrade) {
+                        confirm_downgrade = false;
+                        phase = DISPLAY_WORK_ORDER;
+                    } else {
+                        if (GetMenuHighlightSlot(sprite.value) == 0)
+                            held_tool->SubtractAmount(1);
+                        else
+                            rucksack->GetToolAt(GetItemIndex(GetMenuHighlightSlot(sprite.value), 0))
+                                .SubtractAmount(1);
+                        if (used_base_tool)
+                            tool_id = (tool_id >> 3) * 8;
+                        // Fetch the fade object before loading the step on the order path.
+                        HardwareBlendObject * fade = blend.object;
+                        i16 step = 0x889;
+                        fade->blend.End(step, 1, 1);
+                        GetHardwareCommandList(&state)->Append(blend.object);
+                        phase = LEAVE_WITH_ORDER;
+                    }
+                    break;
+                case 2:
+                    SetUiWindowText(&ui, gText_BlacksmithUpgrade_CannotChangeMind);
+                    ui.ShowPortrait(TALK_PORTRAIT_SAIBARA_NORMAL);
+                    ore_sprite.value->Hide();
+                    phase = CLOSE_MESSAGE;
+                    break;
+                }
+            }
+            break;
+        case CLOSE_MESSAGE:
+            if (ui_update_state == 3) {
+                HideUiWindowPortrait(&ui);
+                UpdateDescription(cursor.value->selection);
+                phase = SELECT_ITEMS;
+            }
+            break;
+        case LEAVE_WITH_ORDER: {
+            if (!blend.IsQueued()) {
+                SceneTransitionOwner result(new BlacksmithShopTransition(continuation, save,
+                    has_purchased, tool_id, ore_id, price, days));
+                return result;
+            }
+            // Fall through while the blend is still queued.
+        }
+        case LEAVE_WITHOUT_ORDER:
+            if (ui_update_state == 3 && !blend.IsQueued()) {
+                finished = true;
+                i16 step = 0x889;
+                blend.End(step, 1, 1);
+                GetHardwareCommandList(&state)->Append(blend.object);
+            }
+            break;
+        }
+    }
+}
 
 BlacksmithShopResultScene::BlacksmithShopResultScene(SceneTransitionOwner next,
     GameStateSaveImage * image, u8 has_purchased)

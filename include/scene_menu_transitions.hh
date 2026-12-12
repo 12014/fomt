@@ -69,7 +69,10 @@ struct SupermarketPurchaseTransition : SceneTransition {
 
 struct BlacksmithShopTransition : SceneTransition {
     // The initial visit has no selected tool, ore or pending commission.
-    BlacksmithShopTransition(SceneTransitionOwner next, GameStateSaveImage * image);
+    BlacksmithShopTransition(SceneTransitionOwner next, GameStateSaveImage * image, u8 purchased = 0);
+    BlacksmithShopTransition(SceneTransitionOwner next, GameStateSaveImage * image,
+        u8 purchased, u32 tool, u32 ore, u32 price, u32 days);
+
     virtual SceneOwner CreateScene()
     {
         SceneTransition * next = continuation.release();
@@ -463,9 +466,15 @@ inline SupermarketPurchaseTransition::SupermarketPurchaseTransition(SceneTransit
         MarySupermarketItemId item)
     : continuation(next), save(image), item_id(item) {}
 
-inline BlacksmithShopTransition::BlacksmithShopTransition(SceneTransitionOwner next, GameStateSaveImage * image)
+inline BlacksmithShopTransition::BlacksmithShopTransition(SceneTransitionOwner next, GameStateSaveImage * image,
+    u8 purchased)
     : continuation(next), save(image), tool_id(ITEM_TOOL_NONE), ore_id(ITEM_ARTICLE_NONE),
-          order_price(0), work_days(0), has_purchased(0) {}
+      order_price(0), work_days(0), has_purchased(purchased) {}
+
+inline BlacksmithShopTransition::BlacksmithShopTransition(SceneTransitionOwner next, GameStateSaveImage * image,
+    u8 purchased, u32 tool, u32 ore, u32 price, u32 days)
+    : continuation(next), save(image), tool_id(tool), ore_id(ore),
+      order_price(price), work_days(days), has_purchased(purchased) {}
 
 inline ClinicShopTransition::ClinicShopTransition(SceneTransitionOwner next, GameStateSaveImage * image)
     : continuation(next), save(image) {}
