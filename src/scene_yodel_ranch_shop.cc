@@ -19,11 +19,6 @@
 #include "hardware_blend_owner.hh"
 #include <algorithm>
 
-asm_unified(
-    ".include \"asm/macro.inc\"\n"
-    ".include \"asm/gba.inc\"\n"
-);
-
 YodelRanchShopSceneCore::YodelRanchShopSceneCore(GameStateSaveImage * image, u32 input)
     : ShopScreenCore(image), phase(input == 0 ? 0 : input != 1 ? 6 : 5),
       has_purchased(false), animal_menu(), description(gText_LivestockShop_PageBreak)
@@ -394,3058 +389,674 @@ u32 YodelRanchShopSceneCore::CountPregnantAnimals() const
     return count;
 }
 
-asm_unified(
-    ".text\n"
-    ".align 2, 0\n"
-    "thumb_func_start Run__23YodelRanchShopSceneCore\n"
-    "Run__23YodelRanchShopSceneCore:\n"
-    "push {r4, r5, r6, r7, lr}\n"
-    "mov r7, sl\n"
-    "mov r6, sb\n"
-    "mov r5, r8\n"
-    "push {r5, r6, r7}\n"
-    "sub sp, #0xb4\n"
-    "adds r7, r0, #0\n"
-    "bl EnableHardwareForcedBlank\n"
-    "adds r0, r7, #0\n"
-    "bl InitializeShopScreenDisplay\n"
-    "movs r0, #0xa9\n"
-    "lsls r0, r0, #2\n"
-    "adds r1, r7, r0\n"
-    "ldr r0, [r1]\n"
-    "cmp r0, #0x27\n"
-    "bhi .Lyodel_ranch_9_0038\n"
-    "lsls r0, r0, #2\n"
-    "adds r0, #4\n"
-    "adds r2, r1, r0\n"
-    "cmp r2, #0\n"
-    "beq .Lyodel_ranch_9_0032\n"
-    "movs r0, #0\n"
-    "str r0, [r2]\n"
-    ".Lyodel_ranch_9_0032:\n"
-    "ldr r0, [r1]\n"
-    "adds r0, #1\n"
-    "str r0, [r1]\n"
-    ".Lyodel_ranch_9_0038:\n"
-    "movs r2, #0xa9\n"
-    "lsls r2, r2, #2\n"
-    "adds r1, r7, r2\n"
-    "ldr r0, [r1]\n"
-    "cmp r0, #0x27\n"
-    "bhi .Lyodel_ranch_9_0058\n"
-    "lsls r0, r0, #2\n"
-    "adds r0, #4\n"
-    "adds r2, r1, r0\n"
-    "cmp r2, #0\n"
-    "beq .Lyodel_ranch_9_0052\n"
-    "movs r0, #1\n"
-    "str r0, [r2]\n"
-    ".Lyodel_ranch_9_0052:\n"
-    "ldr r0, [r1]\n"
-    "adds r0, #1\n"
-    "str r0, [r1]\n"
-    ".Lyodel_ranch_9_0058:\n"
-    "movs r3, #0xa9\n"
-    "lsls r3, r3, #2\n"
-    "adds r1, r7, r3\n"
-    "ldr r0, [r1]\n"
-    "cmp r0, #0x27\n"
-    "bhi .Lyodel_ranch_9_0078\n"
-    "lsls r0, r0, #2\n"
-    "adds r0, #4\n"
-    "adds r2, r1, r0\n"
-    "cmp r2, #0\n"
-    "beq .Lyodel_ranch_9_0072\n"
-    "movs r0, #2\n"
-    "str r0, [r2]\n"
-    ".Lyodel_ranch_9_0072:\n"
-    "ldr r0, [r1]\n"
-    "adds r0, #1\n"
-    "str r0, [r1]\n"
-    ".Lyodel_ranch_9_0078:\n"
-    "movs r4, #0xa9\n"
-    "lsls r4, r4, #2\n"
-    "adds r1, r7, r4\n"
-    "ldr r0, [r1]\n"
-    "cmp r0, #0x27\n"
-    "bhi .Lyodel_ranch_9_0098\n"
-    "lsls r0, r0, #2\n"
-    "adds r0, #4\n"
-    "adds r2, r1, r0\n"
-    "cmp r2, #0\n"
-    "beq .Lyodel_ranch_9_0092\n"
-    "movs r0, #3\n"
-    "str r0, [r2]\n"
-    ".Lyodel_ranch_9_0092:\n"
-    "ldr r0, [r1]\n"
-    "adds r0, #1\n"
-    "str r0, [r1]\n"
-    ".Lyodel_ranch_9_0098:\n"
-    "movs r5, #0xa9\n"
-    "lsls r5, r5, #2\n"
-    "adds r1, r7, r5\n"
-    "ldr r0, [r1]\n"
-    "cmp r0, #0x27\n"
-    "bhi .Lyodel_ranch_9_00b8\n"
-    "lsls r0, r0, #2\n"
-    "adds r0, #4\n"
-    "adds r2, r1, r0\n"
-    "cmp r2, #0\n"
-    "beq .Lyodel_ranch_9_00b2\n"
-    "movs r0, #4\n"
-    "str r0, [r2]\n"
-    ".Lyodel_ranch_9_00b2:\n"
-    "ldr r0, [r1]\n"
-    "adds r0, #1\n"
-    "str r0, [r1]\n"
-    ".Lyodel_ranch_9_00b8:\n"
-    "movs r6, #0xa9\n"
-    "lsls r6, r6, #2\n"
-    "adds r1, r7, r6\n"
-    "ldr r0, [r1]\n"
-    "cmp r0, #0x27\n"
-    "bhi .Lyodel_ranch_9_00d8\n"
-    "lsls r0, r0, #2\n"
-    "adds r0, #4\n"
-    "adds r2, r1, r0\n"
-    "cmp r2, #0\n"
-    "beq .Lyodel_ranch_9_00d2\n"
-    "movs r0, #5\n"
-    "str r0, [r2]\n"
-    ".Lyodel_ranch_9_00d2:\n"
-    "ldr r0, [r1]\n"
-    "adds r0, #1\n"
-    "str r0, [r1]\n"
-    ".Lyodel_ranch_9_00d8:\n"
-    "ldr r0, [r7, #8]\n"
-    "ldr r1, .Lyodel_ranch_9_0270\n"
-    "adds r0, r0, r1\n"
-    "movs r1, #0x49\n"
-    "bl GetFirstSlotWithTool__C8RucksackUi\n"
-    "mvns r0, r0\n"
-    "rsbs r1, r0, #0\n"
-    "orrs r1, r0\n"
-    "lsrs r4, r1, #0x1f\n"
-    "ldr r0, [r7, #8]\n"
-    "ldr r2, .Lyodel_ranch_9_0274\n"
-    "adds r0, r0, r2\n"
-    "bl IsEmpty__C9ToolStack\n"
-    "lsls r0, r0, #0x18\n"
-    "cmp r0, #0\n"
-    "bne .Lyodel_ranch_9_0116\n"
-    "ldr r0, [r7, #8]\n"
-    "ldr r3, .Lyodel_ranch_9_0274\n"
-    "adds r0, r0, r3\n"
-    "bl GetTool__C9ToolStack\n"
-    "adds r1, r0, #0\n"
-    "add r0, sp, #0x78\n"
-    "strb r1, [r0]\n"
-    "bl GetId__C4Tool\n"
-    "cmp r0, #0x49\n"
-    "bne .Lyodel_ranch_9_0116\n"
-    "movs r4, #1\n"
-    ".Lyodel_ranch_9_0116:\n"
-    "ldr r0, [r7, #8]\n"
-    "movs r5, #0xe0\n"
-    "lsls r5, r5, #2\n"
-    "adds r0, r0, r5\n"
-    "movs r1, #0x49\n"
-    "bl GetFirstSlotWith__C9ToolChestUi\n"
-    "movs r1, #1\n"
-    "rsbs r1, r1, #0\n"
-    "cmp r0, r1\n"
-    "beq .Lyodel_ranch_9_012e\n"
-    "movs r4, #1\n"
-    ".Lyodel_ranch_9_012e:\n"
-    "cmp r4, #0\n"
-    "bne .Lyodel_ranch_9_0152\n"
-    "movs r6, #0xa9\n"
-    "lsls r6, r6, #2\n"
-    "adds r1, r7, r6\n"
-    "ldr r0, [r1]\n"
-    "cmp r0, #0x27\n"
-    "bhi .Lyodel_ranch_9_0152\n"
-    "lsls r0, r0, #2\n"
-    "adds r0, #4\n"
-    "adds r2, r1, r0\n"
-    "cmp r2, #0\n"
-    "beq .Lyodel_ranch_9_014c\n"
-    "movs r0, #6\n"
-    "str r0, [r2]\n"
-    ".Lyodel_ranch_9_014c:\n"
-    "ldr r0, [r1]\n"
-    "adds r0, #1\n"
-    "str r0, [r1]\n"
-    ".Lyodel_ranch_9_0152:\n"
-    "movs r0, #0xa9\n"
-    "lsls r0, r0, #2\n"
-    "adds r1, r7, r0\n"
-    "ldr r0, [r1]\n"
-    "cmp r0, #0x27\n"
-    "bhi .Lyodel_ranch_9_0172\n"
-    "lsls r0, r0, #2\n"
-    "adds r0, #4\n"
-    "adds r2, r1, r0\n"
-    "cmp r2, #0\n"
-    "beq .Lyodel_ranch_9_016c\n"
-    "movs r0, #7\n"
-    "str r0, [r2]\n"
-    ".Lyodel_ranch_9_016c:\n"
-    "ldr r0, [r1]\n"
-    "adds r0, #1\n"
-    "str r0, [r1]\n"
-    ".Lyodel_ranch_9_0172:\n"
-    "movs r2, #0xa9\n"
-    "lsls r2, r2, #2\n"
-    "adds r1, r7, r2\n"
-    "ldr r0, [r1]\n"
-    "cmp r0, #0x27\n"
-    "bhi .Lyodel_ranch_9_0192\n"
-    "lsls r0, r0, #2\n"
-    "adds r0, #4\n"
-    "adds r2, r1, r0\n"
-    "cmp r2, #0\n"
-    "beq .Lyodel_ranch_9_018c\n"
-    "movs r0, #8\n"
-    "str r0, [r2]\n"
-    ".Lyodel_ranch_9_018c:\n"
-    "ldr r0, [r1]\n"
-    "adds r0, #1\n"
-    "str r0, [r1]\n"
-    ".Lyodel_ranch_9_0192:\n"
-    "movs r3, #0\n"
-    "mov sb, r3\n"
-    "mov r4, sp\n"
-    "adds r4, #0x7c\n"
-    "str r4, [sp, #0xac]\n"
-    "mov r5, sp\n"
-    "adds r5, #0x20\n"
-    "str r5, [sp, #0xa8]\n"
-    ".Lyodel_ranch_9_01a2:\n"
-    "mov r6, sb\n"
-    "lsls r1, r6, #2\n"
-    "add r1, sb\n"
-    "lsls r1, r1, #2\n"
-    "ldr r2, .Lyodel_ranch_9_0278\n"
-    "add r0, sp, #0xc\n"
-    "adds r1, r1, r2\n"
-    "ldm r1!, {r2, r3, r4}\n"
-    "stm r0!, {r2, r3, r4}\n"
-    "ldm r1!, {r5, r6}\n"
-    "stm r0!, {r5, r6}\n"
-    "mov r0, sb\n"
-    "lsls r4, r0, #1\n"
-    "adds r0, r4, r0\n"
-    "lsls r0, r0, #6\n"
-    "add r0, sb\n"
-    "lsls r5, r0, #2\n"
-    "adds r1, r5, r7\n"
-    "movs r2, #0xee\n"
-    "lsls r2, r2, #3\n"
-    "adds r1, r1, r2\n"
-    "add r0, sp, #0x7c\n"
-    "movs r3, #0xc\n"
-    "strh r3, [r0]\n"
-    "movs r0, #2\n"
-    "ldr r6, [sp, #0xac]\n"
-    "strh r0, [r6, #2]\n"
-    "ldr r0, [sp, #0x7c]\n"
-    "adds r1, #4\n"
-    "movs r2, #0\n"
-    "bl Clear2DGfxBuffer\n"
-    "ldr r0, [sp, #0x1c]\n"
-    "cmp r0, #0\n"
-    "beq .Lyodel_ranch_9_0216\n"
-    "cmp r0, #2\n"
-    "beq .Lyodel_ranch_9_0216\n"
-    "adds r1, r5, r7\n"
-    "movs r2, #0xee\n"
-    "lsls r2, r2, #3\n"
-    "adds r1, r1, r2\n"
-    "ldr r2, [sp, #0x10]\n"
-    "add r0, sp, #0x80\n"
-    "movs r3, #0xc\n"
-    "strh r3, [r0]\n"
-    "movs r5, #2\n"
-    "strh r5, [r0, #2]\n"
-    "ldr r0, [sp, #0x80]\n"
-    "adds r1, #4\n"
-    "str r2, [sp]\n"
-    "movs r6, #0\n"
-    "str r6, [sp, #4]\n"
-    "movs r2, #1\n"
-    "str r2, [sp, #8]\n"
-    "movs r2, #0\n"
-    "movs r3, #0\n"
-    "bl DrawStringTo2DGfxBufferExt\n"
-    ".Lyodel_ranch_9_0216:\n"
-    "add r4, sb\n"
-    "lsls r5, r4, #3\n"
-    "adds r5, #0xd0\n"
-    "adds r0, r7, #0\n"
-    "bl GetHardwareDmaQueue\n"
-    "lsls r4, r4, #6\n"
-    "add r4, sb\n"
-    "lsls r4, r4, #2\n"
-    "adds r4, r4, r7\n"
-    "ldr r3, .Lyodel_ranch_9_027c\n"
-    "adds r4, r4, r3\n"
-    "adds r6, r0, #0\n"
-    "lsls r5, r5, #5\n"
-    "movs r0, #0xc0\n"
-    "lsls r0, r0, #0x13\n"
-    "adds r5, r5, r0\n"
-    "add r0, sp, #0x20\n"
-    "adds r1, r4, #0\n"
-    "adds r2, r5, #0\n"
-    "movs r3, #0xc0\n"
-    "lsls r3, r3, #2\n"
-    "bl __21DmaTransferDescriptorPCvPvUi\n"
-    "ldr r1, [sp, #0xa8]\n"
-    "str r1, [sp, #0x9c]\n"
-    "ldr r1, [r6, #4]\n"
-    "ldr r0, [r6, #0xc]\n"
-    "cmp r1, r0\n"
-    "beq .Lyodel_ranch_9_0280\n"
-    "cmp r1, #0\n"
-    "beq .Lyodel_ranch_9_0262\n"
-    "adds r0, r1, #0\n"
-    "ldr r1, [sp, #0x9c]\n"
-    "ldm r1!, {r2, r3, r4}\n"
-    "stm r0!, {r2, r3, r4}\n"
-    "ldr r1, [r1]\n"
-    "str r1, [r0]\n"
-    ".Lyodel_ranch_9_0262:\n"
-    "ldr r0, [r6, #4]\n"
-    "adds r0, #0x10\n"
-    "str r0, [r6, #4]\n"
-    "movs r5, #1\n"
-    "add sb, r5\n"
-    "b .Lyodel_ranch_9_034e\n"
-    ".align 2, 0\n"
-    ".Lyodel_ranch_9_0270: .word 0x1c38\n"
-    ".Lyodel_ranch_9_0274: .word 0x1c34\n"
-    ".Lyodel_ranch_9_0278: .word gLivestockShopCatalog\n"
-    ".Lyodel_ranch_9_027c: .word 0x774\n"
-    ".Lyodel_ranch_9_0280:\n"
-    "mov r8, r1\n"
-    "movs r0, #1\n"
-    "str r0, [sp, #0x88]\n"
-    "ldr r0, [r6]\n"
-    "subs r0, r1, r0\n"
-    "asrs r4, r0, #4\n"
-    "str r4, [sp, #0x84]\n"
-    "add r1, sp, #0x88\n"
-    "add r0, sp, #0x84\n"
-    "cmp r4, #1\n"
-    "bhs .Lyodel_ranch_9_0298\n"
-    "adds r0, r1, #0\n"
-    ".Lyodel_ranch_9_0298:\n"
-    "ldr r0, [r0]\n"
-    "adds r0, r4, r0\n"
-    "cmp r0, #0\n"
-    "beq .Lyodel_ranch_9_02b6\n"
-    "lsls r4, r0, #4\n"
-    "adds r0, r4, #0\n"
-    "bl malloc\n"
-    "mov sl, r4\n"
-    "cmp r0, #0\n"
-    "bne .Lyodel_ranch_9_02ba\n"
-    "mov r0, sl\n"
-    "bl RetryMemoryAllocation\n"
-    "b .Lyodel_ranch_9_02ba\n"
-    ".Lyodel_ranch_9_02b6:\n"
-    "movs r0, #0\n"
-    "mov sl, r0\n"
-    ".Lyodel_ranch_9_02ba:\n"
-    "adds r5, r0, #0\n"
-    "str r5, [sp, #0xb0]\n"
-    "ldr r2, [r6]\n"
-    "mov ip, r5\n"
-    "movs r1, #1\n"
-    "add sb, r1\n"
-    "cmp r2, r8\n"
-    "beq .Lyodel_ranch_9_02e6\n"
-    ".Lyodel_ranch_9_02ca:\n"
-    "mov r3, ip\n"
-    "cmp r3, #0\n"
-    "beq .Lyodel_ranch_9_02dc\n"
-    "mov r0, ip\n"
-    "adds r1, r2, #0\n"
-    "ldm r1!, {r3, r4, r5}\n"
-    "stm r0!, {r3, r4, r5}\n"
-    "ldr r1, [r1]\n"
-    "str r1, [r0]\n"
-    ".Lyodel_ranch_9_02dc:\n"
-    "adds r2, #0x10\n"
-    "movs r4, #0x10\n"
-    "add ip, r4\n"
-    "cmp r2, r8\n"
-    "bne .Lyodel_ranch_9_02ca\n"
-    ".Lyodel_ranch_9_02e6:\n"
-    "mov r5, ip\n"
-    "ldr r0, [sp, #0x88]\n"
-    "cmp r0, #1\n"
-    "bne .Lyodel_ranch_9_0302\n"
-    "cmp r5, #0\n"
-    "beq .Lyodel_ranch_9_02fe\n"
-    "adds r0, r5, #0\n"
-    "ldr r1, [sp, #0x9c]\n"
-    "ldm r1!, {r2, r3, r4}\n"
-    "stm r0!, {r2, r3, r4}\n"
-    "ldr r1, [r1]\n"
-    "str r1, [r0]\n"
-    ".Lyodel_ranch_9_02fe:\n"
-    "adds r5, #0x10\n"
-    "b .Lyodel_ranch_9_032a\n"
-    ".Lyodel_ranch_9_0302:\n"
-    "mov r8, r0\n"
-    "adds r2, r5, #0\n"
-    "cmp r0, #0\n"
-    "beq .Lyodel_ranch_9_0328\n"
-    ".Lyodel_ranch_9_030a:\n"
-    "cmp r2, #0\n"
-    "beq .Lyodel_ranch_9_031a\n"
-    "adds r0, r2, #0\n"
-    "ldr r1, [sp, #0x9c]\n"
-    "ldm r1!, {r3, r4, r5}\n"
-    "stm r0!, {r3, r4, r5}\n"
-    "ldr r1, [r1]\n"
-    "str r1, [r0]\n"
-    ".Lyodel_ranch_9_031a:\n"
-    "movs r5, #1\n"
-    "rsbs r5, r5, #0\n"
-    "add r8, r5\n"
-    "adds r2, #0x10\n"
-    "mov r0, r8\n"
-    "cmp r0, #0\n"
-    "bne .Lyodel_ranch_9_030a\n"
-    ".Lyodel_ranch_9_0328:\n"
-    "adds r5, r2, #0\n"
-    ".Lyodel_ranch_9_032a:\n"
-    "ldr r2, [r6, #4]\n"
-    "ldr r0, [r6]\n"
-    "adds r1, r0, #0\n"
-    "cmp r0, r2\n"
-    "beq .Lyodel_ranch_9_033a\n"
-    ".Lyodel_ranch_9_0334:\n"
-    "adds r1, #0x10\n"
-    "cmp r1, r2\n"
-    "bne .Lyodel_ranch_9_0334\n"
-    ".Lyodel_ranch_9_033a:\n"
-    "cmp r0, #0\n"
-    "beq .Lyodel_ranch_9_0342\n"
-    "bl free\n"
-    ".Lyodel_ranch_9_0342:\n"
-    "ldr r0, [sp, #0xb0]\n"
-    "add r0, sl\n"
-    "ldr r1, [sp, #0xb0]\n"
-    "str r1, [r6]\n"
-    "str r5, [r6, #4]\n"
-    "str r0, [r6, #0xc]\n"
-    ".Lyodel_ranch_9_034e:\n"
-    "mov r2, sb\n"
-    "cmp r2, #8\n"
-    "bhi .Lyodel_ranch_9_0356\n"
-    "b .Lyodel_ranch_9_01a2\n"
-    ".Lyodel_ranch_9_0356:\n"
-    "movs r2, #0\n"
-    "movs r1, #0xf\n"
-    "ldr r3, .Lyodel_ranch_9_0428\n"
-    "adds r0, r7, r3\n"
-    ".Lyodel_ranch_9_035e:\n"
-    "strb r2, [r0]\n"
-    "subs r0, #0x84\n"
-    "subs r1, #1\n"
-    "cmp r1, #0\n"
-    "bge .Lyodel_ranch_9_035e\n"
-    "adds r0, r7, #0\n"
-    "bl DrawCatalog__23YodelRanchShopSceneCore\n"
-    "adds r5, r0, #0\n"
-    "ldr r0, [r7, #0x1c]\n"
-    "movs r4, #0xc\n"
-    "ldrsh r1, [r7, r4]\n"
-    "bl SetScrollPosition\n"
-    "ldr r0, [r7, #0x1c]\n"
-    "adds r1, r5, #0\n"
-    "adds r1, #8\n"
-    "lsls r1, r1, #0x13\n"
-    "asrs r1, r1, #0x10\n"
-    "bl SetScrollBottomLimit\n"
-    "ldr r0, [r7, #0x10]\n"
-    "lsls r0, r0, #2\n"
-    "adds r0, r0, r7\n"
-    "movs r5, #0xaa\n"
-    "lsls r5, r5, #2\n"
-    "adds r0, r0, r5\n"
-    "ldr r1, [r0]\n"
-    "adds r0, r7, #0\n"
-    "bl UpdateDescription__23YodelRanchShopSceneCoreUi\n"
-    "adds r0, r7, #0\n"
-    "bl GetHardwareDisplayState\n"
-    "add r1, sp, #0xc\n"
-    "movs r2, #0x3f\n"
-    "strh r2, [r1]\n"
-    "adds r0, #0x50\n"
-    "strh r2, [r0]\n"
-    "movs r0, #0x10\n"
-    "bl __builtin_new\n"
-    "adds r4, r0, #0\n"
-    "adds r0, r7, #0\n"
-    "bl GetHardwareDisplayState\n"
-    "adds r1, r0, #0\n"
-    "movs r0, #0\n"
-    "str r0, [r4]\n"
-    "str r0, [r4, #4]\n"
-    "ldr r0, .Lyodel_ranch_9_042c\n"
-    "str r0, [r4, #8]\n"
-    "adds r5, r4, #0\n"
-    "adds r5, #0xc\n"
-    "adds r0, r5, #0\n"
-    "bl __23HardwareBlendControllerP20HardwareDisplayState\n"
-    "str r4, [sp, #0xc]\n"
-    "ldr r1, .Lyodel_ranch_9_0430\n"
-    "adds r0, r5, #0\n"
-    "movs r2, #1\n"
-    "movs r3, #1\n"
-    "bl BeginHardwareBlend\n"
-    "adds r0, r7, #0\n"
-    "bl GetHardwareCommandList\n"
-    "ldr r2, [r0, #8]\n"
-    "ldr r1, [sp, #0xc]\n"
-    "ldr r2, [r2, #0x10]\n"
-    "bl _call_via_r2\n"
-    "movs r6, #0\n"
-    "str r6, [sp, #0xa0]\n"
-    ".Lyodel_ranch_9_03f2:\n"
-    "adds r0, r7, #0\n"
-    "bl UpdateHardwareFrame\n"
-    "adds r0, r7, #0\n"
-    "bl UpdateHardwareInput\n"
-    "ldr r3, [sp, #0xc]\n"
-    "ldr r1, [r3]\n"
-    "rsbs r0, r1, #0\n"
-    "orrs r0, r1\n"
-    "cmp r0, #0\n"
-    "bge .Lyodel_ranch_9_040e\n"
-    "bl .Lyodel_ranch_9_1744\n"
-    ".Lyodel_ranch_9_040e:\n"
-    "ldr r0, [sp, #0xa0]\n"
-    "cmp r0, #0\n"
-    "beq .Lyodel_ranch_9_0434\n"
-    "ldr r0, [r3, #8]\n"
-    "ldr r2, [r0, #0xc]\n"
-    "adds r0, r3, #0\n"
-    "movs r1, #3\n"
-    "bl _call_via_r2\n"
-    "movs r0, #1\n"
-    "rsbs r0, r0, #0\n"
-    "bl .Lyodel_ranch_9_174e\n"
-    ".align 2, 0\n"
-    ".Lyodel_ranch_9_0428: .word 0x4354\n"
-    ".Lyodel_ranch_9_042c: .word __vt_19HardwareBlendObject\n"
-    ".Lyodel_ranch_9_0430: .word 0x889\n"
-    ".Lyodel_ranch_9_0434:\n"
-    "ldr r1, .Lyodel_ranch_9_044c\n"
-    "adds r0, r7, r1\n"
-    "ldr r0, [r0]\n"
-    "cmp r0, #0xc\n"
-    "bls .Lyodel_ranch_9_0442\n"
-    "bl .Lyodel_ranch_9_1744\n"
-    ".Lyodel_ranch_9_0442:\n"
-    "lsls r0, r0, #2\n"
-    "ldr r1, .Lyodel_ranch_9_0450\n"
-    "adds r0, r0, r1\n"
-    "ldr r0, [r0]\n"
-    "mov pc, r0\n"
-    ".align 2, 0\n"
-    ".Lyodel_ranch_9_044c: .word 0x6a4\n"
-    ".Lyodel_ranch_9_0450: .word .Lyodel_ranch_9_0454\n"
-    ".Lyodel_ranch_9_0454: .word .Lyodel_ranch_9_0488\n"
-    ".word .Lyodel_ranch_9_0d5c\n"
-    ".word .Lyodel_ranch_9_0ef4\n"
-    ".word .Lyodel_ranch_9_10f0\n"
-    ".word .Lyodel_ranch_9_12a8\n"
-    ".word .Lyodel_ranch_9_1458\n"
-    ".word .Lyodel_ranch_9_1458\n"
-    ".word .Lyodel_ranch_9_1488\n"
-    ".word .Lyodel_ranch_9_14b8\n"
-    ".word .Lyodel_ranch_9_14e4\n"
-    ".word .Lyodel_ranch_9_1554\n"
-    ".word .Lyodel_ranch_9_16dc\n"
-    ".word .Lyodel_ranch_9_171c\n"
-    ".Lyodel_ranch_9_0488:\n"
-    "ldr r0, [r7, #0x14]\n"
-    "ldr r1, [r7, #0x10]\n"
-    "cmp r0, r1\n"
-    "beq .Lyodel_ranch_9_04a2\n"
-    "lsls r0, r1, #2\n"
-    "adds r0, r0, r7\n"
-    "movs r2, #0xaa\n"
-    "lsls r2, r2, #2\n"
-    "adds r0, r0, r2\n"
-    "ldr r1, [r0]\n"
-    "adds r0, r7, #0\n"
-    "bl UpdateDescription__23YodelRanchShopSceneCoreUi\n"
-    ".Lyodel_ranch_9_04a2:\n"
-    "ldr r0, [r7, #0x10]\n"
-    "str r0, [r7, #0x14]\n"
-    "movs r3, #0xa9\n"
-    "lsls r3, r3, #2\n"
-    "adds r4, r7, r3\n"
-    "ldr r1, [r4]\n"
-    "adds r0, r7, #0\n"
-    "bl UpdateShopInputState\n"
-    "ldr r5, .Lyodel_ranch_9_04f8\n"
-    "adds r0, r7, r5\n"
-    "ldrb r0, [r0]\n"
-    "cmp r0, #0\n"
-    "bne .Lyodel_ranch_9_04c2\n"
-    "bl .Lyodel_ranch_9_0d08\n"
-    ".Lyodel_ranch_9_04c2:\n"
-    "add r3, sp, #0x10\n"
-    "ldr r0, [r7, #0x10]\n"
-    "lsls r0, r0, #2\n"
-    "adds r0, #4\n"
-    "adds r0, r4, r0\n"
-    "ldr r4, [r0]\n"
-    "lsls r1, r4, #2\n"
-    "adds r1, r1, r4\n"
-    "lsls r1, r1, #2\n"
-    "ldr r2, .Lyodel_ranch_9_04fc\n"
-    "adds r0, r3, #0\n"
-    "adds r1, r1, r2\n"
-    "ldm r1!, {r2, r5, r6}\n"
-    "stm r0!, {r2, r5, r6}\n"
-    "ldm r1!, {r2, r6}\n"
-    "stm r0!, {r2, r6}\n"
-    "ldr r0, [r3, #0x10]\n"
-    "cmp r0, #1\n"
-    "bne .Lyodel_ranch_9_04ea\n"
-    "b .Lyodel_ranch_9_097c\n"
-    ".Lyodel_ranch_9_04ea:\n"
-    "cmp r0, #1\n"
-    "bgt .Lyodel_ranch_9_0500\n"
-    "cmp r0, #0\n"
-    "beq .Lyodel_ranch_9_0510\n"
-    "bl .Lyodel_ranch_9_1744\n"
-    ".align 2, 0\n"
-    ".Lyodel_ranch_9_04f8: .word 0x6a1\n"
-    ".Lyodel_ranch_9_04fc: .word gLivestockShopCatalog\n"
-    ".Lyodel_ranch_9_0500:\n"
-    "cmp r0, #2\n"
-    "bne .Lyodel_ranch_9_0506\n"
-    "b .Lyodel_ranch_9_0698\n"
-    ".Lyodel_ranch_9_0506:\n"
-    "cmp r0, #3\n"
-    "bne .Lyodel_ranch_9_050c\n"
-    "b .Lyodel_ranch_9_0a20\n"
-    ".Lyodel_ranch_9_050c:\n"
-    "bl .Lyodel_ranch_9_1744\n"
-    ".Lyodel_ranch_9_0510:\n"
-    "ldr r1, [r7, #8]\n"
-    "ldr r3, .Lyodel_ranch_9_0544\n"
-    "adds r0, r1, r3\n"
-    "ldr r2, [r0]\n"
-    "movs r3, #0\n"
-    "ldr r0, [sp, #0x18]\n"
-    "cmp r2, r0\n"
-    "bhs .Lyodel_ranch_9_0522\n"
-    "movs r3, #1\n"
-    ".Lyodel_ranch_9_0522:\n"
-    "mov sl, r3\n"
-    "cmp r3, #0\n"
-    "beq .Lyodel_ranch_9_0550\n"
-    "ldr r1, .Lyodel_ranch_9_0548\n"
-    "adds r0, r7, #0\n"
-    "bl SetShopMessageText\n"
-    "movs r4, #0xd2\n"
-    "lsls r4, r4, #2\n"
-    "adds r0, r7, r4\n"
-    "movs r1, #0xb4\n"
-    "bl ShowPortrait__C12UiStateOwnerUi\n"
-    "ldr r5, .Lyodel_ranch_9_054c\n"
-    "adds r1, r7, r5\n"
-    "bl .Lyodel_ranch_9_1546\n"
-    ".align 2, 0\n"
-    ".Lyodel_ranch_9_0544: .word 0x1aa8\n"
-    ".Lyodel_ranch_9_0548: .word gText_LivestockShop_InsufficientGold\n"
-    ".Lyodel_ranch_9_054c: .word 0x6a4\n"
-    ".Lyodel_ranch_9_0550:\n"
-    "movs r6, #0xbe\n"
-    "lsls r6, r6, #3\n"
-    "adds r0, r1, r6\n"
-    "bl GetStoredBushelCount__C4Barn\n"
-    "ldr r1, .Lyodel_ranch_9_0570\n"
-    "cmp r0, r1\n"
-    "bls .Lyodel_ranch_9_057c\n"
-    "ldr r1, .Lyodel_ranch_9_0574\n"
-    "adds r0, r7, #0\n"
-    "bl SetShopMessageText\n"
-    "ldr r0, .Lyodel_ranch_9_0578\n"
-    "adds r1, r7, r0\n"
-    "bl .Lyodel_ranch_9_1546\n"
-    ".align 2, 0\n"
-    ".Lyodel_ranch_9_0570: .word 0x3e6\n"
-    ".Lyodel_ranch_9_0574: .word gText_LivestockShop_FeedBinFull\n"
-    ".Lyodel_ranch_9_0578: .word 0x6a4\n"
-    ".Lyodel_ranch_9_057c:\n"
-    "ldr r0, [r7, #8]\n"
-    "movs r1, #0xbe\n"
-    "lsls r1, r1, #3\n"
-    "adds r0, r0, r1\n"
-    "bl GetStoredBushelCount__C4Barn\n"
-    "ldr r1, .Lyodel_ranch_9_0688\n"
-    "subs r1, r1, r0\n"
-    "str r1, [sp, #0xa4]\n"
-    "ldr r0, [r7, #8]\n"
-    "movs r2, #0xbe\n"
-    "lsls r2, r2, #3\n"
-    "adds r0, r0, r2\n"
-    "bl GetStoredBushelCount__C4Barn\n"
-    "add r1, sp, #0x30\n"
-    "movs r2, #7\n"
+static inline void AppendLivestockStock(FixedStr<99> & buffer, char const * text, u32 terminator,
+    char const * number)
+{
+    char * destination = &buffer[0];
+    char const * source = text;
+    // Keep the length operand separate from the name copied by memcpy.
+    asm("" : "+l"(source));
+    u32 used = strlen(destination);
+    char * end = destination + used;
+    u32 remaining = FixedStr<99>::MAX_LENGTH - used;
+    if (remaining) {
+        u32 length = strlen(source);
+        if (length > remaining)
+            length = remaining;
+        memcpy(end, text, length);
+        end[length] = terminator;
+    }
+
+    buffer.AppendClipped(gText_LivestockShop_BlankLinePair);
+    buffer.AppendClipped(gShopCommonOwnedQuantityLabelTextRef);
+    buffer.AppendClipped(number);
+    buffer.AppendClipped(gShopCommonQuantitySuffixTextRef);
+}
+
+enum LivestockShopPhase {
+    LIVESTOCK_BROWSE,
+    LIVESTOCK_SELL,
+    LIVESTOCK_QUANTITY,
+    LIVESTOCK_BUY_BELL,
+    LIVESTOCK_BUY_ANIMAL,
+    LIVESTOCK_NAMED_COW,
+    LIVESTOCK_NAMED_SHEEP,
+    LIVESTOCK_PURCHASED,
+    LIVESTOCK_MESSAGE,
+    LIVESTOCK_SOLD,
+    LIVESTOCK_CONFIRM_SALE,
+    LIVESTOCK_CLOSE,
+    LIVESTOCK_START_NAMING
+};
+
+struct LivestockShopSelection {
+    HardwareBlendOwner fade;
+    LivestockShopCatalogEntry entry;
+
+    LivestockShopSelection(HardwareBlendObject * command) : fade(command) {}
+};
+
+i32 YodelRanchShopSceneCore::Run()
+{
+    EnableHardwareForcedBlank(this);
+    InitializeShopScreenDisplay(this);
+    catalog.PushBack(0);
+    catalog.PushBack(1);
+    catalog.PushBack(2);
+    catalog.PushBack(3);
+    catalog.PushBack(4);
+    catalog.PushBack(5);
+
+    bool owns_bell = save->farmer.rucksack.GetFirstSlotWithTool(ITEM_TOOL_BELL) != u32(-1);
+    if (!save->farmer.held_tool.IsEmpty()) {
+        Tool tool = save->farmer.held_tool.GetTool();
+        if (tool.GetId() == ITEM_TOOL_BELL)
+            owns_bell = true;
+    }
+    if (save->farm.farm_house.tool_chest.GetFirstSlotWith(ITEM_TOOL_BELL) != u32(-1))
+        owns_bell = true;
+    if (!owns_bell)
+        catalog.PushBack(6);
+    catalog.PushBack(7);
+    catalog.PushBack(8);
+
+    for (u32 i = 0; i < 9; ++i) {
+        LivestockShopCatalogEntry item = gLivestockShopCatalog[i];
+        name_tiles[i].Clear();
+        if (item.mode != 0 && item.mode != 2)
+            name_tiles[i].Draw(item.primary_text);
+        u32 tile = i * 24 + 0xD0;
+        HardwareDmaQueue * dma = GetHardwareDmaQueue(&state);
+        u32 const * tiles = name_tiles[i].tiles;
+        // Bind the queue after taking the address of the source tiles.
+        HardwareDmaQueue * queue = dma;
+        DmaTransferDescriptor transfer;
+        queue->PushBack(SetupSaleDma(transfer, tiles, BG_VRAM_TILES[tile], sizeof(name_tiles[i].tiles)));
+    }
+
+    // Share one cleared flag across all sixteen cached descriptions.
+    bool ready = false;
+    for (i32 i = 15; i >= 0; --i)
+        animal_descriptions[i].ready = ready;
+    i32 row = DrawCatalog();
+    SetScrollPosition(scroll.value, scroll_y);
+    SetScrollBottomLimit(scroll.value, (row + 8) * 8);
+    UpdateDescription(catalog[selected_row]);
+
+    {
+        HardwareDisplayRegisterValue control;
+        GetHardwareDisplayState(&state)->SetBlendControl(control = BLDCNT_TGT1_ALL);
+    }
+    LivestockShopSelection selection(new HardwareBlendObject(GetHardwareDisplayState(&state)));
+    const i16 fade_step = 0x889;
+    selection.fade.Begin(fade_step, 1, 1);
+    GetHardwareCommandList(&state)->Append(selection.fade.object);
+
+    bool leaving = false;
+    for (;;) {
+        UpdateHardwareFrame(this);
+        UpdateHardwareInput(&state);
+        if (!selection.fade.IsQueued()) {
+            if (leaving)
+                return -1;
+
+            switch (phase) {
+            case LIVESTOCK_BROWSE: {
+                if (previous_selected_row != static_cast<i32>(selected_row))
+                    UpdateDescription(catalog[selected_row]);
+                previous_selected_row = selected_row;
+                UpdateShopInputState(this, catalog.Size());
+                if (confirm_ready) {
+                    LivestockShopCatalogEntry & item = selection.entry;
+                    u32 product = catalog[selected_row];
+                    item = gLivestockShopCatalog[product];
+                    u32 available;
+                    switch (item.mode) {
+                    case 0: {
+                        GameStateSaveImage * game = save;
+                        // Keep the balance in r2 and the save pointer live for the barn check.
+                        register u32 balance asm("r2") = game->money_account.GetBalance();
+                        asm("" : "+r"(game) : "r"(balance));
+                        u32 insufficient = (balance < selection.entry.price);
+                        // The successful purchase path reuses the zero comparison result as the terminator.
+                        u8 terminator = insufficient;
+
+                        if (insufficient) {
+                            SetShopMessageText(this, gText_LivestockShop_InsufficientGold);
+                            dialog.ShowPortrait(TALK_PORTRAIT_BARLEY_NORMAL);
+                            phase = LIVESTOCK_MESSAGE;
+                        } else if (game->farm.barn.GetStoredBushelCount() >= 999) {
+                            SetShopMessageText(this, gText_LivestockShop_FeedBinFull);
+                            phase = LIVESTOCK_MESSAGE;
+                        } else {
+                            available = 999 - save->farm.barn.GetStoredBushelCount();
+                            char number[16];
 #if defined(REGION_JP)
-    "bl FormatFullWidthDecimal\n"
-#elif defined(REGION_US) || defined(REGION_EU) || defined(REGION_DE)
-    "bl FormatSignedDecimal\n"
+                            FormatFullWidthDecimal(save->farm.barn.GetStoredBushelCount(), number, 7);
+#else
+                            FormatSignedDecimal(save->farm.barn.GetStoredBushelCount(), number, 7);
 #endif
-    "add r5, sp, #0x8c\n"
-    "ldr r1, [sp, #0x10]\n"
-    "adds r0, r5, #0\n"
-    "bl __7ArticleUi\n"
-    "ldr r3, .Lyodel_ranch_9_068c\n"
-    "adds r4, r7, r3\n"
-    "mov r6, sl\n"
-    "strb r6, [r4]\n"
-    "adds r0, r5, #0\n"
-    "bl GetName__C7Article\n"
-    "mov sb, r0\n"
-    "mov r5, sb\n"
-    "adds r0, r4, #0\n"
-    "bl strlen\n"
-    "adds r1, r4, r0\n"
-    "mov r8, r1\n"
-    "movs r1, #0x63\n"
-    "subs r6, r1, r0\n"
-    "cmp r6, #0\n"
-    "beq .Lyodel_ranch_9_05f0\n"
-    "adds r0, r5, #0\n"
-    "bl strlen\n"
-    "adds r5, r0, #0\n"
-    "cmp r5, r6\n"
-    "bls .Lyodel_ranch_9_05de\n"
-    "adds r5, r6, #0\n"
-    ".Lyodel_ranch_9_05de:\n"
-    "mov r0, r8\n"
-    "mov r1, sb\n"
-    "adds r2, r5, #0\n"
-    "bl memcpy\n"
-    "mov r2, r8\n"
-    "adds r0, r2, r5\n"
-    "mov r3, sl\n"
-    "strb r3, [r0]\n"
-    ".Lyodel_ranch_9_05f0:\n"
-    "ldr r5, .Lyodel_ranch_9_0690\n"
-    "mov sb, r5\n"
-    "adds r0, r4, #0\n"
-    "bl strlen\n"
-    "adds r6, r4, r0\n"
-    "mov r8, r6\n"
-    "movs r1, #0x63\n"
-    "subs r6, r1, r0\n"
-    "cmp r6, #0\n"
-    "beq .Lyodel_ranch_9_0626\n"
-    "mov r0, sb\n"
-    "bl strlen\n"
-    "adds r5, r0, #0\n"
-    "cmp r5, r6\n"
-    "bls .Lyodel_ranch_9_0614\n"
-    "adds r5, r6, #0\n"
-    ".Lyodel_ranch_9_0614:\n"
-    "mov r0, r8\n"
-    "mov r1, sb\n"
-    "adds r2, r5, #0\n"
-    "bl memcpy\n"
-    "mov r0, r8\n"
-    "adds r1, r0, r5\n"
-    "movs r0, #0\n"
-    "strb r0, [r1]\n"
-    ".Lyodel_ranch_9_0626:\n"
-    "ldr r0, .Lyodel_ranch_9_0694\n"
-    "ldr r0, [r0]\n"
-    "mov sb, r0\n"
-    "adds r0, r4, #0\n"
-    "bl strlen\n"
-    "adds r1, r4, r0\n"
-    "mov r8, r1\n"
-    "movs r1, #0x63\n"
-    "subs r6, r1, r0\n"
-    "cmp r6, #0\n"
-    "beq .Lyodel_ranch_9_065e\n"
-    "mov r0, sb\n"
-    "bl strlen\n"
-    "adds r5, r0, #0\n"
-    "cmp r5, r6\n"
-    "bls .Lyodel_ranch_9_064c\n"
-    "adds r5, r6, #0\n"
-    ".Lyodel_ranch_9_064c:\n"
-    "mov r0, r8\n"
-    "mov r1, sb\n"
-    "adds r2, r5, #0\n"
-    "bl memcpy\n"
-    "mov r2, r8\n"
-    "adds r1, r2, r5\n"
-    "movs r0, #0\n"
-    "strb r0, [r1]\n"
-    ".Lyodel_ranch_9_065e:\n"
-    "adds r0, r4, #0\n"
-    "bl strlen\n"
-    "adds r3, r4, r0\n"
-    "mov r8, r3\n"
-    "movs r1, #0x63\n"
-    "subs r6, r1, r0\n"
-    "cmp r6, #0\n"
-    "bne .Lyodel_ranch_9_0672\n"
-    "b .Lyodel_ranch_9_08f4\n"
-    ".Lyodel_ranch_9_0672:\n"
-    "add r0, sp, #0x30\n"
-    "bl strlen\n"
-    "adds r5, r0, #0\n"
-    "cmp r5, r6\n"
-    "bls .Lyodel_ranch_9_0680\n"
-    "adds r5, r6, #0\n"
-    ".Lyodel_ranch_9_0680:\n"
-    "mov r0, r8\n"
-    "add r1, sp, #0x30\n"
-    "b .Lyodel_ranch_9_08e6\n"
-    ".align 2, 0\n"
-    ".Lyodel_ranch_9_0688: .word 0x3e7\n"
-    ".Lyodel_ranch_9_068c: .word 0x3b34\n"
-    ".Lyodel_ranch_9_0690: .word gText_LivestockShop_BlankLinePair\n"
-    ".Lyodel_ranch_9_0694: .word gShopCommonOwnedQuantityLabelTextRef\n"
-    ".Lyodel_ranch_9_0698:\n"
-    "ldr r3, [r7, #8]\n"
-    "ldr r5, .Lyodel_ranch_9_06cc\n"
-    "adds r0, r3, r5\n"
-    "ldr r1, [r0]\n"
-    "movs r2, #0\n"
-    "ldr r0, [sp, #0x18]\n"
-    "cmp r1, r0\n"
-    "bhs .Lyodel_ranch_9_06aa\n"
-    "movs r2, #1\n"
-    ".Lyodel_ranch_9_06aa:\n"
-    "cmp r2, #0\n"
-    "beq .Lyodel_ranch_9_06d8\n"
-    "ldr r1, .Lyodel_ranch_9_06d0\n"
-    "adds r0, r7, #0\n"
-    "bl SetShopMessageText\n"
-    "movs r6, #0xd2\n"
-    "lsls r6, r6, #2\n"
-    "adds r0, r7, r6\n"
-    "movs r1, #0xb4\n"
-    "bl ShowPortrait__C12UiStateOwnerUi\n"
-    "ldr r0, .Lyodel_ranch_9_06d4\n"
-    "adds r1, r7, r0\n"
-    "bl .Lyodel_ranch_9_1546\n"
-    ".align 2, 0\n"
-    ".Lyodel_ranch_9_06cc: .word 0x1aa8\n"
-    ".Lyodel_ranch_9_06d0: .word gText_LivestockShop_InsufficientGold\n"
-    ".Lyodel_ranch_9_06d4: .word 0x6a4\n"
-    ".Lyodel_ranch_9_06d8:\n"
-    "cmp r4, #3\n"
-    "bhs .Lyodel_ranch_9_06e0\n"
-    "bl .Lyodel_ranch_9_1744\n"
-    ".Lyodel_ranch_9_06e0:\n"
-    "cmp r4, #5\n"
-    "bls .Lyodel_ranch_9_06ee\n"
-    "cmp r4, #6\n"
-    "bne .Lyodel_ranch_9_06ea\n"
-    "b .Lyodel_ranch_9_096c\n"
-    ".Lyodel_ranch_9_06ea:\n"
-    "bl .Lyodel_ranch_9_1744\n"
-    ".Lyodel_ranch_9_06ee:\n"
-    "movs r5, #0\n"
-    "ldr r1, .Lyodel_ranch_9_0710\n"
-    "adds r0, r3, r1\n"
-    "movs r1, #0x4a\n"
-    "bl GetAvailableSpaceForTool__C8RucksackUi\n"
-    "adds r6, r0, #0\n"
-    "ldr r0, [r7, #8]\n"
-    "ldr r4, .Lyodel_ranch_9_0714\n"
-    "adds r0, r0, r4\n"
-    "bl IsEmpty__C9ToolStack\n"
-    "lsls r0, r0, #0x18\n"
-    "cmp r0, #0\n"
-    "beq .Lyodel_ranch_9_0718\n"
-    "movs r5, #0x63\n"
-    "b .Lyodel_ranch_9_0754\n"
-    ".align 2, 0\n"
-    ".Lyodel_ranch_9_0710: .word 0x1c38\n"
-    ".Lyodel_ranch_9_0714: .word 0x1c34\n"
-    ".Lyodel_ranch_9_0718:\n"
-    "ldr r0, [r7, #8]\n"
-    "ldr r2, .Lyodel_ranch_9_0788\n"
-    "adds r0, r0, r2\n"
-    "bl GetTool__C9ToolStack\n"
-    "adds r1, r0, #0\n"
-    "mov r0, sp\n"
-    "adds r0, #0x8d\n"
-    "strb r1, [r0]\n"
-    "bl GetId__C4Tool\n"
-    "movs r2, #0\n"
+                            Article fodder(selection.entry.code);
+                            // Hold the buffer in r4 across the name lookup.
+                            register FixedStr<99> * target asm("r4") = &purchase_description;
+                            asm("" : "+l"(target));
+                            FixedStr<99> & buffer = *target;
+                            buffer[0] = terminator;
+                            AppendLivestockStock(buffer, fodder.GetName(), terminator, number);
+                            SetShopDescriptionText(this, purchase_description);
+                            quantity_selector.Configure(selection.entry.price, available, 5);
+                            phase = LIVESTOCK_QUANTITY;
+                        }
+                        break;
+                    }
+                    case 2: {
+                        GameStateSaveImage * game = save;
+                        u32 balance = game->money_account.GetBalance();
+                        u32 insufficient = (balance < selection.entry.price);
+                        if (insufficient) {
+                            SetShopMessageText(this, gText_LivestockShop_InsufficientGold);
+                            dialog.ShowPortrait(TALK_PORTRAIT_BARLEY_NORMAL);
+                            phase = LIVESTOCK_MESSAGE;
+                        } else {
+                            switch (product) {
+                            case 3:
+                            case 4:
+                            case 5: {
+                                u32 hand_space = 0;
+                                u32 bag_space = save->farmer.rucksack.GetAvailableSpaceForTool(ITEM_TOOL_ANIMAL_MEDICINE);
+                                if (save->farmer.held_tool.IsEmpty()) {
+                                    hand_space = 99;
+                                } else {
+                                    Tool held = save->farmer.held_tool.GetTool();
+                                    bool matches = (held.GetId() == selection.entry.code);
+                                    if (matches && save->farmer.held_tool.GetAmount() != 99)
+                                        hand_space = 99 - save->farmer.held_tool.GetAmount();
+                                }
+                                available = bag_space + hand_space
+                                    + save->farm.farm_house.tool_chest.GetAvailableSpaceFor(selection.entry.code);
+                                if (available == 0) {
+                                    SetShopMessageText(this, gText_LivestockShop_InventoryFull);
+                                    dialog.ShowPortrait(TALK_PORTRAIT_BARLEY_NORMAL);
+                                    phase = LIVESTOCK_MESSAGE;
+                                } else {
+                                    u32 packed = save->farmer.rucksack.GetAmountOfTool(selection.entry.code);
+                                    u32 in_hand = 0;
+                                    u32 stored = save->farm.farm_house.tool_chest.GetAmountOf(selection.entry.code);
+                                    if (!save->farmer.held_tool.IsEmpty()) {
+                                        Tool held = save->farmer.held_tool.GetTool();
+                                        bool matches = (held.GetId() == selection.entry.code);
+                                        if (matches)
+                                            in_hand = save->farmer.held_tool.GetAmount();
+                                    }
+                                    char number[12];
 #if defined(REGION_JP)
-    "ldr r1, [sp, #16]\n"
-#elif defined(REGION_US) || defined(REGION_EU) || defined(REGION_DE)
-    "ldr r1, [sp, #0x10]\n"
+                                    FormatFullWidthDecimal(packed + in_hand + stored, number, 7);
+#else
+                                    FormatSignedDecimal(packed + in_hand + stored, number, 7);
 #endif
-    "cmp r0, r1\n"
-    "bne .Lyodel_ranch_9_0738\n"
-    "movs r2, #1\n"
-    ".Lyodel_ranch_9_0738:\n"
-    "cmp r2, #0\n"
-    "beq .Lyodel_ranch_9_0754\n"
-    "ldr r0, [r7, #8]\n"
-    "adds r0, r0, r4\n"
-    "bl GetAmount__C9ToolStack\n"
+                                    Tool tool(selection.entry.code);
+                                    // Hold the buffer in r4 across the name lookup.
+                                    register FixedStr<99> * target asm("r4") = &purchase_description;
+                                    asm("" : "+l"(target));
+                                    FixedStr<99> & buffer = *target;
+                                    buffer.Clear();
+                                    AppendLivestockStock(buffer, tool.GetName(), 0, number);
+                                    SetShopDescriptionText(this, purchase_description);
+                                    quantity_selector.Configure(selection.entry.price, available, 5);
+                                    phase = LIVESTOCK_QUANTITY;
+                                }
+                                break;
+                            }
+                            case 6:
+                                phase = LIVESTOCK_BUY_BELL;
+                                break;
+                            }
+                        }
+                        break;
+                    }
+                    case 1: {
+                        GameStateSaveImage * game = save;
+                        // Keep the balance in r2 and the save pointer live for the barn check.
+                        register u32 balance asm("r2") = game->money_account.GetBalance();
+                        asm("" : "+r"(game) : "r"(balance));
+                        u32 insufficient = (balance < selection.entry.price);
+                        if (insufficient) {
+                            SetShopMessageText(this, gText_LivestockShop_InsufficientGold);
+                            dialog.ShowPortrait(TALK_PORTRAIT_BARLEY_NORMAL);
+                            phase = LIVESTOCK_MESSAGE;
+                        } else {
+                            u32 capacity = game->farm.barn.GetCapacity();
+                            u32 occupied = save->farm.barn.CountBarnAnimals();
+                            u32 pregnant = CountPregnantAnimals();
+                            if (capacity - occupied == pregnant) {
+                                SetShopMessageText(this, gText_LivestockShop_BarnFull);
+                                phase = LIVESTOCK_MESSAGE;
+                            } else {
+                                SetShopMessageText(this, gText_LivestockShop_NameAnimalPrompt);
+                                dialog.ShowPortrait(TALK_PORTRAIT_BARLEY_HAPPY);
+                                phase = LIVESTOCK_BUY_ANIMAL;
+                            }
+                        }
+                        break;
+                    }
+                    case 3: {
+                        i32 animal_kind = selection.entry.code;
+                        i32 empty = -1;
+                        u32 i;
+                        i32 contest;
+                        // Keep the sale row in r9 across the animal and price lookups.
+                        register u32 slot asm("r9");
+                        for (i32 j = 15; j >= 0; --j)
+                            animals[j].animal_index = empty;
+                        if (animal_kind == 7) {
+                            contest = save->farm.barn.GetContestAnimalIndex();
+                            for (i = 0; i < save->farm.barn.GetCapacity(); ++i) {
+                                if (contest == -1 || i != contest) {
+                                    Cow * cow = save->farm.barn.GetCow(i);
+                                    if (cow && !cow->IsPregnant() && cow->GetGrowthStage() == Cow::STAGE_2)
+                                        break;
+                                }
+                            }
+                            if (i == save->farm.barn.GetCapacity()) {
+                                SetShopMessageText(this, gText_LivestockShop_NoCowsToSell);
+                                phase = LIVESTOCK_MESSAGE;
+                            } else {
+                                u32 * first = animal_menu.Begin();
+                                // Take the iterator range before reloading the list size.
+                                u32 * last = animal_menu.End();
+                                asm("" : : : "memory");
+                                animal_menu.count -= last - first;
+                                slot = 0;
+                                for (i = 0; i < save->farm.barn.GetCapacity(); ++i) {
+                                    if (contest == -1 || i != contest) {
+                                        Cow * cow = save->farm.barn.GetCow(i);
+                                        if (!cow || cow->IsPregnant())
+                                            continue;
+                                        // Leave r4 available for the sale entry offset after the growth check.
+                                        asm("" : : : "r4");
+                                        if (cow->GetGrowthStage() == Cow::STAGE_2) {
+                                            animal_menu.PushBack(9);
+                                            // Keep the unscaled row in r5 through the index store.
+                                            register u32 cursor_index asm("r5") = slot;
+                                            u32 index = cursor_index;
+                                            animals[index].animal_index = i;
+                                            asm("" : : "r"(cursor_index));
+                                            animals[index].price = GetAnimalSalePrice(i, 0);
+                                            ++slot;
+                                        }
+                                    }
+                                }
+                                ClearScrollBuffer(scroll.value);
+                                row = DrawAnimalSaleList(30);
+                                scroll_y = 0;
+                                cursor.y = 40;
+                                ResetScrollPosition(scroll.value, scroll_y);
+                                SetScrollBottomLimit(scroll.value, (row + 8) * 8);
+                                selected_row = 0;
+                                previous_selected_row = -1;
+                                phase = LIVESTOCK_SELL;
+                            }
+                        } else {
+                            contest = save->farm.barn.GetContestAnimalIndex();
+                            for (i = 0; i < save->farm.barn.GetCapacity(); ++i) {
+                                if (contest == -1 || i != contest) {
+                                    Sheep * sheep = save->farm.barn.GetSheep(i);
+                                    if (sheep && !sheep->IsPregnant() && sheep->GetGrowthStage() == Sheep::STAGE_1)
+                                        break;
+                                }
+                            }
+                            if (i == save->farm.barn.GetCapacity()) {
+                                SetShopMessageText(this, gText_LivestockShop_NoSheepToSell);
+                                phase = LIVESTOCK_MESSAGE;
+                            } else {
+                                u32 * first = animal_menu.Begin();
+                                // Take the iterator range before reloading the list size.
+                                u32 * last = animal_menu.End();
+                                asm("" : : : "memory");
+                                animal_menu.count -= last - first;
+                                slot = 0;
+                                for (i = 0; i < save->farm.barn.GetCapacity(); ++i) {
+                                    if (save->farm.barn.GetContestAnimalIndex() == -1
+                                        || i != save->farm.barn.GetContestAnimalIndex()) {
+                                        Sheep * sheep = save->farm.barn.GetSheep(i);
+                                        if (!sheep || sheep->IsPregnant())
+                                            continue;
+                                        // Leave r4 available for the sale entry offset after the growth check.
+                                        asm("" : : : "r4");
+                                        if (sheep->GetGrowthStage() == Sheep::STAGE_1) {
+                                            animal_menu.PushBack(10);
+                                            // Keep the unscaled row in r5 through the index store.
+                                            register u32 cursor_index asm("r5") = slot;
+                                            u32 index = cursor_index;
+                                            animals[index].animal_index = i;
+                                            asm("" : : "r"(cursor_index));
+                                            animals[index].price = GetAnimalSalePrice(i, 1);
+                                            ++slot;
+                                        }
+                                    }
+                                }
+                                ClearScrollBuffer(scroll.value);
+                                row = DrawAnimalSaleList(31);
+                                scroll_y = 0;
+                                cursor.y = 40;
+                                ResetScrollPosition(scroll.value, scroll_y);
+                                SetScrollBottomLimit(scroll.value, (row + 8) * 8);
+                                selected_row = 0;
+                                previous_selected_row = -1;
+                                phase = LIVESTOCK_SELL;
+                            }
+                        }
+                        break;
+                    }
+                    }
+                } else if (static_cast<u16>(GetHardwarePressedKeys(&state) & B_BUTTON)) {
+                    if (has_purchased)
+                        SetShopMessageText(this, gText_LivestockShop_ComeAgain);
+                    else
+                        SetShopMessageText(this, gText_LivestockShop_PurchaseConfirmation);
+                    dialog.ShowPortrait(TALK_PORTRAIT_BARLEY_NORMAL);
+                    phase = LIVESTOCK_CLOSE;
+                }
+                break;
+            }
+            case LIVESTOCK_SELL:
+                if (previous_selected_row != static_cast<i32>(selected_row))
+                    UpdateDescription(animal_menu[selected_row]);
+                previous_selected_row = selected_row;
+                UpdateShopInputState(this, animal_menu.Size());
+                if (confirm_ready) {
+                    char price[12];
+                    description.Clear();
 #if defined(REGION_JP)
-    "cmp r0, #99\n"
-#elif defined(REGION_US) || defined(REGION_EU) || defined(REGION_DE)
-    "cmp r0, #0x63\n"
+                    FormatFullWidthDecimal(animals[selected_row].price, price, 0);
+                    FixedStr<127> & prompt = description;
+                    prompt += price;
+                    prompt += gText_LivestockShop_PricePrompt;
+#else
+                    FormatSignedDecimal(animals[selected_row].price, price, 0);
+                    FixedStr<127> & prompt = description;
+                    prompt += gText_LivestockShop_PricePrompt;
+                    prompt += price;
+                    prompt += gText_LivestockShop_PricePrompt_2;
 #endif
-    "beq .Lyodel_ranch_9_0754\n"
-    "ldr r0, [r7, #8]\n"
-    "adds r0, r0, r4\n"
-    "bl GetAmount__C9ToolStack\n"
-#if defined(REGION_JP)
-    "movs r1, #99\n"
-#elif defined(REGION_US) || defined(REGION_EU) || defined(REGION_DE)
-    "movs r1, #0x63\n"
-#endif
-    "subs r5, r1, r0\n"
-#if defined(REGION_JP)
-    ".Lyodel_ranch_9_0754:\n"
-#elif defined(REGION_US) || defined(REGION_EU) || defined(REGION_DE)
-#endif
-    ".Lyodel_ranch_9_0754:\n"
-    "ldr r0, [r7, #8]\n"
-    "movs r3, #0xe0\n"
-    "lsls r3, r3, #2\n"
-    "adds r0, r0, r3\n"
-    "ldr r1, [sp, #0x10]\n"
-    "bl GetAvailableSpaceFor__C9ToolChestUi\n"
-    "adds r1, r6, r5\n"
-    "adds r1, r1, r0\n"
-    "str r1, [sp, #0xa4]\n"
-    "cmp r1, #0\n"
-    "bne .Lyodel_ranch_9_0794\n"
-    "ldr r1, .Lyodel_ranch_9_078c\n"
-    "adds r0, r7, #0\n"
-    "bl SetShopMessageText\n"
-    "movs r4, #0xd2\n"
-    "lsls r4, r4, #2\n"
-    "adds r0, r7, r4\n"
-    "movs r1, #0xb4\n"
-    "bl ShowPortrait__C12UiStateOwnerUi\n"
-    "ldr r5, .Lyodel_ranch_9_0790\n"
-    "adds r1, r7, r5\n"
-    "bl .Lyodel_ranch_9_1546\n"
-    ".align 2, 0\n"
-    ".Lyodel_ranch_9_0788: .word 0x1c34\n"
-    ".Lyodel_ranch_9_078c: .word gText_LivestockShop_InventoryFull\n"
-    ".Lyodel_ranch_9_0790: .word 0x6a4\n"
-    ".Lyodel_ranch_9_0794:\n"
-    "ldr r0, [r7, #8]\n"
-    "ldr r6, .Lyodel_ranch_9_094c\n"
-    "adds r0, r0, r6\n"
-    "ldr r1, [sp, #0x10]\n"
-    "bl GetAmountOfTool__C8RucksackUi\n"
-    "adds r6, r0, #0\n"
-    "movs r0, #0\n"
-    "mov r8, r0\n"
-    "ldr r0, [r7, #8]\n"
-    "movs r1, #0xe0\n"
-    "lsls r1, r1, #2\n"
-    "adds r0, r0, r1\n"
-    "ldr r1, [sp, #0x10]\n"
-    "bl GetAmountOf__C9ToolChestUi\n"
-    "adds r4, r0, #0\n"
-    "ldr r0, [r7, #8]\n"
-    "ldr r5, .Lyodel_ranch_9_0950\n"
-    "adds r0, r0, r5\n"
-    "bl IsEmpty__C9ToolStack\n"
-    "lsls r0, r0, #0x18\n"
-    "cmp r0, #0\n"
-    "bne .Lyodel_ranch_9_07f2\n"
-    "ldr r0, [r7, #8]\n"
-    "adds r0, r0, r5\n"
-    "bl GetTool__C9ToolStack\n"
-    "adds r1, r0, #0\n"
-    "mov r0, sp\n"
-    "adds r0, #0x8e\n"
-    "strb r1, [r0]\n"
-    "bl GetId__C4Tool\n"
-    "movs r2, #0\n"
-    "ldr r1, [sp, #0x10]\n"
-    "cmp r0, r1\n"
-    "bne .Lyodel_ranch_9_07e4\n"
-    "movs r2, #1\n"
-    ".Lyodel_ranch_9_07e4:\n"
-    "cmp r2, #0\n"
-    "beq .Lyodel_ranch_9_07f2\n"
-    "ldr r0, [r7, #8]\n"
-    "adds r0, r0, r5\n"
-    "bl GetAmount__C9ToolStack\n"
-    "mov r8, r0\n"
-    ".Lyodel_ranch_9_07f2:\n"
-    "mov r2, r8\n"
-    "adds r0, r6, r2\n"
-    "adds r0, r0, r4\n"
-    "add r1, sp, #0x24\n"
-    "movs r2, #7\n"
-#if defined(REGION_JP)
-    "bl FormatFullWidthDecimal\n"
-#elif defined(REGION_US) || defined(REGION_EU) || defined(REGION_DE)
-    "bl FormatSignedDecimal\n"
-#endif
-    "mov r5, sp\n"
-    "adds r5, #0x8f\n"
-    "ldr r1, [sp, #0x10]\n"
-    "adds r0, r5, #0\n"
-    "bl __4ToolUi\n"
-    "ldr r3, .Lyodel_ranch_9_0954\n"
-    "adds r4, r7, r3\n"
-    "movs r6, #0\n"
-    "mov sl, r6\n"
-    "mov r0, sl\n"
-    "strb r0, [r4]\n"
-    "adds r0, r5, #0\n"
-    "bl GetName__C4Tool\n"
-    "mov sb, r0\n"
-    "mov r5, sb\n"
-    "adds r0, r4, #0\n"
-    "bl strlen\n"
-    "adds r1, r4, r0\n"
-    "mov r8, r1\n"
-    "movs r1, #0x63\n"
-    "subs r6, r1, r0\n"
-    "cmp r6, #0\n"
-    "beq .Lyodel_ranch_9_0854\n"
-    "adds r0, r5, #0\n"
-    "bl strlen\n"
-    "adds r5, r0, #0\n"
-    "cmp r5, r6\n"
-    "bls .Lyodel_ranch_9_0842\n"
-    "adds r5, r6, #0\n"
-    ".Lyodel_ranch_9_0842:\n"
-    "mov r0, r8\n"
-    "mov r1, sb\n"
-    "adds r2, r5, #0\n"
-    "bl memcpy\n"
-    "mov r2, r8\n"
-    "adds r0, r2, r5\n"
-    "mov r3, sl\n"
-    "strb r3, [r0]\n"
-    ".Lyodel_ranch_9_0854:\n"
-    "ldr r5, .Lyodel_ranch_9_0958\n"
-    "mov sb, r5\n"
-    "adds r0, r4, #0\n"
-    "bl strlen\n"
-    "adds r6, r4, r0\n"
-    "mov r8, r6\n"
-    "movs r1, #0x63\n"
-    "subs r6, r1, r0\n"
-    "cmp r6, #0\n"
-    "beq .Lyodel_ranch_9_088a\n"
-    "mov r0, sb\n"
-    "bl strlen\n"
-    "adds r5, r0, #0\n"
-    "cmp r5, r6\n"
-    "bls .Lyodel_ranch_9_0878\n"
-    "adds r5, r6, #0\n"
-    ".Lyodel_ranch_9_0878:\n"
-    "mov r0, r8\n"
-    "mov r1, sb\n"
-    "adds r2, r5, #0\n"
-    "bl memcpy\n"
-    "mov r0, r8\n"
-    "adds r1, r0, r5\n"
-    "movs r0, #0\n"
-    "strb r0, [r1]\n"
-    ".Lyodel_ranch_9_088a:\n"
-    "ldr r0, .Lyodel_ranch_9_095c\n"
-    "ldr r0, [r0]\n"
-    "mov sb, r0\n"
-    "adds r0, r4, #0\n"
-    "bl strlen\n"
-    "adds r1, r4, r0\n"
-    "mov r8, r1\n"
-    "movs r1, #0x63\n"
-    "subs r6, r1, r0\n"
-    "cmp r6, #0\n"
-    "beq .Lyodel_ranch_9_08c2\n"
-    "mov r0, sb\n"
-    "bl strlen\n"
-    "adds r5, r0, #0\n"
-    "cmp r5, r6\n"
-    "bls .Lyodel_ranch_9_08b0\n"
-    "adds r5, r6, #0\n"
-    ".Lyodel_ranch_9_08b0:\n"
-    "mov r0, r8\n"
-    "mov r1, sb\n"
-    "adds r2, r5, #0\n"
-    "bl memcpy\n"
-    "mov r2, r8\n"
-    "adds r1, r2, r5\n"
-    "movs r0, #0\n"
-    "strb r0, [r1]\n"
-    ".Lyodel_ranch_9_08c2:\n"
-    "adds r0, r4, #0\n"
-    "bl strlen\n"
-    "adds r3, r4, r0\n"
-    "mov r8, r3\n"
-    "movs r1, #0x63\n"
-    "subs r6, r1, r0\n"
-    "cmp r6, #0\n"
-    "beq .Lyodel_ranch_9_08f4\n"
-    "add r0, sp, #0x24\n"
-    "bl strlen\n"
-    "adds r5, r0, #0\n"
-    "cmp r5, r6\n"
-    "bls .Lyodel_ranch_9_08e2\n"
-    "adds r5, r6, #0\n"
-    ".Lyodel_ranch_9_08e2:\n"
-    "mov r0, r8\n"
-    "add r1, sp, #0x24\n"
-    ".Lyodel_ranch_9_08e6:\n"
-    "adds r2, r5, #0\n"
-    "bl memcpy\n"
-    "mov r6, r8\n"
-    "adds r1, r6, r5\n"
-    "movs r0, #0\n"
-    "strb r0, [r1]\n"
-    ".Lyodel_ranch_9_08f4:\n"
-    "ldr r0, .Lyodel_ranch_9_0960\n"
-    "ldr r0, [r0]\n"
-    "mov r8, r0\n"
-    "adds r0, r4, #0\n"
-    "bl strlen\n"
-    "adds r6, r4, r0\n"
-    "movs r1, #0x63\n"
-    "subs r5, r1, r0\n"
-    "cmp r5, #0\n"
-    "beq .Lyodel_ranch_9_0928\n"
-    "mov r0, r8\n"
-    "bl strlen\n"
-    "adds r4, r0, #0\n"
-    "cmp r4, r5\n"
-    "bls .Lyodel_ranch_9_0918\n"
-    "adds r4, r5, #0\n"
-    ".Lyodel_ranch_9_0918:\n"
-    "adds r0, r6, #0\n"
-    "mov r1, r8\n"
-    "adds r2, r4, #0\n"
-    "bl memcpy\n"
-    "adds r1, r6, r4\n"
-    "movs r0, #0\n"
-    "strb r0, [r1]\n"
-    ".Lyodel_ranch_9_0928:\n"
-    "ldr r0, .Lyodel_ranch_9_0954\n"
-    "adds r1, r7, r0\n"
-    "adds r0, r7, #0\n"
-    "bl SetShopDescriptionText\n"
-    "ldr r1, .Lyodel_ranch_9_0964\n"
-    "adds r0, r7, r1\n"
-    "ldr r1, [sp, #0x18]\n"
-    "ldr r2, [sp, #0xa4]\n"
-    "movs r3, #5\n"
-    "bl Configure__26UiPurchaseQuantitySelectorUiUiUi\n"
-    "ldr r2, .Lyodel_ranch_9_0968\n"
-    "adds r1, r7, r2\n"
-    "movs r0, #2\n"
-    "str r0, [r1]\n"
-    "bl .Lyodel_ranch_9_1744\n"
-    ".align 2, 0\n"
-    ".Lyodel_ranch_9_094c: .word 0x1c38\n"
-    ".Lyodel_ranch_9_0950: .word 0x1c34\n"
-    ".Lyodel_ranch_9_0954: .word 0x3b34\n"
-    ".Lyodel_ranch_9_0958: .word gText_LivestockShop_BlankLinePair\n"
-    ".Lyodel_ranch_9_095c: .word gShopCommonOwnedQuantityLabelTextRef\n"
-    ".Lyodel_ranch_9_0960: .word gShopCommonQuantitySuffixTextRef\n"
-    ".Lyodel_ranch_9_0964: .word 0x684\n"
-    ".Lyodel_ranch_9_0968: .word 0x6a4\n"
-    ".Lyodel_ranch_9_096c:\n"
-    "ldr r3, .Lyodel_ranch_9_0978\n"
-    "adds r1, r7, r3\n"
-    "movs r0, #3\n"
-    "str r0, [r1]\n"
-    "bl .Lyodel_ranch_9_1744\n"
-    ".align 2, 0\n"
-    ".Lyodel_ranch_9_0978: .word 0x6a4\n"
-    ".Lyodel_ranch_9_097c:\n"
-    "ldr r1, [r7, #8]\n"
-    "ldr r4, .Lyodel_ranch_9_09b0\n"
-    "adds r0, r1, r4\n"
-    "ldr r2, [r0]\n"
-    "movs r3, #0\n"
-    "ldr r0, [sp, #0x18]\n"
-    "cmp r2, r0\n"
-    "bhs .Lyodel_ranch_9_098e\n"
-    "movs r3, #1\n"
-    ".Lyodel_ranch_9_098e:\n"
-    "cmp r3, #0\n"
-    "beq .Lyodel_ranch_9_09bc\n"
-    "ldr r1, .Lyodel_ranch_9_09b4\n"
-    "adds r0, r7, #0\n"
-    "bl SetShopMessageText\n"
-    "movs r5, #0xd2\n"
-    "lsls r5, r5, #2\n"
-    "adds r0, r7, r5\n"
-    "movs r1, #0xb4\n"
-    "bl ShowPortrait__C12UiStateOwnerUi\n"
-    "ldr r6, .Lyodel_ranch_9_09b8\n"
-    "adds r1, r7, r6\n"
-    "bl .Lyodel_ranch_9_1546\n"
-    ".align 2, 0\n"
-    ".Lyodel_ranch_9_09b0: .word 0x1aa8\n"
-    ".Lyodel_ranch_9_09b4: .word gText_LivestockShop_InsufficientGold\n"
-    ".Lyodel_ranch_9_09b8: .word 0x6a4\n"
-    ".Lyodel_ranch_9_09bc:\n"
-    "movs r5, #0xbe\n"
-    "lsls r5, r5, #3\n"
-    "adds r0, r1, r5\n"
-    "bl GetCapacity__C4Barn\n"
-    "adds r4, r0, #0\n"
-    "ldr r0, [r7, #8]\n"
-    "adds r0, r0, r5\n"
-    "bl CountBarnAnimals__C4Barn\n"
-    "adds r5, r0, #0\n"
-    "adds r0, r7, #0\n"
-    "bl CountPregnantAnimals__C23YodelRanchShopSceneCore\n"
-    "subs r4, r4, r5\n"
-    "cmp r4, r0\n"
-    "bne .Lyodel_ranch_9_09f8\n"
-    "ldr r1, .Lyodel_ranch_9_09f0\n"
-    "adds r0, r7, #0\n"
-    "bl SetShopMessageText\n"
-    "ldr r0, .Lyodel_ranch_9_09f4\n"
-    "adds r1, r7, r0\n"
-    "bl .Lyodel_ranch_9_1546\n"
-    ".align 2, 0\n"
-    ".Lyodel_ranch_9_09f0: .word gText_LivestockShop_BarnFull\n"
-    ".Lyodel_ranch_9_09f4: .word 0x6a4\n"
-    ".Lyodel_ranch_9_09f8:\n"
-    "ldr r1, .Lyodel_ranch_9_0a18\n"
-    "adds r0, r7, #0\n"
-    "bl SetShopMessageText\n"
-    "movs r1, #0xd2\n"
-    "lsls r1, r1, #2\n"
-    "adds r0, r7, r1\n"
-    "movs r1, #0xb5\n"
-    "bl ShowPortrait__C12UiStateOwnerUi\n"
-    "ldr r2, .Lyodel_ranch_9_0a1c\n"
-    "adds r1, r7, r2\n"
-    "movs r0, #4\n"
-    "str r0, [r1]\n"
-    "bl .Lyodel_ranch_9_1744\n"
-    ".align 2, 0\n"
-    ".Lyodel_ranch_9_0a18: .word gText_LivestockShop_NameAnimalPrompt\n"
-    ".Lyodel_ranch_9_0a1c: .word 0x6a4\n"
-    ".Lyodel_ranch_9_0a20:\n"
-    "ldr r2, [sp, #0x10]\n"
-    "movs r3, #1\n"
-    "rsbs r3, r3, #0\n"
-    "movs r1, #0xf\n"
-    "ldr r4, .Lyodel_ranch_9_0a50\n"
-    "adds r0, r7, r4\n"
-    ".Lyodel_ranch_9_0a2c:\n"
-    "str r3, [r0]\n"
-    "subs r0, #8\n"
-    "subs r1, #1\n"
-    "cmp r1, #0\n"
-    "bge .Lyodel_ranch_9_0a2c\n"
-    "cmp r2, #7\n"
-    "beq .Lyodel_ranch_9_0a3c\n"
-    "b .Lyodel_ranch_9_0b7c\n"
-    ".Lyodel_ranch_9_0a3c:\n"
-    "ldr r0, [r7, #8]\n"
-    "movs r4, #0xbe\n"
-    "lsls r4, r4, #3\n"
-    "adds r0, r0, r4\n"
-    "bl GetContestAnimalIndex__C4Barn\n"
-    "mov r8, r0\n"
-    "movs r6, #0\n"
-    "b .Lyodel_ranch_9_0a86\n"
-    ".align 2, 0\n"
-    ".Lyodel_ranch_9_0a50: .word 0x724\n"
-    ".Lyodel_ranch_9_0a54:\n"
-    "movs r0, #1\n"
-    "rsbs r0, r0, #0\n"
-    "cmp r8, r0\n"
-    "beq .Lyodel_ranch_9_0a60\n"
-    "cmp r6, r8\n"
-    "beq .Lyodel_ranch_9_0a84\n"
-    ".Lyodel_ranch_9_0a60:\n"
-    "ldr r0, [r7, #8]\n"
-    "adds r0, r0, r4\n"
-    "adds r1, r6, #0\n"
-    "bl GetCow__4BarnUi\n"
-    "adds r5, r0, #0\n"
-    "cmp r5, #0\n"
-    "beq .Lyodel_ranch_9_0a84\n"
-    "bl IsPregnant__C10BarnAnimal\n"
-    "lsls r0, r0, #0x18\n"
-    "cmp r0, #0\n"
-    "bne .Lyodel_ranch_9_0a84\n"
-    "adds r0, r5, #0\n"
-    "bl GetGrowthStage__C3Cow\n"
-    "cmp r0, #2\n"
-    "beq .Lyodel_ranch_9_0a92\n"
-    ".Lyodel_ranch_9_0a84:\n"
-    "adds r6, #1\n"
-    ".Lyodel_ranch_9_0a86:\n"
-    "ldr r0, [r7, #8]\n"
-    "adds r0, r0, r4\n"
-    "bl GetCapacity__C4Barn\n"
-    "cmp r6, r0\n"
-    "blo .Lyodel_ranch_9_0a54\n"
-    ".Lyodel_ranch_9_0a92:\n"
-    "ldr r0, [r7, #8]\n"
-    "movs r4, #0xbe\n"
-    "lsls r4, r4, #3\n"
-    "adds r0, r0, r4\n"
-    "bl GetCapacity__C4Barn\n"
-    "cmp r6, r0\n"
-    "bne .Lyodel_ranch_9_0abc\n"
-    "ldr r1, .Lyodel_ranch_9_0ab4\n"
-    "adds r0, r7, #0\n"
-    "bl SetShopMessageText\n"
-    "ldr r5, .Lyodel_ranch_9_0ab8\n"
-    "adds r1, r7, r5\n"
-    "bl .Lyodel_ranch_9_1546\n"
-    ".align 2, 0\n"
-    ".Lyodel_ranch_9_0ab4: .word gText_LivestockShop_NoCowsToSell\n"
-    ".Lyodel_ranch_9_0ab8: .word 0x6a4\n"
-    ".Lyodel_ranch_9_0abc:\n"
-    "ldr r6, .Lyodel_ranch_9_0ae4\n"
-    "adds r2, r7, r6\n"
-    "movs r0, #0xe6\n"
-    "lsls r0, r0, #3\n"
-    "adds r1, r7, r0\n"
-    "ldr r0, [r2]\n"
-    "lsls r0, r0, #2\n"
-    "adds r0, #4\n"
-    "adds r0, r2, r0\n"
-    "subs r0, r0, r1\n"
-    "asrs r0, r0, #2\n"
-    "ldr r1, [r2]\n"
-    "subs r1, r1, r0\n"
-    "str r1, [r2]\n"
-    "movs r1, #0\n"
-    "mov sb, r1\n"
-    "movs r6, #0\n"
-    "mov sl, r4\n"
-    "b .Lyodel_ranch_9_0b5c\n"
-    ".align 2, 0\n"
-    ".Lyodel_ranch_9_0ae4: .word 0x72c\n"
-    ".Lyodel_ranch_9_0ae8:\n"
-    "movs r0, #1\n"
-    "rsbs r0, r0, #0\n"
-    "cmp r8, r0\n"
-    "beq .Lyodel_ranch_9_0af4\n"
-    "cmp r6, r8\n"
-    "beq .Lyodel_ranch_9_0b5a\n"
-    ".Lyodel_ranch_9_0af4:\n"
-    "ldr r0, [r7, #8]\n"
-    "add r0, sl\n"
-    "adds r1, r6, #0\n"
-    "bl GetCow__4BarnUi\n"
-    "adds r5, r0, #0\n"
-    "cmp r5, #0\n"
-    "beq .Lyodel_ranch_9_0b5a\n"
-    "bl IsPregnant__C10BarnAnimal\n"
-    "lsls r0, r0, #0x18\n"
-    "cmp r0, #0\n"
-    "bne .Lyodel_ranch_9_0b5a\n"
-    "adds r0, r5, #0\n"
-    "bl GetGrowthStage__C3Cow\n"
-    "cmp r0, #2\n"
-    "bne .Lyodel_ranch_9_0b5a\n"
-    "movs r2, #9\n"
-    "ldr r3, .Lyodel_ranch_9_0b74\n"
-    "adds r1, r7, r3\n"
-    "ldr r0, [r1]\n"
-    "cmp r0, #0xf\n"
-    "bhi .Lyodel_ranch_9_0b36\n"
-    "lsls r0, r0, #2\n"
-    "adds r0, #4\n"
-    "adds r0, r1, r0\n"
-    "cmp r0, #0\n"
-    "beq .Lyodel_ranch_9_0b30\n"
-    "str r2, [r0]\n"
-    ".Lyodel_ranch_9_0b30:\n"
-    "ldr r0, [r1]\n"
-    "adds r0, #1\n"
-    "str r0, [r1]\n"
-    ".Lyodel_ranch_9_0b36:\n"
-    "mov r5, sb\n"
-    "lsls r4, r5, #3\n"
-    "ldr r1, .Lyodel_ranch_9_0b78\n"
-    "adds r0, r7, r1\n"
-    "adds r0, r0, r4\n"
-    "str r6, [r0]\n"
-    "adds r0, r7, #0\n"
-    "adds r1, r6, #0\n"
-    "movs r2, #0\n"
-    "bl GetAnimalSalePrice__C23YodelRanchShopSceneCoreUiUi\n"
-    "movs r2, #0xd6\n"
-    "lsls r2, r2, #3\n"
-    "adds r1, r7, r2\n"
-    "adds r1, r1, r4\n"
-    "str r0, [r1]\n"
-    "movs r3, #1\n"
-    "add sb, r3\n"
-    ".Lyodel_ranch_9_0b5a:\n"
-    "adds r6, #1\n"
-    ".Lyodel_ranch_9_0b5c:\n"
-    "ldr r0, [r7, #8]\n"
-    "add r0, sl\n"
-    "bl GetCapacity__C4Barn\n"
-    "cmp r6, r0\n"
-    "blo .Lyodel_ranch_9_0ae8\n"
-    "ldr r0, [r7, #0x1c]\n"
-    "bl ClearScrollBuffer\n"
-    "adds r0, r7, #0\n"
-    "movs r1, #0x1e\n"
-    "b .Lyodel_ranch_9_0cba\n"
-    ".align 2, 0\n"
-    ".Lyodel_ranch_9_0b74: .word 0x72c\n"
-    ".Lyodel_ranch_9_0b78: .word 0x6ac\n"
-    ".Lyodel_ranch_9_0b7c:\n"
-    "ldr r0, [r7, #8]\n"
-    "movs r4, #0xbe\n"
-    "lsls r4, r4, #3\n"
-    "adds r0, r0, r4\n"
-    "bl GetContestAnimalIndex__C4Barn\n"
-    "mov r8, r0\n"
-    "movs r6, #0\n"
-    "b .Lyodel_ranch_9_0bc0\n"
-    ".Lyodel_ranch_9_0b8e:\n"
-    "movs r0, #1\n"
-    "rsbs r0, r0, #0\n"
-    "cmp r8, r0\n"
-    "beq .Lyodel_ranch_9_0b9a\n"
-    "cmp r6, r8\n"
-    "beq .Lyodel_ranch_9_0bbe\n"
-    ".Lyodel_ranch_9_0b9a:\n"
-    "ldr r0, [r7, #8]\n"
-    "adds r0, r0, r4\n"
-    "adds r1, r6, #0\n"
-    "bl GetSheep__4BarnUi\n"
-    "adds r5, r0, #0\n"
-    "cmp r5, #0\n"
-    "beq .Lyodel_ranch_9_0bbe\n"
-    "bl IsPregnant__C10BarnAnimal\n"
-    "lsls r0, r0, #0x18\n"
-    "cmp r0, #0\n"
-    "bne .Lyodel_ranch_9_0bbe\n"
-    "adds r0, r5, #0\n"
-    "bl GetGrowthStage__C5Sheep\n"
-    "cmp r0, #1\n"
-    "beq .Lyodel_ranch_9_0bcc\n"
-    ".Lyodel_ranch_9_0bbe:\n"
-    "adds r6, #1\n"
-    ".Lyodel_ranch_9_0bc0:\n"
-    "ldr r0, [r7, #8]\n"
-    "adds r0, r0, r4\n"
-    "bl GetCapacity__C4Barn\n"
-    "cmp r6, r0\n"
-    "blo .Lyodel_ranch_9_0b8e\n"
-    ".Lyodel_ranch_9_0bcc:\n"
-    "ldr r0, [r7, #8]\n"
-    "movs r4, #0xbe\n"
-    "lsls r4, r4, #3\n"
-    "adds r0, r0, r4\n"
-    "bl GetCapacity__C4Barn\n"
-    "cmp r6, r0\n"
-    "bne .Lyodel_ranch_9_0bf0\n"
-    "ldr r1, .Lyodel_ranch_9_0bec\n"
-    "adds r0, r7, #0\n"
-    "bl SetShopMessageText\n"
-    "adds r4, #0xb4\n"
-    "bl .Lyodel_ranch_9_1544\n"
-    ".align 2, 0\n"
-    ".Lyodel_ranch_9_0bec: .word gText_LivestockShop_NoSheepToSell\n"
-    ".Lyodel_ranch_9_0bf0:\n"
-    "ldr r5, .Lyodel_ranch_9_0c18\n"
-    "adds r2, r7, r5\n"
-    "movs r6, #0xe6\n"
-    "lsls r6, r6, #3\n"
-    "adds r1, r7, r6\n"
-    "ldr r0, [r2]\n"
-    "lsls r0, r0, #2\n"
-    "adds r0, #4\n"
-    "adds r0, r2, r0\n"
-    "subs r0, r0, r1\n"
-    "asrs r0, r0, #2\n"
-    "ldr r1, [r2]\n"
-    "subs r1, r1, r0\n"
-    "str r1, [r2]\n"
-    "movs r0, #0\n"
-    "mov sb, r0\n"
-    "movs r6, #0\n"
-    "mov r8, r4\n"
-    "b .Lyodel_ranch_9_0ca4\n"
-    ".align 2, 0\n"
-    ".Lyodel_ranch_9_0c18: .word 0x72c\n"
-    ".Lyodel_ranch_9_0c1c:\n"
-    "ldr r0, [r7, #8]\n"
-    "movs r1, #0xbe\n"
-    "lsls r1, r1, #3\n"
-    "adds r0, r0, r1\n"
-    "bl GetContestAnimalIndex__C4Barn\n"
-    "movs r1, #1\n"
-    "rsbs r1, r1, #0\n"
-    "cmp r0, r1\n"
-    "beq .Lyodel_ranch_9_0c3c\n"
-    "ldr r0, [r7, #8]\n"
-    "add r0, r8\n"
-    "bl GetContestAnimalIndex__C4Barn\n"
-    "cmp r6, r0\n"
-    "beq .Lyodel_ranch_9_0ca2\n"
-    ".Lyodel_ranch_9_0c3c:\n"
-    "ldr r0, [r7, #8]\n"
-    "add r0, r8\n"
-    "adds r1, r6, #0\n"
-    "bl GetSheep__4BarnUi\n"
-    "adds r5, r0, #0\n"
-    "cmp r5, #0\n"
-    "beq .Lyodel_ranch_9_0ca2\n"
-    "bl IsPregnant__C10BarnAnimal\n"
-    "lsls r0, r0, #0x18\n"
-    "cmp r0, #0\n"
-    "bne .Lyodel_ranch_9_0ca2\n"
-    "adds r0, r5, #0\n"
-    "bl GetGrowthStage__C5Sheep\n"
-    "cmp r0, #1\n"
-    "bne .Lyodel_ranch_9_0ca2\n"
-    "movs r2, #0xa\n"
-    "ldr r3, .Lyodel_ranch_9_0cfc\n"
-    "adds r1, r7, r3\n"
-    "ldr r0, [r1]\n"
-    "cmp r0, #0xf\n"
-    "bhi .Lyodel_ranch_9_0c7e\n"
-    "lsls r0, r0, #2\n"
-    "adds r0, #4\n"
-    "adds r0, r1, r0\n"
-    "cmp r0, #0\n"
-    "beq .Lyodel_ranch_9_0c78\n"
-    "str r2, [r0]\n"
-    ".Lyodel_ranch_9_0c78:\n"
-    "ldr r0, [r1]\n"
-    "adds r0, #1\n"
-    "str r0, [r1]\n"
-    ".Lyodel_ranch_9_0c7e:\n"
-    "mov r5, sb\n"
-    "lsls r4, r5, #3\n"
-    "ldr r1, .Lyodel_ranch_9_0d00\n"
-    "adds r0, r7, r1\n"
-    "adds r0, r0, r4\n"
-    "str r6, [r0]\n"
-    "adds r0, r7, #0\n"
-    "adds r1, r6, #0\n"
-    "movs r2, #1\n"
-    "bl GetAnimalSalePrice__C23YodelRanchShopSceneCoreUiUi\n"
-    "movs r2, #0xd6\n"
-    "lsls r2, r2, #3\n"
-    "adds r1, r7, r2\n"
-    "adds r1, r1, r4\n"
-    "str r0, [r1]\n"
-    "movs r3, #1\n"
-    "add sb, r3\n"
-    ".Lyodel_ranch_9_0ca2:\n"
-    "adds r6, #1\n"
-    ".Lyodel_ranch_9_0ca4:\n"
-    "ldr r0, [r7, #8]\n"
-    "add r0, r8\n"
-    "bl GetCapacity__C4Barn\n"
-    "cmp r6, r0\n"
-    "blo .Lyodel_ranch_9_0c1c\n"
-    "ldr r0, [r7, #0x1c]\n"
-    "bl ClearScrollBuffer\n"
-    "adds r0, r7, #0\n"
-    "movs r1, #0x1f\n"
-    ".Lyodel_ranch_9_0cba:\n"
-    "bl DrawAnimalSaleList__23YodelRanchShopSceneCoreUi\n"
-    "adds r5, r0, #0\n"
-    "movs r4, #0\n"
-    "strh r4, [r7, #0xc]\n"
-    "movs r6, #0xc9\n"
-    "lsls r6, r6, #3\n"
-    "adds r1, r7, r6\n"
-    "movs r0, #0x28\n"
-    "str r0, [r1]\n"
-    "ldr r0, [r7, #0x1c]\n"
-    "movs r2, #0xc\n"
-    "ldrsh r1, [r7, r2]\n"
-    "bl ResetScrollPosition\n"
-    "ldr r0, [r7, #0x1c]\n"
-    "adds r1, r5, #0\n"
-    "adds r1, #8\n"
-    "lsls r1, r1, #0x13\n"
-    "asrs r1, r1, #0x10\n"
-    "bl SetScrollBottomLimit\n"
-    "str r4, [r7, #0x10]\n"
-    "movs r0, #1\n"
-    "rsbs r0, r0, #0\n"
-    "str r0, [r7, #0x14]\n"
-    "ldr r3, .Lyodel_ranch_9_0d04\n"
-    "adds r1, r7, r3\n"
-    "movs r0, #1\n"
-    "str r0, [r1]\n"
-    "bl .Lyodel_ranch_9_1744\n"
-    ".align 2, 0\n"
-    ".Lyodel_ranch_9_0cfc: .word 0x72c\n"
-    ".Lyodel_ranch_9_0d00: .word 0x6ac\n"
-    ".Lyodel_ranch_9_0d04: .word 0x6a4\n"
-    ".Lyodel_ranch_9_0d08:\n"
-    "adds r0, r7, #0\n"
-    "bl GetHardwarePressedKeys\n"
-    "movs r1, #2\n"
-    "ands r0, r1\n"
-    "cmp r0, #0\n"
-    "bne .Lyodel_ranch_9_0d1a\n"
-    "bl .Lyodel_ranch_9_1744\n"
-    ".Lyodel_ranch_9_0d1a:\n"
-    "movs r4, #0xd5\n"
-    "lsls r4, r4, #3\n"
-    "adds r0, r7, r4\n"
-    "ldrb r0, [r0]\n"
-    "cmp r0, #0\n"
-    "beq .Lyodel_ranch_9_0d34\n"
-    "ldr r1, .Lyodel_ranch_9_0d30\n"
-    "adds r0, r7, #0\n"
-    "bl SetShopMessageText\n"
-    "b .Lyodel_ranch_9_0d3c\n"
-    ".align 2, 0\n"
-    ".Lyodel_ranch_9_0d30: .word gText_LivestockShop_ComeAgain\n"
-    ".Lyodel_ranch_9_0d34:\n"
-    "ldr r1, .Lyodel_ranch_9_0d54\n"
-    "adds r0, r7, #0\n"
-    "bl SetShopMessageText\n"
-    ".Lyodel_ranch_9_0d3c:\n"
-    "movs r5, #0xd2\n"
-    "lsls r5, r5, #2\n"
-    "adds r0, r7, r5\n"
-    "movs r1, #0xb4\n"
-    "bl ShowPortrait__C12UiStateOwnerUi\n"
-    "ldr r6, .Lyodel_ranch_9_0d58\n"
-    "adds r1, r7, r6\n"
-    "movs r0, #0xb\n"
-    "str r0, [r1]\n"
-    "bl .Lyodel_ranch_9_1744\n"
-    ".align 2, 0\n"
-    ".Lyodel_ranch_9_0d54: .word gText_LivestockShop_PurchaseConfirmation\n"
-    ".Lyodel_ranch_9_0d58: .word 0x6a4\n"
-    ".Lyodel_ranch_9_0d5c:\n"
-    "ldr r0, [r7, #0x14]\n"
-    "ldr r1, [r7, #0x10]\n"
-    "cmp r0, r1\n"
-    "beq .Lyodel_ranch_9_0d76\n"
-    "lsls r0, r1, #2\n"
-    "adds r0, r0, r7\n"
-    "movs r1, #0xe6\n"
-    "lsls r1, r1, #3\n"
-    "adds r0, r0, r1\n"
-    "ldr r1, [r0]\n"
-    "adds r0, r7, #0\n"
-    "bl UpdateDescription__23YodelRanchShopSceneCoreUi\n"
-    ".Lyodel_ranch_9_0d76:\n"
-    "ldr r0, [r7, #0x10]\n"
-    "str r0, [r7, #0x14]\n"
-    "ldr r2, .Lyodel_ranch_9_0e80\n"
-    "adds r0, r7, r2\n"
-    "ldr r1, [r0]\n"
-    "adds r0, r7, #0\n"
-    "bl UpdateShopInputState\n"
-    "ldr r3, .Lyodel_ranch_9_0e84\n"
-    "adds r0, r7, r3\n"
-    "ldrb r4, [r0]\n"
-    "cmp r4, #0\n"
-#if defined(REGION_JP)
-    "beq .Lyodel_ranch_9_0ea0\n"
-#elif defined(REGION_US) || defined(REGION_EU) || defined(REGION_DE)
-    "bne .Lyodel_ranch_9_0d92\n"
-    "b .Lyodel_ranch_9_0ea0\n"
-    ".Lyodel_ranch_9_0d92:\n"
-#endif
-    "ldr r5, .Lyodel_ranch_9_0e88\n"
-    "adds r4, r7, r5\n"
-    "movs r6, #0\n"
-    "mov sl, r6\n"
-    "mov r0, sl\n"
-    "strb r0, [r4]\n"
-    "ldr r1, [r7, #0x10]\n"
-    "lsls r1, r1, #3\n"
-    "movs r2, #0xd6\n"
-    "lsls r2, r2, #3\n"
-    "adds r0, r7, r2\n"
-    "adds r0, r0, r1\n"
-    "ldr r0, [r0]\n"
-#if defined(REGION_JP)
-    "add r3, sp, #0x24\n"
-    "mov r8, r3\n"
-    "mov r1, r8\n"
-#elif defined(REGION_US) || defined(REGION_EU) || defined(REGION_DE)
-    "add r1, sp, #0x24\n"
-#endif
-    "movs r2, #0\n"
-#if defined(REGION_JP)
-    "bl FormatFullWidthDecimal\n"
-#elif defined(REGION_US) || defined(REGION_EU) || defined(REGION_DE)
-    "bl FormatSignedDecimal\n"
-    "ldr r3, .Lyodel_ranch_9_0e8c\n"
-    "mov sb, r3\n"
-#endif
-    "adds r0, r4, #0\n"
-    "bl strlen\n"
-    "adds r5, r4, r0\n"
-#if defined(REGION_JP)
-    "mov sb, r5\n"
-#elif defined(REGION_US) || defined(REGION_EU) || defined(REGION_DE)
-    "mov r8, r5\n"
-#endif
-    "movs r1, #0x7f\n"
-    "subs r6, r1, r0\n"
-    "cmp r6, #0\n"
-    "beq .Lyodel_ranch_9_0dea\n"
-#if defined(REGION_JP)
-    "mov r0, r8\n"
-#elif defined(REGION_US) || defined(REGION_EU) || defined(REGION_DE)
-    "mov r0, sb\n"
-#endif
-    "bl strlen\n"
-    "adds r5, r0, #0\n"
-    "cmp r5, r6\n"
-    "bls .Lyodel_ranch_9_0dd8\n"
-    "adds r5, r6, #0\n"
-    ".Lyodel_ranch_9_0dd8:\n"
-#if defined(REGION_JP)
-    "mov r0, sb\n"
-    "mov r1, r8\n"
-#elif defined(REGION_US) || defined(REGION_EU) || defined(REGION_DE)
-    "mov r0, r8\n"
-    "mov r1, sb\n"
-#endif
-    "adds r2, r5, #0\n"
-    "bl memcpy\n"
-#if defined(REGION_JP)
-    "mov r6, sb\n"
-#elif defined(REGION_US) || defined(REGION_EU) || defined(REGION_DE)
-    "mov r6, r8\n"
-#endif
-    "adds r0, r6, r5\n"
-    "mov r1, sl\n"
-    "strb r1, [r0]\n"
-    ".Lyodel_ranch_9_0dea:\n"
-#if defined(REGION_JP)
-    "ldr r2, .Lyodel_ranch_jp_9_0e58\n"
-#elif defined(REGION_US) || defined(REGION_EU) || defined(REGION_DE)
-    "adds r0, r4, #0\n"
-    "bl strlen\n"
-    "adds r2, r4, r0\n"
-#endif
-    "mov r8, r2\n"
-#if defined(REGION_JP)
-#elif defined(REGION_US) || defined(REGION_EU) || defined(REGION_DE)
-    "movs r1, #0x7f\n"
-    "subs r6, r1, r0\n"
-    "cmp r6, #0\n"
-    "beq .Lyodel_ranch_9_0e1c\n"
-    "add r0, sp, #0x24\n"
-    "bl strlen\n"
-    "adds r5, r0, #0\n"
-    "cmp r5, r6\n"
-    "bls .Lyodel_ranch_9_0e0a\n"
-    "adds r5, r6, #0\n"
-    ".Lyodel_ranch_9_0e0a:\n"
-    "mov r0, r8\n"
-    "add r1, sp, #0x24\n"
-    "adds r2, r5, #0\n"
-    "bl memcpy\n"
-    "mov r3, r8\n"
-    "adds r1, r3, r5\n"
-    "movs r0, #0\n"
-    "strb r0, [r1]\n"
-    ".Lyodel_ranch_9_0e1c:\n"
-    "ldr r5, .Lyodel_ranch_9_0e90\n"
-    "mov r8, r5\n"
-#endif
-    "adds r0, r4, #0\n"
-    "bl strlen\n"
-    "adds r6, r4, r0\n"
-    "movs r1, #0x7f\n"
-    "subs r5, r1, r0\n"
-    "cmp r5, #0\n"
-    "beq .Lyodel_ranch_9_0e4e\n"
-    "mov r0, r8\n"
-    "bl strlen\n"
-    "adds r4, r0, #0\n"
-    "cmp r4, r5\n"
-    "bls .Lyodel_ranch_9_0e3e\n"
-    "adds r4, r5, #0\n"
-    ".Lyodel_ranch_9_0e3e:\n"
-    "adds r0, r6, #0\n"
-    "mov r1, r8\n"
-    "adds r2, r4, #0\n"
-    "bl memcpy\n"
-    "adds r1, r6, r4\n"
-    "movs r0, #0\n"
-    "strb r0, [r1]\n"
-    ".Lyodel_ranch_9_0e4e:\n"
-#if defined(REGION_JP)
-    "ldr r3, .Lyodel_ranch_9_0e88\n"
-    "adds r1, r7, r3\n"
-    "movs r5, #0xd2\n"
-    "lsls r5, r5, #2\n"
-    "adds r4, r7, r5\n"
-#elif defined(REGION_US) || defined(REGION_EU) || defined(REGION_DE)
-    "ldr r6, .Lyodel_ranch_9_0e88\n"
-    "adds r1, r7, r6\n"
-    "movs r0, #0xd2\n"
-    "lsls r0, r0, #2\n"
-    "adds r4, r7, r0\n"
-#endif
-    "ldr r2, .Lyodel_ranch_9_0e94\n"
-    "ldr r3, .Lyodel_ranch_9_0e98\n"
-    "movs r0, #0\n"
-    "str r0, [sp]\n"
-    "str r0, [sp, #4]\n"
-    "str r0, [sp, #8]\n"
-    "adds r0, r4, #0\n"
-    "bl SetUiWindowPromptChoices\n"
-    "adds r0, r4, #0\n"
-    "movs r1, #0xb4\n"
-    "bl ShowPortrait__C12UiStateOwnerUi\n"
-#if defined(REGION_JP)
-    "ldr r6, .Lyodel_ranch_9_0e9c\n"
-    "adds r1, r7, r6\n"
-#elif defined(REGION_US) || defined(REGION_EU) || defined(REGION_DE)
-    "ldr r2, .Lyodel_ranch_9_0e9c\n"
-    "adds r1, r7, r2\n"
-#endif
-    "movs r0, #0xa\n"
-    "str r0, [r1]\n"
-    "bl .Lyodel_ranch_9_1744\n"
-    ".align 2, 0\n"
-    ".Lyodel_ranch_9_0e80: .word 0x72c\n"
-    ".Lyodel_ranch_9_0e84: .word 0x6a1\n"
-    ".Lyodel_ranch_9_0e88: .word 0x3ab4\n"
-#if defined(REGION_JP)
-    ".Lyodel_ranch_jp_9_0e58: .word gText_LivestockShop_PricePrompt\n"
-#elif defined(REGION_US) || defined(REGION_EU) || defined(REGION_DE)
-    ".Lyodel_ranch_9_0e8c: .word gText_LivestockShop_PricePrompt\n"
-    ".Lyodel_ranch_9_0e90: .word gText_LivestockShop_PricePrompt_2\n"
-#endif
-    ".Lyodel_ranch_9_0e94: .word gText_LivestockShop_Yes\n"
-    ".Lyodel_ranch_9_0e98: .word gText_LivestockShop_No\n"
-    ".Lyodel_ranch_9_0e9c: .word 0x6a4\n"
-    ".Lyodel_ranch_9_0ea0:\n"
-#if defined(REGION_JP)
-    "ldr r1, .Lyodel_ranch_9_0eec\n"
-    "adds r0, r7, r1\n"
-#elif defined(REGION_US) || defined(REGION_EU) || defined(REGION_DE)
-    "ldr r3, .Lyodel_ranch_9_0eec\n"
-    "adds r0, r7, r3\n"
-#endif
-    "ldrb r0, [r0]\n"
-    "cmp r0, #0\n"
-    "bne .Lyodel_ranch_9_0eae\n"
-    "bl .Lyodel_ranch_9_1744\n"
-    ".Lyodel_ranch_9_0eae:\n"
-    "ldr r0, [r7, #0x1c]\n"
-    "bl ClearScrollBuffer\n"
-    "adds r0, r7, #0\n"
-    "bl DrawCatalog__23YodelRanchShopSceneCore\n"
-    "adds r5, r0, #0\n"
-    "strh r4, [r7, #0xc]\n"
-#if defined(REGION_JP)
-    "movs r2, #0xc9\n"
-    "lsls r2, r2, #3\n"
-    "adds r1, r7, r2\n"
-#elif defined(REGION_US) || defined(REGION_EU) || defined(REGION_DE)
-    "movs r6, #0xc9\n"
-    "lsls r6, r6, #3\n"
-    "adds r1, r7, r6\n"
-#endif
-    "movs r0, #0x28\n"
-    "str r0, [r1]\n"
-    "ldr r0, [r7, #0x1c]\n"
-#if defined(REGION_JP)
-    "movs r3, #0xc\n"
-    "ldrsh r1, [r7, r3]\n"
-#elif defined(REGION_US) || defined(REGION_EU) || defined(REGION_DE)
-    "movs r2, #0xc\n"
-    "ldrsh r1, [r7, r2]\n"
-#endif
-    "bl ResetScrollPosition\n"
-    "ldr r0, [r7, #0x1c]\n"
-    "adds r1, r5, #0\n"
-    "adds r1, #8\n"
-    "lsls r1, r1, #0x13\n"
-    "asrs r1, r1, #0x10\n"
-    "bl SetScrollBottomLimit\n"
-#if defined(REGION_JP)
-    "ldr r5, .Lyodel_ranch_9_0ef0\n"
-    "adds r0, r7, r5\n"
-#elif defined(REGION_US) || defined(REGION_EU) || defined(REGION_DE)
-    "ldr r3, .Lyodel_ranch_9_0ef0\n"
-    "adds r0, r7, r3\n"
-#endif
-    "str r4, [r0]\n"
-    "str r4, [r7, #0x10]\n"
-    "bl .Lyodel_ranch_9_16ce\n"
-    ".align 2, 0\n"
-    ".Lyodel_ranch_9_0eec: .word 0x6a3\n"
-    ".Lyodel_ranch_9_0ef0: .word 0x6a4\n"
-    ".Lyodel_ranch_9_0ef4:\n"
-    "adds r0, r7, #0\n"
-    "bl GetHardwarePressedKeys\n"
-    "adds r4, r0, #0\n"
-    "movs r0, #1\n"
-    "ands r4, r0\n"
-    "cmp r4, #0\n"
-    "bne .Lyodel_ranch_9_0f06\n"
-    "b .Lyodel_ranch_9_10b0\n"
-    ".Lyodel_ranch_9_0f06:\n"
-#if defined(REGION_JP)
-    "ldr r6, .Lyodel_ranch_9_0f78\n"
-    "adds r0, r7, r6\n"
-    "ldr r1, [r0, #0x14]\n"
-    "mov r8, r1\n"
-#elif defined(REGION_US) || defined(REGION_EU) || defined(REGION_DE)
-    "ldr r4, .Lyodel_ranch_9_0f78\n"
-    "adds r0, r7, r4\n"
-    "ldr r5, [r0, #0x14]\n"
-    "mov r8, r5\n"
-#endif
-    "bl Hide__26UiPurchaseQuantitySelector\n"
-    "add r3, sp, #0x10\n"
-#if defined(REGION_JP)
-    "movs r2, #0xa9\n"
-    "lsls r2, r2, #2\n"
-    "adds r4, r7, r2\n"
-#elif defined(REGION_US) || defined(REGION_EU) || defined(REGION_DE)
-    "movs r6, #0xa9\n"
-    "lsls r6, r6, #2\n"
-    "adds r4, r7, r6\n"
-#endif
-    "ldr r0, [r7, #0x10]\n"
-    "lsls r0, r0, #2\n"
-    "adds r0, #4\n"
-    "adds r0, r4, r0\n"
-    "ldr r0, [r0]\n"
-    "lsls r1, r0, #2\n"
-    "adds r1, r1, r0\n"
-    "lsls r1, r1, #2\n"
-    "ldr r2, .Lyodel_ranch_9_0f7c\n"
-    "adds r0, r3, #0\n"
-    "adds r1, r1, r2\n"
-    "ldm r1!, {r2, r5, r6}\n"
-    "stm r0!, {r2, r5, r6}\n"
-#if defined(REGION_JP)
-    "ldm r1!, {r5, r6}\n"
-    "stm r0!, {r5, r6}\n"
-#elif defined(REGION_US) || defined(REGION_EU) || defined(REGION_DE)
-    "ldm r1!, {r2, r5}\n"
-    "stm r0!, {r2, r5}\n"
-#endif
-    "ldr r0, [r7, #8]\n"
-#if defined(REGION_JP)
-    "ldr r1, .Lyodel_ranch_9_0f80\n"
-    "adds r0, r0, r1\n"
-#elif defined(REGION_US) || defined(REGION_EU) || defined(REGION_DE)
-    "ldr r6, .Lyodel_ranch_9_0f80\n"
-    "adds r0, r0, r6\n"
-#endif
-    "ldr r1, [r3, #8]\n"
-    "mov r2, r8\n"
-    "muls r2, r1, r2\n"
-    "adds r1, r2, #0\n"
-    "bl SubtractMoneyFromAccount\n"
-    "adds r0, r7, #0\n"
-    "bl DrawShopMoney\n"
-    "ldr r3, .Lyodel_ranch_9_0f84\n"
-    "adds r1, r7, r3\n"
-    "movs r0, #7\n"
-    "str r0, [r1]\n"
-    "ldr r0, [r7, #0x10]\n"
-    "lsls r0, r0, #2\n"
-    "adds r0, #4\n"
-    "adds r4, r4, r0\n"
-    "ldr r4, [r4]\n"
-    "cmp r4, #0\n"
-    "bne .Lyodel_ranch_9_0f8c\n"
-    "ldr r0, [r7, #8]\n"
-    "movs r4, #0xbe\n"
-    "lsls r4, r4, #3\n"
-    "adds r0, r0, r4\n"
-    "mov r1, r8\n"
-    "bl AddStoredBushels__4BarnUi\n"
-    "ldr r1, .Lyodel_ranch_9_0f88\n"
-    "b .Lyodel_ranch_9_107e\n"
-    ".align 2, 0\n"
-    ".Lyodel_ranch_9_0f78: .word 0x684\n"
-    ".Lyodel_ranch_9_0f7c: .word gLivestockShopCatalog\n"
-    ".Lyodel_ranch_9_0f80: .word 0x1aa8\n"
-    ".Lyodel_ranch_9_0f84: .word 0x6a4\n"
-    ".Lyodel_ranch_9_0f88: .word gText_LivestockShop_FeedPurchaseComplete\n"
-    ".Lyodel_ranch_9_0f8c:\n"
-    "cmp r4, #5\n"
-    "bls .Lyodel_ranch_9_0f92\n"
-    "b .Lyodel_ranch_9_1094\n"
-    ".Lyodel_ranch_9_0f92:\n"
-    "cmp r4, #3\n"
-    "bhs .Lyodel_ranch_9_0f98\n"
-    "b .Lyodel_ranch_9_1094\n"
-    ".Lyodel_ranch_9_0f98:\n"
-    "movs r4, #0\n"
-    "ldr r0, [r7, #8]\n"
-    "ldr r6, .Lyodel_ranch_9_0fe0\n"
-    "adds r0, r0, r6\n"
-    "bl IsEmpty__C9ToolStack\n"
-    "lsls r0, r0, #0x18\n"
-    "cmp r0, #0\n"
-    "beq .Lyodel_ranch_9_0fe4\n"
-    "mov r5, r8\n"
-    "cmp r5, #0x63\n"
-    "bls .Lyodel_ranch_9_0fb4\n"
-    "movs r0, #0x63\n"
-    "mov r8, r0\n"
-    ".Lyodel_ranch_9_0fb4:\n"
-    "ldr r5, [r7, #8]\n"
-    "adds r5, r5, r6\n"
-    "add r6, sp, #0x24\n"
-    "add r4, sp, #0x90\n"
-    "ldr r1, [sp, #0x10]\n"
-    "adds r0, r4, #0\n"
-    "bl __4ToolUi\n"
-    "ldrb r1, [r4]\n"
-    "adds r0, r6, #0\n"
-    "mov r2, r8\n"
-    "bl __9ToolStackG4ToolUi\n"
-    "adds r0, r5, #0\n"
-    "adds r1, r6, #0\n"
-    "movs r2, #2\n"
-    "bl memcpy\n"
-    "movs r1, #0\n"
-    "mov r8, r1\n"
-    "b .Lyodel_ranch_9_1036\n"
-    ".align 2, 0\n"
-    ".Lyodel_ranch_9_0fe0: .word 0x1c34\n"
-    ".Lyodel_ranch_9_0fe4:\n"
-    "ldr r0, [r7, #8]\n"
-    "ldr r2, .Lyodel_ranch_9_1070\n"
-    "adds r0, r0, r2\n"
-    "bl GetTool__C9ToolStack\n"
-    "adds r1, r0, #0\n"
-    "mov r0, sp\n"
-    "adds r0, #0x91\n"
-    "strb r1, [r0]\n"
-    "bl GetId__C4Tool\n"
-    "movs r2, #0\n"
-    "ldr r1, [sp, #0x10]\n"
-    "cmp r0, r1\n"
-    "bne .Lyodel_ranch_9_1004\n"
-    "movs r2, #1\n"
-    ".Lyodel_ranch_9_1004:\n"
-    "cmp r2, #0\n"
-    "beq .Lyodel_ranch_9_1038\n"
-    "ldr r0, [r7, #8]\n"
-    "adds r0, r0, r6\n"
-    "bl GetAmount__C9ToolStack\n"
-    "cmp r0, #0x63\n"
-    "beq .Lyodel_ranch_9_1038\n"
-    "ldr r0, [r7, #8]\n"
-    "adds r0, r0, r6\n"
-    "bl GetAmount__C9ToolStack\n"
-    "movs r1, #0x63\n"
-    "subs r4, r1, r0\n"
-    "cmp r8, r4\n"
-    "bhs .Lyodel_ranch_9_1026\n"
-    "mov r4, r8\n"
-    ".Lyodel_ranch_9_1026:\n"
-    "ldr r0, [r7, #8]\n"
-    "adds r0, r0, r6\n"
-    "adds r1, r4, #0\n"
-    "bl AddAmount__9ToolStackUi\n"
-    "mov r3, r8\n"
-    "subs r3, r3, r4\n"
-    "mov r8, r3\n"
-    ".Lyodel_ranch_9_1036:\n"
-    "movs r4, #1\n"
-    ".Lyodel_ranch_9_1038:\n"
-    "mov r5, r8\n"
-    "cmp r5, #0\n"
-    "beq .Lyodel_ranch_9_108c\n"
-    "ldr r0, [r7, #8]\n"
-    "ldr r6, .Lyodel_ranch_9_1074\n"
-    "adds r0, r0, r6\n"
-    "ldr r1, [sp, #0x10]\n"
-    "mov r2, r8\n"
-    "bl AddAmountOfTool__8RucksackUiUi\n"
-    "adds r2, r0, #0\n"
-    "cmp r8, r2\n"
-    "beq .Lyodel_ranch_9_1054\n"
-    "movs r4, #1\n"
-    ".Lyodel_ranch_9_1054:\n"
-    "cmp r2, #0\n"
-    "beq .Lyodel_ranch_9_108c\n"
-    "ldr r0, [r7, #8]\n"
-    "movs r1, #0xe0\n"
-    "lsls r1, r1, #2\n"
-    "adds r0, r0, r1\n"
-    "ldr r1, [sp, #0x10]\n"
-    "bl AddAmountOf__9ToolChestUiUi\n"
-    "cmp r4, #0\n"
-    "beq .Lyodel_ranch_9_107c\n"
-    "ldr r1, .Lyodel_ranch_9_1078\n"
-    "b .Lyodel_ranch_9_107e\n"
-    ".align 2, 0\n"
-    ".Lyodel_ranch_9_1070: .word 0x1c34\n"
-    ".Lyodel_ranch_9_1074: .word 0x1c38\n"
-    ".Lyodel_ranch_9_1078: .word gText_LivestockShop_PurchaseDeliveryPartial\n"
-    ".Lyodel_ranch_9_107c:\n"
-    "ldr r1, .Lyodel_ranch_9_1088\n"
-    ".Lyodel_ranch_9_107e:\n"
-    "adds r0, r7, #0\n"
-    "bl SetShopMessageText\n"
-    "b .Lyodel_ranch_9_1094\n"
-    ".align 2, 0\n"
-    ".Lyodel_ranch_9_1088: .word gText_LivestockShop_PurchaseDeliveryAll\n"
-    ".Lyodel_ranch_9_108c:\n"
-    "ldr r1, .Lyodel_ranch_9_10ac\n"
-    "adds r0, r7, #0\n"
-    "bl SetShopMessageText\n"
-    ".Lyodel_ranch_9_1094:\n"
-    "movs r2, #0xd5\n"
-    "lsls r2, r2, #3\n"
-    "adds r0, r7, r2\n"
-    "movs r1, #1\n"
-    "strb r1, [r0]\n"
-    "movs r3, #0xd2\n"
-    "lsls r3, r3, #2\n"
-    "adds r0, r7, r3\n"
-    "movs r1, #0xb4\n"
-    "bl ShowPortrait__C12UiStateOwnerUi\n"
-    "b .Lyodel_ranch_9_1744\n"
-    ".align 2, 0\n"
-    ".Lyodel_ranch_9_10ac: .word gText_LivestockShop_PurchaseComplete\n"
-    ".Lyodel_ranch_9_10b0:\n"
-    "adds r0, r7, #0\n"
-    "bl GetHardwarePressedKeys\n"
-    "movs r1, #2\n"
-    "ands r0, r1\n"
-    "cmp r0, #0\n"
-    "beq .Lyodel_ranch_9_10d8\n"
-    "ldr r5, .Lyodel_ranch_9_10d0\n"
-    "adds r0, r7, r5\n"
-    "bl Hide__26UiPurchaseQuantitySelector\n"
-    "ldr r6, .Lyodel_ranch_9_10d4\n"
-    "adds r0, r7, r6\n"
-    "str r4, [r0]\n"
-    "b .Lyodel_ranch_9_16ce\n"
-    ".align 2, 0\n"
-    ".Lyodel_ranch_9_10d0: .word 0x684\n"
-    ".Lyodel_ranch_9_10d4: .word 0x6a4\n"
-    ".Lyodel_ranch_9_10d8:\n"
-    "ldr r0, .Lyodel_ranch_9_10ec\n"
-    "adds r1, r7, r0\n"
-    "ldrb r0, [r1, #8]\n"
-    "cmp r0, #0\n"
-    "bne .Lyodel_ranch_9_10e4\n"
-    "b .Lyodel_ranch_9_1744\n"
-    ".Lyodel_ranch_9_10e4:\n"
-    "adds r0, r1, #0\n"
-    "bl Update__26UiPurchaseQuantitySelector\n"
-    "b .Lyodel_ranch_9_1744\n"
-    ".align 2, 0\n"
-    ".Lyodel_ranch_9_10ec: .word 0x684\n"
-    ".Lyodel_ranch_9_10f0:\n"
-    "add r4, sp, #0x10\n"
-    "ldr r0, [r7, #0x10]\n"
-    "lsls r0, r0, #2\n"
-    "adds r0, r0, r7\n"
-    "movs r1, #0xaa\n"
-    "lsls r1, r1, #2\n"
-    "adds r0, r0, r1\n"
-    "ldr r0, [r0]\n"
-    "lsls r1, r0, #2\n"
-    "adds r1, r1, r0\n"
-    "lsls r1, r1, #2\n"
-    "ldr r2, .Lyodel_ranch_9_1150\n"
-    "adds r0, r4, #0\n"
-    "adds r1, r1, r2\n"
-    "ldm r1!, {r2, r3, r5}\n"
-    "stm r0!, {r2, r3, r5}\n"
-    "ldm r1!, {r2, r6}\n"
-    "stm r0!, {r2, r6}\n"
-    "ldr r0, [r7, #8]\n"
-    "ldr r3, .Lyodel_ranch_9_1154\n"
-    "adds r0, r0, r3\n"
-    "bl IsEmpty__C9ToolStack\n"
-    "lsls r0, r0, #0x18\n"
-    "cmp r0, #0\n"
-    "beq .Lyodel_ranch_9_1158\n"
-    "ldr r5, [r7, #8]\n"
-    "ldr r4, .Lyodel_ranch_9_1154\n"
-    "adds r5, r5, r4\n"
-    "add r6, sp, #0x24\n"
-    "mov r4, sp\n"
-    "adds r4, #0x92\n"
-    "adds r0, r4, #0\n"
-    "movs r1, #0x49\n"
-    "bl __4ToolUi\n"
-    "ldrb r1, [r4]\n"
-    "adds r0, r6, #0\n"
-    "movs r2, #1\n"
-    "bl __9ToolStackG4ToolUi\n"
-    "adds r0, r5, #0\n"
-    "adds r1, r6, #0\n"
-    "movs r2, #2\n"
-    "bl memcpy\n"
-    "b .Lyodel_ranch_9_1174\n"
-    ".align 2, 0\n"
-    ".Lyodel_ranch_9_1150: .word gLivestockShopCatalog\n"
-    ".Lyodel_ranch_9_1154: .word 0x1c34\n"
-    ".Lyodel_ranch_9_1158:\n"
-    "ldr r0, [r7, #8]\n"
-    "ldr r5, .Lyodel_ranch_9_1180\n"
-    "adds r0, r0, r5\n"
-    "movs r1, #0x49\n"
-    "bl GetAvailableSpaceForTool__C8RucksackUi\n"
-    "cmp r0, #0\n"
-    "beq .Lyodel_ranch_9_1188\n"
-    "ldr r0, [r7, #8]\n"
-    "adds r0, r0, r5\n"
-    "movs r1, #0x49\n"
-    "movs r2, #1\n"
-    "bl AddAmountOfTool__8RucksackUiUi\n"
-    ".Lyodel_ranch_9_1174:\n"
-    "ldr r1, .Lyodel_ranch_9_1184\n"
-    "adds r0, r7, #0\n"
-    "bl SetShopMessageText\n"
-    "b .Lyodel_ranch_9_11d4\n"
-    ".align 2, 0\n"
-    ".Lyodel_ranch_9_1180: .word 0x1c38\n"
-    ".Lyodel_ranch_9_1184: .word gText_LivestockShop_PurchaseComplete\n"
-    ".Lyodel_ranch_9_1188:\n"
-    "ldr r0, [r7, #8]\n"
-    "movs r6, #0xe0\n"
-    "lsls r6, r6, #2\n"
-    "adds r0, r0, r6\n"
-    "movs r1, #0x49\n"
-    "bl GetAvailableSpaceFor__C9ToolChestUi\n"
-    "cmp r0, #0\n"
-    "bne .Lyodel_ranch_9_11bc\n"
-    "ldr r1, .Lyodel_ranch_9_11b4\n"
-    "adds r0, r7, #0\n"
-    "bl SetShopMessageText\n"
-    "movs r1, #0xd2\n"
-    "lsls r1, r1, #2\n"
-    "adds r0, r7, r1\n"
-    "movs r1, #0xb4\n"
-    "bl ShowPortrait__C12UiStateOwnerUi\n"
-    "ldr r2, .Lyodel_ranch_9_11b8\n"
-    "adds r1, r7, r2\n"
-    "b .Lyodel_ranch_9_1546\n"
-    ".align 2, 0\n"
-    ".Lyodel_ranch_9_11b4: .word gText_LivestockShop_InventoryFull\n"
-    ".Lyodel_ranch_9_11b8: .word 0x6a4\n"
-    ".Lyodel_ranch_9_11bc:\n"
-    "ldr r0, [r7, #8]\n"
-    "movs r3, #0xe0\n"
-    "lsls r3, r3, #2\n"
-    "adds r0, r0, r3\n"
-    "movs r1, #0x49\n"
-    "movs r2, #1\n"
-    "bl AddAmountOf__9ToolChestUiUi\n"
-    "ldr r1, .Lyodel_ranch_9_129c\n"
-    "adds r0, r7, #0\n"
-    "bl SetShopMessageText\n"
-    ".Lyodel_ranch_9_11d4:\n"
-    "ldr r0, [r7, #8]\n"
-    "ldr r4, .Lyodel_ranch_9_12a0\n"
-    "adds r0, r0, r4\n"
-    "ldr r1, [sp, #0x18]\n"
-    "bl SubtractMoneyFromAccount\n"
-    "adds r0, r7, #0\n"
-    "bl DrawShopMoney\n"
-    "movs r5, #0xd5\n"
-    "lsls r5, r5, #3\n"
-    "adds r1, r7, r5\n"
-    "movs r0, #1\n"
-    "strb r0, [r1]\n"
-    "movs r6, #0xd2\n"
-    "lsls r6, r6, #2\n"
-    "adds r0, r7, r6\n"
-    "movs r1, #0xb4\n"
-    "bl ShowPortrait__C12UiStateOwnerUi\n"
-    "movs r0, #0xa9\n"
-    "lsls r0, r0, #2\n"
-    "adds r1, r7, r0\n"
-    "ldr r0, [r1]\n"
-    "cmp r0, #0\n"
-    "beq .Lyodel_ranch_9_120c\n"
-    "subs r0, #1\n"
-    "str r0, [r1]\n"
-    ".Lyodel_ranch_9_120c:\n"
-    "ldr r0, [r1]\n"
-    "cmp r0, #0\n"
-    "beq .Lyodel_ranch_9_1216\n"
-    "subs r0, #1\n"
-    "str r0, [r1]\n"
-    ".Lyodel_ranch_9_1216:\n"
-    "ldr r0, [r1]\n"
-    "cmp r0, #0\n"
-    "beq .Lyodel_ranch_9_1220\n"
-    "subs r0, #1\n"
-    "str r0, [r1]\n"
-    ".Lyodel_ranch_9_1220:\n"
-    "movs r2, #7\n"
-    "ldr r0, [r1]\n"
-    "cmp r0, #0x27\n"
-    "bhi .Lyodel_ranch_9_123a\n"
-    "lsls r0, r0, #2\n"
-    "adds r0, #4\n"
-    "adds r0, r1, r0\n"
-    "cmp r0, #0\n"
-    "beq .Lyodel_ranch_9_1234\n"
-    "str r2, [r0]\n"
-    ".Lyodel_ranch_9_1234:\n"
-    "ldr r0, [r1]\n"
-    "adds r0, #1\n"
-    "str r0, [r1]\n"
-    ".Lyodel_ranch_9_123a:\n"
-    "movs r2, #8\n"
-    "movs r3, #0xa9\n"
-    "lsls r3, r3, #2\n"
-    "adds r1, r7, r3\n"
-    "ldr r0, [r1]\n"
-    "cmp r0, #0x27\n"
-    "bhi .Lyodel_ranch_9_125a\n"
-    "lsls r0, r0, #2\n"
-    "adds r0, #4\n"
-    "adds r0, r1, r0\n"
-    "cmp r0, #0\n"
-    "beq .Lyodel_ranch_9_1254\n"
-    "str r2, [r0]\n"
-    ".Lyodel_ranch_9_1254:\n"
-    "ldr r0, [r1]\n"
-    "adds r0, #1\n"
-    "str r0, [r1]\n"
-    ".Lyodel_ranch_9_125a:\n"
-    "ldr r0, [r7, #0x1c]\n"
-    "bl ClearScrollBuffer\n"
-    "adds r0, r7, #0\n"
-    "bl DrawCatalog__23YodelRanchShopSceneCore\n"
-    "adds r5, r0, #0\n"
-    "movs r4, #0\n"
-    "strh r4, [r7, #0xc]\n"
-    "movs r6, #0xc9\n"
-    "lsls r6, r6, #3\n"
-    "adds r1, r7, r6\n"
-    "movs r0, #0x28\n"
-    "str r0, [r1]\n"
-    "ldr r0, [r7, #0x1c]\n"
-    "movs r2, #0xc\n"
-    "ldrsh r1, [r7, r2]\n"
-    "bl ResetScrollPosition\n"
-    "ldr r0, [r7, #0x1c]\n"
-    "adds r1, r5, #0\n"
-    "adds r1, #8\n"
-    "lsls r1, r1, #0x13\n"
-    "asrs r1, r1, #0x10\n"
-    "bl SetScrollBottomLimit\n"
-    "ldr r3, .Lyodel_ranch_9_12a4\n"
-    "adds r1, r7, r3\n"
-    "str r4, [r7, #0x10]\n"
-    "movs r0, #1\n"
-    "rsbs r0, r0, #0\n"
-    "str r0, [r7, #0x14]\n"
-    "b .Lyodel_ranch_9_147a\n"
-    ".align 2, 0\n"
-    ".Lyodel_ranch_9_129c: .word gText_LivestockShop_PurchaseDeliveryAll\n"
-    ".Lyodel_ranch_9_12a0: .word 0x1aa8\n"
-    ".Lyodel_ranch_9_12a4: .word 0x6a4\n"
-    ".Lyodel_ranch_9_12a8:\n"
-    "movs r4, #0xd4\n"
-    "lsls r4, r4, #2\n"
-    "adds r0, r7, r4\n"
-    "ldr r6, [r0]\n"
-    "cmp r6, #3\n"
-    "beq .Lyodel_ranch_9_12b6\n"
-    "b .Lyodel_ranch_9_1744\n"
-    ".Lyodel_ranch_9_12b6:\n"
-    "add r3, sp, #0x10\n"
-    "ldr r0, [r7, #0x10]\n"
-    "lsls r0, r0, #2\n"
-    "adds r0, r0, r7\n"
-    "movs r5, #0xaa\n"
-    "lsls r5, r5, #2\n"
-    "adds r0, r0, r5\n"
-    "ldr r0, [r0]\n"
-    "lsls r1, r0, #2\n"
-    "adds r1, r1, r0\n"
-    "lsls r1, r1, #2\n"
-    "ldr r2, .Lyodel_ranch_9_1368\n"
-    "adds r0, r3, #0\n"
-    "adds r1, r1, r2\n"
-    "ldm r1!, {r2, r4, r5}\n"
-    "stm r0!, {r2, r4, r5}\n"
-    "ldm r1!, {r2, r4}\n"
-    "stm r0!, {r2, r4}\n"
-    "ldr r0, [r7, #8]\n"
-    "ldr r5, .Lyodel_ranch_9_136c\n"
-    "adds r0, r0, r5\n"
-    "ldr r1, [r3, #8]\n"
-    "bl SubtractMoneyFromAccount\n"
-    "adds r0, r7, #0\n"
-    "bl DrawShopMoney\n"
-    "ldr r0, [sp, #0x10]\n"
-    "cmp r0, #1\n"
-    "bne .Lyodel_ranch_9_1388\n"
-    "add r1, sp, #0x2c\n"
-    "movs r4, #0x25\n"
-    "ldrh r2, [r1]\n"
-    "ldr r3, .Lyodel_ranch_9_1370\n"
-    "adds r0, r3, #0\n"
-    "ands r0, r2\n"
-    "orrs r0, r4\n"
-    "strh r0, [r1]\n"
-    "movs r5, #0xb8\n"
-    "ldrb r2, [r1, #1]\n"
-    "adds r0, r6, #0\n"
-    "ands r0, r2\n"
-    "orrs r0, r5\n"
-    "strb r0, [r1, #1]\n"
-    "movs r4, #1\n"
-    "ldrh r2, [r1, #2]\n"
-    "adds r0, r3, #0\n"
-    "ands r0, r2\n"
-    "orrs r0, r4\n"
-    "strh r0, [r1, #2]\n"
-    "ldrb r0, [r1, #3]\n"
-    "ands r6, r0\n"
-    "orrs r6, r5\n"
-    "strb r6, [r1, #3]\n"
-    "ldrh r0, [r1, #4]\n"
-    "ands r3, r0\n"
-    "orrs r3, r4\n"
-    "strh r3, [r1, #4]\n"
-    "add r4, sp, #0x24\n"
-    "movs r6, #0\n"
-    "adds r0, r4, #0\n"
-    "movs r2, #6\n"
-    "bl memcpy\n"
-    "strb r6, [r4, #6]\n"
-    "add r5, sp, #0x40\n"
-    "ldr r1, .Lyodel_ranch_9_1374\n"
-    "movs r0, #0xe\n"
-    "str r0, [sp]\n"
-    "adds r0, r5, #0\n"
-    "adds r2, r4, #0\n"
-    "movs r3, #0xe\n"
-    "bl __3CowPCcRC13ActorLocationUiUi\n"
-    "ldr r0, [r7, #8]\n"
-    "movs r1, #0xbe\n"
-    "lsls r1, r1, #3\n"
-    "adds r0, r0, r1\n"
-    "adds r1, r5, #0\n"
-    "bl InsertCow__4BarnRC3Cow\n"
-    "adds r4, r0, #0\n"
-    "movs r0, #1\n"
-    "rsbs r0, r0, #0\n"
-    "cmp r4, r0\n"
-    "bne .Lyodel_ranch_9_137c\n"
-    "ldr r2, .Lyodel_ranch_9_1378\n"
-    "adds r1, r7, r2\n"
-    "b .Lyodel_ranch_9_147a\n"
-    ".align 2, 0\n"
-    ".Lyodel_ranch_9_1368: .word gLivestockShopCatalog\n"
-    ".Lyodel_ranch_9_136c: .word 0x1aa8\n"
-    ".Lyodel_ranch_9_1370: .word 0xfffffc00\n"
-    ".Lyodel_ranch_9_1374: .word gText_LivestockShop_Empty\n"
-    ".Lyodel_ranch_9_1378: .word 0x6a4\n"
-    ".Lyodel_ranch_9_137c:\n"
-    "ldr r3, .Lyodel_ranch_9_1384\n"
-    "adds r0, r7, r3\n"
-    "str r6, [r0]\n"
-    "b .Lyodel_ranch_9_1418\n"
-    ".align 2, 0\n"
-    ".Lyodel_ranch_9_1384: .word 0x43d8\n"
-    ".Lyodel_ranch_9_1388:\n"
-    "cmp r0, #2\n"
-    "beq .Lyodel_ranch_9_138e\n"
-    "b .Lyodel_ranch_9_1744\n"
-    ".Lyodel_ranch_9_138e:\n"
-    "add r1, sp, #0x64\n"
-    "movs r4, #0x25\n"
-    "ldrh r2, [r1]\n"
-    "ldr r3, .Lyodel_ranch_9_1404\n"
-    "adds r0, r3, #0\n"
-    "ands r0, r2\n"
-    "orrs r0, r4\n"
-    "strh r0, [r1]\n"
-    "ldrb r2, [r1, #1]\n"
-    "adds r0, r6, #0\n"
-    "ands r0, r2\n"
-    "movs r4, #8\n"
-    "orrs r0, r4\n"
-    "strb r0, [r1, #1]\n"
-    "movs r5, #2\n"
-    "ldrh r2, [r1, #2]\n"
-    "adds r0, r3, #0\n"
-    "ands r0, r2\n"
-    "orrs r0, r5\n"
-    "strh r0, [r1, #2]\n"
-    "ldrb r0, [r1, #3]\n"
-    "ands r6, r0\n"
-    "orrs r6, r4\n"
-    "strb r6, [r1, #3]\n"
-    "ldrh r0, [r1, #4]\n"
-    "ands r3, r0\n"
-    "orrs r3, r5\n"
-    "strh r3, [r1, #4]\n"
-    "add r4, sp, #0x5c\n"
-    "movs r5, #0\n"
-    "adds r0, r4, #0\n"
-    "movs r2, #6\n"
-    "bl memcpy\n"
-    "strb r5, [r4, #6]\n"
-    "add r5, sp, #0x24\n"
-    "ldr r1, .Lyodel_ranch_9_1408\n"
-    "movs r0, #0xe\n"
-    "str r0, [sp]\n"
-    "adds r0, r5, #0\n"
-    "adds r2, r4, #0\n"
-    "movs r3, #0xe\n"
-    "bl __5SheepPCcRC13ActorLocationUiUi\n"
-    "ldr r0, [r7, #8]\n"
-    "movs r1, #0xbe\n"
-    "lsls r1, r1, #3\n"
-    "adds r0, r0, r1\n"
-    "adds r1, r5, #0\n"
-    "bl InsertSheep__4BarnRC5Sheep\n"
-    "adds r4, r0, #0\n"
-    "movs r0, #1\n"
-    "rsbs r0, r0, #0\n"
-    "cmp r4, r0\n"
-    "bne .Lyodel_ranch_9_1410\n"
-    "ldr r2, .Lyodel_ranch_9_140c\n"
-    "adds r1, r7, r2\n"
-    "b .Lyodel_ranch_9_147a\n"
-    ".align 2, 0\n"
-    ".Lyodel_ranch_9_1404: .word 0xfffffc00\n"
-    ".Lyodel_ranch_9_1408: .word gText_LivestockShop_Empty\n"
-    ".Lyodel_ranch_9_140c: .word 0x6a4\n"
-    ".Lyodel_ranch_9_1410:\n"
-    "ldr r3, .Lyodel_ranch_9_1448\n"
-    "adds r1, r7, r3\n"
-    "movs r0, #1\n"
-    "str r0, [r1]\n"
-    ".Lyodel_ranch_9_1418:\n"
-    "ldr r0, [sp, #0xc]\n"
-    "ldr r1, .Lyodel_ranch_9_144c\n"
-    "adds r0, #0xc\n"
-    "movs r2, #1\n"
-    "movs r3, #1\n"
-    "bl EndHardwareBlend\n"
-    "adds r0, r7, #0\n"
-    "bl GetHardwareCommandList\n"
-    "ldr r2, [r0, #8]\n"
-    "ldr r1, [sp, #0xc]\n"
-    "ldr r2, [r2, #0x10]\n"
-    "bl _call_via_r2\n"
-    "ldr r5, .Lyodel_ranch_9_1450\n"
-    "adds r1, r7, r5\n"
-    "movs r0, #0xc\n"
-    "str r0, [r1]\n"
-    "ldr r6, .Lyodel_ranch_9_1454\n"
-    "adds r0, r7, r6\n"
-    "str r4, [r0]\n"
-    "b .Lyodel_ranch_9_1744\n"
-    ".align 2, 0\n"
-    ".Lyodel_ranch_9_1448: .word 0x43d8\n"
-    ".Lyodel_ranch_9_144c: .word 0x889\n"
-    ".Lyodel_ranch_9_1450: .word 0x6a4\n"
-    ".Lyodel_ranch_9_1454: .word 0x43dc\n"
-    ".Lyodel_ranch_9_1458:\n"
-    "ldr r1, .Lyodel_ranch_9_1480\n"
-    "adds r0, r7, #0\n"
-    "bl SetShopMessageText\n"
-    "movs r1, #0xd2\n"
-    "lsls r1, r1, #2\n"
-    "adds r0, r7, r1\n"
-    "movs r1, #0xb4\n"
-    "bl ShowPortrait__C12UiStateOwnerUi\n"
-    "movs r2, #0xd5\n"
-    "lsls r2, r2, #3\n"
-    "adds r1, r7, r2\n"
-    "movs r0, #1\n"
-    "strb r0, [r1]\n"
-    "ldr r3, .Lyodel_ranch_9_1484\n"
-    "adds r1, r7, r3\n"
-    ".Lyodel_ranch_9_147a:\n"
-    "movs r0, #7\n"
-    "str r0, [r1]\n"
-    "b .Lyodel_ranch_9_1744\n"
-    ".align 2, 0\n"
-    ".Lyodel_ranch_9_1480: .word gText_LivestockShop_AnimalPurchaseComplete\n"
-    ".Lyodel_ranch_9_1484: .word 0x6a4\n"
-    ".Lyodel_ranch_9_1488:\n"
-    "movs r4, #0xd4\n"
-    "lsls r4, r4, #2\n"
-    "adds r0, r7, r4\n"
-    "ldr r0, [r0]\n"
-    "cmp r0, #3\n"
-    "beq .Lyodel_ranch_9_1496\n"
-    "b .Lyodel_ranch_9_1744\n"
-    ".Lyodel_ranch_9_1496:\n"
-    "ldr r1, .Lyodel_ranch_9_14b0\n"
-    "adds r0, r7, #0\n"
-    "bl SetShopMessageText\n"
-    "movs r5, #0xd2\n"
-    "lsls r5, r5, #2\n"
-    "adds r0, r7, r5\n"
-    "movs r1, #0xb4\n"
-    "bl ShowPortrait__C12UiStateOwnerUi\n"
-    "ldr r6, .Lyodel_ranch_9_14b4\n"
-    "adds r1, r7, r6\n"
-    "b .Lyodel_ranch_9_1546\n"
-    ".align 2, 0\n"
-    ".Lyodel_ranch_9_14b0: .word gText_LivestockShop_PurchaseMorePrompt\n"
-    ".Lyodel_ranch_9_14b4: .word 0x6a4\n"
-    ".Lyodel_ranch_9_14b8:\n"
-    "movs r1, #0xd4\n"
-    "lsls r1, r1, #2\n"
-    "adds r0, r7, r1\n"
-    "ldr r0, [r0]\n"
-    "cmp r0, #3\n"
-    "beq .Lyodel_ranch_9_14c6\n"
-    "b .Lyodel_ranch_9_1744\n"
-    ".Lyodel_ranch_9_14c6:\n"
-    "movs r0, #1\n"
-    "rsbs r0, r0, #0\n"
-    "str r0, [r7, #0x14]\n"
-    "movs r2, #0xd2\n"
-    "lsls r2, r2, #2\n"
-    "adds r0, r7, r2\n"
-    "bl HideUiWindowPortrait\n"
-    "ldr r3, .Lyodel_ranch_9_14e0\n"
-    "adds r1, r7, r3\n"
-    "movs r0, #0\n"
-    "str r0, [r1]\n"
-    "b .Lyodel_ranch_9_1744\n"
-    ".align 2, 0\n"
-    ".Lyodel_ranch_9_14e0: .word 0x6a4\n"
-    ".Lyodel_ranch_9_14e4:\n"
-    "movs r4, #0xd4\n"
-    "lsls r4, r4, #2\n"
-    "adds r0, r7, r4\n"
-    "ldr r0, [r0]\n"
-    "cmp r0, #3\n"
-    "beq .Lyodel_ranch_9_14f2\n"
-    "b .Lyodel_ranch_9_1744\n"
-    ".Lyodel_ranch_9_14f2:\n"
-    "ldr r0, [r7, #0x1c]\n"
-    "bl ClearScrollBuffer\n"
-    "adds r0, r7, #0\n"
-    "bl DrawCatalog__23YodelRanchShopSceneCore\n"
-    "adds r5, r0, #0\n"
-    "movs r4, #0\n"
-    "strh r4, [r7, #0xc]\n"
-    "movs r6, #0xc9\n"
-    "lsls r6, r6, #3\n"
-    "adds r1, r7, r6\n"
-    "movs r0, #0x28\n"
-    "str r0, [r1]\n"
-    "ldr r0, [r7, #0x1c]\n"
-    "movs r2, #0xc\n"
-    "ldrsh r1, [r7, r2]\n"
-    "bl ResetScrollPosition\n"
-    "ldr r0, [r7, #0x1c]\n"
-    "adds r1, r5, #0\n"
-    "adds r1, #8\n"
-    "lsls r1, r1, #0x13\n"
-    "asrs r1, r1, #0x10\n"
-    "bl SetScrollBottomLimit\n"
-    "str r4, [r7, #0x10]\n"
-    "movs r0, #1\n"
-    "rsbs r0, r0, #0\n"
-    "str r0, [r7, #0x14]\n"
-    "ldr r1, .Lyodel_ranch_9_154c\n"
-    "adds r0, r7, #0\n"
-    "bl SetShopMessageText\n"
-    "movs r3, #0xd2\n"
-    "lsls r3, r3, #2\n"
-    "adds r0, r7, r3\n"
-    "movs r1, #0xb4\n"
-    "bl ShowPortrait__C12UiStateOwnerUi\n"
-    "ldr r4, .Lyodel_ranch_9_1550\n"
-    ".Lyodel_ranch_9_1544:\n"
-    "adds r1, r7, r4\n"
-    ".Lyodel_ranch_9_1546:\n"
-    "movs r0, #8\n"
-    "str r0, [r1]\n"
-    "b .Lyodel_ranch_9_1744\n"
-    ".align 2, 0\n"
-    ".Lyodel_ranch_9_154c: .word gText_LivestockShop_PurchaseMorePrompt\n"
-    ".Lyodel_ranch_9_1550: .word 0x6a4\n"
-    ".Lyodel_ranch_9_1554:\n"
-    "movs r5, #0xd4\n"
-    "lsls r5, r5, #2\n"
-    "adds r0, r7, r5\n"
-    "ldr r0, [r0]\n"
-    "cmp r0, #3\n"
-    "beq .Lyodel_ranch_9_1562\n"
-    "b .Lyodel_ranch_9_1744\n"
-    ".Lyodel_ranch_9_1562:\n"
-    "movs r6, #0xd2\n"
-    "lsls r6, r6, #2\n"
-    "adds r4, r7, r6\n"
-    "adds r0, r4, #0\n"
-    "bl GetChoiceResult__C12UiStateOwner\n"
-    "cmp r0, #1\n"
-    "beq .Lyodel_ranch_9_157a\n"
-    "cmp r0, #2\n"
-    "bne .Lyodel_ranch_9_1578\n"
-    "b .Lyodel_ranch_9_16c0\n"
-    ".Lyodel_ranch_9_1578:\n"
-    "b .Lyodel_ranch_9_1744\n"
-    ".Lyodel_ranch_9_157a:\n"
-    "ldr r0, [r7, #0x10]\n"
-    "lsls r0, r0, #3\n"
-    "adds r0, r0, r7\n"
-    "ldr r1, .Lyodel_ranch_9_16a4\n"
-    "adds r0, r0, r1\n"
-    "ldr r1, [r0, #4]\n"
-    "ldr r0, [r0]\n"
-    "add r4, sp, #0x94\n"
-    "str r0, [r4]\n"
-    "str r1, [r4, #4]\n"
-    "ldr r0, [r7, #8]\n"
-    "ldr r2, .Lyodel_ranch_9_16a8\n"
-    "adds r0, r0, r2\n"
-    "ldr r1, [r4, #4]\n"
-    "bl AddMoneyToAccount\n"
-    "adds r0, r7, #0\n"
-    "bl DrawShopMoney\n"
-    "ldr r0, [r7, #8]\n"
-    "movs r3, #0xbe\n"
-    "lsls r3, r3, #3\n"
-    "adds r0, r0, r3\n"
-    "ldr r1, [r4]\n"
-    "bl Remove__4BarnUi\n"
-    "ldr r4, .Lyodel_ranch_9_16ac\n"
-    "adds r5, r7, r4\n"
-    "ldr r6, .Lyodel_ranch_9_16b0\n"
-    "adds r0, r6, #0\n"
-    "bl strlen\n"
-    "adds r4, r0, #0\n"
-    "cmp r4, #0x7f\n"
-    "bls .Lyodel_ranch_9_15c2\n"
-    "movs r4, #0x7f\n"
-    ".Lyodel_ranch_9_15c2:\n"
-    "adds r0, r5, #0\n"
-    "adds r1, r6, #0\n"
-    "adds r2, r4, #0\n"
-    "bl memcpy\n"
-    "adds r0, r5, r4\n"
-    "movs r6, #0\n"
-    "mov sb, r6\n"
-    "strb r6, [r0]\n"
-    "ldr r0, .Lyodel_ranch_9_16b4\n"
-    "mov r8, r0\n"
-    "adds r0, r5, #0\n"
-    "bl strlen\n"
-    "adds r6, r5, r0\n"
-    "movs r1, #0x7f\n"
-    "subs r5, r1, r0\n"
-    "cmp r5, #0\n"
-    "beq .Lyodel_ranch_9_1606\n"
-    "mov r0, r8\n"
-    "bl strlen\n"
-    "adds r4, r0, #0\n"
-    "cmp r4, r5\n"
-    "bls .Lyodel_ranch_9_15f6\n"
-    "adds r4, r5, #0\n"
-    ".Lyodel_ranch_9_15f6:\n"
-    "adds r0, r6, #0\n"
-    "mov r1, r8\n"
-    "adds r2, r4, #0\n"
-    "bl memcpy\n"
-    "adds r0, r6, r4\n"
-    "mov r1, sb\n"
-    "strb r1, [r0]\n"
-    ".Lyodel_ranch_9_1606:\n"
-    "ldr r0, [r7, #8]\n"
-    "adds r0, #0x14\n"
-    "bl GetName__C4Farm\n"
-    "mov sb, r0\n"
-    "ldr r2, .Lyodel_ranch_9_16ac\n"
+                    SetUiWindowPromptChoices(&dialog, description, gText_LivestockShop_Yes,
+                        gText_LivestockShop_No, 0, 0, nullptr);
+                    dialog.ShowPortrait(TALK_PORTRAIT_BARLEY_NORMAL);
+                    phase = LIVESTOCK_CONFIRM_SALE;
+                } else if (cancel_ready) {
+                    ClearScrollBuffer(scroll.value);
+                    row = DrawCatalog();
+                    scroll_y = 0;
+                    cursor.y = 40;
+                    ResetScrollPosition(scroll.value, scroll_y);
+                    SetScrollBottomLimit(scroll.value, (row + 8) * 8);
+                    phase = LIVESTOCK_BROWSE;
+                    selected_row = 0;
+                    previous_selected_row = -1;
+                }
+                break;
+            case LIVESTOCK_QUANTITY:
+                if (GetHardwarePressedKeys(&state) & A_BUTTON) {
+                    u32 amount = quantity_selector.GetQuantity();
+                    quantity_selector.Hide();
+                    LivestockShopCatalogEntry & item = selection.entry;
+                    item = gLivestockShopCatalog[catalog[selected_row]];
+                    SubtractMoneyFromAccount(&save->money_account, amount * item.price);
+                    DrawShopMoney(this);
+                    phase = LIVESTOCK_PURCHASED;
+
+                    u32 product = catalog[selected_row];
+                    if (product == 0) {
+                        save->farm.barn.AddStoredBushels(amount);
+                        SetShopMessageText(this, gText_LivestockShop_FeedPurchaseComplete);
+                    } else {
+                        switch (product) {
+                        case 3:
+                        case 4:
+                        case 5: {
+                            bool received = false;
+                            if (save->farmer.held_tool.IsEmpty()) {
+                                if (amount > 99)
+                                    amount = 99;
+                                save->farmer.held_tool = ToolStack(Tool(selection.entry.code), amount);
+                                amount = 0;
+                                received = true;
+                            } else {
+                                Tool held = save->farmer.held_tool.GetTool();
+                                bool matches = (held.GetId() == selection.entry.code);
+                                if (matches && save->farmer.held_tool.GetAmount() != 99) {
+                                    u32 count = 99 - save->farmer.held_tool.GetAmount();
+                                    if (amount < count)
+                                        count = amount;
+                                    save->farmer.held_tool.AddAmount(count);
+                                    amount -= count;
+                                    received = true;
+                                }
+                            }
+                            if (amount) {
+                                u32 rest = save->farmer.rucksack.AddAmountOfTool(selection.entry.code, amount);
+                                if (amount != rest)
+                                    received = true;
+                                amount = rest;
+                            }
+                            if (amount) {
+                                save->farm.farm_house.tool_chest.AddAmountOf(selection.entry.code, amount);
+                                if (received)
+                                    SetShopMessageText(this, gText_LivestockShop_PurchaseDeliveryPartial);
+                                else
+                                    SetShopMessageText(this, gText_LivestockShop_PurchaseDeliveryAll);
+                            } else {
+                                SetShopMessageText(this, gText_LivestockShop_PurchaseComplete);
+                            }
+                            break;
+                        }
+                        }
+                    }
+                    has_purchased = true;
+                    dialog.ShowPortrait(TALK_PORTRAIT_BARLEY_NORMAL);
+                } else if (static_cast<u16>(GetHardwarePressedKeys(&state) & B_BUTTON)) {
+                    quantity_selector.Hide();
+                    phase = LIVESTOCK_BROWSE;
+                    previous_selected_row = -1;
+                } else if (quantity_selector.IsActive()) {
+                    quantity_selector.Update();
+                }
+                break;
+            case LIVESTOCK_BUY_BELL: {
+                LivestockShopCatalogEntry * bell = &selection.entry;
+                *bell = gLivestockShopCatalog[catalog[selected_row]];
+                if (save->farmer.held_tool.IsEmpty()) {
+                    save->farmer.held_tool = ToolStack(Tool(ITEM_TOOL_BELL), 1);
+                    SetShopMessageText(this, gText_LivestockShop_PurchaseComplete);
+                } else {
+                    // Keep the catalog entry address live through the held-tool test.
+                    asm("" : : "r"(bell));
+                    if (save->farmer.rucksack.GetAvailableSpaceForTool(ITEM_TOOL_BELL)) {
+                        save->farmer.rucksack.AddAmountOfTool(ITEM_TOOL_BELL, 1);
+                        SetShopMessageText(this, gText_LivestockShop_PurchaseComplete);
+                    } else if (!save->farm.farm_house.tool_chest.GetAvailableSpaceFor(ITEM_TOOL_BELL)) {
+                        SetShopMessageText(this, gText_LivestockShop_InventoryFull);
+                        dialog.ShowPortrait(TALK_PORTRAIT_BARLEY_NORMAL);
+                        phase = LIVESTOCK_MESSAGE;
+                        break;
+                    } else {
+                        save->farm.farm_house.tool_chest.AddAmountOf(ITEM_TOOL_BELL, 1);
+                        SetShopMessageText(this, gText_LivestockShop_PurchaseDeliveryAll);
+                    }
+                }
+                SubtractMoneyFromAccount(&save->money_account, selection.entry.price);
+                DrawShopMoney(this);
+                has_purchased = true;
+                dialog.ShowPortrait(TALK_PORTRAIT_BARLEY_NORMAL);
+                // Remove the two sale rows and the bell, reloading the list size after each pop.
+                if (catalog.count)
+                    --catalog.count;
+                asm("" : : : "memory");
+                if (catalog.count)
+                    --catalog.count;
+                asm("" : : : "memory");
+                if (catalog.count)
+                    --catalog.count;
+                catalog.PushBack(7);
+                catalog.PushBack(8);
+                ClearScrollBuffer(scroll.value);
+                row = DrawCatalog();
+                scroll_y = 0;
+                cursor.y = 40;
+                ResetScrollPosition(scroll.value, scroll_y);
+                SetScrollBottomLimit(scroll.value, (row + 8) * 8);
+                // Take the phase address before clearing the selection.
+                i32 * next = &phase;
+                selected_row = 0;
+                previous_selected_row = -1;
+                *next = LIVESTOCK_PURCHASED;
+                break;
+            }
+            case LIVESTOCK_BUY_ANIMAL:
+                if (dialog_state == 3) {
+                    LivestockShopCatalogEntry & item = selection.entry;
+                    item = gLivestockShopCatalog[catalog[selected_row]];
+                    SubtractMoneyFromAccount(&save->money_account, item.price);
+                    DrawShopMoney(this);
+                    i32 slot;
+                    if (item.code == 1) {
+                        ActorLocation location(Location(MAP_BARN, 110, 110), 0);
+                        Cow cow(gText_LivestockShop_Empty, location, 14, 14);
+                        slot = save->farm.barn.InsertCow(cow);
+                        if (slot == -1) {
+                            phase = LIVESTOCK_PURCHASED;
+                            break;
+                        }
+                        naming_animal_kind = 0;
+                        HardwareBlendObject * fade = selection.fade.object;
+                        // Load the blend object before the fade step.
+                        u32 step = 0x889;
+                        fade->blend.End(step, 1, 1);
+                        GetHardwareCommandList(&state)->Append(selection.fade.object);
+                        phase = LIVESTOCK_START_NAMING;
+                        naming_animal_index = slot;
+                    } else if (item.code == 2) {
+                        Sheep sheep(gText_LivestockShop_Empty, ActorLocation(Location(MAP_BARN, 130, 130), 0), 14, 14);
+                        slot = save->farm.barn.InsertSheep(sheep);
+                        if (slot == -1) {
+                            phase = LIVESTOCK_PURCHASED;
+                            break;
+                        }
+                        naming_animal_kind = 1;
+                        HardwareBlendObject * fade = selection.fade.object;
+                        // Load the blend object before the fade step.
+                        u32 step = 0x889;
+                        fade->blend.End(step, 1, 1);
+                        GetHardwareCommandList(&state)->Append(selection.fade.object);
+                        phase = LIVESTOCK_START_NAMING;
+                        naming_animal_index = slot;
+                    }
+                }
+                break;
+            case LIVESTOCK_NAMED_COW:
+            case LIVESTOCK_NAMED_SHEEP:
+                SetShopMessageText(this, gText_LivestockShop_AnimalPurchaseComplete);
+                dialog.ShowPortrait(TALK_PORTRAIT_BARLEY_NORMAL);
+                has_purchased = true;
+                phase = LIVESTOCK_PURCHASED;
+                break;
+            case LIVESTOCK_PURCHASED:
+                if (dialog_state == 3) {
+                    SetShopMessageText(this, gText_LivestockShop_PurchaseMorePrompt);
+                    dialog.ShowPortrait(TALK_PORTRAIT_BARLEY_NORMAL);
+                    phase = LIVESTOCK_MESSAGE;
+                }
+                break;
+            case LIVESTOCK_MESSAGE:
+                if (dialog_state == 3) {
+                    previous_selected_row = -1;
+                    HideUiWindowPortrait(&dialog);
+                    phase = LIVESTOCK_BROWSE;
+                }
+                break;
+            case LIVESTOCK_SOLD:
+                if (dialog_state == 3) {
+                    ClearScrollBuffer(scroll.value);
+                    row = DrawCatalog();
+                    scroll_y = 0;
+                    cursor.y = 40;
+                    ResetScrollPosition(scroll.value, scroll_y);
+                    SetScrollBottomLimit(scroll.value, (row + 8) * 8);
+                    selected_row = 0;
+                    previous_selected_row = -1;
+                    SetShopMessageText(this, gText_LivestockShop_PurchaseMorePrompt);
+                    dialog.ShowPortrait(TALK_PORTRAIT_BARLEY_NORMAL);
+                    phase = LIVESTOCK_MESSAGE;
+                }
+                break;
+            case LIVESTOCK_CONFIRM_SALE:
+                if (dialog_state == 3) {
+                    switch (dialog.GetChoiceResult()) {
+                    case 1: {
+                        // Take a copy before crediting the account and removing the animal.
+                        YodelRanchAnimalSaleEntry sale;
+                        sale = animals[selected_row];
+                        AddMoneyToAccount(&save->money_account, sale.price);
+                        DrawShopMoney(this);
+                        save->farm.barn.Remove(sale.animal_index);
+                        description = gText_LivestockShop_Empty;
+                        description += gText_LivestockShop_PurchaseDeclinedPrefix;
+                        char const * name = save->farm.GetName();
+                        FixedStr<127> & line = description;
 #if defined(REGION_DE)
-    "adds r6, r7, r2\n"
-    "mov r4, sb\n"
-    "adds r0, r6, #0\n"
-    "bl strlen\n"
-    "adds r3, r6, r0\n"
-    "mov r8, r3\n"
-    "movs r1, #0x7f\n"
-    "subs r5, r1, r0\n"
-    "cmp r5, #0\n"
-    "beq .Lyodel_ranch_de_9_1648\n"
-#elif defined(REGION_JP) || defined(REGION_US) || defined(REGION_EU)
-    "adds r4, r7, r2\n"
-    "mov r8, sb\n"
+                        char const * length_source = name;
+                        // Reserve r8 for the destination while appending the German line break.
+                        asm("" : : : "r8");
+#else
+                        // Keep the length pointer in r8 across the destination length check.
+                        register char const * length_source asm("r8") = name;
 #endif
-    "adds r0, r4, #0\n"
-    "bl strlen\n"
+                        asm("" : "+r"(length_source) : "r"(&line));
+                        char * start = &line[0];
+                        u32 used = strlen(start);
+                        char * end = start + used;
+                        u32 space = FixedStr<127>::MAX_LENGTH - used;
+                        if (space) {
+                            u32 length = strlen(length_source);
+                            if (length > space)
+                                length = space;
+                            memcpy(end, name, length);
+                            end[length] = 0;
+                        }
 #if defined(REGION_DE)
-    "adds r4, r0, #0\n"
-    "cmp r4, r5\n"
-    "bls .Lyodel_ranch_de_9_1636\n"
-    "adds r4, r5, #0\n"
-    ".Lyodel_ranch_de_9_1636:\n"
-    "mov r0, r8\n"
-    "mov r1, sb\n"
-    "adds r2, r4, #0\n"
-    "bl memcpy\n"
-    "mov r5, r8\n"
-    "adds r1, r5, r4\n"
-    "movs r0, #0\n"
-    "strb r0, [r1]\n"
-    ".Lyodel_ranch_de_9_1648:\n"
-    "ldr r0, .Lyodel_ranch_de_9_16f0\n"
-    "mov r8, r0\n"
-    "adds r0, r6, #0\n"
-    "bl strlen\n"
-    "adds r6, r6, r0\n"
-#elif defined(REGION_JP) || defined(REGION_US) || defined(REGION_EU)
-    "adds r6, r4, r0\n"
+                        line += gText_LivestockShop_AnimalDeliveryLineBreak;
 #endif
-    "movs r1, #0x7f\n"
-    "subs r5, r1, r0\n"
-    "cmp r5, #0\n"
-    "beq .Lyodel_ranch_9_1644\n"
-    "mov r0, r8\n"
-    "bl strlen\n"
-    "adds r4, r0, #0\n"
-    "cmp r4, r5\n"
-    "bls .Lyodel_ranch_9_1634\n"
-    "adds r4, r5, #0\n"
-    ".Lyodel_ranch_9_1634:\n"
-    "adds r0, r6, #0\n"
-#if defined(REGION_DE)
-    "mov r1, r8\n"
-#elif defined(REGION_JP) || defined(REGION_US) || defined(REGION_EU)
-    "mov r1, sb\n"
-#endif
-    "adds r2, r4, #0\n"
-    "bl memcpy\n"
-    "adds r1, r6, r4\n"
-    "movs r0, #0\n"
-    "strb r0, [r1]\n"
-    ".Lyodel_ranch_9_1644:\n"
-#if defined(REGION_DE)
-    "ldr r1, .Lyodel_ranch_9_16ac\n"
-    "adds r4, r7, r1\n"
-    "ldr r2, .Lyodel_ranch_9_16b8\n"
-    "mov r8, r2\n"
-#elif defined(REGION_JP) || defined(REGION_US) || defined(REGION_EU)
-    "ldr r3, .Lyodel_ranch_9_16ac\n"
-    "adds r4, r7, r3\n"
-    "ldr r5, .Lyodel_ranch_9_16b8\n"
-    "mov r8, r5\n"
-#endif
-    "adds r0, r4, #0\n"
-    "bl strlen\n"
-    "adds r6, r4, r0\n"
-    "movs r1, #0x7f\n"
-    "subs r5, r1, r0\n"
-    "cmp r5, #0\n"
-    "beq .Lyodel_ranch_9_167a\n"
-    "mov r0, r8\n"
-    "bl strlen\n"
-    "adds r4, r0, #0\n"
-    "cmp r4, r5\n"
-    "bls .Lyodel_ranch_9_166a\n"
-    "adds r4, r5, #0\n"
-    ".Lyodel_ranch_9_166a:\n"
-    "adds r0, r6, #0\n"
-    "mov r1, r8\n"
-    "adds r2, r4, #0\n"
-    "bl memcpy\n"
-    "adds r1, r6, r4\n"
-    "movs r0, #0\n"
-    "strb r0, [r1]\n"
-    ".Lyodel_ranch_9_167a:\n"
-#if defined(REGION_DE)
-    "ldr r3, .Lyodel_ranch_9_16ac\n"
-    "adds r1, r7, r3\n"
-#elif defined(REGION_JP) || defined(REGION_US) || defined(REGION_EU)
-    "ldr r6, .Lyodel_ranch_9_16ac\n"
-    "adds r1, r7, r6\n"
-#endif
-    "adds r0, r7, #0\n"
-    "bl SetShopMessageText\n"
-#if defined(REGION_DE)
-    "movs r4, #0xd2\n"
-    "lsls r4, r4, #2\n"
-    "adds r0, r7, r4\n"
-#elif defined(REGION_JP) || defined(REGION_US) || defined(REGION_EU)
-    "movs r1, #0xd2\n"
-    "lsls r1, r1, #2\n"
-    "adds r0, r7, r1\n"
-#endif
-    "movs r1, #0xb5\n"
-    "bl ShowPortrait__C12UiStateOwnerUi\n"
-#if defined(REGION_DE)
-    "ldr r5, .Lyodel_ranch_9_16bc\n"
-    "adds r1, r7, r5\n"
-#elif defined(REGION_JP) || defined(REGION_US) || defined(REGION_EU)
-    "ldr r2, .Lyodel_ranch_9_16bc\n"
-    "adds r1, r7, r2\n"
-#endif
-    "movs r0, #9\n"
-    "str r0, [r1]\n"
-#if defined(REGION_DE)
-    "movs r6, #0xd5\n"
-    "lsls r6, r6, #3\n"
-    "adds r1, r7, r6\n"
-#elif defined(REGION_JP) || defined(REGION_US) || defined(REGION_EU)
-    "movs r3, #0xd5\n"
-    "lsls r3, r3, #3\n"
-    "adds r1, r7, r3\n"
-#endif
-    "movs r0, #1\n"
-    "strb r0, [r1]\n"
-    "b .Lyodel_ranch_9_1744\n"
-    ".align 2, 0\n"
-    ".Lyodel_ranch_9_16a4: .word 0x6ac\n"
-    ".Lyodel_ranch_9_16a8: .word 0x1aa8\n"
-    ".Lyodel_ranch_9_16ac: .word 0x3ab4\n"
-    ".Lyodel_ranch_9_16b0: .word gText_LivestockShop_Empty\n"
-    ".Lyodel_ranch_9_16b4: .word gText_LivestockShop_PurchaseDeclinedPrefix\n"
-#if defined(REGION_DE)
-    ".Lyodel_ranch_de_9_16f0: .word gText_LivestockShop_AnimalDeliveryLineBreak\n"
-#elif defined(REGION_JP) || defined(REGION_US) || defined(REGION_EU)
-#endif
-    ".Lyodel_ranch_9_16b8: .word gText_LivestockShop_AnimalDelivery\n"
-    ".Lyodel_ranch_9_16bc: .word 0x6a4\n"
-    ".Lyodel_ranch_9_16c0:\n"
-    "adds r0, r4, #0\n"
-    "bl HideUiWindowPortrait\n"
-#if defined(REGION_DE)
-    "ldr r1, .Lyodel_ranch_9_16d8\n"
-    "adds r0, r7, r1\n"
-#elif defined(REGION_JP) || defined(REGION_US) || defined(REGION_EU)
-    "ldr r4, .Lyodel_ranch_9_16d8\n"
-    "adds r0, r7, r4\n"
-#endif
-    "movs r1, #1\n"
-    "str r1, [r0]\n"
-    ".Lyodel_ranch_9_16ce:\n"
-    "movs r0, #1\n"
-    "rsbs r0, r0, #0\n"
-    "str r0, [r7, #0x14]\n"
-    "b .Lyodel_ranch_9_1744\n"
-    ".align 2, 0\n"
-    ".Lyodel_ranch_9_16d8: .word 0x6a4\n"
-    ".Lyodel_ranch_9_16dc:\n"
-#if defined(REGION_DE)
-    "movs r2, #0xd4\n"
-    "lsls r2, r2, #2\n"
-    "adds r0, r7, r2\n"
-#elif defined(REGION_JP) || defined(REGION_US) || defined(REGION_EU)
-    "movs r5, #0xd4\n"
-    "lsls r5, r5, #2\n"
-    "adds r0, r7, r5\n"
-#endif
-    "ldr r0, [r0]\n"
-    "cmp r0, #3\n"
-    "bne .Lyodel_ranch_9_1744\n"
-    "ldr r2, [sp, #0xc]\n"
-    "ldr r1, [r2]\n"
-    "rsbs r0, r1, #0\n"
-    "orrs r0, r1\n"
-    "cmp r0, #0\n"
-    "blt .Lyodel_ranch_9_1744\n"
-#if defined(REGION_DE)
-    "movs r3, #1\n"
-    "str r3, [sp, #0xa0]\n"
-#elif defined(REGION_JP) || defined(REGION_US) || defined(REGION_EU)
-    "movs r6, #1\n"
-    "str r6, [sp, #0xa0]\n"
-#endif
-    "ldr r1, .Lyodel_ranch_9_1718\n"
-    "adds r0, r2, #0\n"
-    "adds r0, #0xc\n"
-    "movs r2, #1\n"
-#if defined(REGION_DE)
-#elif defined(REGION_JP) || defined(REGION_US) || defined(REGION_EU)
-    "movs r3, #1\n"
-#endif
-    "bl EndHardwareBlend\n"
-    "adds r0, r7, #0\n"
-    "bl GetHardwareCommandList\n"
-    "ldr r2, [r0, #8]\n"
-    "ldr r1, [sp, #0xc]\n"
-    "ldr r2, [r2, #0x10]\n"
-    "bl _call_via_r2\n"
-    "b .Lyodel_ranch_9_1744\n"
-    ".align 2, 0\n"
-    ".Lyodel_ranch_9_1718: .word 0x889\n"
-    ".Lyodel_ranch_9_171c:\n"
-    "ldr r3, [sp, #0xc]\n"
-    "ldr r1, [r3]\n"
-    "rsbs r0, r1, #0\n"
-    "orrs r0, r1\n"
-    "cmp r0, #0\n"
-    "blt .Lyodel_ranch_9_1744\n"
-#if defined(REGION_DE)
-    "ldr r4, .Lyodel_ranch_9_1740\n"
-    "adds r0, r7, r4\n"
-#elif defined(REGION_JP) || defined(REGION_US) || defined(REGION_EU)
-    "ldr r1, .Lyodel_ranch_9_1740\n"
-    "adds r0, r7, r1\n"
-#endif
-    "ldr r4, [r0]\n"
-    "ldr r0, [r3, #8]\n"
-    "ldr r2, [r0, #0xc]\n"
-    "adds r0, r3, #0\n"
-    "movs r1, #3\n"
-    "bl _call_via_r2\n"
-    "adds r0, r4, #0\n"
-    "b .Lyodel_ranch_9_174e\n"
-    ".align 2, 0\n"
-    ".Lyodel_ranch_9_1740: .word 0x43dc\n"
-    ".Lyodel_ranch_9_1744:\n"
-    "adds r0, r7, #0\n"
-    "bl UpdateShopScreenDisplay\n"
-    "bl .Lyodel_ranch_9_03f2\n"
-    ".Lyodel_ranch_9_174e:\n"
-    "add sp, #0xb4\n"
-    "pop {r3, r4, r5}\n"
-    "mov r8, r3\n"
-    "mov sb, r4\n"
-    "mov sl, r5\n"
-    "pop {r4, r5, r6, r7}\n"
-    "pop {r1}\n"
-    "bx r1\n"
-    ".align 2, 0\n"
-    "\n"
-);
+                        description += gText_LivestockShop_AnimalDelivery;
+                        SetShopMessageText(this, description);
+                        dialog.ShowPortrait(TALK_PORTRAIT_BARLEY_HAPPY);
+                        phase = LIVESTOCK_SOLD;
+                        has_purchased = true;
+                        break;
+                    }
+                    case 2:
+                        HideUiWindowPortrait(&dialog);
+                        phase = LIVESTOCK_SELL;
+                        previous_selected_row = -1;
+                        break;
+                    }
+                }
+                break;
+            case LIVESTOCK_CLOSE:
+                if (dialog_state == 3 && !selection.fade.IsQueued()) {
+                    leaving = true;
+                    selection.fade.End(fade_step, 1, 1);
+                    GetHardwareCommandList(&state)->Append(selection.fade.object);
+                }
+                break;
+            case LIVESTOCK_START_NAMING:
+                if (!selection.fade.IsQueued())
+                    return naming_animal_index;
+                break;
+            }
+        }
+        UpdateShopScreenDisplay(this);
+    }
+}
 
 YodelRanchShopScene::YodelRanchShopScene(SceneTransitionOwner next, GameStateSaveImage * image, u32 input)
     : core(new YodelRanchShopSceneCore(image, input)), continuation(next), unk_0C(input), save(image)
