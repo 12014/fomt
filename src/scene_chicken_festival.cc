@@ -597,20 +597,6 @@ extern "C" void ResetChickenFestivalParticipants(ChickenFestivalMinigameCore * c
     LoadChickenFestivalParticipantGraphic(core, 1);
 }
 
-// Empty barriers adjust the old optimizer's expression table without emitting instructions.
-template <int N>
-static inline void KeepPreviewStackOrder()
-{
-    KeepPreviewStackOrder<N / 2>();
-    KeepPreviewStackOrder<N - N / 2>();
-}
-
-template <>
-inline void KeepPreviewStackOrder<1>()
-{
-    asm("");
-}
-
 void ChickenFestivalMinigameCore::UpdateRoundPreview()
 {
     HardwareSpriteOamSlot names[6];
@@ -875,7 +861,7 @@ void ChickenFestivalMinigameCore::UpdateRoundPreview()
     }
 
     // Keep the DMA descriptor addresses in their original spill slots across both loops.
-    KeepPreviewStackOrder<92>();
+    KeepThumbStackOrder<92>();
 }
 
 extern "C" {

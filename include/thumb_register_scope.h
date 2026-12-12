@@ -45,4 +45,20 @@
 #define THUMB_SCOPE_PREV_10 9
 #define THUMB_SCOPE_PREV_11 10
 
+#ifdef __cplusplus
+// Empty barriers adjust the old optimizer's expression table without emitting instructions.
+template <int N>
+static inline void KeepThumbStackOrder()
+{
+    KeepThumbStackOrder<N / 2>();
+    KeepThumbStackOrder<N - N / 2>();
+}
+
+template <>
+inline void KeepThumbStackOrder<1>()
+{
+    asm("");
+}
+#endif
+
 #endif
