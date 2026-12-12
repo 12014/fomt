@@ -14,7 +14,14 @@
 
 struct GameStateSaveImage;
 
+// The festival reserves palette banks only after all owners have been constructed.
+struct ChickenFestivalPaletteSlot : ObjPaletteCollectionEntry {
+    ChickenFestivalPaletteSlot() : ObjPaletteCollectionEntry(false) {}
+};
+
 struct ChickenFestivalResourceHandleOwner {
+    ChickenFestivalResourceHandleOwner() : value(nullptr) {}
+
     IndexedResourceHandle * value;
     IndexedResourceHandle * Get() const { return value; }
     ChickenFestivalResourceHandleOwner & operator=(IndexedResourceHandle * input)
@@ -29,6 +36,8 @@ struct ChickenFestivalResourceHandleOwner {
 };
 
 struct ChickenFestivalSpriteParametersOwner {
+    ChickenFestivalSpriteParametersOwner() : value(nullptr) {}
+
     IndexedResourceSpriteParameters * value;
     IndexedResourceSpriteParameters * Get() const { return value; }
     ChickenFestivalSpriteParametersOwner & operator=(IndexedResourceSpriteParameters * input)
@@ -43,6 +52,8 @@ struct ChickenFestivalSpriteParametersOwner {
 };
 
 struct ChickenFestivalArchiveOwner {
+    ChickenFestivalArchiveOwner(IndexedResourceArchive * pointer) : value(pointer) {}
+
     IndexedResourceArchive * value;
     ~ChickenFestivalArchiveOwner() { delete value; }
 };
@@ -144,7 +155,7 @@ struct ChickenFestivalMinigameCore : HardwareContext {
     FixedStr<99> winner_message;
     ChickenFestivalSlot slots[2];
     // Each participant's twelve name bytes are drawn in three four-byte parts.
-    NewGameTextTileBuffer<4> name_tiles[2][3];
+    NewGameTextTileBuffer<4> name_tiles[6];
     HardwareMusicPlayerSlot music_player_0;
     HardwareMusicPlayerSlot music_player_1;
     HardwareMusicPlayerSlot music_player_2;
@@ -153,8 +164,8 @@ struct ChickenFestivalMinigameCore : HardwareContext {
     GameSceneTalkWindowOwner ui_state;
     ObjPaletteCollectionEntry palette_71C;
     ObjPaletteCollectionEntry palette_724;
-    ObjPaletteCollectionEntry palettes_72C[2];
-    ObjPaletteCollectionEntry palettes_73C[8];
+    ChickenFestivalPaletteSlot palettes_72C[2];
+    ChickenFestivalPaletteSlot palettes_73C[8];
     ChickenFestivalArchiveOwner archive_77C;
     ChickenFestivalArchiveOwner archive_780;
     ChickenFestivalArchiveOwner archive_784;
