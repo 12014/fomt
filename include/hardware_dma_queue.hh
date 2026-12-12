@@ -50,7 +50,9 @@ inline void HardwareDmaQueue::Grow(DmaTransferDescriptor * old_end, u32 count,
     u32 new_size = old_size + std::max(old_size, count);
     DmaTransferDescriptor * replacement = AllocateDmaDescriptors(new_size);
     DmaTransferDescriptor * end = replacement;
-    end = CopyDmaDescriptors(first, old_end, end);
+    // Capture the active range after allocation and keep its base through destruction.
+    DmaTransferDescriptor * begin = KeepBuffer ? static_cast<HardwareDmaQueue volatile *>(this)->first : first;
+    end = CopyDmaDescriptors(begin, old_end, end);
     if (count == 1) {
         std::construct(end, value);
         ++end;
