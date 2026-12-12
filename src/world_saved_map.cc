@@ -1,3 +1,6 @@
+#include <algorithm>
+#include "hardware_blend.hh"
+#include "resource_archive.hh"
 #include "calendar.hh"
 #include "map_terrain.hh"
 #include "world_saved_map.hh"
@@ -7766,381 +7769,110 @@ asm_unified(
     ".Lgame_map_after_animation_reset_3c04: .word gRoseSquareRiceCakeFestivalVisual\n"
     ".Lgame_map_after_animation_reset_3c08: .word gRoseSquareCookingFestivalVisual\n"
     ".Lgame_map_after_animation_reset_3c0c: .word __vt_23IndexedResourceProvider\n"
-    "thumb_func_start ApplySavedWorldMapPaletteTint\n"
-    "ApplySavedWorldMapPaletteTint:\n"
-    "push {r4, r5, r6, r7, lr}\n"
-    "mov r7, sl\n"
-    "mov r6, sb\n"
-    "mov r5, r8\n"
-    "push {r5, r6, r7}\n"
-    "sub sp, #0x4c\n"
-    "adds r6, r0, #0\n"
-    "adds r5, r1, #0\n"
-    "mov sb, r2\n"
-    "adds r4, r6, #0\n"
-    "adds r4, #0x94\n"
-    "ldr r0, [r4]\n"
-    "adds r0, #0x10\n"
-    "bl GetCalendarEffectiveSeason\n"
-    "mov sl, r0\n"
-    "ldr r1, [r6]\n"
-    "ldr r0, [r4]\n"
-    "adds r0, #8\n"
-    "cmp r1, #0x2e\n"
-    "beq .Lgame_map_after_animation_reset_3c4c\n"
-    "cmp r1, #0x2e\n"
-    "ble .Lgame_map_after_animation_reset_3c44\n"
-    "cmp r1, #0x2f\n"
-    "beq .Lgame_map_after_animation_reset_3c50\n"
-    "b .Lgame_map_after_animation_reset_3c54\n"
-    ".Lgame_map_after_animation_reset_3c44:\n"
-    "cmp r1, #0x2c\n"
-    "blt .Lgame_map_after_animation_reset_3c54\n"
-    "movs r7, #0\n"
-    "b .Lgame_map_after_animation_reset_3c56\n"
-    ".Lgame_map_after_animation_reset_3c4c:\n"
-    "movs r7, #1\n"
-    "b .Lgame_map_after_animation_reset_3c56\n"
-    ".Lgame_map_after_animation_reset_3c50:\n"
-    "movs r7, #2\n"
-    "b .Lgame_map_after_animation_reset_3c56\n"
-    ".Lgame_map_after_animation_reset_3c54:\n"
-    "ldr r7, [r0]\n"
-    ".Lgame_map_after_animation_reset_3c56:\n"
-    "ldr r0, [r6, #4]\n"
-    "bl GetMapData\n"
-    "adds r0, #0x24 @ MapData::environment\n"
-    "ldrb r0, [r0]\n"
-    "movs r4, #1\n"
-    "adds r1, r4, #0\n"
-    "eors r1, r0\n"
-    "mov r8, r1\n"
-    "ldr r0, [r6, #4]\n"
-    "bl GetMapData\n"
-    "adds r0, #0x24 @ MapData::environment\n"
-    "ldrb r0, [r0]\n"
-    "adds r1, r4, #0\n"
-    "eors r1, r0\n"
-    "str r1, [sp, #0x48]\n"
-    "movs r4, #0\n"
-    "ldr r0, [r6, #4]\n"
-    "bl GetMapData\n"
-    "adds r0, #0x24 @ MapData::environment\n"
-    "ldrb r0, [r0]\n"
-    "cmp r0, #0\n"
-    "bne .Lgame_map_after_animation_reset_3c90\n"
-    "subs r0, r7, #1\n"
-    "cmp r0, #1\n"
-    "bhi .Lgame_map_after_animation_reset_3c90\n"
-    "movs r4, #1\n"
-    ".Lgame_map_after_animation_reset_3c90:\n"
-    "cmp r4, #0\n"
-    "beq .Lgame_map_after_animation_reset_3cfc\n"
-    "mov r1, sb\n"
-    "lsls r0, r1, #2\n"
-    "adds r3, r6, #0\n"
-    "adds r3, #0x1c\n"
-    "adds r3, r3, r0\n"
-    "add r2, sp, #0x20\n"
-    "movs r4, #0xa\n"
-    "ldrb r1, [r2]\n"
-    "movs r0, #0x20\n"
-    "rsbs r0, r0, #0\n"
-    "ands r0, r1\n"
-    "orrs r0, r4\n"
-    "strb r0, [r2]\n"
-    "movs r4, #0xa0\n"
-    "lsls r4, r4, #2\n"
-    "ldrh r1, [r2]\n"
-    "ldr r0, .Lgame_map_after_animation_reset_3cf0\n"
-    "ands r0, r1\n"
-    "orrs r0, r4\n"
-    "strh r0, [r2]\n"
-    "ldr r0, [r3]\n"
-    "adds r6, r2, #0\n"
-    "ldr r2, .Lgame_map_after_animation_reset_3cf4\n"
-    "str r2, [sp, #0x24]\n"
-    "mov r1, sp\n"
-    "adds r5, r6, #0\n"
-    "cmp sp, r6\n"
-    "beq .Lgame_map_after_animation_reset_3cd4\n"
-    ".Lgame_map_after_animation_reset_3ccc:\n"
-    "strh r2, [r1]\n"
-    "adds r1, #2\n"
-    "cmp r1, r5\n"
-    "bne .Lgame_map_after_animation_reset_3ccc\n"
-    ".Lgame_map_after_animation_reset_3cd4:\n"
-    "movs r5, #0\n"
-    "adds r4, r0, #0\n"
-    "ldr r7, .Lgame_map_after_animation_reset_3cf8\n"
-    ".Lgame_map_after_animation_reset_3cda:\n"
-    "ldr r3, [r6]\n"
-    "adds r0, r4, #0\n"
-    "mov r1, sp\n"
-    "adds r2, r4, #0\n"
-    "bl _call_via_r7\n"
-    "adds r4, #0x20\n"
-    "adds r5, #1\n"
-    "cmp r5, #0xf\n"
-    "blo .Lgame_map_after_animation_reset_3cda\n"
-    "b .Lgame_map_after_animation_reset_3ec2\n"
-    ".align 2, 0\n"
-    ".Lgame_map_after_animation_reset_3cf0: .word 0xFFFFFC1F\n"
-    ".Lgame_map_after_animation_reset_3cf4: .word 0x000031AE\n"
-    ".Lgame_map_after_animation_reset_3cf8: .word BlendRgb5PaletteBank\n"
-    ".Lgame_map_after_animation_reset_3cfc:\n"
-    "mov r0, r8\n"
-    "cmp r0, #0\n"
-    "beq .Lgame_map_after_animation_reset_3dda\n"
-    "cmp r5, #1\n"
-    "beq .Lgame_map_after_animation_reset_3dda\n"
-    "cmp r5, #1\n"
-    "bgt .Lgame_map_after_animation_reset_3d10\n"
-    "cmp r5, #0\n"
-    "beq .Lgame_map_after_animation_reset_3d16\n"
-    "b .Lgame_map_after_animation_reset_3dda\n"
-    ".Lgame_map_after_animation_reset_3d10:\n"
-    "cmp r5, #2\n"
-    "beq .Lgame_map_after_animation_reset_3d7c\n"
-    "b .Lgame_map_after_animation_reset_3dda\n"
-    ".Lgame_map_after_animation_reset_3d16:\n"
-    "mov r1, sb\n"
-    "lsls r0, r1, #2\n"
-    "adds r3, r6, #0\n"
-    "adds r3, #0x1c\n"
-    "adds r3, r3, r0\n"
-    "add r2, sp, #0x28\n"
-    "movs r4, #9\n"
-    "ldrb r1, [r2]\n"
-    "movs r0, #0x20\n"
-    "rsbs r0, r0, #0\n"
-    "ands r0, r1\n"
-    "orrs r0, r4\n"
-    "strb r0, [r2]\n"
-    "movs r4, #0xa8\n"
-    "lsls r4, r4, #2\n"
-    "ldrh r1, [r2]\n"
-    "ldr r0, .Lgame_map_after_animation_reset_3d74\n"
-    "ands r0, r1\n"
-    "orrs r0, r4\n"
-    "strh r0, [r2]\n"
-    "ldr r0, [r3]\n"
-    "mov r8, r2\n"
-    "adds r4, #0x23\n"
-    "str r4, [sp, #0x2c]\n"
-    "mov r1, sp\n"
-    "add r2, sp, #0x20\n"
-    "cmp sp, r2\n"
-    "beq .Lgame_map_after_animation_reset_3d56\n"
-    ".Lgame_map_after_animation_reset_3d4e:\n"
-    "strh r4, [r1]\n"
-    "adds r1, #2\n"
-    "cmp r1, r2\n"
-    "bne .Lgame_map_after_animation_reset_3d4e\n"
-    ".Lgame_map_after_animation_reset_3d56:\n"
-    "movs r5, #0\n"
-    "adds r4, r0, #0\n"
-    "ldr r7, .Lgame_map_after_animation_reset_3d78\n"
-    ".Lgame_map_after_animation_reset_3d5c:\n"
-    "mov r0, r8\n"
-    "ldr r3, [r0]\n"
-    "adds r0, r4, #0\n"
-    "mov r1, sp\n"
-    "adds r2, r4, #0\n"
-    "bl _call_via_r7\n"
-    "adds r4, #0x20\n"
-    "adds r5, #1\n"
-    "cmp r5, #0xf\n"
-    "blo .Lgame_map_after_animation_reset_3d5c\n"
-    "b .Lgame_map_after_animation_reset_3dda\n"
-    ".align 2, 0\n"
-    ".Lgame_map_after_animation_reset_3d74: .word 0xFFFFFC1F\n"
-    ".Lgame_map_after_animation_reset_3d78: .word BlendRgb5PaletteBank\n"
-    ".Lgame_map_after_animation_reset_3d7c:\n"
-    "mov r1, sb\n"
-    "lsls r0, r1, #2\n"
-    "adds r3, r6, #0\n"
-    "adds r3, #0x1c\n"
-    "adds r3, r3, r0\n"
-    "add r2, sp, #0x30\n"
-    "movs r4, #3\n"
-    "ldrb r1, [r2]\n"
-    "movs r0, #0x20\n"
-    "rsbs r0, r0, #0\n"
-    "ands r0, r1\n"
-    "orrs r0, r4\n"
-    "strb r0, [r2]\n"
-    "movs r4, #0xd8\n"
-    "lsls r4, r4, #2\n"
-    "ldrh r1, [r2]\n"
-    "ldr r0, .Lgame_map_after_animation_reset_3df0\n"
-    "ands r0, r1\n"
-    "orrs r0, r4\n"
-    "strh r0, [r2]\n"
-    "ldr r3, [r3]\n"
-    "mov r8, r2\n"
-    "movs r0, #0x1f\n"
-    "str r0, [sp, #0x34]\n"
-    "mov r0, sp\n"
-    "add r1, sp, #0x20\n"
-    "cmp sp, r1\n"
-    "beq .Lgame_map_after_animation_reset_3dbe\n"
-    "movs r2, #0x1f\n"
-    ".Lgame_map_after_animation_reset_3db6:\n"
-    "strh r2, [r0]\n"
-    "adds r0, #2\n"
-    "cmp r0, r1\n"
-    "bne .Lgame_map_after_animation_reset_3db6\n"
-    ".Lgame_map_after_animation_reset_3dbe:\n"
-    "movs r5, #0\n"
-    "adds r4, r3, #0\n"
-    "ldr r7, .Lgame_map_after_animation_reset_3df4\n"
-    ".Lgame_map_after_animation_reset_3dc4:\n"
-    "mov r0, r8\n"
-    "ldr r3, [r0]\n"
-    "adds r0, r4, #0\n"
-    "mov r1, sp\n"
-    "adds r2, r4, #0\n"
-    "bl _call_via_r7\n"
-    "adds r4, #0x20\n"
-    "adds r5, #1\n"
-    "cmp r5, #0xf\n"
-    "blo .Lgame_map_after_animation_reset_3dc4\n"
-    ".Lgame_map_after_animation_reset_3dda:\n"
-    "ldr r1, [sp, #0x48]\n"
-    "cmp r1, #0\n"
-    "beq .Lgame_map_after_animation_reset_3ec2\n"
-    "mov r0, sl\n"
-    "cmp r0, #1\n"
-    "beq .Lgame_map_after_animation_reset_3ec2\n"
-    "cmp r0, #1\n"
-    "bgt .Lgame_map_after_animation_reset_3df8\n"
-    "cmp r0, #0\n"
-    "beq .Lgame_map_after_animation_reset_3e00\n"
-    "b .Lgame_map_after_animation_reset_3ec2\n"
-    ".align 2, 0\n"
-    ".Lgame_map_after_animation_reset_3df0: .word 0xFFFFFC1F\n"
-    ".Lgame_map_after_animation_reset_3df4: .word BlendRgb5PaletteBank\n"
-    ".Lgame_map_after_animation_reset_3df8:\n"
-    "mov r1, sl\n"
-    "cmp r1, #2\n"
-    "beq .Lgame_map_after_animation_reset_3e68\n"
-    "b .Lgame_map_after_animation_reset_3ec2\n"
-    ".Lgame_map_after_animation_reset_3e00:\n"
-    "mov r1, sb\n"
-    "lsls r0, r1, #2\n"
-    "adds r3, r6, #0\n"
-    "adds r3, #0x1c\n"
-    "adds r3, r3, r0\n"
-    "add r2, sp, #0x38\n"
-    "movs r4, #4\n"
-    "ldrb r1, [r2]\n"
-    "movs r0, #0x20\n"
-    "rsbs r0, r0, #0\n"
-    "ands r0, r1\n"
-    "orrs r0, r4\n"
-    "strb r0, [r2]\n"
-    "movs r4, #0xd0\n"
-    "lsls r4, r4, #2\n"
-    "ldrh r1, [r2]\n"
-    "ldr r0, .Lgame_map_after_animation_reset_3e5c\n"
-    "ands r0, r1\n"
-    "orrs r0, r4\n"
-    "strh r0, [r2]\n"
-    "ldr r0, [r3]\n"
-    "adds r7, r2, #0\n"
-    "ldr r5, .Lgame_map_after_animation_reset_3e60\n"
-    "str r5, [sp, #0x3c]\n"
-    "mov r1, sp\n"
-    "add r2, sp, #0x20\n"
-    "cmp sp, r2\n"
-    "beq .Lgame_map_after_animation_reset_3e40\n"
-    ".Lgame_map_after_animation_reset_3e38:\n"
-    "strh r5, [r1]\n"
-    "adds r1, #2\n"
-    "cmp r1, r2\n"
-    "bne .Lgame_map_after_animation_reset_3e38\n"
-    ".Lgame_map_after_animation_reset_3e40:\n"
-    "movs r5, #0\n"
-    "adds r4, r0, #0\n"
-    "ldr r6, .Lgame_map_after_animation_reset_3e64\n"
-    ".Lgame_map_after_animation_reset_3e46:\n"
-    "ldr r3, [r7]\n"
-    "adds r0, r4, #0\n"
-    "mov r1, sp\n"
-    "adds r2, r4, #0\n"
-    "bl _call_via_r6\n"
-    "adds r4, #0x20\n"
-    "adds r5, #1\n"
-    "cmp r5, #0xf\n"
-    "blo .Lgame_map_after_animation_reset_3e46\n"
-    "b .Lgame_map_after_animation_reset_3ec2\n"
-    ".align 2, 0\n"
-    ".Lgame_map_after_animation_reset_3e5c: .word 0xFFFFFC1F\n"
-    ".Lgame_map_after_animation_reset_3e60: .word 0x000003DF\n"
-    ".Lgame_map_after_animation_reset_3e64: .word BlendRgb5PaletteBank\n"
-    ".Lgame_map_after_animation_reset_3e68:\n"
-    "mov r1, sb\n"
-    "lsls r0, r1, #2\n"
-    "adds r3, r6, #0\n"
-    "adds r3, #0x1c\n"
-    "adds r3, r3, r0\n"
-    "add r2, sp, #0x40\n"
-    "movs r4, #4\n"
-    "ldrb r1, [r2]\n"
-    "movs r0, #0x20\n"
-    "rsbs r0, r0, #0\n"
-    "ands r0, r1\n"
-    "orrs r0, r4\n"
-    "strb r0, [r2]\n"
-    "movs r4, #0xd0\n"
-    "lsls r4, r4, #2\n"
-    "ldrh r1, [r2]\n"
-    "ldr r0, .Lgame_map_after_animation_reset_3ed4\n"
-    "ands r0, r1\n"
-    "orrs r0, r4\n"
-    "strh r0, [r2]\n"
-    "ldr r0, [r3]\n"
-    "adds r7, r2, #0\n"
-    "ldr r5, .Lgame_map_after_animation_reset_3ed8\n"
-    "str r5, [sp, #0x44]\n"
-    "mov r1, sp\n"
-    "add r2, sp, #0x20\n"
-    "cmp sp, r2\n"
-    "beq .Lgame_map_after_animation_reset_3ea8\n"
-    ".Lgame_map_after_animation_reset_3ea0:\n"
-    "strh r5, [r1]\n"
-    "adds r1, #2\n"
-    "cmp r1, r2\n"
-    "bne .Lgame_map_after_animation_reset_3ea0\n"
-    ".Lgame_map_after_animation_reset_3ea8:\n"
-    "movs r5, #0\n"
-    "adds r4, r0, #0\n"
-    "ldr r6, .Lgame_map_after_animation_reset_3edc\n"
-    ".Lgame_map_after_animation_reset_3eae:\n"
-    "ldr r3, [r7]\n"
-    "adds r0, r4, #0\n"
-    "mov r1, sp\n"
-    "adds r2, r4, #0\n"
-    "bl _call_via_r6\n"
-    "adds r4, #0x20\n"
-    "adds r5, #1\n"
-    "cmp r5, #0xf\n"
-    "blo .Lgame_map_after_animation_reset_3eae\n"
-    ".Lgame_map_after_animation_reset_3ec2:\n"
-    "add sp, #0x4c\n"
-    "pop {r3, r4, r5}\n"
-    "mov r8, r3\n"
-    "mov sb, r4\n"
-    "mov sl, r5\n"
-    "pop {r4, r5, r6, r7}\n"
-    "pop {r0}\n"
-    "bx r0\n"
-    ".align 2, 0\n"
-    ".Lgame_map_after_animation_reset_3ed4: .word 0xFFFFFC1F\n"
-    ".Lgame_map_after_animation_reset_3ed8: .word 0x0000559F\n"
-    ".Lgame_map_after_animation_reset_3edc: .word BlendRgb5PaletteBank\n"
 );
+
+EC void ApplySavedWorldMapPaletteTint(GameSceneSavedMap * map, i32 period, u32 buffer_index)
+{
+    i32 season = GetCalendarEffectiveSeason(map->save->clock.calendar);
+    u32 weather;
+    MaryMapId current_map = static_cast<MaryMapId>(map->map);
+    GameStateClock * clock = &map->save->clock;
+    switch (current_map) {
+    case MAP_MOTHERS_HILL_SUMMIT_CLEAR:
+    case MAP_MOTHERS_HILL_SUMMIT_RAIN:
+        weather = WEATHER_SUNNY;
+        break;
+    case MAP_MOTHERS_HILL_SUMMIT_SNOW:
+        weather = WEATHER_RAIN;
+        break;
+    case MAP_MOTHERS_HILL_SUMMIT_WINTER:
+        weather = WEATHER_SNOW;
+        break;
+    default:
+        weather = clock->weather_today;
+        break;
+    }
+
+    u32 time_tint = GetMapData(map->map_data_id)->environment ^ 1;
+    u32 season_tint = GetMapData(map->map_data_id)->environment ^ 1;
+    bool bad_weather = false;
+    if (GetMapData(map->map_data_id)->environment == MAP_ENVIRONMENT_OUTDOOR_RULES
+        && weather - WEATHER_RAIN <= WEATHER_SNOW - WEATHER_RAIN)
+        bad_weather = true;
+
+    typedef void (*BlendBank)(u16 *, u16 const *, u16 const *, Rgb5BlendWeights);
+    IndexedResourcePaletteBank fill;
+    u32 index;
+    IndexedResourcePaletteBank * bank;
+
+// Each pass blends all 15 map banks with a single solid-color bank.
+// Keep the mixer and its weights in the registers used by the indirect Thumb calls.
+#define TINT_SAVED_MAP(tint_weight, map_weight, tint_color, blend_register, ...) \
+    { \
+        u32 offset = buffer_index * sizeof(*map->time_palette_buffers); \
+        IndexedResourcePaletteBank ** buffers = map->time_palette_buffers; \
+        IndexedResourcePaletteBank ** slot = reinterpret_cast<IndexedResourcePaletteBank **>( \
+            reinterpret_cast<u8 *>(buffers) + offset); \
+        Rgb5BlendWeights weights; \
+        Rgb5BlendWeights * factors = &weights; \
+        u32 first = (tint_weight); \
+        factors->first = first; \
+        u32 second = (map_weight); \
+        factors->second = second; \
+        IndexedResourcePaletteBank * start = *slot; \
+        register Rgb5BlendWeights * active __VA_ARGS__ = factors; \
+        u32 color = (tint_color); \
+        register BlendBank blend asm(blend_register); \
+        std::fill(fill.colors, fill.colors + ARRAY_COUNT(fill.colors), color); \
+        index = 0; \
+        bank = start; \
+        blend = BlendRgb5PaletteBank; \
+        u32 limit; \
+        do { \
+            blend(bank->colors, fill.colors, bank->colors, *active); \
+            ++bank; \
+            ++index; \
+            limit = GameSceneWorldMap::TIME_PALETTE_BANK_COUNT; \
+        } while (index < limit); \
+    }
+
+    if (bad_weather) {
+        TINT_SAVED_MAP(10, 20, RGB(14, 13, 12), "r7");
+        return;
+    }
+
+    if (time_tint) {
+        switch (period) {
+        case TIME_OF_DAY_PERIOD_MORNING:
+            // The morning green channel reuses the shifted map weight (21 + 1).
+            TINT_SAVED_MAP(9, 21, (second << 5) + RGB(3, 1, 0), "r7", asm("r8"));
+            break;
+        case TIME_OF_DAY_PERIOD_AFTERNOON:
+            break;
+        case TIME_OF_DAY_PERIOD_EVENING:
+            TINT_SAVED_MAP(3, 27, RGB(31, 0, 0), "r7", asm("r8"));
+            break;
+        }
+    }
+
+    // Keep the season test separate from the time-of-day test.
+    register u32 seasonal asm("r1") = season_tint;
+    asm("" : "+l"(seasonal));
+    if (seasonal) {
+        switch (season) {
+        case SEASON_SPRING:
+            TINT_SAVED_MAP(4, 26, RGB(31, 30, 0), "r6");
+            break;
+        case SEASON_SUMMER:
+            break;
+        case SEASON_FALL:
+            TINT_SAVED_MAP(4, 26, RGB(31, 12, 21), "r6");
+            break;
+        }
+    }
+
+#undef TINT_SAVED_MAP
+}
 
 EC void RefreshMineCellTiles(GameSceneWorldMap * map, u32 x, u32 y,
     u32 cell_type, u16 const * tilemap)
@@ -8459,11 +8191,6 @@ EC void ResetSavedMapTree(SavedMapTree * tree, u32 first_tile_index, u32 first_p
 #define FARM_FALL_APPLE_FIRST_TILE          0x03E6
 #define FARM_FALL_APPLE_PALETTE_ROW         11
 #define SAVED_MAP_FIELD_ITEM_TILE_COUNT     4
-
-asm_unified(
-    ".text\n"
-    ".align 2, 0\n"
-);
 
 // The staged map pair outlives the copy passed to the insertion routine.
 static inline SavedMapTreeEntry const & BorrowSavedMapInsertValue(SavedMapTreeEntry const & entry)
