@@ -431,786 +431,264 @@ extern "C" FishingAttemptParameters GetFishingAttemptParameters(Location const &
     return result;
 }
 
-asm_unified(
-    ".text\n"
-    ".include \"asm/macro.inc\"\n"
-    "thumb_func_start SelectFishingCatch\n"
-    "SelectFishingCatch:\n"
-    "    push {r4, r5, r6, r7, lr}\n"
-    "    mov r7, sl\n"
-    "    mov r6, r9\n"
-    "    mov r5, r8\n"
-    "    push {r5, r6, r7}\n"
-    "    sub sp, #164\n"
-    "    str r0, [sp, #144]\n"
-    "    str r1, [sp, #148]\n"
-    "    mov r9, r3\n"
-    "    lsls r2, r2, #24\n"
-    "    lsrs r2, r2, #24\n"
-    "    str r2, [sp, #152]\n"
-    "    movs r7, #0\n"
-    "    mov r5, sp\n"
-    "    ldr r0, .Lscalar_8_3\n"
-    "    str r0, [sp, #0]\n"
-    "    movs r4, #0\n"
-    "    strh r7, [r5, #4]\n"
-    "    add r0, sp, #8\n"
-    "    bl __12RucksackItem\n"
-    "    strb r4, [r5, #12]\n"
-    "    strb r4, [r5, #13]\n"
-    "    movs r0, #59\n"
-    "    str r0, [sp, #16]\n"
-    "    strb r4, [r5, #20]\n"
-    "    movs r6, #0\n"
-    "    bl rand\n"
-    "    asrs r0, r0, #8\n"
-    "    movs r1, #100\n"
-    "    bl __modsi3\n"
-    "    movs r4, #0\n"
-    "    movs r3, #0\n"
-    "    ldr r1, .Lscalar_8_4\n"
-    "    lsls r0, r0, #24\n"
-    "    asrs r5, r0, #24\n"
-    "    ldr r2, [sp, #148]\n"
-    "    lsls r0, r2, #2\n"
-    "    adds r0, r0, r2\n"
-    "    adds r1, r0, r1\n"
-    ".Lscalar_8_0:\n"
-    "    ldrb r2, [r1, #0]\n"
-    "    movs r0, #0\n"
-    "    ldrsb r0, [r1, r0]\n"
-    "    cmp r0, #0\n"
-    "    ble .Lscalar_8_1\n"
-    "    lsls r0, r4, #24\n"
-    "    asrs r0, r0, #24\n"
-    "    adds r0, r0, r2\n"
-    "    lsls r0, r0, #24\n"
-    "    lsrs r4, r0, #24\n"
-    "    asrs r0, r0, #24\n"
-    "    cmp r5, r0\n"
-    "    blt .Lscalar_8_5\n"
-    ".Lscalar_8_1:\n"
-    "    adds r1, #1\n"
-    "    adds r3, #1\n"
-    "    cmp r3, #4\n"
-    "    ble .Lscalar_8_0\n"
-    ".Lscalar_8_2:\n"
-    "    movs r5, #0\n"
-    "    movs r2, #0\n"
-    "    lsls r0, r6, #24\n"
-    "    asrs r0, r0, #24\n"
-    "    cmp r0, #2\n"
-    "    beq .Lscalar_8_8\n"
-    "    cmp r0, #2\n"
-    "    bgt .Lscalar_8_6\n"
-    "    cmp r0, #1\n"
-    "    beq .Lscalar_8_7\n"
-    "    b .Lscalar_8_11\n"
-    ".Lscalar_8_3: .word gText_Fishing_NoCatch\n"
-    ".Lscalar_8_4: .word gFishingCatchCategoryWeights\n"
-    ".Lscalar_8_5:\n"
-    "    lsls r0, r3, #24\n"
-    "    lsrs r6, r0, #24\n"
-    "    b .Lscalar_8_2\n"
-    ".Lscalar_8_6:\n"
-    "    cmp r0, #3\n"
-    "    beq .Lscalar_8_9\n"
-    "    cmp r0, #4\n"
-    "    beq .Lscalar_8_10\n"
-    "    b .Lscalar_8_11\n"
-    ".Lscalar_8_7:\n"
-    "    movs r2, #3\n"
-    "    b .Lscalar_8_12\n"
-    ".Lscalar_8_8:\n"
-    "    movs r5, #4\n"
-    "    movs r2, #7\n"
-    "    b .Lscalar_8_12\n"
-    ".Lscalar_8_9:\n"
-    "    movs r5, #8\n"
-    "    movs r2, #52\n"
-    "    b .Lscalar_8_12\n"
-    ".Lscalar_8_10:\n"
-    "    movs r5, #53\n"
-    "    movs r2, #58\n"
-    "    b .Lscalar_8_12\n"
-    ".Lscalar_8_11:\n"
-    "    movs r7, #1\n"
-    "    negs r7, r7\n"
-    ".Lscalar_8_12:\n"
-    "    movs r0, #1\n"
-    "    negs r0, r0\n"
-    "    cmp r7, r0\n"
-    "    bne .Lscalar_8_13\n"
-    "    b .Lscalar_8_74\n"
-    ".Lscalar_8_13:\n"
-    "    movs r3, #0\n"
-    "    mov sl, r3\n"
-    "    movs r7, #0\n"
-    "    movs r4, #0\n"
-    "    mov r8, r4\n"
-    "    movs r1, #0\n"
-    "    mov r0, sp\n"
-    "    adds r0, #24\n"
-    "    str r0, [sp, #160]\n"
-    "    mov r3, sp\n"
-    "    adds r3, #72\n"
-    "    str r3, [sp, #156]\n"
-    "    adds r2, #1\n"
-    "    mov ip, r2\n"
-    "    adds r4, r0, #0\n"
-    "    movs r2, #0\n"
-    ".Lscalar_8_14:\n"
-    "    adds r0, r4, r1\n"
-    "    strb r2, [r0, #0]\n"
-    "    adds r0, r3, r1\n"
-    "    strb r2, [r0, #0]\n"
-    "    adds r1, #1\n"
-    "    cmp r1, #44\n"
-    "    ble .Lscalar_8_14\n"
-    "    adds r4, r5, #0\n"
-    "    cmp r4, ip\n"
-    "    bge .Lscalar_8_32\n"
-    "    mov r1, r9\n"
-    "    ldrb r0, [r1, #17]\n"
-    "    lsls r0, r0, #30\n"
-    "    lsrs r5, r0, #30\n"
-    "    lsls r3, r4, #5\n"
-    ".Lscalar_8_15:\n"
-    "    cmp r5, #1\n"
-    "    beq .Lscalar_8_19\n"
-    "    cmp r5, #1\n"
-    "    bgt .Lscalar_8_16\n"
-    "    cmp r5, #0\n"
-    "    beq .Lscalar_8_17\n"
-    "    b .Lscalar_8_25\n"
-    ".Lscalar_8_16:\n"
-    "    cmp r5, #2\n"
-    "    beq .Lscalar_8_21\n"
-    "    cmp r5, #3\n"
-    "    beq .Lscalar_8_23\n"
-    "    b .Lscalar_8_25\n"
-    ".Lscalar_8_17:\n"
-    "    ldr r2, .Lscalar_8_18\n"
-    "    b .Lscalar_8_24\n"
-    "    .align 2, 0\n"
-    ".Lscalar_8_18: .word gFishingCatchConfigurations + 2\n"
-    ".Lscalar_8_19:\n"
-    "    ldr r0, .Lscalar_8_20\n"
-    "    adds r0, r0, r3\n"
-    "    mov r8, r0\n"
-    "    b .Lscalar_8_25\n"
-    ".Lscalar_8_20: .word gFishingCatchConfigurations + 2 + 7 * 1\n"
-    ".Lscalar_8_21:\n"
-    "    ldr r1, .Lscalar_8_22\n"
-    "    adds r1, r1, r3\n"
-    "    mov r8, r1\n"
-    "    b .Lscalar_8_25\n"
-    ".Lscalar_8_22: .word gFishingCatchConfigurations + 2 + 7 * 2\n"
-    ".Lscalar_8_23:\n"
-    "    ldr r2, .Lscalar_8_29\n"
-    ".Lscalar_8_24:\n"
-    "    adds r2, r2, r3\n"
-    "    mov r8, r2\n"
-    ".Lscalar_8_25:\n"
-    "    ldr r0, [sp, #148]\n"
-    "    add r0, r8\n"
-    "    ldrb r2, [r0, #0]\n"
-    "    movs r1, #0\n"
-    "    ldrsb r1, [r0, r1]\n"
-    "    adds r6, r0, #0\n"
-    "    cmp r1, #0\n"
-    "    beq .Lscalar_8_31\n"
-    "    cmp r1, #0\n"
-    "    bge .Lscalar_8_26\n"
-    "    negs r0, r1\n"
-    "    lsls r0, r0, #24\n"
-    "    lsrs r2, r0, #24\n"
-    ".Lscalar_8_26:\n"
-    "    lsls r0, r2, #24\n"
-    "    movs r1, #255\n"
-    "    lsls r1, r1, #24\n"
-    "    adds r0, r0, r1\n"
-    "    lsrs r2, r0, #24\n"
-    "    ldr r0, [sp, #152]\n"
-    "    cmp r0, #6\n"
-    "    beq .Lscalar_8_27\n"
-    "    cmp r2, #7\n"
-    "    bne .Lscalar_8_28\n"
-    ".Lscalar_8_27:\n"
-    "    ldr r2, [sp, #152]\n"
-    ".Lscalar_8_28:\n"
-    "    lsls r0, r2, #24\n"
-    "    asrs r0, r0, #24\n"
-    "    ldr r1, [sp, #152]\n"
-    "    cmp r1, r0\n"
-    "    bne .Lscalar_8_31\n"
-    "    movs r0, #0\n"
-    "    ldrsb r0, [r6, r0]\n"
-    "    cmp r0, #0\n"
-    "    ble .Lscalar_8_30\n"
-    "    lsls r0, r7, #24\n"
-    "    asrs r0, r0, #24\n"
-    "    ldr r2, [sp, #156]\n"
-    "    adds r1, r2, r0\n"
-    "    strb r4, [r1, #0]\n"
-    "    adds r0, #1\n"
-    "    lsls r0, r0, #24\n"
-    "    lsrs r7, r0, #24\n"
-    "    b .Lscalar_8_31\n"
-    "    .align 2, 0\n"
-    ".Lscalar_8_29: .word gFishingCatchConfigurations + 2 + 7 * 3\n"
-    ".Lscalar_8_30:\n"
-    "    cmp r0, #0\n"
-    "    bge .Lscalar_8_31\n"
-    "    mov r1, sl\n"
-    "    lsls r0, r1, #24\n"
-    "    asrs r0, r0, #24\n"
-    "    ldr r2, [sp, #160]\n"
-    "    adds r1, r2, r0\n"
-    "    strb r4, [r1, #0]\n"
-    "    adds r0, #1\n"
-    "    lsls r0, r0, #24\n"
-    "    lsrs r0, r0, #24\n"
-    "    mov sl, r0\n"
-    ".Lscalar_8_31:\n"
-    "    adds r3, #32\n"
-    "    adds r4, #1\n"
-    "    cmp r4, ip\n"
-    "    blt .Lscalar_8_15\n"
-    ".Lscalar_8_32:\n"
-    "    cmp r7, #0\n"
-    "    bne .Lscalar_8_33\n"
-    "    mov r3, sl\n"
-    "    cmp r3, #0\n"
-    "    bne .Lscalar_8_33\n"
-    "    b .Lscalar_8_72\n"
-    ".Lscalar_8_33:\n"
-    "    lsls r0, r7, #24\n"
-    "    cmp r0, #0\n"
-    "    ble .Lscalar_8_35\n"
-    "    mov r4, sl\n"
-    "    lsls r0, r4, #24\n"
-    "    cmp r0, #0\n"
-    "    ble .Lscalar_8_35\n"
-    "    bl rand\n"
-    "    asrs r0, r0, #8\n"
-    "    movs r1, #100\n"
-    "    bl __modsi3\n"
-    "    cmp r0, #69\n"
-    "    bgt .Lscalar_8_34\n"
-    "    movs r0, #0\n"
-    "    mov sl, r0\n"
-    "    b .Lscalar_8_35\n"
-    ".Lscalar_8_34:\n"
-    "    movs r7, #0\n"
-    ".Lscalar_8_35:\n"
-    "    lsls r0, r7, #24\n"
-    "    asrs r1, r0, #24\n"
-    "    mov r2, sl\n"
-    "    lsls r0, r2, #24\n"
-    "    asrs r0, r0, #24\n"
-    "    cmp r1, r0\n"
-    "    ble .Lscalar_8_36\n"
-    "    adds r7, r1, #0\n"
-    "    ldr r3, [sp, #156]\n"
-    "    mov r8, r3\n"
-    "    b .Lscalar_8_37\n"
-    ".Lscalar_8_36:\n"
-    "    adds r7, r0, #0\n"
-    "    ldr r4, [sp, #160]\n"
-    "    mov r8, r4\n"
-    ".Lscalar_8_37:\n"
-    "    cmp r7, #1\n"
-    "    ble .Lscalar_8_38\n"
-    "    bl rand\n"
-    "    asrs r0, r0, #8\n"
-    "    adds r1, r7, #0\n"
-    "    bl __modsi3\n"
-    "    adds r7, r0, #0\n"
-    "    b .Lscalar_8_39\n"
-    ".Lscalar_8_38:\n"
-    "    movs r7, #0\n"
-    ".Lscalar_8_39:\n"
-    "    mov r1, r8\n"
-    "    adds r0, r1, r7\n"
-    "    movs r7, #0\n"
-    "    ldrsb r7, [r0, r7]\n"
-    "    subs r0, r7, #2\n"
-    "    cmp r0, #56\n"
-    "    bls .Lscalar_8_40\n"
-    "    b .Lscalar_8_73\n"
-    ".Lscalar_8_40:\n"
-    "    lsls r0, r0, #2\n"
-    "    ldr r1, .Lscalar_8_41\n"
-    "    adds r0, r0, r1\n"
-    "    ldr r0, [r0, #0]\n"
-    "    mov pc, r0\n"
-    "    .align 2, 0\n"
-    ".Lscalar_8_41: .word .Lscalar_8_42\n"
-    ".Lscalar_8_42: .word .Lscalar_8_43\n"
-    "    .word .Lscalar_8_45\n"
-    "    .word .Lscalar_8_73\n"
-    "    .word .Lscalar_8_73\n"
-    "    .word .Lscalar_8_73\n"
-    "    .word .Lscalar_8_73\n"
-    "    .word .Lscalar_8_73\n"
-    "    .word .Lscalar_8_73\n"
-    "    .word .Lscalar_8_73\n"
-    "    .word .Lscalar_8_73\n"
-    "    .word .Lscalar_8_73\n"
-    "    .word .Lscalar_8_73\n"
-    "    .word .Lscalar_8_73\n"
-    "    .word .Lscalar_8_73\n"
-    "    .word .Lscalar_8_73\n"
-    "    .word .Lscalar_8_73\n"
-    "    .word .Lscalar_8_73\n"
-    "    .word .Lscalar_8_73\n"
-    "    .word .Lscalar_8_73\n"
-    "    .word .Lscalar_8_73\n"
-    "    .word .Lscalar_8_73\n"
-    "    .word .Lscalar_8_73\n"
-    "    .word .Lscalar_8_73\n"
-    "    .word .Lscalar_8_73\n"
-    "    .word .Lscalar_8_73\n"
-    "    .word .Lscalar_8_73\n"
-    "    .word .Lscalar_8_73\n"
-    "    .word .Lscalar_8_73\n"
-    "    .word .Lscalar_8_73\n"
-    "    .word .Lscalar_8_73\n"
-    "    .word .Lscalar_8_73\n"
-    "    .word .Lscalar_8_73\n"
-    "    .word .Lscalar_8_73\n"
-    "    .word .Lscalar_8_73\n"
-    "    .word .Lscalar_8_73\n"
-    "    .word .Lscalar_8_73\n"
-    "    .word .Lscalar_8_73\n"
-    "    .word .Lscalar_8_73\n"
-    "    .word .Lscalar_8_73\n"
-    "    .word .Lscalar_8_73\n"
-    "    .word .Lscalar_8_73\n"
-    "    .word .Lscalar_8_73\n"
-    "    .word .Lscalar_8_73\n"
-    "    .word .Lscalar_8_73\n"
-    "    .word .Lscalar_8_73\n"
-    "    .word .Lscalar_8_73\n"
-    "    .word .Lscalar_8_73\n"
-    "    .word .Lscalar_8_73\n"
-    "    .word .Lscalar_8_73\n"
-    "    .word .Lscalar_8_73\n"
-    "    .word .Lscalar_8_73\n"
-    "    .word .Lscalar_8_47\n"
-    "    .word .Lscalar_8_58\n"
-    "    .word .Lscalar_8_61\n"
-    "    .word .Lscalar_8_62\n"
-    "    .word .Lscalar_8_66\n"
-    "    .word .Lscalar_8_71\n"
-    ".Lscalar_8_43:\n"
-    "    movs r0, #178\n"
-    "    lsls r0, r0, #6\n"
-    "    add r0, r9\n"
-    "    movs r1, #2\n"
-    "    bl GetCatchCount__C14FishingRecordsUi\n"
-    "    cmp r0, #0\n"
-    "    bne .Lscalar_8_44\n"
-    "    b .Lscalar_8_73\n"
-    ".Lscalar_8_44:\n"
-    "    b .Lscalar_8_72\n"
-    ".Lscalar_8_45:\n"
-    "    movs r0, #178\n"
-    "    lsls r0, r0, #6\n"
-    "    add r0, r9\n"
-    "    movs r1, #3\n"
-    "    bl GetCatchCount__C14FishingRecordsUi\n"
-    "    cmp r0, #0\n"
-    "    bne .Lscalar_8_46\n"
-    "    b .Lscalar_8_73\n"
-    ".Lscalar_8_46:\n"
-    "    b .Lscalar_8_72\n"
-    ".Lscalar_8_47:\n"
-    "    movs r0, #178\n"
-    "    lsls r0, r0, #6\n"
-    "    add r0, r9\n"
-    "    movs r1, #53\n"
-    "    bl GetCatchCount__C14FishingRecordsUi\n"
-    "    cmp r0, #0\n"
-    "    beq .Lscalar_8_48\n"
-    "    b .Lscalar_8_72\n"
-    ".Lscalar_8_48:\n"
-    "    add r1, sp, #120\n"
-    "    strh r0, [r1, #0]\n"
-    "    ldrh r2, [r1, #18]\n"
-    "    ldr r0, .Lscalar_8_55\n"
-    "    ands r0, r2\n"
-    "    strh r0, [r1, #18]\n"
-    "    ldrb r2, [r1, #19]\n"
-    "    movs r0, #17\n"
-    "    negs r0, r0\n"
-    "    ands r0, r2\n"
-    "    strb r0, [r1, #19]\n"
-    "    mov r2, sp\n"
-    "    adds r2, #122\n"
-    "    movs r3, #0\n"
-    "    add r0, sp, #136\n"
-    ".Lscalar_8_49:\n"
-    "    strh r3, [r0, #0]\n"
-    "    subs r0, #2\n"
-    "    cmp r0, r2\n"
-    "    bge .Lscalar_8_49\n"
-    "    movs r6, #0\n"
-    "    movs r5, #0\n"
-    "    ldr r0, .Lscalar_8_56\n"
-    "    add r0, r9\n"
-    "    ldrb r0, [r0, #0]\n"
-    "    cmp r6, r0\n"
-    "    bge .Lscalar_8_53\n"
-    "    adds r4, r1, #0\n"
-    ".Lscalar_8_50:\n"
-    "    ldr r0, .Lscalar_8_57\n"
-    "    add r0, r9\n"
-    "    adds r1, r4, #0\n"
-    "    adds r2, r5, #0\n"
-    "    bl CopyRecipe__C22CookingRecipeInventoryP19CookingRecipeRecordUi\n"
-    "    ldrh r0, [r4, #0]\n"
-    "    cmp r0, #122\n"
-    "    beq .Lscalar_8_51\n"
-    "    cmp r0, #122\n"
-    "    blt .Lscalar_8_52\n"
-    "    cmp r0, #129\n"
-    "    bgt .Lscalar_8_52\n"
-    "    cmp r0, #128\n"
-    "    blt .Lscalar_8_52\n"
-    ".Lscalar_8_51:\n"
-    "    ldrb r1, [r4, #19]\n"
-    "    movs r0, #16\n"
-    "    ands r0, r1\n"
-    "    cmp r0, #0\n"
-    "    beq .Lscalar_8_52\n"
-    "    adds r6, #1\n"
-    ".Lscalar_8_52:\n"
-    "    adds r5, #1\n"
-    "    ldr r0, .Lscalar_8_56\n"
-    "    add r0, r9\n"
-    "    ldrb r0, [r0, #0]\n"
-    "    cmp r5, r0\n"
-    "    blt .Lscalar_8_50\n"
-    ".Lscalar_8_53:\n"
-    "    cmp r6, #2\n"
-    "    ble .Lscalar_8_54\n"
-    "    b .Lscalar_8_73\n"
-    ".Lscalar_8_54:\n"
-    "    b .Lscalar_8_72\n"
-    "    .align 2, 0\n"
-    ".Lscalar_8_55: .word 0xfffff000\n"
-    ".Lscalar_8_56: .word 0x00002c1a\n"
-    ".Lscalar_8_57: .word 0x00002214\n"
-    ".Lscalar_8_58:\n"
-    "    movs r0, #178\n"
-    "    lsls r0, r0, #6\n"
-    "    add r0, r9\n"
-    "    movs r1, #54\n"
-    "    bl GetCatchCount__C14FishingRecordsUi\n"
-    "    cmp r0, #0\n"
-    "    beq .Lscalar_8_59\n"
-    "    b .Lscalar_8_72\n"
-    ".Lscalar_8_59:\n"
-    "    mov r2, r9\n"
-    "    ldrb r0, [r2, #18]\n"
-    "    lsls r0, r0, #27\n"
-    "    lsrs r0, r0, #3\n"
-    "    movs r3, #248\n"
-    "    lsls r3, r3, #24\n"
-    "    adds r0, r0, r3\n"
-    "    lsrs r0, r0, #24\n"
-    "    cmp r0, #11\n"
-    "    bls .Lscalar_8_60\n"
-    "    b .Lscalar_8_73\n"
-    ".Lscalar_8_60:\n"
-    "    b .Lscalar_8_72\n"
-    ".Lscalar_8_61:\n"
-    "    movs r0, #178\n"
-    "    lsls r0, r0, #6\n"
-    "    add r0, r9\n"
-    "    movs r1, #55\n"
-    "    bl GetCatchCount__C14FishingRecordsUi\n"
-    "    cmp r0, #0\n"
-    "    beq .Lscalar_8_73\n"
-    "    b .Lscalar_8_72\n"
-    ".Lscalar_8_62:\n"
-    "    movs r0, #178\n"
-    "    lsls r0, r0, #6\n"
-    "    add r0, r9\n"
-    "    movs r1, #56\n"
-    "    bl GetCatchCount__C14FishingRecordsUi\n"
-    "    cmp r0, #0\n"
-    "    bne .Lscalar_8_72\n"
-    "    movs r5, #0\n"
-    "    mov r4, r9\n"
-    "    adds r4, #84\n"
-    "    adds r0, r4, #0\n"
-    "    movs r1, #61\n"
-    "    bl IsDisplayEnabled__C11ShippingBini\n"
-    "    lsls r0, r0, #24\n"
-    "    cmp r0, #0\n"
-    "    beq .Lscalar_8_63\n"
-    "    adds r0, r4, #0\n"
-    "    movs r1, #61\n"
-    "    bl GetAmountShipped__C11ShippingBini\n"
-    "    adds r5, r0, #0\n"
-    ".Lscalar_8_63:\n"
-    "    adds r0, r4, #0\n"
-    "    movs r1, #62\n"
-    "    bl IsDisplayEnabled__C11ShippingBini\n"
-    "    lsls r0, r0, #24\n"
-    "    cmp r0, #0\n"
-    "    beq .Lscalar_8_64\n"
-    "    adds r0, r4, #0\n"
-    "    movs r1, #62\n"
-    "    bl GetAmountShipped__C11ShippingBini\n"
-    "    adds r5, r5, r0\n"
-    ".Lscalar_8_64:\n"
-    "    adds r0, r4, #0\n"
-    "    movs r1, #63\n"
-    "    bl IsDisplayEnabled__C11ShippingBini\n"
-    "    lsls r0, r0, #24\n"
-    "    cmp r0, #0\n"
-    "    beq .Lscalar_8_65\n"
-    "    adds r0, r4, #0\n"
-    "    movs r1, #63\n"
-    "    bl GetAmountShipped__C11ShippingBini\n"
-    "    adds r5, r5, r0\n"
-    ".Lscalar_8_65:\n"
-    "    cmp r5, #199\n"
-    "    bhi .Lscalar_8_73\n"
-    "    b .Lscalar_8_72\n"
-    ".Lscalar_8_66:\n"
-    "    movs r5, #178\n"
-    "    lsls r5, r5, #6\n"
-    "    add r5, r9\n"
-    "    adds r0, r5, #0\n"
-    "    movs r1, #57\n"
-    "    bl GetCatchCount__C14FishingRecordsUi\n"
-    "    cmp r0, #0\n"
-    "    bne .Lscalar_8_72\n"
-    "    adds r0, r5, #0\n"
-    "    movs r1, #53\n"
-    "    bl GetCatchCount__C14FishingRecordsUi\n"
-    "    negs r1, r0\n"
-    "    orrs r1, r0\n"
-    "    lsrs r4, r1, #31\n"
-    "    adds r0, r5, #0\n"
-    "    movs r1, #54\n"
-    "    bl GetCatchCount__C14FishingRecordsUi\n"
-    "    cmp r0, #0\n"
-    "    beq .Lscalar_8_67\n"
-    "    adds r4, #1\n"
-    ".Lscalar_8_67:\n"
-    "    adds r0, r5, #0\n"
-    "    movs r1, #55\n"
-    "    bl GetCatchCount__C14FishingRecordsUi\n"
-    "    cmp r0, #0\n"
-    "    beq .Lscalar_8_68\n"
-    "    adds r0, r4, #1\n"
-    "    lsls r0, r0, #24\n"
-    "    lsrs r4, r0, #24\n"
-    ".Lscalar_8_68:\n"
-    "    adds r0, r5, #0\n"
-    "    movs r1, #56\n"
-    "    bl GetCatchCount__C14FishingRecordsUi\n"
-    "    cmp r0, #0\n"
-    "    beq .Lscalar_8_69\n"
-    "    adds r0, r4, #1\n"
-    "    lsls r0, r0, #24\n"
-    "    lsrs r4, r0, #24\n"
-    ".Lscalar_8_69:\n"
-    "    adds r0, r5, #0\n"
-    "    movs r1, #58\n"
-    "    bl GetCatchCount__C14FishingRecordsUi\n"
-    "    cmp r0, #0\n"
-    "    beq .Lscalar_8_70\n"
-    "    adds r0, r4, #1\n"
-    "    lsls r0, r0, #24\n"
-    "    lsrs r4, r0, #24\n"
-    ".Lscalar_8_70:\n"
-    "    cmp r4, #4\n"
-    "    bhi .Lscalar_8_73\n"
-    "    b .Lscalar_8_72\n"
-    ".Lscalar_8_71:\n"
-    "    movs r0, #178\n"
-    "    lsls r0, r0, #6\n"
-    "    add r0, r9\n"
-    "    movs r1, #58\n"
-    "    bl GetCatchCount__C14FishingRecordsUi\n"
-    "    cmp r0, #0\n"
-    "    bne .Lscalar_8_72\n"
-    "    mov r0, r9\n"
-    "    bl HasOfferedSmallFishAtBeach__C18GameStateSaveImage\n"
-    "    lsls r0, r0, #24\n"
-    "    cmp r0, #0\n"
-    "    bne .Lscalar_8_73\n"
-    ".Lscalar_8_72:\n"
-    "    movs r7, #1\n"
-    "    negs r7, r7\n"
-    ".Lscalar_8_73:\n"
-    "    movs r0, #1\n"
-    "    negs r0, r0\n"
-    "    cmp r7, r0\n"
-    "    beq .Lscalar_8_74\n"
-    "    cmp r7, #7\n"
-    "    bgt .Lscalar_8_77\n"
-    "    cmp r7, #2\n"
-    "    beq .Lscalar_8_76\n"
-    "    add r4, sp, #140\n"
-    "    ldr r1, .Lscalar_8_75\n"
-    "    lsls r0, r7, #2\n"
-    "    adds r0, r0, r1\n"
-    "    ldr r5, [r0, #0]\n"
-    "    adds r0, r4, #0\n"
-    "    adds r1, r5, #0\n"
-    "    bl __7ArticleUi\n"
-    "    ldrb r1, [r4, #0]\n"
-    "    ldr r0, [sp, #160]\n"
-    "    bl __12RucksackItemG7Article\n"
-    "    ldr r0, [sp, #24]\n"
-    "    str r0, [sp, #8]\n"
-    "    mov r4, sp\n"
-    "    adds r4, #141\n"
-    "    adds r0, r4, #0\n"
-    "    adds r1, r5, #0\n"
-    "    bl __7ArticleUi\n"
-    "    adds r0, r4, #0\n"
-    "    bl GetName__C7Article\n"
-    "    str r0, [sp, #0]\n"
-    ".Lscalar_8_74:\n"
-    "    mov r1, sp\n"
-    "    movs r0, #0\n"
-    "    strh r0, [r1, #4]\n"
-    "    b .Lscalar_8_82\n"
-    ".Lscalar_8_75: .word gFishingCatchArticleIds\n"
-    ".Lscalar_8_76:\n"
-    "    mov r1, sp\n"
-    "    movs r4, #0\n"
-    "    movs r0, #1\n"
-    "    strb r0, [r1, #12]\n"
-    "    movs r0, #178\n"
-    "    lsls r0, r0, #6\n"
-    "    add r0, r9\n"
-    "    movs r1, #2\n"
-    "    bl GetName__C14FishingRecordsUi\n"
-    "    str r0, [sp, #0]\n"
-    "    mov r0, sp\n"
-    "    strh r4, [r0, #4]\n"
-    "    b .Lscalar_8_82\n"
-    ".Lscalar_8_77:\n"
-    "    mov r2, sp\n"
-    "    ldr r1, .Lscalar_8_79\n"
-    "    lsls r0, r7, #5\n"
-    "    adds r0, r0, r1\n"
-    "    ldrb r1, [r0, #0]\n"
-    "    strh r1, [r2, #4]\n"
-    "    ldrb r1, [r0, #1]\n"
-    "    mov r0, sp\n"
-    "    ldrh r0, [r0, #4]\n"
-    "    subs r6, r1, r0\n"
-    "    cmp r6, #0\n"
-    "    ble .Lscalar_8_78\n"
-    "    bl rand\n"
-    "    mov r5, sp\n"
-    "    mov r4, sp\n"
-    "    asrs r0, r0, #8\n"
-    "    adds r1, r6, #1\n"
-    "    bl __modsi3\n"
-    "    ldrh r1, [r4, #4]\n"
-    "    adds r1, r1, r0\n"
-    "    strh r1, [r5, #4]\n"
-    ".Lscalar_8_78:\n"
-    "    movs r1, #162\n"
-    "    mov r0, sp\n"
-    "    ldrh r0, [r0, #4]\n"
-    "    cmp r0, #25\n"
-    "    bhi .Lscalar_8_80\n"
-    "    movs r1, #160\n"
-    "    b .Lscalar_8_81\n"
-    ".Lscalar_8_79: .word gFishingCatchConfigurations\n"
-    ".Lscalar_8_80:\n"
-    "    cmp r0, #49\n"
-    "    bhi .Lscalar_8_81\n"
-    "    movs r1, #161\n"
-    ".Lscalar_8_81:\n"
-    "    add r4, sp, #28\n"
-    "    adds r0, r4, #0\n"
-    "    bl __4FoodUi\n"
-    "    ldrb r1, [r4, #0]\n"
-    "    mov r0, sp\n"
-    "    adds r0, #29\n"
-    "    ldrb r0, [r0, #0]\n"
-    "    lsls r0, r0, #8\n"
-    "    orrs r0, r1\n"
-    "    mov r1, sp\n"
-    "    adds r1, #30\n"
-    "    ldrb r1, [r1, #0]\n"
-    "    lsls r1, r1, #16\n"
-    "    orrs r1, r0\n"
-    "    ldr r0, [sp, #160]\n"
-    "    bl __12RucksackItemG4Food\n"
-    "    ldr r0, [sp, #24]\n"
-    "    str r0, [sp, #8]\n"
-    "    movs r0, #178\n"
-    "    lsls r0, r0, #6\n"
-    "    add r0, r9\n"
-    "    adds r1, r7, #0\n"
-    "    bl GetName__C14FishingRecordsUi\n"
-    "    str r0, [sp, #0]\n"
-    "    cmp r7, #52\n"
-    "    ble .Lscalar_8_82\n"
-    "    mov r1, sp\n"
-    "    movs r0, #1\n"
-    "    strb r0, [r1, #13]\n"
-    "    str r7, [sp, #16]\n"
-    ".Lscalar_8_82:\n"
-    "    movs r0, #1\n"
-    "    negs r0, r0\n"
-    "    cmp r7, r0\n"
-    "    beq .Lscalar_8_84\n"
-    "    movs r4, #178\n"
-    "    lsls r4, r4, #6\n"
-    "    add r4, r9\n"
-    "    adds r0, r4, #0\n"
-    "    adds r1, r7, #0\n"
-    "    bl GetMaximumSize__C14FishingRecordsUi\n"
-    "    movs r5, #0\n"
-    "    cmp r0, #0\n"
-    "    bne .Lscalar_8_83\n"
-    "    movs r5, #1\n"
-    ".Lscalar_8_83:\n"
-    "    mov r0, sp\n"
-    "    ldrh r2, [r0, #4]\n"
-    "    adds r0, r4, #0\n"
-    "    adds r1, r7, #0\n"
-    "    bl RegisterCatch__14FishingRecordsUiUi\n"
-    "    lsls r0, r0, #24\n"
-    "    lsrs r0, r0, #24\n"
-    "    cmp r5, #0\n"
-    "    bne .Lscalar_8_84\n"
-    "    cmp r0, #0\n"
-    "    beq .Lscalar_8_84\n"
-    "    mov r1, sp\n"
-    "    movs r0, #1\n"
-    "    strb r0, [r1, #20]\n"
-    ".Lscalar_8_84:\n"
-    "    ldr r1, [sp, #144]\n"
-    "    mov r0, sp\n"
-    "    ldmia r0!, {r2, r3, r4}\n"
-    "    stmia r1!, {r2, r3, r4}\n"
-    "    ldmia r0!, {r2, r3, r4}\n"
-    "    stmia r1!, {r2, r3, r4}\n"
-    "    ldr r0, [sp, #144]\n"
-    "    add sp, #164\n"
-    "    pop {r3, r4, r5}\n"
-    "    mov r8, r3\n"
-    "    mov r9, r4\n"
-    "    mov sl, r5\n"
-    "    pop {r4, r5, r6, r7}\n"
-    "    pop {r1}\n"
-    "    bx r1\n"
-    "    .align 2, 0\n"
-);
+extern "C" FishingCatchResult SelectFishingCatch(u32 area, u8 charge_level, GameStateSaveImage * save)
+{
+    i32 selected = 0;
+    FishingCatchResult result;
+    i8 category = FISHING_CATCH_NONE;
+    i8 roll = (rand() >> 8) % 100;
+    i8 cumulative = 0;
+    for (i32 index = 0; index < FISHING_CATCH_CATEGORY_COUNT; ++index) {
+        u8 weight = gFishingCatchCategoryWeights[area][index];
+        if (static_cast<i8>(weight) > 0) {
+            i32 sum = cumulative + weight;
+            cumulative = sum;
+            if (roll < static_cast<i8>(sum)) {
+                category = index;
+                break;
+            }
+        }
+    }
+
+    i32 first = 0;
+    i32 last = 0;
+    switch (category) {
+    case FISHING_CATCH_SPECIAL_ITEM:
+        last = FISHING_RECORD_MESSAGE_BOTTLE;
+        break;
+    case FISHING_CATCH_JUNK:
+        first = FISHING_RECORD_EMPTY_CAN;
+        last = FISHING_RECORD_BOOTS;
+        break;
+    case FISHING_CATCH_FISH:
+        first = FISHING_RECORD_ROCK_TROUT;
+        last = FISHING_RECORD_LAKE_SMELT;
+        break;
+    case FISHING_CATCH_KING_FISH:
+        first = FISHING_RECORD_JAPANESE_HUCHEN;
+        last = FISHING_RECORD_SQUID;
+        break;
+    default:
+        selected = -1;
+        break;
+    }
+
+    if (selected != -1) {
+        i8 secondary_count = 0;
+        i8 primary_count = 0;
+        i8 const * requirements = nullptr;
+        enum { POOL_SIZE = FISHING_RECORD_LAKE_SMELT - FISHING_RECORD_ROCK_TROUT + 1 };
+        i8 secondary[POOL_SIZE];
+        i8 primary[POOL_SIZE];
+        for (i32 index = 0; index < POOL_SIZE; ++index) {
+            secondary[index] = 0;
+            primary[index] = 0;
+        }
+
+        i32 index = first;
+        if (index < last + 1) {
+            u8 season = save->clock.calendar.date.GetSeason();
+            for (; index < last + 1; ++index) {
+                // Advance by one full record from each season field, keeping four distinct table bases.
+                switch (season) {
+                case SEASON_SPRING:
+                    requirements = reinterpret_cast<i8 const *>(&gFishingCatchConfigurations)
+                        + offsetof(FishingCatchConfiguration, rod_level_by_season)
+                        + SEASON_SPRING * FISHING_AREA_COUNT + index * sizeof(FishingCatchConfiguration);
+                    break;
+                case SEASON_SUMMER:
+                    requirements = reinterpret_cast<i8 const *>(&gFishingCatchConfigurations)
+                        + offsetof(FishingCatchConfiguration, rod_level_by_season)
+                        + SEASON_SUMMER * FISHING_AREA_COUNT + index * sizeof(FishingCatchConfiguration);
+                    break;
+                case SEASON_FALL:
+                    requirements = reinterpret_cast<i8 const *>(&gFishingCatchConfigurations)
+                        + offsetof(FishingCatchConfiguration, rod_level_by_season)
+                        + SEASON_FALL * FISHING_AREA_COUNT + index * sizeof(FishingCatchConfiguration);
+                    break;
+                case SEASON_WINTER:
+                    requirements = reinterpret_cast<i8 const *>(&gFishingCatchConfigurations)
+                        + offsetof(FishingCatchConfiguration, rod_level_by_season)
+                        + SEASON_WINTER * FISHING_AREA_COUNT + index * sizeof(FishingCatchConfiguration);
+                    break;
+                }
+
+                // The magnitude encodes charge plus one. The sign selects the pool.
+                u8 level = requirements[area];
+                i8 value = requirements[area];
+                if (!value)
+                    continue;
+                if (value < 0)
+                    level = -value;
+                // Subtract in the high byte to retain the unsigned wrap before the signed comparison.
+                level = ((static_cast<u32>(level) << 24) + (255u << 24)) >> 24;
+                if (charge_level == 6 || level == 7)
+                    level = charge_level;
+                if (charge_level != static_cast<i8>(level))
+                    continue;
+                if (requirements[area] > 0) {
+                    primary[primary_count] = index;
+                    ++primary_count;
+                } else if (requirements[area] < 0) {
+                    secondary[secondary_count] = index;
+                    ++secondary_count;
+                }
+            }
+        }
+
+        if (primary_count == 0 && secondary_count == 0) {
+            selected = -1;
+        } else {
+            // Draw 70:30 only when both pools contain a candidate.
+            if (primary_count > 0 && secondary_count > 0) {
+                if ((rand() >> 8) % 100 < 70)
+                    secondary_count = 0;
+                else
+                    primary_count = 0;
+            }
+            if (primary_count > secondary_count) {
+                selected = primary_count;
+                requirements = primary;
+            } else {
+                selected = secondary_count;
+                requirements = secondary;
+            }
+            if (selected > 1)
+                selected = (rand() >> 8) % selected;
+            else
+                selected = 0;
+            selected = requirements[selected];
+
+            switch (selected) {
+            case FISHING_RECORD_POWER_BERRY:
+                if (save->fishing_records.GetCatchCount(FISHING_RECORD_POWER_BERRY) != 0)
+                    selected = -1;
+                break;
+            case FISHING_RECORD_MESSAGE_BOTTLE:
+                if (save->fishing_records.GetCatchCount(FISHING_RECORD_MESSAGE_BOTTLE) != 0) {
+                    // Keep this rejection branch separate from the other one-time catches.
+                    asm("");
+                    selected = -1;
+                }
+                break;
+            case FISHING_RECORD_JAPANESE_HUCHEN:
+                if (save->fishing_records.GetCatchCount(FISHING_RECORD_JAPANESE_HUCHEN) != 0) {
+                    selected = -1;
+                } else {
+                    CookingRecipeRecord recipe;
+                    i32 learned = 0;
+                    for (i32 index = 0; index < save->cooking_recipes.record_count; ++index) {
+                        save->cooking_recipes.CopyRecipe(&recipe, index);
+                        switch (recipe.recipe_id) {
+                        case ITEM_FOOD_SUSHI + 1:
+                        case ITEM_FOOD_SASHIMI + 1:
+                        case ITEM_FOOD_GRILLED_FISH + 1:
+                            if (recipe.learned)
+                                ++learned;
+                            break;
+                        }
+                    }
+                    if (learned <= 2)
+                        selected = -1;
+                }
+                break;
+            case FISHING_RECORD_MONKFISH:
+                if (save->fishing_records.GetCatchCount(FISHING_RECORD_MONKFISH) != 0) {
+                    selected = -1;
+                } else {
+                    // Read only the clock byte containing the five hour bits.
+                    u8 hour = static_cast<u32>(*reinterpret_cast<u8 const *>(
+                        &save->clock.calendar.time)) << 27 >> 27;
+                    if (static_cast<u8>(hour - 8) <= 11)
+                        selected = -1;
+                }
+                break;
+            case FISHING_RECORD_CATFISH:
+                if (save->fishing_records.GetCatchCount(FISHING_RECORD_CATFISH) != 0) {
+                    // Keep this rejection branch separate from the other one-time catches.
+                    asm("");
+                    selected = -1;
+                }
+                break;
+            case FISHING_RECORD_CARP:
+                if (save->fishing_records.GetCatchCount(FISHING_RECORD_CARP) != 0) {
+                    selected = -1;
+                } else {
+                    u32 shipped = 0;
+                    if (save->farm.shipping_bin.IsDisplayEnabled(PRODUCT_SMALL_FISH))
+                        shipped = save->farm.shipping_bin.GetAmountShipped(PRODUCT_SMALL_FISH);
+                    if (save->farm.shipping_bin.IsDisplayEnabled(PRODUCT_MEDIUM_FISH))
+                        shipped += save->farm.shipping_bin.GetAmountShipped(PRODUCT_MEDIUM_FISH);
+                    if (save->farm.shipping_bin.IsDisplayEnabled(PRODUCT_LARGE_FISH))
+                        shipped += save->farm.shipping_bin.GetAmountShipped(PRODUCT_LARGE_FISH);
+                    if (shipped <= 199)
+                        selected = -1;
+                }
+                break;
+            case FISHING_RECORD_COELACANTH:
+                if (save->fishing_records.GetCatchCount(FISHING_RECORD_COELACANTH) != 0) {
+                    selected = -1;
+                } else {
+                    u8 other_kings = save->fishing_records.GetCatchCount(FISHING_RECORD_JAPANESE_HUCHEN) != 0;
+                    if (save->fishing_records.GetCatchCount(FISHING_RECORD_MONKFISH) != 0)
+                        ++other_kings;
+                    if (save->fishing_records.GetCatchCount(FISHING_RECORD_CATFISH) != 0)
+                        ++other_kings;
+                    if (save->fishing_records.GetCatchCount(FISHING_RECORD_CARP) != 0)
+                        ++other_kings;
+                    if (save->fishing_records.GetCatchCount(FISHING_RECORD_SQUID) != 0)
+                        ++other_kings;
+                    if (other_kings <= 4)
+                        selected = -1;
+                }
+                break;
+            case FISHING_RECORD_SQUID:
+                if (save->fishing_records.GetCatchCount(FISHING_RECORD_SQUID) != 0
+                    || !save->HasOfferedSmallFishAtBeach())
+                    selected = -1;
+                break;
+            }
+        }
+    }
+
+    if (selected == -1)
+        result.size = 0;
+    else if (selected <= FISHING_RECORD_BOOTS) {
+        if (selected != FISHING_RECORD_POWER_BERRY) {
+            // Materialize the article before reusing its ID for the displayed name.
+            u32 article;
+            Article item(article = gFishingCatchArticleIds[selected]);
+            result.item = RucksackItem(item);
+            result.name = Article(article).GetName();
+            result.size = 0;
+        } else {
+            result.power_berry = true;
+            result.name = save->fishing_records.GetName(FISHING_RECORD_POWER_BERRY);
+            result.size = 0;
+        }
+    } else {
+        result.size = gFishingCatchConfigurations[selected].minimum_size;
+        i32 range = gFishingCatchConfigurations[selected].maximum_size - result.size;
+        if (range > 0)
+            result.size += (rand() >> 8) % (range + 1);
+        u32 food = ITEM_FOOD_LARGE_FISH;
+        if (result.size <= 25)
+            food = ITEM_FOOD_SMALL_FISH;
+        else if (result.size <= 49)
+            food = ITEM_FOOD_MEDIUM_FISH;
+        result.item = RucksackItem(Food(food));
+        result.name = save->fishing_records.GetName(selected);
+        if (selected > FISHING_RECORD_LAKE_SMELT) {
+            result.king_fish = true;
+            result.king_fish_record = static_cast<MaryFishingRecordId>(selected);
+        }
+    }
+
+    if (selected != -1) {
+        bool first_catch = save->fishing_records.GetMaximumSize(selected) == 0;
+        bool updated = save->fishing_records.RegisterCatch(selected, result.size);
+        if (!first_catch && updated)
+            result.new_size_record = true;
+    }
+    return result;
+}
