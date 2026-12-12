@@ -21,12 +21,24 @@ struct AnimalCareMinigameResourceHandleOwner {
     IndexedResourceHandle * value;
     AnimalCareMinigameResourceHandleOwner() : value(nullptr) {}
     IndexedResourceHandle * Get() const { return value; }
+    void Reset(IndexedResourceHandle * replacement)
+    {
+        if (replacement != value)
+            delete value;
+        value = replacement;
+    }
     ~AnimalCareMinigameResourceHandleOwner() { delete value; }
 };
 
 struct AnimalCareMinigameSpriteParametersOwner {
     IndexedResourceSpriteParameters * value;
     AnimalCareMinigameSpriteParametersOwner() : value(nullptr) {}
+    void Reset(IndexedResourceSpriteParameters * replacement)
+    {
+        if (replacement != value)
+            delete value;
+        value = replacement;
+    }
     ~AnimalCareMinigameSpriteParametersOwner() { delete value; }
 };
 
