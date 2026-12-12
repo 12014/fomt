@@ -103,8 +103,7 @@ struct HorseRaceSaveData {
 };
 
 // The initializer, copy constructor and save-summary reader agree on these
-// member offsets. Unknown fields keep offset names. Initialization is recovered;
-// native copying remains unresolved; destruction uses real member lifetimes.
+// member offsets. Unknown fields keep offset names.
 struct GameStateSaveImage {
     GameStateSaveImage(char const *, char const *, GameDate, char const *);
     // Initialize the members before reading the SRAM record.
@@ -148,7 +147,7 @@ struct GameStateSaveImage {
     /* bit 04 */ bool offered_small_fish_at_beach : 1;
     /* bit 05 */ u32 unk_5 : 8;
     /* bit 13 */ u32 sprite_harvesting_record : 5;
-    /* bit 18 */ u16 sprite_animal_care_record : 7;
+    /* bit 18 */ u32 sprite_animal_care_record : 7;
     /* bit 25 */ u8 sprite_watering_record : 6;
     /* bit 31 */ bool mountain_cottage_fireplace_lit : 1;
     /* bit 32 */ bool town_cottage_fireplace_lit : 1;

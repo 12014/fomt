@@ -10,8 +10,9 @@ struct ShippingBasketContents
     ShippingBasketContents(ShippingBasketContents const & other) : count(0)
     {
         u32 const active_count = other.count;
-        u8 const * first = other.product_ids;
-        u8 const * last = first + active_count;
+        u8 const * source = other.product_ids;
+        u8 const * last = source + active_count;
+        u8 const * first = source;
         u8 * destination = product_ids;
         for (; first != last; ++first, ++destination)
             new (destination) u8(*first);
