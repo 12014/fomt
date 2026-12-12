@@ -9,17 +9,6 @@ struct GameSceneState;
 #include "game_state.hh"
 #include <memory>
 
-// Runtime operations share the actual song-player pool layout.
-inline void GameSceneSongPlayerPool::PushBack(HardwareMusicPlayerSlot * const & value)
-{
-    if (end != allocation.end) {
-        std::construct(end, value);
-        ++end;
-    } else {
-        Grow(end, 1, value);
-    }
-}
-
 static inline void ApplyEntityLocation(GameSceneState * current, i32 entity_id,
     u32 map, i32 x, i32 y, u32 facing)
 {

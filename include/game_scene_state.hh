@@ -101,30 +101,64 @@ struct GameSceneSongPlayerPool {
     GameSceneSongPlayerPool(Allocator const & input = Allocator())
         : begin(nullptr), end(nullptr), allocation(input) {}
 
-    void Grow(HardwareMusicPlayerSlot ** old_end, u32 count,
-        HardwareMusicPlayerSlot * const & value)
+    static inline void * AllocateBytes(u32 bytes)
     {
-        u32 old_size = old_end - begin;
-        u32 capacity = old_size + max_ref_inl(old_size, count);
-        HardwareMusicPlayerSlot ** replacement = nullptr;
-        if (capacity != 0) {
-            u32 bytes = capacity * sizeof(*replacement);
-            replacement = static_cast<HardwareMusicPlayerSlot **>(malloc(bytes));
-            if (replacement == nullptr)
-                replacement = static_cast<HardwareMusicPlayerSlot **>(RetryMemoryAllocation(bytes));
-        }
-        HardwareMusicPlayerSlot ** current = copy_ptrs_inl(begin, old_end, replacement, __true_type());
-        for (u32 remaining = count; remaining != 0; --remaining)
-            *current++ = value;
-        if (begin != nullptr)
-            free(begin);
-        begin = replacement;
-        end = current;
-        allocation.end = replacement + capacity;
+        void * buffer = malloc(bytes);
+        if (buffer == nullptr)
+            buffer = RetryMemoryAllocation(bytes);
+        return buffer;
     }
 
-    inline void PushBack(HardwareMusicPlayerSlot * const & value);
+    static inline HardwareMusicPlayerSlot ** AllocateSlots(u32 count)
+    {
+        return count ? static_cast<HardwareMusicPlayerSlot **>(
+            AllocateBytes(count * sizeof(HardwareMusicPlayerSlot *))) : nullptr;
+    }
 
+    static inline HardwareMusicPlayerSlot ** CopySlots(HardwareMusicPlayerSlot ** first,
+        HardwareMusicPlayerSlot ** last, HardwareMusicPlayerSlot ** result)
+    {
+        HardwareMusicPlayerSlot ** next;
+        if (last != first) {
+            u32 bytes = reinterpret_cast<u8 *>(last) - reinterpret_cast<u8 *>(first);
+            // Advance by the copied byte span without rounding it through a slot count.
+            next = reinterpret_cast<HardwareMusicPlayerSlot **>(
+                static_cast<u8 *>(memmove(result, first, bytes)) + bytes);
+        } else {
+            next = result;
+        }
+        return next;
+    }
+
+    void Grow(HardwareMusicPlayerSlot ** old_end,
+        u32 count, HardwareMusicPlayerSlot * const & player)
+    {
+        u32 size = old_end - begin;
+        u32 capacity = size + max_ref_inl(size, count);
+        HardwareMusicPlayerSlot ** slots = AllocateSlots(capacity);
+        HardwareMusicPlayerSlot ** next = CopySlots(begin, old_end, slots);
+        for (u32 left = count; left != 0; --left)
+            *next++ = player;
+        if (begin)
+            free(begin);
+
+        // Add the byte extent first to keep the original Thumb operand order.
+        HardwareMusicPlayerSlot ** limit = reinterpret_cast<HardwareMusicPlayerSlot **>(
+            capacity * sizeof(*slots) + reinterpret_cast<uptr>(slots));
+        begin = slots;
+        end = next;
+        allocation.end = limit;
+    }
+
+    void PushBack(HardwareMusicPlayerSlot * const & player)
+    {
+        if (end != allocation.end) {
+            new (end) HardwareMusicPlayerSlot *(player);
+            ++end;
+        } else {
+            Grow(end, 1, player);
+        }
+    }
 };
 
 static inline HardwareMusicPlayerSlot * FindActorSoundPlayer(GameSceneSongPlayerPool const & pool)
