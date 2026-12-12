@@ -135,7 +135,7 @@ struct HarvestSpriteHarvestingCore : HardwareContext {
     HardwareSoundMainCommand sound_main;
     u32 phase;
     i32 activity_state;
-    u32 unk_5A8;
+    u32 result_stage;
     i32 animation_stage;
     HarvestingMinigameTileHandles tiles;
     u8 rapid_press_count;
@@ -165,8 +165,6 @@ struct HarvestSpriteHarvestingCore : HardwareContext {
     u32 instruction_portrait_index;
     u8 experience;
 };
-
-// The UI methods below still have native implementations with these actual ABIs.
 
 extern "C" void UpdateHarvestingCountdown(HarvestSpriteHarvestingCore * core, i32 frame);
 extern char const gText_HarvestSpriteMiniGame_Harvest_ExplanationQuestion[];
