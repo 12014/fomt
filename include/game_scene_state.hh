@@ -127,6 +127,18 @@ struct GameSceneSongPlayerPool {
 
 };
 
+static inline HardwareMusicPlayerSlot * FindActorSoundPlayer(GameSceneSongPlayerPool const & pool)
+{
+    HardwareMusicPlayerSlot ** current = pool.begin;
+    HardwareMusicPlayerSlot ** end = pool.end;
+    for (; current != end; ++current) {
+        if (!(*current)->IsUnpaused())
+            return *current;
+    }
+    // Native callers provide a nonempty pool; saturation reuses its last slot.
+    return *(end - 1);
+}
+
 #include "game_scene.hh"
 
 struct GameSceneBlendOwner {

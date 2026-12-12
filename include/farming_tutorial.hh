@@ -17,7 +17,6 @@ struct FarmingTutorialScene : FarmingTutorialSceneBase, HardwareContext, AScript
     virtual SceneTransitionOwner Run();
     // The member ABI receives the complete scene. Its native virtual entry
     // in farming_tutorial.cc includes the AScriptEngine subobject adjustment.
-    // That file retains the native callbacks and tables until they are recovered.
     virtual int OnCall(int id);
     void Push(i32 value);
 
@@ -37,8 +36,8 @@ struct FarmingTutorialScene : FarmingTutorialSceneBase, HardwareContext, AScript
     GameSceneSongPlayerPool song_players;
     u16 wait_frames;
     AActorEntity * waiting_entity;
-    u8 unk_3A0;
-    u8 unk_3A1;
+    u8 world_hidden;
+    u8 fade_to_black;
 };
 
 #endif
