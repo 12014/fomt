@@ -31,9 +31,6 @@ struct GameEventVariableList {
 // must not be silently cleared. All four regional layouts agree.
 struct GameEventState {
     GameEventState();
-    // Native copy construction follows the active list and named saved fields.
-    // Its body remains native until the containing save-image copy can produce
-    // the real C++ call chain; list and packed-field padding stay untouched.
     GameEventState(GameEventState const & other);
     bool HasRegisteredEvents() const;
     void RegisterEventVariable(u16 value);
@@ -249,7 +246,7 @@ struct GameEventState {
     u32 collect_power_berry_event_state : 2;
     u32 kappa_mystic_berry_reward_state : 2;
     u32 kappa_daily_appearance_event_state : 2;
-    bool unk_3F_2 : 1;
+    u32 unk_3F_2 : 1;
     u32 kappa_jewel_exchange_state : 2;
     u32 unknown_013 : 4;
     u32 unknown_slot_334 : 2;
@@ -383,16 +380,16 @@ struct GameEventState {
     u32 thomas_stocking_gift_selection : 3;
     u32 new_years_eve_noodle_festival_event_state : 2;
     u32 new_year_sunrise_event_state : 2;
-    u32 new_year_sunrise_scene_write_marker : 1;
-    u32 recipe_learned_from_lillia : 1;
-    u32 recipe_learned_from_barley : 1;
-    u32 recipe_learned_from_saibara : 1;
+    u8 new_year_sunrise_scene_write_marker : 1;
+    u8 recipe_learned_from_lillia : 1;
+    u8 recipe_learned_from_barley : 1;
+    u8 recipe_learned_from_saibara : 1;
     u32 recipe_learned_from_manna : 1;
-    u32 recipe_learned_from_basil : 1;
-    u32 recipe_learned_from_harris : 1;
-    u32 recipe_learned_from_ellen : 1;
-    u32 recipe_learned_from_sasha : 1;
-    u32 recipe_learned_from_doctor : 1;
+    u8 recipe_learned_from_basil : 1;
+    u8 recipe_learned_from_harris : 1;
+    u8 recipe_learned_from_ellen : 1;
+    u8 recipe_learned_from_sasha : 1;
+    u8 recipe_learned_from_doctor : 1;
     u32 recipe_learned_from_carter : 1;
     u32 recipe_learned_from_doug : 1;
     u32 recipe_learned_from_kai : 1;
