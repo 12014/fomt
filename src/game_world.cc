@@ -1136,979 +1136,278 @@ MapTerrainView GameSceneWorld::GetMapTerrain(u32 map_id)
     return MapTerrainView(attributes, indices, width, height);
 }
 
-asm_unified(
-    ".include \"asm/gba.inc\"\n"
-    ".include \"asm/macro.inc\"\n"
-    "thumb_func_start UpdateWorldTimeOfDayPalettes\n"
-    "UpdateWorldTimeOfDayPalettes:\n"
-    "    push {r4, r5, r6, r7, lr}\n"
-    "    mov r7, sl\n"
-    "    mov r6, sb\n"
-    "    mov r5, r8\n"
-    "    push {r5, r6, r7}\n"
-    "    sub sp, #0xc4\n"
-    "    str r0, [sp, #0x90]\n"
-    "    adds r4, r1, #0\n"
-    "    adds r7, r2, #0\n"
-    "    lsls r3, r3, #0x18\n"
-    "    lsrs r6, r3, #0x18\n"
-    "    bl GetWorldTimeOfDayPeriod\n"
-    "    adds r1, r0, #0\n"
-    "    ldr r0, [sp, #0x90]\n"
-    "    ldr r3, .L0801A198 @ =0x00001048\n"
-    "    adds r2, r0, r3\n"
-    "    ldr r0, [r2]\n"
-    "    cmp r0, r1\n"
-    "    bne .L0801A172\n"
-    "    lsls r0, r4, #0x18\n"
-    "    str r0, [sp, #0xa8]\n"
-    "    lsls r3, r7, #0x18\n"
-    "    str r3, [sp, #0xac]\n"
-    "    cmp r6, #0\n"
-    "    bne .L0801A172\n"
-    "    b .L0801A7B0\n"
-    ".L0801A172:\n"
-    "    str r1, [r2]\n"
-    "    ldr r6, [sp, #0x90]\n"
-    "    ldr r0, [r6, #4]\n"
-    "    bl SetWorldMapTimeOfDayPalette\n"
-    "    ldr r0, [r6, #4]\n"
-    "    ldr r1, [r0]\n"
-    "    ldr r2, .L0801A19C @ =0x00001038\n"
-    "    adds r0, r6, r2\n"
-    "    ldr r0, [r0]\n"
-    "    adds r0, #8\n"
-    "    cmp r1, #0x2e\n"
-    "    beq .L0801A1A8\n"
-    "    cmp r1, #0x2e\n"
-    "    ble .L0801A1A0\n"
-    "    cmp r1, #0x2f\n"
-    "    beq .L0801A1AC\n"
-    "    b .L0801A1B0\n"
-    "    .align 2, 0\n"
-    ".L0801A198: .word 0x00001048\n"
-    ".L0801A19C: .word 0x00001038\n"
-    ".L0801A1A0:\n"
-    "    cmp r1, #0x2c\n"
-    "    blt .L0801A1B0\n"
-    "    movs r1, #0\n"
-    "    b .L0801A1B2\n"
-    ".L0801A1A8:\n"
-    "    movs r1, #1\n"
-    "    b .L0801A1B2\n"
-    ".L0801A1AC:\n"
-    "    movs r1, #2\n"
-    "    b .L0801A1B2\n"
-    ".L0801A1B0:\n"
-    "    ldr r1, [r0]\n"
-    ".L0801A1B2:\n"
-    "    movs r6, #0xce\n"
-    "    lsls r6, r6, #1\n"
-    "    ldr r3, [sp, #0x90]\n"
-    "    adds r6, r3, r6\n"
-    "    str r6, [sp, #0x94]\n"
-    "    ldr r2, .L0801A21C @ =0x00001048\n"
-    "    adds r0, r3, r2\n"
-    "    ldr r0, [r0]\n"
-    "    str r0, [sp, #0x98]\n"
-    "    str r1, [sp, #0x9c]\n"
-    "    movs r3, #0\n"
-    "    mov r8, r3\n"
-    "    lsls r4, r4, #0x18\n"
-    "    str r4, [sp, #0xa8]\n"
-    "    lsls r4, r7, #0x18\n"
-    "    str r4, [sp, #0xac]\n"
-    ".L0801A1D2:\n"
-    "    ldr r0, [sp, #0x94]\n"
-    "    adds r0, #0x20\n"
-    "    mov r6, r8\n"
-    "    lsls r1, r6, #5\n"
-    "    add r1, r8\n"
-    "    lsls r1, r1, #2\n"
-    "    adds r5, r0, r1\n"
-    "    adds r0, r5, #0\n"
-    "    adds r0, #0x83\n"
-    "    ldrb r0, [r0]\n"
-    "    cmp r0, #0\n"
-    "    bne .L0801A220\n"
-    "    adds r1, r5, #0\n"
-    "    adds r1, #0x20\n"
-    "    adds r0, r5, #0\n"
-    "    ldm r0!, {r2, r3, r4}\n"
-    "    stm r1!, {r2, r3, r4}\n"
-    "    ldm r0!, {r2, r3, r6}\n"
-    "    stm r1!, {r2, r3, r6}\n"
-    "    ldm r0!, {r4, r6}\n"
-    "    stm r1!, {r4, r6}\n"
-    "    adds r1, r5, #0\n"
-    "    adds r1, #0x40\n"
-    "    adds r0, r5, #0\n"
-    "    ldm r0!, {r2, r3, r4}\n"
-    "    stm r1!, {r2, r3, r4}\n"
-    "    ldm r0!, {r2, r3, r6}\n"
-    "    stm r1!, {r2, r3, r6}\n"
-    "    ldm r0!, {r4, r6}\n"
-    "    stm r1!, {r4, r6}\n"
-    "    adds r1, r5, #0\n"
-    "    adds r1, #0x82\n"
-    "    movs r0, #1\n"
-    "    strb r0, [r1]\n"
-    "    add r0, r8\n"
-    "    mov sb, r0\n"
-    "    b .L0801A7A4\n"
-    "    .align 2, 0\n"
-    ".L0801A21C: .word 0x00001048\n"
-    ".L0801A220:\n"
-    "    adds r1, r5, #0\n"
-    "    adds r1, #0x82\n"
-    "    str r1, [sp, #0xc0]\n"
-    "    movs r2, #1\n"
-    "    add r2, r8\n"
-    "    mov sb, r2\n"
-    "    ldr r3, [sp, #0x9c]\n"
-    "    cmp r3, #(.LblendClearWeatherPalette - .LweatherPaletteCases) / 4 - 1\n"
-    "    bls .L0801A234\n"
-    "    b .L0801A79E\n"
-    ".L0801A234:\n"
-    "    lsls r0, r3, #2\n"
-    "    ldr r1, .L0801A240 @ =.LweatherPaletteCases\n"
-    "    adds r0, r0, r1\n"
-    "    ldr r0, [r0]\n"
-    "    mov pc, r0\n"
-    "    .align 2, 0\n"
-    ".L0801A240: .word .LweatherPaletteCases\n"
-    ".LweatherPaletteCases:\n"
-    "    .word .LblendClearWeatherPalette @ WEATHER_SUNNY\n"
-    "    .word .L0801A4BC @ WEATHER_RAIN\n"
-    "    .word .L0801A4BC @ WEATHER_SNOW\n"
-    "    .word .LblendClearWeatherPalette @ WEATHER_TYPHOON\n"
-    "    .word .LblendClearWeatherPalette @ WEATHER_SNOWSTORM\n"
-    ".LblendClearWeatherPalette:\n"
-    "    ldr r4, [sp, #0x98]\n"
-    "    cmp r4, #1\n"
-    "    bne .L0801A260\n"
-    "    b .L0801A3A0\n"
-    ".L0801A260:\n"
-    "    cmp r4, #1\n"
-    "    bgt .L0801A274\n"
-    "    cmp r4, #0\n"
-    "    beq .L0801A330\n"
-    "    adds r5, #0x82\n"
-    "    str r5, [sp, #0xc0]\n"
-    "    movs r6, #1\n"
-    "    add r6, r8\n"
-    "    mov sb, r6\n"
-    "    b .L0801A79E\n"
-    ".L0801A274:\n"
-    "    ldr r0, [sp, #0x98]\n"
-    "    cmp r0, #2\n"
-    "    bne .L0801A27C\n"
-    "    b .L0801A404\n"
-    ".L0801A27C:\n"
-    "    adds r1, r5, #0\n"
-    "    adds r1, #0x82\n"
-    "    str r1, [sp, #0xc0]\n"
-    "    movs r2, #1\n"
-    "    add r2, r8\n"
-    "    mov sb, r2\n"
-    "    cmp r0, #3\n"
-    "    beq .L0801A28E\n"
-    "    b .L0801A79E\n"
-    ".L0801A28E:\n"
-    "    add r2, sp, #0x20\n"
-    "    movs r3, #0xa\n"
-    "    ldrb r1, [r2]\n"
-    "    movs r0, #0x20\n"
-    "    rsbs r0, r0, #0\n"
-    "    ands r0, r1\n"
-    "    orrs r0, r3\n"
-    "    strb r0, [r2]\n"
-    "    movs r3, #0xa0\n"
-    "    lsls r3, r3, #2\n"
-    "    ldrh r1, [r2]\n"
-    "    ldr r0, .L0801A320 @ =0xFFFFFC1F\n"
-    "    ands r0, r1\n"
-    "    orrs r0, r3\n"
-    "    strh r0, [r2]\n"
-    "    adds r0, r5, #0\n"
-    "    adds r0, #0x20\n"
-    "    ldr r3, .L0801A324 @ =0x00002529\n"
-    "    str r3, [sp, #0x24]\n"
-    "    mov r1, sp\n"
-    "    adds r6, r2, #0\n"
-    "    adds r7, r0, #0\n"
-    "    add r4, sp, #0x28\n"
-    "    mov r8, r4\n"
-    "    add r4, sp, #0x2c\n"
-    "    mov sl, r4\n"
-    "    adds r4, r2, #0\n"
-    "    cmp sp, r4\n"
-    "    beq .L0801A2D2\n"
-    "    adds r4, r3, #0\n"
-    ".L0801A2CA:\n"
-    "    strh r4, [r1]\n"
-    "    adds r1, #2\n"
-    "    cmp r1, r6\n"
-    "    bne .L0801A2CA\n"
-    ".L0801A2D2:\n"
-    "    ldr r3, [r2]\n"
-    "    mov r1, sp\n"
-    "    adds r2, r5, #0\n"
-    "    ldr r4, .L0801A328 @ =BlendRgb5PaletteBank\n"
-    "    bl _call_via_r4\n"
-    "    movs r3, #9\n"
-    "    add r2, sp, #0x28\n"
-    "    ldrb r1, [r2]\n"
-    "    movs r0, #0x20\n"
-    "    rsbs r0, r0, #0\n"
-    "    ands r0, r1\n"
-    "    orrs r0, r3\n"
-    "    strb r0, [r2]\n"
-    "    movs r3, #0xa8\n"
-    "    lsls r3, r3, #2\n"
-    "    ldrh r1, [r2]\n"
-    "    ldr r0, .L0801A320 @ =0xFFFFFC1F\n"
-    "    ands r0, r1\n"
-    "    orrs r0, r3\n"
-    "    strh r0, [r2]\n"
-    "    adds r4, r7, #0\n"
-    "    adds r4, #0x20\n"
-    "    mov r3, r8\n"
-    "    ldr r0, .L0801A32C @ =0x00001BAA\n"
-    "    str r0, [sp, #0x2c]\n"
-    "    mov r0, sp\n"
-    "    add r2, sp, #0x20\n"
-    "    cmp sp, r2\n"
-    "    bne .L0801A310\n"
-    "    b .L0801A6D8\n"
-    ".L0801A310:\n"
-    "    mov r6, sl\n"
-    "    ldr r1, [r6]\n"
-    ".L0801A314:\n"
-    "    strh r1, [r0]\n"
-    "    adds r0, #2\n"
-    "    cmp r0, r2\n"
-    "    bne .L0801A314\n"
-    "    b .L0801A6D8\n"
-    "    .align 2, 0\n"
-    ".L0801A320: .word 0xFFFFFC1F\n"
-    ".L0801A324: .word 0x00002529\n"
-    ".L0801A328: .word BlendRgb5PaletteBank\n"
-    ".L0801A32C: .word 0x00001BAA\n"
-    ".L0801A330:\n"
-    "    add r2, sp, #0x30\n"
-    "    movs r3, #9\n"
-    "    ldrb r1, [r2]\n"
-    "    movs r0, #0x20\n"
-    "    rsbs r0, r0, #0\n"
-    "    ands r0, r1\n"
-    "    orrs r0, r3\n"
-    "    strb r0, [r2]\n"
-    "    movs r3, #0xa8\n"
-    "    lsls r3, r3, #2\n"
-    "    ldrh r1, [r2]\n"
-    "    ldr r0, .L0801A394 @ =0xFFFFFC1F\n"
-    "    ands r0, r1\n"
-    "    orrs r0, r3\n"
-    "    strh r0, [r2]\n"
-    "    adds r6, r5, #0\n"
-    "    adds r6, #0x20\n"
-    "    ldr r0, .L0801A398 @ =0x00001BAA\n"
-    "    str r0, [sp, #0x34]\n"
-    "    mov r1, sp\n"
-    "    add r4, sp, #0x20\n"
-    "    adds r7, r6, #0\n"
-    "    ldr r3, .L0801A39C @ =BlendRgb5PaletteBank\n"
-    "    mov ip, r3\n"
-    "    adds r3, r5, #0\n"
-    "    adds r3, #0x82\n"
-    "    str r3, [sp, #0xc0]\n"
-    "    movs r3, #1\n"
-    "    add r3, r8\n"
-    "    mov sb, r3\n"
-    "    cmp sp, r4\n"
-    "    beq .L0801A378\n"
-    ".L0801A370:\n"
-    "    strh r0, [r1]\n"
-    "    adds r1, #2\n"
-    "    cmp r1, r4\n"
-    "    bne .L0801A370\n"
-    ".L0801A378:\n"
-    "    ldr r3, [r2]\n"
-    "    adds r0, r6, #0\n"
-    "    mov r1, sp\n"
-    "    adds r2, r5, #0\n"
-    "    bl _call_via_ip\n"
-    "    adds r0, r7, #0\n"
-    "    adds r0, #0x20\n"
-    "    adds r1, r5, #0\n"
-    "    movs r2, #0x20\n"
-    "    bl memcpy\n"
-    "    b .L0801A79E\n"
-    "    .align 2, 0\n"
-    ".L0801A394: .word 0xFFFFFC1F\n"
-    ".L0801A398: .word 0x00001BAA\n"
-    ".L0801A39C: .word BlendRgb5PaletteBank\n"
-    ".L0801A3A0:\n"
-    "    adds r4, r5, #0\n"
-    "    adds r4, #0x20\n"
-    "    adds r0, r4, #0\n"
-    "    adds r1, r5, #0\n"
-    "    movs r2, #0x20\n"
-    "    bl memcpy\n"
-    "    add r2, sp, #0x38\n"
-    "    movs r3, #3\n"
-    "    ldrb r1, [r2]\n"
-    "    movs r0, #0x20\n"
-    "    rsbs r0, r0, #0\n"
-    "    ands r0, r1\n"
-    "    orrs r0, r3\n"
-    "    strb r0, [r2]\n"
-    "    movs r3, #0xd8\n"
-    "    lsls r3, r3, #2\n"
-    "    ldrh r1, [r2]\n"
-    "    ldr r0, .L0801A400 @ =0xFFFFFC1F\n"
-    "    ands r0, r1\n"
-    "    orrs r0, r3\n"
-    "    strh r0, [r2]\n"
-    "    adds r4, #0x20\n"
-    "    adds r3, r2, #0\n"
-    "    movs r1, #8\n"
-    "    lsls r2, r1, #5\n"
-    "    movs r0, #0x20\n"
-    "    orrs r2, r0\n"
-    "    lsls r1, r1, #0xa\n"
-    "    orrs r2, r1\n"
-    "    str r2, [sp, #0x3c]\n"
-    "    mov r0, sp\n"
-    "    add r1, sp, #0x20\n"
-    "    adds r6, r5, #0\n"
-    "    adds r6, #0x82\n"
-    "    str r6, [sp, #0xc0]\n"
-    "    movs r6, #1\n"
-    "    add r6, r8\n"
-    "    mov sb, r6\n"
-    "    cmp sp, r1\n"
-    "    bne .L0801A3F4\n"
-    "    b .L0801A6D8\n"
-    ".L0801A3F4:\n"
-    "    strh r2, [r0]\n"
-    "    adds r0, #2\n"
-    "    cmp r0, r1\n"
-    "    bne .L0801A3F4\n"
-    "    b .L0801A6D8\n"
-    "    .align 2, 0\n"
-    ".L0801A400: .word 0xFFFFFC1F\n"
-    ".L0801A404:\n"
-    "    add r2, sp, #0x40\n"
-    "    movs r3, #3\n"
-    "    ldrb r1, [r2]\n"
-    "    movs r0, #0x20\n"
-    "    rsbs r0, r0, #0\n"
-    "    ands r0, r1\n"
-    "    orrs r0, r3\n"
-    "    strb r0, [r2]\n"
-    "    movs r3, #0xd8\n"
-    "    lsls r3, r3, #2\n"
-    "    ldrh r1, [r2]\n"
-    "    ldr r0, .L0801A4B0 @ =0xFFFFFC1F\n"
-    "    ands r0, r1\n"
-    "    orrs r0, r3\n"
-    "    strh r0, [r2]\n"
-    "    adds r6, r5, #0\n"
-    "    adds r6, #0x20\n"
-    "    adds r3, r2, #0\n"
-    "    movs r1, #8\n"
-    "    lsls r2, r1, #5\n"
-    "    movs r0, #0x20\n"
-    "    orrs r2, r0\n"
-    "    lsls r1, r1, #0xa\n"
-    "    orrs r2, r1\n"
-    "    str r2, [sp, #0x44]\n"
-    "    mov r4, sp\n"
-    "    add r0, sp, #0x20\n"
-    "    adds r7, r6, #0\n"
-    "    add r1, sp, #0x48\n"
-    "    mov sl, r1\n"
-    "    mov r1, sp\n"
-    "    adds r1, #0x4c\n"
-    "    str r1, [sp, #0xb0]\n"
-    "    adds r1, r5, #0\n"
-    "    adds r1, #0x82\n"
-    "    str r1, [sp, #0xc0]\n"
-    "    movs r1, #1\n"
-    "    add r1, r8\n"
-    "    mov sb, r1\n"
-    "    cmp sp, r0\n"
-    "    beq .L0801A460\n"
-    "    adds r1, r2, #0\n"
-    ".L0801A458:\n"
-    "    strh r1, [r4]\n"
-    "    adds r4, #2\n"
-    "    cmp r4, r0\n"
-    "    bne .L0801A458\n"
-    ".L0801A460:\n"
-    "    ldr r3, [r3]\n"
-    "    adds r0, r6, #0\n"
-    "    mov r1, sp\n"
-    "    adds r2, r5, #0\n"
-    "    ldr r4, .L0801A4B4 @ =BlendRgb5PaletteBank\n"
-    "    bl _call_via_r4\n"
-    "    movs r3, #0xa\n"
-    "    add r2, sp, #0x48\n"
-    "    ldrb r1, [r2]\n"
-    "    movs r0, #0x20\n"
-    "    rsbs r0, r0, #0\n"
-    "    ands r0, r1\n"
-    "    orrs r0, r3\n"
-    "    strb r0, [r2]\n"
-    "    movs r3, #0xa0\n"
-    "    lsls r3, r3, #2\n"
-    "    ldrh r1, [r2]\n"
-    "    ldr r0, .L0801A4B0 @ =0xFFFFFC1F\n"
-    "    ands r0, r1\n"
-    "    orrs r0, r3\n"
-    "    strh r0, [r2]\n"
-    "    adds r4, r7, #0\n"
-    "    adds r4, #0x20\n"
-    "    mov r3, sl\n"
-    "    ldr r0, .L0801A4B8 @ =0x00002529\n"
-    "    str r0, [sp, #0x4c]\n"
-    "    mov r0, sp\n"
-    "    add r2, sp, #0x20\n"
-    "    cmp sp, r2\n"
-    "    bne .L0801A4A0\n"
-    "    b .L0801A6D8\n"
-    ".L0801A4A0:\n"
-    "    ldr r6, [sp, #0xb0]\n"
-    "    ldr r1, [r6]\n"
-    ".L0801A4A4:\n"
-    "    strh r1, [r0]\n"
-    "    adds r0, #2\n"
-    "    cmp r0, r2\n"
-    "    bne .L0801A4A4\n"
-    "    b .L0801A6D8\n"
-    "    .align 2, 0\n"
-    ".L0801A4B0: .word 0xFFFFFC1F\n"
-    ".L0801A4B4: .word BlendRgb5PaletteBank\n"
-    ".L0801A4B8: .word 0x00002529\n"
-    ".L0801A4BC:\n"
-    "    ldr r0, [sp, #0x98]\n"
-    "    cmp r0, #1\n"
-    "    bne .L0801A4C4\n"
-    "    b .L0801A63C\n"
-    ".L0801A4C4:\n"
-    "    cmp r0, #1\n"
-    "    bgt .L0801A4D8\n"
-    "    cmp r0, #0\n"
-    "    beq .L0801A590\n"
-    "    adds r5, #0x82\n"
-    "    str r5, [sp, #0xc0]\n"
-    "    movs r1, #1\n"
-    "    add r1, r8\n"
-    "    mov sb, r1\n"
-    "    b .L0801A79E\n"
-    ".L0801A4D8:\n"
-    "    ldr r2, [sp, #0x98]\n"
-    "    cmp r2, #2\n"
-    "    bne .L0801A4E0\n"
-    "    b .L0801A6F4\n"
-    ".L0801A4E0:\n"
-    "    adds r3, r5, #0\n"
-    "    adds r3, #0x82\n"
-    "    str r3, [sp, #0xc0]\n"
-    "    movs r4, #1\n"
-    "    add r4, r8\n"
-    "    mov sb, r4\n"
-    "    cmp r2, #3\n"
-    "    beq .L0801A4F2\n"
-    "    b .L0801A79E\n"
-    ".L0801A4F2:\n"
-    "    add r2, sp, #0x50\n"
-    "    movs r3, #0xa\n"
-    "    ldrb r1, [r2]\n"
-    "    movs r0, #0x20\n"
-    "    rsbs r0, r0, #0\n"
-    "    ands r0, r1\n"
-    "    orrs r0, r3\n"
-    "    strb r0, [r2]\n"
-    "    movs r3, #0xa0\n"
-    "    lsls r3, r3, #2\n"
-    "    ldrh r1, [r2]\n"
-    "    ldr r0, .L0801A580 @ =0xFFFFFC1F\n"
-    "    ands r0, r1\n"
-    "    orrs r0, r3\n"
-    "    strh r0, [r2]\n"
-    "    adds r6, r5, #0\n"
-    "    adds r6, #0x20\n"
-    "    ldr r0, .L0801A584 @ =0x00002529\n"
-    "    str r0, [sp, #0x54]\n"
-    "    mov r1, sp\n"
-    "    add r4, sp, #0x20\n"
-    "    adds r7, r6, #0\n"
-    "    add r3, sp, #0x58\n"
-    "    mov r8, r3\n"
-    "    add r3, sp, #0x5c\n"
-    "    mov sl, r3\n"
-    "    cmp sp, r4\n"
-    "    beq .L0801A532\n"
-    ".L0801A52A:\n"
-    "    strh r0, [r1]\n"
-    "    adds r1, #2\n"
-    "    cmp r1, r4\n"
-    "    bne .L0801A52A\n"
-    ".L0801A532:\n"
-    "    ldr r3, [r2]\n"
-    "    adds r0, r6, #0\n"
-    "    mov r1, sp\n"
-    "    adds r2, r5, #0\n"
-    "    ldr r4, .L0801A588 @ =BlendRgb5PaletteBank\n"
-    "    bl _call_via_r4\n"
-    "    movs r3, #0xa\n"
-    "    add r2, sp, #0x58\n"
-    "    ldrb r1, [r2]\n"
-    "    movs r0, #0x20\n"
-    "    rsbs r0, r0, #0\n"
-    "    ands r0, r1\n"
-    "    orrs r0, r3\n"
-    "    strb r0, [r2]\n"
-    "    movs r3, #0xa0\n"
-    "    lsls r3, r3, #2\n"
-    "    ldrh r1, [r2]\n"
-    "    ldr r0, .L0801A580 @ =0xFFFFFC1F\n"
-    "    ands r0, r1\n"
-    "    orrs r0, r3\n"
-    "    strh r0, [r2]\n"
-    "    adds r4, r7, #0\n"
-    "    adds r4, #0x20\n"
-    "    mov r3, r8\n"
-    "    ldr r0, .L0801A58C @ =0x00006A32\n"
-    "    str r0, [sp, #0x5c]\n"
-    "    mov r0, sp\n"
-    "    add r2, sp, #0x20\n"
-    "    cmp sp, r2\n"
-    "    bne .L0801A572\n"
-    "    b .L0801A6D8\n"
-    ".L0801A572:\n"
-    "    mov r6, sl\n"
-    "    ldr r1, [r6]\n"
-    ".L0801A576:\n"
-    "    strh r1, [r0]\n"
-    "    adds r0, #2\n"
-    "    cmp r0, r2\n"
-    "    bne .L0801A576\n"
-    "    b .L0801A6D8\n"
-    "    .align 2, 0\n"
-    ".L0801A580: .word 0xFFFFFC1F\n"
-    ".L0801A584: .word 0x00002529\n"
-    ".L0801A588: .word BlendRgb5PaletteBank\n"
-    ".L0801A58C: .word 0x00006A32\n"
-    ".L0801A590:\n"
-    "    add r2, sp, #0x60\n"
-    "    movs r3, #0xa\n"
-    "    ldrb r1, [r2]\n"
-    "    movs r0, #0x20\n"
-    "    rsbs r0, r0, #0\n"
-    "    ands r0, r1\n"
-    "    orrs r0, r3\n"
-    "    strb r0, [r2]\n"
-    "    movs r3, #0xa0\n"
-    "    lsls r3, r3, #2\n"
-    "    ldrh r1, [r2]\n"
-    "    ldr r0, .L0801A630 @ =0xFFFFFC1F\n"
-    "    ands r0, r1\n"
-    "    orrs r0, r3\n"
-    "    strh r0, [r2]\n"
-    "    movs r0, #0x20\n"
-    "    adds r0, r0, r5\n"
-    "    mov ip, r0\n"
-    "    ldr r6, .L0801A634 @ =0x00006A32\n"
-    "    str r6, [sp, #0x64]\n"
-    "    mov r1, sp\n"
-    "    add r4, sp, #0x20\n"
-    "    mov r7, ip\n"
-    "    add r3, sp, #0x68\n"
-    "    mov sl, r3\n"
-    "    mov r0, sp\n"
-    "    adds r0, #0x6c\n"
-    "    str r0, [sp, #0xb4]\n"
-    "    adds r3, r5, #0\n"
-    "    adds r3, #0x82\n"
-    "    str r3, [sp, #0xc0]\n"
-    "    movs r0, #1\n"
-    "    add r0, r8\n"
-    "    mov sb, r0\n"
-    "    cmp sp, r4\n"
-    "    beq .L0801A5E2\n"
-    "    adds r0, r6, #0\n"
-    ".L0801A5DA:\n"
-    "    strh r0, [r1]\n"
-    "    adds r1, #2\n"
-    "    cmp r1, r4\n"
-    "    bne .L0801A5DA\n"
-    ".L0801A5E2:\n"
-    "    ldr r3, [r2]\n"
-    "    mov r0, ip\n"
-    "    mov r1, sp\n"
-    "    adds r2, r5, #0\n"
-    "    ldr r4, .L0801A638 @ =BlendRgb5PaletteBank\n"
-    "    bl _call_via_r4\n"
-    "    movs r3, #0xa\n"
-    "    add r2, sp, #0x68\n"
-    "    ldrb r1, [r2]\n"
-    "    movs r0, #0x20\n"
-    "    rsbs r0, r0, #0\n"
-    "    ands r0, r1\n"
-    "    orrs r0, r3\n"
-    "    strb r0, [r2]\n"
-    "    movs r3, #0xa0\n"
-    "    lsls r3, r3, #2\n"
-    "    ldrh r1, [r2]\n"
-    "    ldr r0, .L0801A630 @ =0xFFFFFC1F\n"
-    "    ands r0, r1\n"
-    "    orrs r0, r3\n"
-    "    strh r0, [r2]\n"
-    "    adds r4, r7, #0\n"
-    "    adds r4, #0x20\n"
-    "    mov r3, sl\n"
-    "    ldr r0, .L0801A634 @ =0x00006A32\n"
-    "    str r0, [sp, #0x6c]\n"
-    "    mov r0, sp\n"
-    "    add r2, sp, #0x20\n"
-    "    cmp sp, r2\n"
-    "    beq .L0801A6D8\n"
-    "    ldr r6, [sp, #0xb4]\n"
-    "    ldr r1, [r6]\n"
-    ".L0801A624:\n"
-    "    strh r1, [r0]\n"
-    "    adds r0, #2\n"
-    "    cmp r0, r2\n"
-    "    bne .L0801A624\n"
-    "    b .L0801A6D8\n"
-    "    .align 2, 0\n"
-    ".L0801A630: .word 0xFFFFFC1F\n"
-    ".L0801A634: .word 0x00006A32\n"
-    ".L0801A638: .word BlendRgb5PaletteBank\n"
-    ".L0801A63C:\n"
-    "    add r2, sp, #0x70\n"
-    "    movs r3, #0xa\n"
-    "    ldrb r1, [r2]\n"
-    "    movs r0, #0x20\n"
-    "    rsbs r0, r0, #0\n"
-    "    ands r0, r1\n"
-    "    orrs r0, r3\n"
-    "    strb r0, [r2]\n"
-    "    movs r3, #0xa0\n"
-    "    lsls r3, r3, #2\n"
-    "    ldrh r1, [r2]\n"
-    "    ldr r0, .L0801A6E8 @ =0xFFFFFC1F\n"
-    "    ands r0, r1\n"
-    "    orrs r0, r3\n"
-    "    strh r0, [r2]\n"
-    "    movs r0, #0x20\n"
-    "    adds r0, r0, r5\n"
-    "    mov ip, r0\n"
-    "    ldr r6, .L0801A6EC @ =0x00006A32\n"
-    "    str r6, [sp, #0x74]\n"
-    "    mov r1, sp\n"
-    "    add r4, sp, #0x20\n"
-    "    mov r7, ip\n"
-    "    add r3, sp, #0x78\n"
-    "    mov sl, r3\n"
-    "    mov r0, sp\n"
-    "    adds r0, #0x7c\n"
-    "    str r0, [sp, #0xb8]\n"
-    "    adds r3, r5, #0\n"
-    "    adds r3, #0x82\n"
-    "    str r3, [sp, #0xc0]\n"
-    "    movs r0, #1\n"
-    "    add r0, r8\n"
-    "    mov sb, r0\n"
-    "    cmp sp, r4\n"
-    "    beq .L0801A68E\n"
-    "    adds r0, r6, #0\n"
-    ".L0801A686:\n"
-    "    strh r0, [r1]\n"
-    "    adds r1, #2\n"
-    "    cmp r1, r4\n"
-    "    bne .L0801A686\n"
-    ".L0801A68E:\n"
-    "    ldr r3, [r2]\n"
-    "    mov r0, ip\n"
-    "    mov r1, sp\n"
-    "    adds r2, r5, #0\n"
-    "    ldr r4, .L0801A6F0 @ =BlendRgb5PaletteBank\n"
-    "    bl _call_via_r4\n"
-    "    movs r3, #0xa\n"
-    "    add r2, sp, #0x78\n"
-    "    ldrb r1, [r2]\n"
-    "    movs r0, #0x20\n"
-    "    rsbs r0, r0, #0\n"
-    "    ands r0, r1\n"
-    "    orrs r0, r3\n"
-    "    strb r0, [r2]\n"
-    "    movs r3, #0xa0\n"
-    "    lsls r3, r3, #2\n"
-    "    ldrh r1, [r2]\n"
-    "    ldr r0, .L0801A6E8 @ =0xFFFFFC1F\n"
-    "    ands r0, r1\n"
-    "    orrs r0, r3\n"
-    "    strh r0, [r2]\n"
-    "    adds r4, r7, #0\n"
-    "    adds r4, #0x20\n"
-    "    mov r3, sl\n"
-    "    ldr r0, .L0801A6EC @ =0x00006A32\n"
-    "    str r0, [sp, #0x7c]\n"
-    "    mov r0, sp\n"
-    "    add r2, sp, #0x20\n"
-    "    cmp sp, r2\n"
-    "    beq .L0801A6D8\n"
-    "    ldr r6, [sp, #0xb8]\n"
-    "    ldr r1, [r6]\n"
-    ".L0801A6D0:\n"
-    "    strh r1, [r0]\n"
-    "    adds r0, #2\n"
-    "    cmp r0, r2\n"
-    "    bne .L0801A6D0\n"
-    ".L0801A6D8:\n"
-    "    ldr r3, [r3]\n"
-    "    adds r0, r4, #0\n"
-    "    mov r1, sp\n"
-    "    adds r2, r5, #0\n"
-    "    ldr r4, .L0801A6F0 @ =BlendRgb5PaletteBank\n"
-    "    bl _call_via_r4\n"
-    "    b .L0801A79E\n"
-    "    .align 2, 0\n"
-    ".L0801A6E8: .word 0xFFFFFC1F\n"
-    ".L0801A6EC: .word 0x00006A32\n"
-    ".L0801A6F0: .word BlendRgb5PaletteBank\n"
-    ".L0801A6F4:\n"
-    "    add r2, sp, #0x80\n"
-    "    movs r3, #0xa\n"
-    "    ldrb r1, [r2]\n"
-    "    movs r0, #0x20\n"
-    "    rsbs r0, r0, #0\n"
-    "    ands r0, r1\n"
-    "    orrs r0, r3\n"
-    "    strb r0, [r2]\n"
-    "    movs r3, #0xa0\n"
-    "    lsls r3, r3, #2\n"
-    "    ldrh r1, [r2]\n"
-    "    ldr r0, .L0801A898 @ =0xFFFFFC1F\n"
-    "    ands r0, r1\n"
-    "    orrs r0, r3\n"
-    "    strh r0, [r2]\n"
-    "    adds r6, r5, #0\n"
-    "    adds r6, #0x20\n"
-    "    ldr r4, .L0801A89C @ =0x00006A32\n"
-    "    add r0, sp, #0x84\n"
-    "    str r4, [r0]\n"
-    "    mov r0, sp\n"
-    "    add r1, sp, #0x20\n"
-    "    adds r7, r6, #0\n"
-    "    add r3, sp, #0x88\n"
-    "    mov sl, r3\n"
-    "    mov r3, sp\n"
-    "    adds r3, #0x8c\n"
-    "    str r3, [sp, #0xbc]\n"
-    "    adds r3, r5, #0\n"
-    "    adds r3, #0x82\n"
-    "    str r3, [sp, #0xc0]\n"
-    "    movs r3, #1\n"
-    "    add r3, r8\n"
-    "    mov sb, r3\n"
-    "    cmp sp, r1\n"
-    "    beq .L0801A744\n"
-    ".L0801A73C:\n"
-    "    strh r4, [r0]\n"
-    "    adds r0, #2\n"
-    "    cmp r0, r1\n"
-    "    bne .L0801A73C\n"
-    ".L0801A744:\n"
-    "    ldr r3, [r2]\n"
-    "    adds r0, r6, #0\n"
-    "    mov r1, sp\n"
-    "    adds r2, r5, #0\n"
-    "    ldr r4, .L0801A8A0 @ =BlendRgb5PaletteBank\n"
-    "    bl _call_via_r4\n"
-    "    movs r3, #0xa\n"
-    "    add r2, sp, #0x88\n"
-    "    ldrb r1, [r2]\n"
-    "    movs r0, #0x20\n"
-    "    rsbs r0, r0, #0\n"
-    "    ands r0, r1\n"
-    "    orrs r0, r3\n"
-    "    strb r0, [r2]\n"
-    "    movs r3, #0xa0\n"
-    "    lsls r3, r3, #2\n"
-    "    ldrh r1, [r2]\n"
-    "    ldr r0, .L0801A898 @ =0xFFFFFC1F\n"
-    "    ands r0, r1\n"
-    "    orrs r0, r3\n"
-    "    strh r0, [r2]\n"
-    "    adds r4, r7, #0\n"
-    "    adds r4, #0x20\n"
-    "    mov r3, sl\n"
-    "    ldr r0, .L0801A8A4 @ =0x00002529\n"
-    "    ldr r6, [sp, #0xbc]\n"
-    "    str r0, [r6]\n"
-    "    mov r0, sp\n"
-    "    add r2, sp, #0x20\n"
-    "    add r1, sp, #0x8c\n"
-    "    cmp sp, r2\n"
-    "    beq .L0801A790\n"
-    "    ldr r1, [r1]\n"
-    ".L0801A788:\n"
-    "    strh r1, [r0]\n"
-    "    adds r0, #2\n"
-    "    cmp r0, r2\n"
-    "    bne .L0801A788\n"
-    ".L0801A790:\n"
-    "    ldr r3, [r3]\n"
-    "    adds r0, r4, #0\n"
-    "    mov r1, sp\n"
-    "    adds r2, r5, #0\n"
-    "    ldr r4, .L0801A8A0 @ =BlendRgb5PaletteBank\n"
-    "    bl _call_via_r4\n"
-    ".L0801A79E:\n"
-    "    movs r0, #1\n"
-    "    ldr r1, [sp, #0xc0]\n"
-    "    strb r0, [r1]\n"
-    ".L0801A7A4:\n"
-    "    mov r8, sb\n"
-    "    mov r2, r8\n"
-    "    cmp r2, #0x16\n"
-    "    bhs .L0801A7AE\n"
-    "    b .L0801A1D2\n"
-    ".L0801A7AE:\n"
-    "    movs r6, #1\n"
-    ".L0801A7B0:\n"
-    "    ldr r3, [sp, #0xa8]\n"
-    "    lsrs r4, r3, #0x18\n"
-    "    ldr r0, [sp, #0xac]\n"
-    "    lsrs r5, r0, #0x18\n"
-    "    ldr r1, [sp, #0x90]\n"
-    "    ldr r2, .L0801A8A8 @ =0x00001038\n"
-    "    adds r0, r1, r2\n"
-    "    ldr r0, [r0]\n"
-    "    adds r0, #0x10\n"
-    "    bl GetCalendarEffectiveSeason\n"
-    "    adds r2, r0, #0\n"
-    "    ldr r3, [sp, #0x90]\n"
-    "    ldr r1, .L0801A8AC @ =0x00001048\n"
-    "    adds r0, r3, r1\n"
-    "    ldr r3, [r0]\n"
-    "    adds r0, r4, #0\n"
-    "    adds r1, r5, #0\n"
-    "    bl GetTimeOfDayTransitionValue\n"
-    "    lsls r0, r0, #0x18\n"
-    "    lsrs r1, r0, #0x18\n"
-    "    ldr r2, [sp, #0x90]\n"
-    "    ldr r3, .L0801A8B0 @ =0x0000104C\n"
-    "    adds r5, r2, r3\n"
-    "    ldrb r0, [r5]\n"
-    "    cmp r0, r1\n"
-    "    bne .L0801A7EC\n"
-    "    cmp r6, #0\n"
-    "    beq .L0801A886\n"
-    ".L0801A7EC:\n"
-    "    strb r1, [r5]\n"
-    "    ldr r4, [sp, #0x90]\n"
-    "    ldr r0, [r4, #4]\n"
-    "    ldrb r1, [r5]\n"
-    "    movs r4, #0x1e\n"
-    "    subs r2, r4, r1\n"
-    "    bl BlendTimeOfDayPalettes__17GameSceneWorldMapUiUi\n"
-    "    ldrb r1, [r5]\n"
-    "    subs r4, r4, r1\n"
-    "    movs r6, #0\n"
-    "    mov sb, r6\n"
-    "    movs r0, #0x1f\n"
-    "    ands r1, r0\n"
-    "    str r1, [sp, #0xa4]\n"
-    "    ldr r0, [sp, #0x90]\n"
-    "    ldr r1, .L0801A8B4 @ =0x0000023E\n"
-    "    adds r0, r0, r1\n"
-    "    mov r8, r0\n"
-    "    ldr r2, [sp, #0x90]\n"
-    "    movs r3, #0xfe\n"
-    "    lsls r3, r3, #1\n"
-    "    adds r7, r2, r3\n"
-    "    movs r0, #0xee\n"
-    "    lsls r0, r0, #1\n"
-    "    adds r6, r2, r0\n"
-    "    subs r1, #0x22\n"
-    "    adds r5, r2, r1\n"
-    "    movs r0, #0x1f\n"
-    "    ands r4, r0\n"
-    "    lsls r4, r4, #5\n"
-    "    mov sl, r4\n"
-    ".L0801A82C:\n"
-    "    movs r2, #0x20\n"
-    "    rsbs r2, r2, #0\n"
-    "    adds r1, r2, #0\n"
-    "    ldr r0, [sp, #0xa0]\n"
-    "    ands r0, r1\n"
-    "    ldr r3, [sp, #0xa4]\n"
-    "    orrs r0, r3\n"
-    "    lsls r0, r0, #0x18\n"
-    "    lsrs r0, r0, #0x18\n"
-    "    ldr r1, .L0801A8B8 @ =0xFFFFFF00\n"
-    "    ldr r4, [sp, #0xa0]\n"
-    "    ands r4, r1\n"
-    "    orrs r4, r0\n"
-    "    str r4, [sp, #0xa0]\n"
-    "    ldr r0, .L0801A898 @ =0xFFFFFC1F\n"
-    "    adds r1, r0, #0\n"
-    "    adds r0, r4, #0\n"
-    "    ands r0, r1\n"
-    "    mov r1, sl\n"
-    "    orrs r0, r1\n"
-    "    lsls r0, r0, #0x10\n"
-    "    lsrs r0, r0, #0x10\n"
-    "    ldr r1, .L0801A8BC @ =0xFFFF0000\n"
-    "    ands r4, r1\n"
-    "    orrs r4, r0\n"
-    "    str r4, [sp, #0xa0]\n"
-    "    adds r0, r5, #0\n"
-    "    adds r1, r6, #0\n"
-    "    adds r2, r7, #0\n"
-    "    adds r3, r4, #0\n"
-    "    ldr r4, .L0801A8A0 @ =BlendRgb5PaletteBank\n"
-    "    bl _call_via_r4\n"
-    "    movs r0, #1\n"
-    "    mov r2, r8\n"
-    "    strb r0, [r2]\n"
-    "    movs r3, #0x84\n"
-    "    add r8, r3\n"
-    "    adds r7, #0x84\n"
-    "    adds r6, #0x84\n"
-    "    adds r5, #0x84\n"
-    "    add sb, r0\n"
-    "    mov r4, sb\n"
-    "    cmp r4, #0x16\n"
-    "    blo .L0801A82C\n"
-    ".L0801A886:\n"
-    "    add sp, #0xc4\n"
-    "    pop {r3, r4, r5}\n"
-    "    mov r8, r3\n"
-    "    mov sb, r4\n"
-    "    mov sl, r5\n"
-    "    pop {r4, r5, r6, r7}\n"
-    "    pop {r0}\n"
-    "    bx r0\n"
-    "    .align 2, 0\n"
-    ".L0801A898: .word 0xFFFFFC1F\n"
-    ".L0801A89C: .word 0x00006A32\n"
-    ".L0801A8A0: .word BlendRgb5PaletteBank\n"
-    ".L0801A8A4: .word 0x00002529\n"
-    ".L0801A8A8: .word 0x00001038\n"
-    ".L0801A8AC: .word 0x00001048\n"
-    ".L0801A8B0: .word 0x0000104C\n"
-    ".L0801A8B4: .word 0x0000023E\n"
-    ".L0801A8B8: .word 0xFFFFFF00\n"
-    ".L0801A8BC: .word 0xFFFF0000\n"
-);
+static inline u8 * NextSpritePaletteBank(u8 * bank)
+{
+    return bank + sizeof(IndexedResourcePaletteBank);
+}
+
+extern "C" void CopySpritePaletteBank(void *, void const *, u32) asm("memcpy");
+
+static inline void FillSpritePaletteTint(u16 * first, u16 * last, u32 const * value)
+{
+    for (; first != last; ++first)
+        *first = *value;
+}
+
+static inline void FillSpritePaletteTintWithScopedEnd(u16 * first, u16 * tint_colors, u32 const * value)
+{
+    u16 * last;
+    // Keep the address of the end of the tint bank separate from the running cursor.
+    THUMB_REGISTER_SCOPE(2, last = tint_colors + sizeof(IndexedResourcePaletteBank) / sizeof(u16););
+    for (; first != last; ++first)
+        *first = *value;
+}
+
+static inline Rgb5BlendWeights MakeSpritePaletteBlendWeights(u32 first_weight, u32 second_weight)
+{
+    Rgb5BlendWeights value;
+    Rgb5BlendWeights * fields = &value;
+    fields->first = first_weight;
+    fields->second = second_weight;
+    return value;
+}
+
+// Keep the second bank relative to the first when both use the same source.
+static inline IndexedResourcePaletteBank * NextSpritePaletteBank(IndexedResourcePaletteBank * bank)
+{
+    return bank + 1;
+}
+
+static inline void FillTransitionTint(u16 * first, u16 * last, u32 const * color)
+{
+    // Give the second fill its own store scope so its cursor survives the blend.
+    for (; first != last; ++first)
+        THUMB_REGISTER_SCOPE(1, *first = *color;);
+}
+
+static inline void FillEveningTint(u16 * first, u32 const * color)
+{
+    u16 * last;
+    // The evening fill retains the end address across the first bank.
+    THUMB_REGISTER_SCOPE(7, last = first + sizeof(IndexedResourcePaletteBank) / sizeof(u16););
+    for (; first != last; ++first)
+        *first = *color;
+}
+
+// RGB(0, 9, 8), with the green component built before adding blue.
+#define EVENING_TINT_COLOR \
+    ({ \
+        u32 channel = 8; \
+        u32 green = RGB(0, channel, 0) | RGB(0, 1, 0); \
+        green | RGB(0, 0, channel); \
+    })
+
+// Each blend builds its own two bitfields on the stack. Passing a returned
+// weight object here introduces an additional copy for each bank.
+#define SET_TINT_WEIGHTS(WEIGHTS, TINT, SOURCE) \
+    { \
+        Rgb5BlendWeights * fields = &(WEIGHTS); \
+        { \
+            u32 tint_weight = (TINT); \
+            fields->first = tint_weight; \
+        } \
+        { \
+            u32 source_weight = (SOURCE); \
+            fields->second = source_weight; \
+        } \
+    }
+
+#define TINT_WORLD_BANK(DEST, SOURCE, FIRST, SECOND, COLOR, FILL) \
+    do { \
+        Rgb5BlendWeights weights; \
+        SET_TINT_WEIGHTS(weights, FIRST, SECOND) \
+        u16 * destination = (DEST); \
+        { \
+            Rgb5BlendWeights * packed = &weights; \
+            u32 color = (COLOR); \
+            FILL(tint.colors, tint.colors + ARRAY_COUNT(tint.colors), &color); \
+            BlendRgb5PaletteBank(destination, tint.colors, (SOURCE)->base_palette.colors, *packed); \
+        } \
+    } while (0)
+
+// Hold the rain color across the weight load. The second bank reuses it,
+// leaving the first destination in the high register until the mixer call.
+#define TINT_RAIN_BANK(SOURCE) \
+    do { \
+        Rgb5BlendWeights weights; \
+        SET_TINT_WEIGHTS(weights, 10, 20) \
+        u16 * destination = (SOURCE)->transition_palettes[0].colors; \
+        { \
+            Rgb5BlendWeights * packed = &weights; \
+            u32 rain; \
+            THUMB_REGISTER_SCOPE(2, rain = RGB(18, 17, 26);); \
+            u32 color = rain; \
+            FillSpritePaletteTint(tint.colors, tint.colors + ARRAY_COUNT(tint.colors), &color); \
+            asm("" : : "r"(rain)); \
+            Rgb5BlendWeights factors = *packed; \
+            asm("" : : "l"(rain)); \
+            BlendRgb5PaletteBank(destination, tint.colors, (SOURCE)->base_palette.colors, factors); \
+        } \
+    } while (0)
+
+EC void UpdateWorldTimeOfDayPalettes(GameSceneWorld & world, u32 hour, u32 minute, u8 force)
+{
+    IndexedResourcePaletteBank tint;
+    TimeOfDayPeriod period = GetWorldTimeOfDayPeriod(world, hour);
+    if (world.time_of_day_period != period || force) {
+        world.time_of_day_period = period;
+        SetWorldMapTimeOfDayPalette(*world.data.map.value, period);
+        i32 map = world.data.map.value->map;
+        GameStateClock const * clock = &world.save->clock;
+        i32 lighting;
+        switch (static_cast<MaryMapId>(map)) {
+        case MAP_MOTHERS_HILL_SUMMIT_CLEAR:
+        case MAP_MOTHERS_HILL_SUMMIT_RAIN:
+            lighting = WEATHER_SUNNY;
+            break;
+        case MAP_MOTHERS_HILL_SUMMIT_SNOW:
+            lighting = WEATHER_RAIN;
+            break;
+        case MAP_MOTHERS_HILL_SUMMIT_WINTER:
+            lighting = WEATHER_SNOW;
+            break;
+        default:
+            lighting = clock->weather_today;
+            break;
+        }
+        GameScenePaletteCache * cache = &world.data.palette_cache;
+        i32 phase = world.time_of_day_period;
+        // Retain the selected weather separately while iterating over the palette cache.
+        i32 weather = lighting;
+
+        u32 count = cache->ResourceCount();
+        for (u32 i = 0; i < count; ++i) {
+            GameScenePaletteResource * resources = cache->resources;
+            GameScenePaletteResource * resource = &resources[i];
+            if (!resource->apply_environment_tint) {
+                // Keep the base bank live for both copies, then advance to the dirty flag.
+                THUMB_REGISTER_SCOPE(8, THUMB_REGISTER_SCOPE(8, THUMB_REGISTER_SCOPE(8,
+                    resource->transition_palettes[0] = resource->base_palette;);););
+                resource->transition_palettes[1] = resource->base_palette;
+                GameScenePaletteResource * updated = resource;
+                asm("" : "+l"(updated));
+                updated->palette_dirty = true;
+                continue;
+            }
+
+            switch (weather) {
+            case WEATHER_SUNNY:
+            case WEATHER_TYPHOON:
+            case WEATHER_SNOWSTORM:
+                switch (phase) {
+                case TIME_OF_DAY_PERIOD_NIGHT:
+                    // The first fill needs its own register scope before the morning colors.
+                    do {
+                        Rgb5BlendWeights weights;
+                        SET_TINT_WEIGHTS(weights, 10, 20)
+                        u16 * destination = resource->transition_palettes[0].colors;
+                        {
+                            Rgb5BlendWeights * packed = &weights;
+                            // Keep the night color in r3 through the fill of the first bank.
+                            register u32 night asm("r3") = RGB(9, 9, 9);
+                            u32 color = night;
+                            FillSpritePaletteTint(tint.colors, tint.colors + ARRAY_COUNT(tint.colors), &color);
+                            asm("" : : "r"(night));
+                            BlendRgb5PaletteBank(destination, tint.colors, resource->base_palette.colors, *packed);
+                        }
+                    } while (0);
+                    TINT_WORLD_BANK(NextSpritePaletteBank(resource->transition_palettes)->colors,
+                        resource, 9, 21, RGB(10, 29, 6), FillTransitionTint);
+                    break;
+                case TIME_OF_DAY_PERIOD_MORNING:
+                    TINT_WORLD_BANK(resource->transition_palettes[0].colors,
+                        resource, 9, 21, RGB(10, 29, 6), FillTransitionTint);
+                    {
+                        u16 * next;
+                        // Preserve the bank address through the morning mixer call.
+                        THUMB_REGISTER_SCOPE(8, THUMB_REGISTER_SCOPE(8,
+                            next = NextSpritePaletteBank(resource->transition_palettes)->colors;););
+                        CopySpritePaletteBank(next, resource->base_palette.colors, sizeof(IndexedResourcePaletteBank));
+                    }
+                    break;
+                case TIME_OF_DAY_PERIOD_AFTERNOON:
+                    CopySpritePaletteBank(resource->transition_palettes[0].colors,
+                        resource->base_palette.colors, sizeof(IndexedResourcePaletteBank));
+                    TINT_WORLD_BANK(NextSpritePaletteBank(resource->transition_palettes)->colors,
+                        resource, 3, 27, EVENING_TINT_COLOR, FillSpritePaletteTint);
+                    break;
+                case TIME_OF_DAY_PERIOD_EVENING:
+                    // Keep the first blend separate from the night fill.
+                    do {
+                        Rgb5BlendWeights weights;
+                        SET_TINT_WEIGHTS(weights, 3, 27)
+                        u16 * destination = resource->transition_palettes[0].colors;
+                        {
+                            Rgb5BlendWeights * packed = &weights;
+                            u32 color = EVENING_TINT_COLOR;
+                            FillEveningTint(tint.colors, &color);
+                            BlendRgb5PaletteBank(destination, tint.colors, resource->base_palette.colors, *packed);
+                        }
+                    } while (0);
+                    TINT_WORLD_BANK(NextSpritePaletteBank(resource->transition_palettes)->colors,
+                        resource, 10, 20, RGB(9, 9, 9), FillTransitionTint);
+                    break;
+                }
+                break;
+            case WEATHER_RAIN:
+            case WEATHER_SNOW:
+                switch (phase) {
+                case TIME_OF_DAY_PERIOD_NIGHT:
+                    // Retain the first destination while preparing the second bank.
+                    THUMB_REGISTER_SCOPE(1, TINT_WORLD_BANK(resource->transition_palettes[0].colors,
+                        resource, 10, 20, RGB(9, 9, 9), FillSpritePaletteTint););
+                    TINT_WORLD_BANK(NextSpritePaletteBank(resource->transition_palettes)->colors,
+                        resource, 10, 20, RGB(18, 17, 26), FillTransitionTint);
+                    break;
+                // Morning and afternoon use the same colors but have distinct bank slots on the stack.
+                case TIME_OF_DAY_PERIOD_MORNING:
+                    TINT_RAIN_BANK(resource);
+                    TINT_WORLD_BANK(NextSpritePaletteBank(resource->transition_palettes)->colors,
+                        resource, 10, 20, RGB(18, 17, 26), FillTransitionTint);
+                    break;
+                case TIME_OF_DAY_PERIOD_AFTERNOON:
+                    TINT_RAIN_BANK(resource);
+                    TINT_WORLD_BANK(NextSpritePaletteBank(resource->transition_palettes)->colors,
+                        resource, 10, 20, RGB(18, 17, 26), FillTransitionTint);
+                    break;
+                case TIME_OF_DAY_PERIOD_EVENING:
+                    TINT_WORLD_BANK(resource->transition_palettes[0].colors,
+                        resource, 10, 20, RGB(18, 17, 26), FillSpritePaletteTint);
+                    TINT_WORLD_BANK(NextSpritePaletteBank(resource->transition_palettes)->colors,
+                        resource, 10, 20, RGB(9, 9, 9), FillTransitionTint);
+                    // The evening blend has a separate return path from the daytime blends.
+                    asm("");
+                    break;
+                }
+                break;
+            }
+            resource->palette_dirty = true;
+        }
+        force = 1;
+    }
+
+    u32 blend = static_cast<u8>(GetTimeOfDayTransitionValue(hour, minute,
+        GetCalendarEffectiveSeason(world.save->clock.calendar), static_cast<TimeOfDayPeriod>(world.time_of_day_period)));
+    if (world.time_palette_blend != blend || force) {
+        world.time_palette_blend = blend;
+        world.data.map.value->BlendTimeOfDayPalettes(world.time_palette_blend, 30 - world.time_palette_blend);
+        u32 first = world.time_palette_blend;
+        u32 second = 30 - first;
+        u32 count = world.data.palette_cache.ResourceCount();
+        for (u32 i = 0; i < count; ++i) {
+            GameScenePaletteResource & resource = world.data.palette_cache.resources[i];
+            Rgb5BlendWeights weights = MakeSpritePaletteBlendWeights(first, second);
+            BlendRgb5PaletteBank(resource.blended_palette.colors, resource.transition_palettes[0].colors,
+                resource.transition_palettes[1].colors, weights);
+            resource.palette_dirty = true;
+        }
+    }
+}
+
+#undef EVENING_TINT_COLOR
+#undef SET_TINT_WEIGHTS
+#undef TINT_WORLD_BANK
+#undef TINT_RAIN_BANK
 
 
 EC TimeOfDayPeriod GetWorldTimeOfDayPeriod(GameSceneWorld &, u32 hour)
@@ -2685,37 +1984,6 @@ u32 GameSceneWorld::ClaimSpritePaletteResource(i32 kind)
         }
     }
     return ARRAY_COUNT(cache.resources) - 1;
-}
-
-static inline u8 * NextSpritePaletteBank(u8 * bank)
-{
-    return bank + sizeof(IndexedResourcePaletteBank);
-}
-
-extern "C" void CopySpritePaletteBank(void *, void const *, u32) asm("memcpy");
-
-static inline void FillSpritePaletteTint(u16 * first, u16 * last, u32 const * value)
-{
-    for (; first != last; ++first)
-        *first = *value;
-}
-
-static inline void FillSpritePaletteTintWithScopedEnd(u16 * first, u16 * tint_colors, u32 const * value)
-{
-    u16 * last;
-    // Keep the address of the end of the tint bank separate from the running cursor.
-    THUMB_REGISTER_SCOPE(2, last = tint_colors + sizeof(IndexedResourcePaletteBank) / sizeof(u16););
-    for (; first != last; ++first)
-        *first = *value;
-}
-
-static inline Rgb5BlendWeights MakeSpritePaletteBlendWeights(u32 first_weight, u32 second_weight)
-{
-    Rgb5BlendWeights value;
-    Rgb5BlendWeights * fields = &value;
-    fields->first = first_weight;
-    fields->second = second_weight;
-    return value;
 }
 
 // Each call owns a blend-weight slot, keeping the two tint banks separate in agbcp.
