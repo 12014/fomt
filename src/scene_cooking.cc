@@ -429,9 +429,8 @@ extern "C" i16 RunSelectedCookingRecipe(CookingSceneCore * core)
         InitializeCookingRecipePanels(core, core->stored_recipe);
         {
             HardwareDisplayState * display = GetHardwareDisplayState(&core->state);
-            new (const_cast<u32 *>(&preparation_storage)) HardwareDisplayRegisterValue;
             register HardwareDisplayRegisterValue * registers asm("r1") =
-                reinterpret_cast<HardwareDisplayRegisterValue *>(const_cast<u32 *>(&preparation_storage));
+                new (const_cast<u32 *>(&preparation_storage)) HardwareDisplayRegisterValue;
             asm ("" : "+l"(registers));
             register u16 control asm("r2") = BLDCNT_TGT1_ALL;
             asm ("" : "+l"(control));

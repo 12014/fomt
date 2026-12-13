@@ -533,11 +533,9 @@ TownMapUiScene::TownMapUiScene(GameStateSaveImage * image, SceneTransitionOwner 
         u32 offset = TOWN_MAP_HALFWORD_DEPENDENCY(tile_slot) + offsetof(TownMapConstructionState, window_palette);
         new (InPlace, reinterpret_cast<u8 *>(&state) + offset) ObjPaletteCollection();
     }
-    u8 * palette_slot = state.window_palette;
-    new (InPlace, &core->ui) UiStateOwner(0, 31, 15, 0,
-        *tile_slot,
-        *reinterpret_cast<ObjPaletteCollection *>(palette_slot));
-    reinterpret_cast<ObjPaletteCollection *>(palette_slot)->~ObjPaletteCollection();
+    ObjPaletteCollection * palette_slot = reinterpret_cast<ObjPaletteCollection *>(state.window_palette);
+    new (InPlace, &core->ui) UiStateOwner(0, 31, 15, 0, *tile_slot, *palette_slot);
+    palette_slot->~ObjPaletteCollection();
     tile_slot->~ObjTileCollection();
 
     new (InPlace, &core->clock) MapClockStatusHudContent();

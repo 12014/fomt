@@ -302,9 +302,9 @@ extern "C" void InitializeAnimalCareMinigameDisplay(HarvestSpriteAnimalCareCore 
     memcpy(sprite_layout, gAnimalCareInitialFeedPositions, sizeof(sprite_layout));
     for (i = 0; i < 5; ++i) {
         IndexedResourceHandle * handle = new IndexedResourceHandle(core->feed_archive.value, 0, 256);
-        FRAME_SLOT(handles_550, i)->Reset(handle);
+        core->handles_550[i].Reset(handle);
         IndexedResourceSpriteParameters * replacement = new IndexedResourceSpriteParameters;
-        FRAME_SLOT(parameters_564, i)->Reset(replacement);
+        core->parameters_564[i].Reset(replacement);
         FRAME_SLOT(parameters_564, i)->value->x = sprite_layout[i].x;
         FRAME_SLOT(parameters_564, i)->value->y = sprite_layout[i].y;
         IndexedResourceSpriteParameters * const sprite = FRAME_SLOT(parameters_564, i)->value;
@@ -316,10 +316,10 @@ extern "C" void InitializeAnimalCareMinigameDisplay(HarvestSpriteAnimalCareCore 
 
     for (i = 0; i < 5; ++i) {
         IndexedResourceHandle * handle = new IndexedResourceHandle(core->actor_archive.value, 0, 256);
-        FRAME_SLOT(handles_618, i)->Reset(handle);
+        core->handles_618[i].Reset(handle);
         IndexedResourceSpriteParameters * replacement = new IndexedResourceSpriteParameters;
-        FRAME_SLOT(parameters_62C, i)->Reset(replacement);
-        FRAME_SLOT(handles_618, i)->Get()->SetScrollDelta(256);
+        core->parameters_62C[i].Reset(replacement);
+        core->handles_618[i].Get()->SetScrollDelta(256);
         FRAME_SLOT(parameters_62C, i)->value->x = slot_positions[i];
         FRAME_SLOT(parameters_62C, i)->value->y = core->chicken_y[i];
         IndexedResourceSpriteParameters * const chicken = FRAME_SLOT(parameters_62C, i)->value;
@@ -332,9 +332,9 @@ extern "C" void InitializeAnimalCareMinigameDisplay(HarvestSpriteAnimalCareCore 
     for (i = 0; i < 5; ++i) {
         IndexedResourceHandle * handle =
             new IndexedResourceHandle(core->emotion_bubble_archive.value, 0, 256);
-        FRAME_SLOT(handles_6F4, i)->Reset(handle);
+        core->handles_6F4[i].Reset(handle);
         IndexedResourceSpriteParameters * replacement = new IndexedResourceSpriteParameters;
-        FRAME_SLOT(parameters_708, i)->Reset(replacement);
+        core->parameters_708[i].Reset(replacement);
         FRAME_SLOT(parameters_708, i)->value->x = slot_positions[i] - 17;
         FRAME_SLOT(parameters_708, i)->value->y = core->chicken_y[i] - 24;
         IndexedResourceSpriteParameters * const emotion = FRAME_SLOT(parameters_708, i)->value;
@@ -586,7 +586,7 @@ extern "C" void DrawAnimalCareMinigameFrame(HarvestSpriteAnimalCareCore * core)
                 i * sizeof(IndexedResourceGroupResult) + reinterpret_cast<uptr>(core));
             IndexedResourceGroupResult * group = reinterpret_cast<IndexedResourceGroupResult *>(
                 fields + offsetof(HarvestSpriteAnimalCareCore, groups_578));
-            *group = FRAME_SLOT(handles_550, i)->Get()->GetGroupData();
+            *group = core->handles_550[i].Get()->GetGroupData();
             HardwareDmaQueue * queue = GetHardwareDmaQueue(&core->state);
 
             fields += offsetof(HarvestSpriteAnimalCareCore, groups_578)
