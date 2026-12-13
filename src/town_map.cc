@@ -14,6 +14,7 @@
 #include "hardware_sound.hh"
 #include "ui_text_window_border.hh"
 #include <memory>
+#include <string.h>
 #include <algorithm>
 
 static inline void * AllocateTownMapMarkerBytes(u32 bytes)
@@ -474,8 +475,6 @@ void ReadTownMapArchiveResult(IndexedResourceResult *, IndexedResourceArchive co
 u8 ReadTownMapArticleId(HeldItem const *) asm("GetArticle__C8HeldItem");
 i32 ReadTownMapHeldItemKind(HeldItem const *) asm("GetKind__C8HeldItem");
 i32 FindTownMapShelfArticle(Shelf const *, u32) asm("GetFirstSlotWith__C5ShelfUi");
-void * CopyTownMapBytes(void *, void const *, u32) asm("memcpy");
-u32 TownMapTextLength(void const *) asm("strlen");
 }
 
 // Delay folding the legacy Thumb address dependencies until register allocation.
@@ -483,41 +482,41 @@ u32 TownMapTextLength(void const *) asm("strlen");
 #define TOWN_MAP_HALFWORD_DEPENDENCY(value) (((u32)(u16)(uptr)(value)) >> 16)
 #define TOWN_MAP_BYTE_DEPENDENCY(value) (((u32)(u8)(uptr)(value)) >> 8)
 
-static inline u8 * AppendTownMapText(u8 * text, char const * suffix)
+static inline char * AppendTownMapText(char * text, char const * suffix)
 {
-    u8 * original = text;
-    u32 length = TownMapTextLength(text);
-    u8 * end = text + length;
+    char * const original = text;
+    u32 length = strlen(text);
+    char * end = text + length;
     u32 remaining = FixedStr<127>::MAX_LENGTH - length;
     if (remaining != 0) {
-        u32 size = TownMapTextLength(suffix);
+        u32 size = strlen(suffix);
         if (size > remaining)
             size = remaining;
-        CopyTownMapBytes(end, suffix, size);
+        memcpy(end, suffix, size);
         end[size] = 0;
     }
     return original;
 }
 
-static inline u8 * AppendTownMapFarmName(u8 * text, char const * name)
+static inline char * AppendTownMapFarmName(char * text, char const * name)
 {
-    u8 * original = text;
+    char * const original = text;
     // Keep the source of the length calculation live separately from the copy.
     char const * measure = name + TOWN_MAP_HALFWORD_DEPENDENCY(name);
-    u32 length = TownMapTextLength(text);
-    u8 * end = text + length;
+    u32 length = strlen(text);
+    char * end = text + length;
     u32 remaining = FixedStr<127>::MAX_LENGTH - length;
     if (remaining != 0) {
-        u32 size = TownMapTextLength(measure);
+        u32 size = strlen(measure);
         if (size > remaining)
             size = remaining;
-        CopyTownMapBytes(end, name, size);
+        memcpy(end, name, size);
         end[size] = 0;
     }
     return original;
 }
 
-static inline u8 * AppendTownMapFarmName(u8 * text, GameStateSaveImage const * save)
+static inline char * AppendTownMapFarmName(char * text, GameStateSaveImage const * save)
 {
     char const * name = save->farm.GetName();
     return AppendTownMapFarmName(text, name);
@@ -614,10 +613,8 @@ extern "C" TownMapUiScene * ConstructTownMapScene(TownMapUiScene * scene,
     core->cursor_x = 0;
     core->cursor_y = 0;
     core->current_hotspot = TOWN_MAP_HOTSPOT_COUNT;
-    u8 * description_begin = reinterpret_cast<u8 *>(&core->farm_description[0]);
-    *description_begin = 0;
-    u8 * label_begin = reinterpret_cast<u8 *>(&core->farm_label[0]);
-    *label_begin = 0;
+    core->farm_description[0] = 0;
+    core->farm_label[0] = 0;
     core->description_text = nullptr;
     IndexedResourceArchive * archive = &core->marker_archive;
     ConstructIndexedResourceArchive(archive, gFarmStatusMapIndexedResourceArchive);
@@ -648,14 +645,13 @@ extern "C" TownMapUiScene * ConstructTownMapScene(TownMapUiScene * scene,
     u32 cursor = 0;
     u32 cursor_count = cursor_archive->group_descriptor_count;
     u16 * marker_ids;
-    u8 * label;
+    char * label;
     IndexedResourceResult * returned;
-    u8 * description;
     volatile IndexedResourceResult * snapshot;
     volatile IndexedResourceResult * entries;
     IndexedResourceArchive * marker_archive;
-    description = reinterpret_cast<u8 *>(&core->farm_description[0]);
-    label = reinterpret_cast<u8 *>(&core->farm_label[0]);
+    char * description = &core->farm_description[0];
+    label = &core->farm_label[0];
     marker_archive = &core->marker_archive;
     marker_ids = state.cursor.marker_ids;
     returned = reinterpret_cast<IndexedResourceResult *>(state.returned_entries);
@@ -675,7 +671,7 @@ extern "C" TownMapUiScene * ConstructTownMapScene(TownMapUiScene * scene,
     {
         u16 const * ids = gTownMapResourceIds + TOWN_MAP_BYTE_DEPENDENCY(cursor_count);
         u32 offset = TOWN_MAP_HALFWORD_DEPENDENCY(cursor_count) + offsetof(TownMapConstructionState, cursor);
-        CopyTownMapBytes(reinterpret_cast<u8 *>(&state) + offset, ids, sizeof(state.cursor.marker_ids));
+        memcpy(reinterpret_cast<u8 *>(&state) + offset, ids, sizeof(state.cursor.marker_ids));
     }
 
     u32 marker = 0;
@@ -859,8 +855,6 @@ static inline void SetTownMapSelectionLocation(Location * destination,
     destination->y = y;
 }
 
-extern "C" void * CopyTownMapLocationBytes(void *, void const *, u32) asm("memcpy");
-
 // The original virtual entry constructs the continuation in the caller's return slot.
 extern "C" SceneTransitionOwner * RunTownMapScene(SceneTransitionOwner * result,
     TownMapUiScene * scene) asm("Run__14TownMapUiScene");
@@ -935,7 +929,7 @@ extern "C" SceneTransitionOwner * RunTownMapScene(SceneTransitionOwner * result,
                         i32 x = static_cast<i16>(hotspot->map_x);
                         i32 y = static_cast<i16>(hotspot->map_y);
                         SetTownMapSelectionLocation(&state.location, hotspot, x, y);
-                        CopyTownMapLocationBytes(destination, &state.location, sizeof(Location));
+                        *destination = state.location;
                     }
                     break;
                 }

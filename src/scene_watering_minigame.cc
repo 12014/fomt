@@ -1425,8 +1425,6 @@ extern "C" void RunWateringMinigameInstructions(HarvestSpriteWateringCore * core
 
 #undef RESTART_WATERING_PREVIEW
 
-extern "C" void CopyWateringScorePrefix(void *, void const *, u32) asm("memcpy");
-
 extern "C" void ShowWateringMinigameTargetScore(HarvestSpriteWateringCore * core)
 {
 #if defined(REGION_JP)
@@ -1473,12 +1471,12 @@ extern "C" void ShowWateringMinigameTargetScore(HarvestSpriteWateringCore * core
         asm("" : "+l"(prefix_buffer));
         register char const * prefix asm("r4") = gText_HarvestSpriteMiniGame_Watering_ScorePrefix;
         asm("" : : "l"(prefix));
-        CopyWateringScorePrefix(prefix_buffer, prefix, PrefixBytes);
+        memcpy(prefix_buffer, prefix, PrefixBytes);
         register char * suffix_buffer asm("r0") = suffix_copy;
         asm("" : "+l"(suffix_buffer));
         char const * suffix = gText_HarvestSpriteMiniGame_Watering_ScoreResultSuffix;
         asm("" : : "l"(suffix));
-        CopyWateringScorePrefix(suffix_buffer, suffix, SuffixBytes);
+        memcpy(suffix_buffer, suffix, SuffixBytes);
         // Both original copies use word pairs and a trailing halfword in JP.
         char * destination = message;
         asm(
@@ -1505,7 +1503,7 @@ extern "C" void ShowWateringMinigameTargetScore(HarvestSpriteWateringCore * core
     }
 #elif defined(REGION_US) || defined(REGION_EU)
     // The original copies the six-byte command prefix through the library.
-    CopyWateringScorePrefix(prefix_copy, gText_HarvestSpriteMiniGame_Watering_ScorePrefix, PrefixBytes);
+    memcpy(prefix_copy, gText_HarvestSpriteMiniGame_Watering_ScorePrefix, PrefixBytes);
     memcpy(lead_copy, gText_HarvestSpriteMiniGame_Watering_ScoreResultPrefix, LeadBytes);
     memcpy(suffix_copy, gText_HarvestSpriteMiniGame_Watering_ScoreResultSuffix, SuffixBytes);
 

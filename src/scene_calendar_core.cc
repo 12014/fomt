@@ -98,13 +98,6 @@ CalendarSceneCore::CalendarSceneCore(GameStateSaveImage * image)
 }
 
 // The caller always supplies storage for the transition owner. Placement must not test it for null.
-struct CalendarPlacement {};
-
-inline void * operator new(size_t, void * pointer, CalendarPlacement)
-{
-    return pointer;
-}
-
 static inline u32 AdvanceCalendarCursor(u8 & cursor, u32 last)
 {
     u32 next = cursor;
@@ -127,91 +120,86 @@ static inline u32 RetreatCalendarCursor(u8 & cursor, u32 last)
     return last;
 }
 
-// Expose the hidden result slot so the final transfer constructs the owner in place.
-extern "C" SceneTransitionOwner * RunCalendarScene(SceneTransitionOwner * result,
-    CalendarSceneCore * core) asm("Run__17CalendarSceneCore");
-
-extern "C" SceneTransitionOwner * RunCalendarScene(SceneTransitionOwner * result,
-    CalendarSceneCore * core)
+SceneTransitionOwner CalendarSceneCore::Run()
 {
-    EnableHardwareForcedBlank(core);
-    core->LoadGraphics();
-    core->BuildMonthGrid();
-    HardwareDisplayState * display = GetHardwareDisplayState(&core->state);
+    EnableHardwareForcedBlank(this);
+    LoadGraphics();
+    BuildMonthGrid();
+    HardwareDisplayState * display = GetHardwareDisplayState(&state);
     HardwareDisplayRegisterValue mask(BLDCNT_TGT1_ALL);
     display->SetBlendControl(mask);
-    HardwareBlendOwner blend(new HardwareBlendObject(GetHardwareDisplayState(&core->state)));
+    HardwareBlendOwner blend(new HardwareBlendObject(GetHardwareDisplayState(&state)));
     blend.object->blend.Begin(0x889, 1, 1);
-    GetHardwareCommandList(&core->state)->Append(blend.object);
-    core->dialogue_phase = 2;
-    core->phase = 0;
+    GetHardwareCommandList(&state)->Append(blend.object);
+    dialogue_phase = 2;
+    phase = 0;
     u32 finished = 0;
     do {
-        UpdateHardwareFrame(core);
-        UpdateHardwareInput(&core->state);
-        switch (core->phase) {
+        UpdateHardwareFrame(this);
+        UpdateHardwareInput(&state);
+        switch (phase) {
         case 0: {
             if (!blend.IsQueued())
-                core->phase = 1;
+                phase = 1;
             break;
         }
         case 1: {
             i32 valid = 0;
             do {
-                if (static_cast<u16>(GetHardwareRepeatedKeys(&core->state)) & DPAD_RIGHT) {
-                    u32 next = AdvanceCalendarCursor(core->cursor_column, 6);
+                if (static_cast<u16>(GetHardwareRepeatedKeys(&state)) & DPAD_RIGHT) {
+                    u32 next = AdvanceCalendarCursor(cursor_column, 6);
                     // Keep the wrapped column store separate from the in-range update.
-                    (&core->cursor_column)[static_cast<u16>(next) >> 16] = next;
-                    core->music_player_2.Start(AUDIO_SFX_MENU_CURSOR);
-                } else if (static_cast<u16>(GetHardwareRepeatedKeys(&core->state)) & DPAD_LEFT) {
-                    u32 next = RetreatCalendarCursor(core->cursor_column, 6);
+                    (&cursor_column)[static_cast<u16>(next) >> 16] = next;
+                    music_player_2.Start(AUDIO_SFX_MENU_CURSOR);
+                } else if (static_cast<u16>(GetHardwareRepeatedKeys(&state)) & DPAD_LEFT) {
+                    u32 next = RetreatCalendarCursor(cursor_column, 6);
                     // Keep the wrapped column store separate from the in-range update.
-                    (&core->cursor_column)[static_cast<u16>(next) >> 16] = next;
-                    core->music_player_2.Start(AUDIO_SFX_MENU_CURSOR);
-                } else if (static_cast<u16>(GetHardwareRepeatedKeys(&core->state)) & DPAD_DOWN) {
-                    core->cursor_row = AdvanceCalendarCursor(core->cursor_row, 5);
-                    core->music_player_2.Start(AUDIO_SFX_MENU_CURSOR);
-                } else if (static_cast<u16>(GetHardwareRepeatedKeys(&core->state)) & DPAD_UP) {
-                    core->cursor_row = RetreatCalendarCursor(core->cursor_row, 5);
-                    core->music_player_2.Start(AUDIO_SFX_MENU_CURSOR);
+                    (&cursor_column)[static_cast<u16>(next) >> 16] = next;
+                    music_player_2.Start(AUDIO_SFX_MENU_CURSOR);
+                } else if (static_cast<u16>(GetHardwareRepeatedKeys(&state)) & DPAD_DOWN) {
+                    cursor_row = AdvanceCalendarCursor(cursor_row, 5);
+                    music_player_2.Start(AUDIO_SFX_MENU_CURSOR);
+                } else if (static_cast<u16>(GetHardwareRepeatedKeys(&state)) & DPAD_UP) {
+                    cursor_row = RetreatCalendarCursor(cursor_row, 5);
+                    music_player_2.Start(AUDIO_SFX_MENU_CURSOR);
                 }
-                if (core->days[core->cursor_row][core->cursor_column])
+                if (days[cursor_row][cursor_column])
                     valid = 1;
             } while (!valid);
-            if (static_cast<u16>(GetHardwarePressedKeys(&core->state)) & A_BUTTON) {
-                core->selected_event = 99;
+            if (static_cast<u16>(GetHardwarePressedKeys(&state)) & A_BUTTON) {
+                selected_event = 99;
                 for (i32 index = 1; index < 10; ++index) {
-                    u8 const * base = reinterpret_cast<u8 const *>(core) + index * sizeof(CalendarEventMarker);
+                    u8 const * base = reinterpret_cast<u8 const *>(this) + index * sizeof(CalendarEventMarker);
                     CalendarEventMarker const & event = *reinterpret_cast<CalendarEventMarker const *>(
                         base + offsetof(CalendarSceneCore, events));
                     // Both offsets fold to zero, keeping the packed row and column reads separate.
                     if (event.event_id != -1
-                        && static_cast<u32>(core->events[index].icon.column)
-                            + (static_cast<u16>(index) >> 16) == core->cursor_column
-                        && static_cast<u32>(core->events[index].position.row)
-                            + (static_cast<u16>(reinterpret_cast<uptr>(&event)) >> 16) == core->cursor_row) {
-                        core->text_variables.day = base[offsetof(CalendarSceneCore, events)
+                        && static_cast<u32>(events[index].icon.column)
+                            + (static_cast<u16>(index) >> 16) == cursor_column
+                        && static_cast<u32>(events[index].position.row)
+                            + (static_cast<u16>(reinterpret_cast<uptr>(&event)) >> 16) == cursor_row) {
+                        text_variables.day = base[offsetof(CalendarSceneCore, events)
                             + offsetof(CalendarEventMarker, day)];
-                        core->text_variables.season = core->season;
-                        core->selected_event = event.event_id;
+                        text_variables.season = season;
+                        selected_event = event.event_id;
                         break;
                     }
                 }
-                core->dialogue_phase = 0;
-                core->phase = 2;
+                dialogue_phase = 0;
+                phase = 2;
             } else {
                 i32 cancel = 0;
-                if ((static_cast<u16>(GetHardwarePressedKeys(&core->state)) & B_BUTTON)
-                    || (static_cast<u16>(GetHardwarePressedKeys(&core->state)) & START_BUTTON))
+                if ((static_cast<u16>(GetHardwarePressedKeys(&state)) & B_BUTTON)
+                    || (static_cast<u16>(GetHardwarePressedKeys(&state)) & START_BUTTON))
                     cancel = 1;
                 if (cancel)
-                    core->phase = 3;
+                    phase = 3;
             }
             break;
         }
         case 2:
-            if (core->dialogue_phase == 2)
-                core->phase = 1;
+            if (dialogue_phase == 2)
+                phase = 1;
             break;
         case 3:
             {
@@ -219,8 +207,8 @@ extern "C" SceneTransitionOwner * RunCalendarScene(SceneTransitionOwner * result
                 i32 speed = 0x889;
                 active->blend.End(speed, 1, 1);
             }
-            GetHardwareCommandList(&core->state)->Append(blend.object);
-            core->phase = 4;
+            GetHardwareCommandList(&state)->Append(blend.object);
+            phase = 4;
             break;
         case 4: {
             if (!blend.IsQueued())
@@ -228,13 +216,10 @@ extern "C" SceneTransitionOwner * RunCalendarScene(SceneTransitionOwner * result
             break;
         }
         }
-        core->UpdateDialogue();
-        core->Draw();
+        UpdateDialogue();
+        Draw();
     } while (!finished);
-    SceneTransitionOwner next;
-    SceneTransitionOwnerTransfer handoff = next;
-    new (result, CalendarPlacement()) SceneTransitionOwner(handoff.release());
-    return result;
+    return SceneTransitionOwner();
 }
 
 void CalendarSceneCore::UpdateDialogue()

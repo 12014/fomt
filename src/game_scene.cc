@@ -1518,13 +1518,10 @@ static inline void RemoveDeadLivestock(GameSceneState * state, MaryLivestockLife
     }
 }
 
-// Keep the original library copies of the three encoded control strings.
-extern "C" void * CopyMemorialControl(void *, void const *, size_t) asm("memcpy");
-
 template <size_t N>
 static inline void CopyControlText(char const * source, char (&storage)[N])
 {
-    CopyMemorialControl(storage, source, N);
+    memcpy(storage, source, N);
 }
 
 static inline void CopyMemorialControls(
