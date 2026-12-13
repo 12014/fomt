@@ -225,14 +225,10 @@ void FrisbeeScoreboardCore::InitializeDisplay()
                             reinterpret_cast<u8 *>(&work) + player_name_offset, 0, 0, name,
                             animal_index, foreground);
                     } else {
-#if defined(REGION_JP)
-                        i32 npc_index;
-                        // The byte reload must use a different register from the address.
-                        asm volatile("ldrb %0, %1" : "=&l"(npc_index) : "m"(entry.animal_index));
-#else
-                        u8 const volatile & npc_index = entry.animal_index;
-#endif
-                        char const * name = gText_FrisbeeScoreboard_ContestantNames[npc_index - 1];
+                        // Keep the second index load separate from the player check.
+                        asm volatile("" : : : "memory");
+                        char const * name =
+                            gText_FrisbeeScoreboard_ContestantNames[entry.animal_index - 1];
                         DrawStringTo2DGfxBufferExt(WriteTileDimensions(&npc_name_size, 12, 2),
                             reinterpret_cast<u8 *>(&work) + npc_name_offset, 0, 0, name, 0, foreground);
                     }
