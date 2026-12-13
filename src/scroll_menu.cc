@@ -287,7 +287,7 @@ u32 ScrollMenuPage::Draw()
             HardwareDmaQueue * destination = GetHardwareDmaQueue(&menu->state);
             ScrollMenuSpriteRow * row = rows->first + index;
             queue = destination;
-            transfer.SetCopy(row->tiles, reinterpret_cast<void *>(OBJ_VRAM0 + tile * TILE_SIZE_4BPP),
+            transfer.SetCopy(row->tiles, OBJ_VRAM_TILES[tile],
                 4 * TILE_SIZE_4BPP);
             queue->Append<true>(transfer);
         }
@@ -295,7 +295,7 @@ u32 ScrollMenuPage::Draw()
             HardwareDmaQueue * destination = GetHardwareDmaQueue(&menu->state);
             ScrollMenuSpriteRow * row = rows->first + index;
             queue = destination;
-            transfer.SetCopy(row->palette, reinterpret_cast<void *>(OBJ_PLTT + palette * PLTT_SIZE_4BPP),
+            transfer.SetCopy(row->palette, OBJ_PLTT_BANKS[palette],
                 PLTT_SIZE_4BPP);
             queue->Append<true>(transfer);
         }

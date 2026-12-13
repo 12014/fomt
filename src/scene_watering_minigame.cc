@@ -204,14 +204,13 @@ extern "C" void InitializeWateringMinigameDisplay(HarvestSpriteWateringCore * co
     const u32 soil_grid = offsetof(HarvestSpriteWateringCore, sprites_618_parameters);
     i32 row, column, index;
 
-    CopyHardwareDma3(gUiSharedPalette, reinterpret_cast<void *>(OBJ_PLTT + 11 * PLTT_SIZE_4BPP),
+    CopyHardwareDma3(gUiSharedPalette, OBJ_PLTT_BANKS[11],
         PLTT_SIZE_4BPP);
     ResetWateringMinigameTiles(core);
 
-    volatile u16 * timer_palette =
-        reinterpret_cast<volatile u16 *>(OBJ_PLTT + 2 * PLTT_SIZE_4BPP + 5 * sizeof(u16));
-    *timer_palette++ = *reinterpret_cast<volatile u16 *>(OBJ_PLTT + 11 * PLTT_SIZE_4BPP + sizeof(u16));
-    *timer_palette++ = *reinterpret_cast<volatile u16 *>(OBJ_PLTT + 11 * PLTT_SIZE_4BPP + 2 * sizeof(u16));
+    volatile u16 * timer_palette = &OBJ_PLTT_BANKS[2][5];
+    *timer_palette++ = static_cast<volatile u16 &>(OBJ_PLTT_BANKS[11][1]);
+    *timer_palette++ = static_cast<volatile u16 &>(OBJ_PLTT_BANKS[11][2]);
     *timer_palette++ = RGB(31, 0, 0);
     *timer_palette = RGB(30, 26, 25);
     FillHardwareDma3(0, &core->timer_sprite, sizeof(core->timer_sprite));
@@ -225,7 +224,7 @@ extern "C" void InitializeWateringMinigameDisplay(HarvestSpriteWateringCore * co
     FormatSignedDecimal(core->seconds_remaining, countdown_text, 0);
     const u32 timer_x = 208;
 #endif
-    timer_palette = reinterpret_cast<volatile u16 *>(OBJ_PLTT + 2 * PLTT_SIZE_4BPP);
+    timer_palette = OBJ_PLTT_BANKS[2];
     *timer_palette++ = RGB(0, 31, 0);
     *timer_palette++ = RGB(3, 24, 0);
     *timer_palette++ = RGB(21, 24, 19);
@@ -254,7 +253,7 @@ extern "C" void InitializeWateringMinigameDisplay(HarvestSpriteWateringCore * co
         core->sprite_550_group.tiles.GetData(), core->tiles.round_banner.GetTileIndex(),
         0, core->sprite_550_group.tiles.GetByteCount());
     QueueHardwareDmaTransfer(GetHardwareDmaQueue(&core->state),
-        core->sprite_550_group.palettes.GetData(), reinterpret_cast<void *>(OBJ_PLTT + 3 * PLTT_SIZE_4BPP),
+        core->sprite_550_group.palettes.GetData(), OBJ_PLTT_BANKS[3],
         core->sprite_550_group.palettes.GetByteCount());
 
     SetWateringDisplayOwner(core->sprite_578_handle,
@@ -273,7 +272,7 @@ extern "C" void InitializeWateringMinigameDisplay(HarvestSpriteWateringCore * co
         core->sprite_578_group.tiles.GetData(), core->tiles.golden_swirl.GetTileIndex(),
         0, core->sprite_578_group.tiles.GetByteCount());
     QueueHardwareDmaTransfer(GetHardwareDmaQueue(&core->state),
-        core->sprite_578_group.palettes.GetData(), reinterpret_cast<void *>(OBJ_PLTT + 7 * PLTT_SIZE_4BPP),
+        core->sprite_578_group.palettes.GetData(), OBJ_PLTT_BANKS[7],
         core->sprite_578_group.palettes.GetByteCount());
 
     SetWateringDisplayOwner(core->sprite_728_handle,
@@ -289,7 +288,7 @@ extern "C" void InitializeWateringMinigameDisplay(HarvestSpriteWateringCore * co
         core->sprite_728_group.tiles.GetData(), core->tiles.emotion_bubble.GetTileIndex(),
         0, core->sprite_728_group.tiles.GetByteCount());
     QueueHardwareDmaTransfer(GetHardwareDmaQueue(&core->state),
-        core->sprite_728_group.palettes.GetData(), reinterpret_cast<void *>(OBJ_PLTT + 8 * PLTT_SIZE_4BPP),
+        core->sprite_728_group.palettes.GetData(), OBJ_PLTT_BANKS[8],
         core->sprite_728_group.palettes.GetByteCount());
 
     SetWateringDisplayOwner(core->sprite_5A0_handle,
@@ -317,7 +316,7 @@ extern "C" void InitializeWateringMinigameDisplay(HarvestSpriteWateringCore * co
         core->actor_shadow_group.tiles.GetData(), core->tiles.actor_shadow.GetTileIndex(),
         0, core->actor_shadow_group.tiles.GetByteCount());
     QueueHardwareDmaTransfer(GetHardwareDmaQueue(&core->state),
-        core->actor_shadow_group.palettes.GetData(), reinterpret_cast<void *>(OBJ_PLTT + 10 * PLTT_SIZE_4BPP),
+        core->actor_shadow_group.palettes.GetData(), OBJ_PLTT_BANKS[10],
         core->actor_shadow_group.palettes.GetByteCount());
 
     SetWateringDisplayOwner(core->sprite_5F0_handle,
@@ -362,7 +361,7 @@ extern "C" void InitializeWateringMinigameDisplay(HarvestSpriteWateringCore * co
             core->sprites_6A0_group.tiles.GetData(), row_tiles->GetTileIndex(),
             0, core->sprites_6A0_group.tiles.GetByteCount());
         QueueHardwareDmaTransfer(GetHardwareDmaQueue(&core->state),
-            core->sprites_6A0_group.palettes.GetData(), reinterpret_cast<void *>(OBJ_PLTT + 5 * PLTT_SIZE_4BPP),
+            core->sprites_6A0_group.palettes.GetData(), OBJ_PLTT_BANKS[5],
             core->sprites_6A0_group.palettes.GetByteCount());
     }
 
@@ -393,7 +392,7 @@ extern "C" void InitializeWateringMinigameDisplay(HarvestSpriteWateringCore * co
             core->sprites_618_group.tiles.GetData(), row_tiles->GetTileIndex(),
             0, core->sprites_618_group.tiles.GetByteCount());
         QueueHardwareDmaTransfer(GetHardwareDmaQueue(&core->state),
-            core->sprites_618_group.palettes.GetData(), reinterpret_cast<void *>(OBJ_PLTT + 6 * PLTT_SIZE_4BPP),
+            core->sprites_618_group.palettes.GetData(), OBJ_PLTT_BANKS[6],
             core->sprites_618_group.palettes.GetByteCount());
     }
 

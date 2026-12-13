@@ -452,11 +452,11 @@ SceneTransitionOwner RunNewGameMenuCore(NewGameMenuCore * core)
     u32 choice_mask = 1;
     HardwareDisplayState * display = GetHardwareDisplayState(&core->state);
     display->SetDisplayFlags(DISPCNT_OBJ_1D_MAP | DISPCNT_BG2_ON | DISPCNT_BG3_ON | DISPCNT_OBJ_ON);
-    CopyHardwareDma3(gUiSharedPalette, reinterpret_cast<void *>(BG_PLTT), gUiSharedPaletteByteCount);
+    CopyHardwareDma3(gUiSharedPalette, BG_PLTT_BANKS[0], gUiSharedPaletteByteCount);
     display->SetBackgroundFlags(3,
         BGCNT_PRIORITY(0) | BGCNT_CHARBASE(3) | BGCNT_MOSAIC | BGCNT_SCREENBASE(30));
-    CopyHardwareDma3(gUiSharedTiles, reinterpret_cast<void *>(BG_CHAR_ADDR(3)), gUiSharedTileByteCount);
-    DrawUiTextWindowBorder(reinterpret_cast<u16 *>(BG_SCREEN_ADDR(30)), 0, 0, 30, 20, 0, 0);
+    CopyHardwareDma3(gUiSharedTiles, BG_CHAR_BLOCKS[3], gUiSharedTileByteCount);
+    DrawUiTextWindowBorder(BG_SCREEN_BLOCKS[30], 0, 0, 30, 20, 0, 0);
     display->SetBackgroundFlags(2, BGCNT_PRIORITY(0) | BGCNT_MOSAIC | BGCNT_SCREENBASE(29));
 
     RenderNewGameMenuLabelTiles(core);
@@ -469,10 +469,10 @@ SceneTransitionOwner RunNewGameMenuCore(NewGameMenuCore * core)
 
     IndexedResourceGroupResult group = core->resources.IndexedResourceArchive::GetGroupData(0);
     CopyHardwareDma3(group.tiles.GetData(),
-        reinterpret_cast<void *>(OBJ_VRAM0 + core->state_entry.GetTileIndex() * TILE_SIZE_4BPP),
+        OBJ_VRAM_TILES[core->state_entry.GetTileIndex()],
         UI_HAND_CURSOR_TILE_BYTES);
     CopyHardwareDma3(group.palettes.GetData(),
-        reinterpret_cast<void *>(OBJ_PLTT + core->resource_entry.GetIndex() * PLTT_SIZE_4BPP),
+        OBJ_PLTT_BANKS[core->resource_entry.GetIndex()],
         PLTT_SIZE_4BPP);
 
     u32 row;

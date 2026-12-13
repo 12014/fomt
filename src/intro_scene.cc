@@ -616,13 +616,13 @@ static inline u32 GetIntroScenePaletteIndex(IntroSceneHardwarePoolHandle & state
 }
 void InitializeIntroSceneSequenceResources(IntroSceneCore * core)
 {
-    FillHardwareDma3(0, reinterpret_cast<void *>(VRAM + 1023 * TILE_SIZE_4BPP), TILE_SIZE_4BPP);
-    FillHardwareDma3(~0u, reinterpret_cast<void *>(VRAM + 24 * BG_SCREEN_SIZE), 2 * BG_SCREEN_SIZE);
-    FillHardwareDma3(~0u, reinterpret_cast<void *>(VRAM + 26 * BG_SCREEN_SIZE), 2 * BG_SCREEN_SIZE);
-    FillHardwareDma3(~0u, reinterpret_cast<void *>(VRAM + 28 * BG_SCREEN_SIZE), 2 * BG_SCREEN_SIZE);
-    FillHardwareDma3(~0u, reinterpret_cast<void *>(VRAM + 30 * BG_SCREEN_SIZE), 2 * BG_SCREEN_SIZE);
-    Unpack(gIntroSceneStartupTiles, reinterpret_cast<void *>(VRAM));
-    CopyHardwareDma3(gIntroSceneStartupPaletteBanks, reinterpret_cast<void *>(BG_PLTT), BG_PLTT_SIZE);
+    FillHardwareDma3(0, BG_VRAM_TILES[1023], TILE_SIZE_4BPP);
+    FillHardwareDma3(~0u, BG_SCREEN_BLOCKS[24], 2 * BG_SCREEN_SIZE);
+    FillHardwareDma3(~0u, BG_SCREEN_BLOCKS[26], 2 * BG_SCREEN_SIZE);
+    FillHardwareDma3(~0u, BG_SCREEN_BLOCKS[28], 2 * BG_SCREEN_SIZE);
+    FillHardwareDma3(~0u, BG_SCREEN_BLOCKS[30], 2 * BG_SCREEN_SIZE);
+    Unpack(gIntroSceneStartupTiles, BG_VRAM_DATA->bytes);
+    CopyHardwareDma3(gIntroSceneStartupPaletteBanks, BG_PLTT_BANKS[0], BG_PLTT_SIZE);
 
     int remaining;
     {
@@ -681,10 +681,8 @@ void InitializeIntroSceneSequenceResources(IntroSceneCore * core)
 
     IndexedResourceGroupResult group(0, 0, 0, 0, 0, 0, 0, 0);
     group = core->resources[8].handle.GetGroupData();
-    CopyHardwareDma3(group.palettes.GetData() + 9,
-        reinterpret_cast<void *>(OBJ_PLTT + 9 * PLTT_SIZE_4BPP), 7 * PLTT_SIZE_4BPP);
-    CopyHardwareDma3(group.tiles.GetData(),
-        reinterpret_cast<void *>(OBJ_VRAM0), group.tiles.GetByteCount());
+    CopyHardwareDma3(group.palettes.GetData() + 9, OBJ_PLTT_BANKS[9], 7 * PLTT_SIZE_4BPP);
+    CopyHardwareDma3(group.tiles.GetData(), OBJ_VRAM_TILES[0], group.tiles.GetByteCount());
     core->resource9_tile_index = group.tiles.GetByteCount() / TILE_SIZE_4BPP;
     core->resources[8].x = 120 * 65536;
 #if defined(REGION_JP)
@@ -694,7 +692,7 @@ void InitializeIntroSceneSequenceResources(IntroSceneCore * core)
 #endif
     group = core->resources[9].handle.GetGroupData();
     CopyHardwareDma3(group.tiles.GetData(),
-        reinterpret_cast<void *>(OBJ_VRAM0 + core->resource9_tile_index * TILE_SIZE_4BPP),
+        OBJ_VRAM_TILES[core->resource9_tile_index],
         group.tiles.GetByteCount());
     core->resources[9].x = 120 * 65536;
     core->resources[9].y = 88 * 65536;
@@ -702,7 +700,7 @@ void InitializeIntroSceneSequenceResources(IntroSceneCore * core)
     ResolveIndexedResourceHandle(&core->resources[0].handle, 0x160);
     group = core->resources[0].handle.GetGroupData();
     CopyHardwareDma3(group.palettes.GetData(),
-        reinterpret_cast<void *>(OBJ_PLTT + GetIntroScenePaletteIndex(core->pool_handle_6C80) * PLTT_SIZE_4BPP),
+        OBJ_PLTT_BANKS[GetIntroScenePaletteIndex(core->pool_handle_6C80)],
         group.palettes.GetByteCount());
     core->resources[0].x = 264 * 65536;
     core->resources[0].y = 148 * 65536;
@@ -710,14 +708,14 @@ void InitializeIntroSceneSequenceResources(IntroSceneCore * core)
     ResolveIndexedResourceHandle(&core->resources[1].handle, 0x342);
     group = core->resources[1].handle.GetGroupData();
     CopyHardwareDma3(group.palettes.GetData(),
-        reinterpret_cast<void *>(OBJ_PLTT + GetIntroScenePaletteIndex(core->pool_handle_6CB8) * PLTT_SIZE_4BPP),
+        OBJ_PLTT_BANKS[GetIntroScenePaletteIndex(core->pool_handle_6CB8)],
         group.palettes.GetByteCount());
     core->resources[1].x = 264 * 65536;
     core->resources[1].y = 148 * 65536;
 
     group = core->resources[2].handle.GetGroupData();
     CopyHardwareDma3(group.palettes.GetData(),
-        reinterpret_cast<void *>(OBJ_PLTT + GetIntroScenePaletteIndex(core->pool_handle_6C90) * PLTT_SIZE_4BPP),
+        OBJ_PLTT_BANKS[GetIntroScenePaletteIndex(core->pool_handle_6C90)],
         group.palettes.GetByteCount());
     core->resources[2].x = 40 * 65536;
     core->resources[2].y = 84 * 65536;
@@ -725,7 +723,7 @@ void InitializeIntroSceneSequenceResources(IntroSceneCore * core)
     ResolveIndexedResourceHandle(&core->resources[3].handle, 0x2B2);
     group = core->resources[3].handle.GetGroupData();
     CopyHardwareDma3(group.palettes.GetData(),
-        reinterpret_cast<void *>(OBJ_PLTT + GetIntroScenePaletteIndex(core->pool_handle_6CA0) * PLTT_SIZE_4BPP),
+        OBJ_PLTT_BANKS[GetIntroScenePaletteIndex(core->pool_handle_6CA0)],
         group.palettes.GetByteCount());
     core->resources[3].x = 272 * 65536;
     core->resources[3].y = 148 * 65536;
@@ -739,7 +737,7 @@ void InitializeIntroSceneSequenceResources(IntroSceneCore * core)
     ResolveIndexedResourceHandle(&core->resources[6].handle, 0x730);
     group = core->resources[5].handle.GetGroupData();
     CopyHardwareDma3(group.palettes.GetData(),
-        reinterpret_cast<void *>(OBJ_PLTT + GetIntroScenePaletteIndex(core->pool_handle_6CC8) * PLTT_SIZE_4BPP),
+        OBJ_PLTT_BANKS[GetIntroScenePaletteIndex(core->pool_handle_6CC8)],
         group.palettes.GetByteCount());
     core->resources[5].x = 40 * 65536;
     core->resources[5].y = 32 * 65536;
@@ -749,20 +747,20 @@ void InitializeIntroSceneSequenceResources(IntroSceneCore * core)
     ResolveIndexedResourceHandle(&core->resources[7].handle, 0x91A);
     group = core->resources[7].handle.GetGroupData();
     CopyHardwareDma3(group.palettes.GetData(),
-        reinterpret_cast<void *>(OBJ_PLTT + GetIntroScenePaletteIndex(core->pool_handle_6CE8) * PLTT_SIZE_4BPP),
+        OBJ_PLTT_BANKS[GetIntroScenePaletteIndex(core->pool_handle_6CE8)],
         group.palettes.GetByteCount());
     CopyHardwareDma3(group.tiles.GetData(),
-        reinterpret_cast<void *>(OBJ_VRAM0 + GetIntroSceneTileIndex(core->state_handle_6CD0) * TILE_SIZE_4BPP),
+        OBJ_VRAM_TILES[GetIntroSceneTileIndex(core->state_handle_6CD0)],
         group.tiles.GetByteCount());
     ResolveIndexedResourceHandle(&core->resources[7].handle, 0x91B);
     group = core->resources[7].handle.GetGroupData();
     CopyHardwareDma3(group.tiles.GetData(),
-        reinterpret_cast<void *>(OBJ_VRAM0 + GetIntroSceneTileIndex(core->state_handle_6CD8) * TILE_SIZE_4BPP),
+        OBJ_VRAM_TILES[GetIntroSceneTileIndex(core->state_handle_6CD8)],
         group.tiles.GetByteCount());
     ResolveIndexedResourceHandle(&core->resources[7].handle, 0x91C);
     group = core->resources[7].handle.GetGroupData();
     CopyHardwareDma3(group.tiles.GetData(),
-        reinterpret_cast<void *>(OBJ_VRAM0 + GetIntroSceneTileIndex(core->state_handle_6CE0) * TILE_SIZE_4BPP),
+        OBJ_VRAM_TILES[GetIntroSceneTileIndex(core->state_handle_6CE0)],
         group.tiles.GetByteCount());
 
 #if defined(REGION_JP)
@@ -772,10 +770,10 @@ void InitializeIntroSceneSequenceResources(IntroSceneCore * core)
 #endif
     group = core->resources[10].handle.GetGroupData();
     CopyHardwareDma3(group.palettes.GetData(),
-        reinterpret_cast<void *>(OBJ_PLTT + GetIntroScenePaletteIndex(core->pool_handle_6D00) * PLTT_SIZE_4BPP),
+        OBJ_PLTT_BANKS[GetIntroScenePaletteIndex(core->pool_handle_6D00)],
         group.palettes.GetByteCount());
     CopyHardwareDma3(group.tiles.GetData(),
-        reinterpret_cast<void *>(OBJ_VRAM0 + GetIntroSceneTileIndex(core->state_handle_6CF0) * TILE_SIZE_4BPP),
+        OBJ_VRAM_TILES[GetIntroSceneTileIndex(core->state_handle_6CF0)],
         group.tiles.GetByteCount());
     core->resources[10].y = 112 * 65536;
 #if defined(REGION_JP)
@@ -785,26 +783,26 @@ void InitializeIntroSceneSequenceResources(IntroSceneCore * core)
 #endif
     group = core->resources[11].handle.GetGroupData();
     CopyHardwareDma3(group.tiles.GetData(),
-        reinterpret_cast<void *>(OBJ_VRAM0 + GetIntroSceneTileIndex(core->state_handle_6CF8) * TILE_SIZE_4BPP),
+        OBJ_VRAM_TILES[GetIntroSceneTileIndex(core->state_handle_6CF8)],
         group.tiles.GetByteCount());
     core->resources[11].y = 112 * 65536;
 
     group = core->resources[12].handle.GetGroupData();
     CopyHardwareDma3(group.palettes.GetData(),
-        reinterpret_cast<void *>(OBJ_PLTT + GetIntroScenePaletteIndex(core->pool_handle_6D10) * PLTT_SIZE_4BPP),
+        OBJ_PLTT_BANKS[GetIntroScenePaletteIndex(core->pool_handle_6D10)],
         group.palettes.GetByteCount());
     CopyHardwareDma3(group.tiles.GetData(),
-        reinterpret_cast<void *>(OBJ_VRAM0 + GetIntroSceneTileIndex(core->state_handle_6D08) * TILE_SIZE_4BPP),
+        OBJ_VRAM_TILES[GetIntroSceneTileIndex(core->state_handle_6D08)],
         group.tiles.GetByteCount());
     core->resources[12].x = 120 * 65536;
     core->resources[12].y = 144 * 65536;
 
     group = core->small_archive.GetGroupData(0);
     CopyHardwareDma3(group.palettes.GetData(),
-        reinterpret_cast<void *>(OBJ_PLTT + GetIntroScenePaletteIndex(core->pool_handle_6D20) * PLTT_SIZE_4BPP),
+        OBJ_PLTT_BANKS[GetIntroScenePaletteIndex(core->pool_handle_6D20)],
         group.palettes.GetByteCount());
     CopyHardwareDma3(group.tiles.GetData(),
-        reinterpret_cast<void *>(OBJ_VRAM0 + GetIntroSceneTileIndex(core->state_handle_6D18) * TILE_SIZE_4BPP),
+        OBJ_VRAM_TILES[GetIntroSceneTileIndex(core->state_handle_6D18)],
         group.tiles.GetByteCount());
     core->resources[13].y = 120 * 65536;
 

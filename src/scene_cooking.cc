@@ -1201,7 +1201,7 @@ extern "C" void RefreshCookingIngredientPage(CookingSceneCore * core)
         asm("" : : "l"(row));
     } while (++row < 2);
     QueueHardwareDmaTransfer(GetHardwareDmaQueue(&core->state),
-        core->tilemap, reinterpret_cast<void *>(VRAM + 0xF800), 0x300);
+        core->tilemap, BG_SCREEN_BLOCKS[31], 0x300);
     core->page_glyphs[0] = core->ingredient_page;
     core->page_glyphs[1] = 0x0D; // Page separator
     core->page_glyphs[2] = 8;
@@ -1892,10 +1892,10 @@ extern "C" void InitializeCookingRecipeBookDisplay(CookingSceneCore * core)
     GetHardwareDisplayState(&core->state)->registers.background_scroll[2][1] = StageDisplayValue(scratch) = 0;
     GetHardwareDisplayState(&core->state)->registers.background_scroll[3][0] = StageDisplayValue(scratch) = 0;
     GetHardwareDisplayState(&core->state)->registers.background_scroll[3][1] = StageDisplayValue(scratch) = 0;
-    FillHardwareDma3(0, reinterpret_cast<void *>(BG_VRAM), 0x8000);
-    FillHardwareDma3(~0u, reinterpret_cast<void *>(BG_SCREEN_ADDR(28)), BG_SCREEN_SIZE);
-    FillHardwareDma3(~0u, reinterpret_cast<void *>(BG_SCREEN_ADDR(31)), BG_SCREEN_SIZE);
-    FillHardwareDma3(~0u, reinterpret_cast<void *>(BG_SCREEN_ADDR(30)), BG_SCREEN_SIZE);
+    FillHardwareDma3(0, BG_VRAM_DATA->bytes, 0x8000);
+    FillHardwareDma3(~0u, BG_SCREEN_BLOCKS[28], BG_SCREEN_SIZE);
+    FillHardwareDma3(~0u, BG_SCREEN_BLOCKS[31], BG_SCREEN_SIZE);
+    FillHardwareDma3(~0u, BG_SCREEN_BLOCKS[30], BG_SCREEN_SIZE);
     HardwareDisplayState * display = GetHardwareDisplayState(&core->state);
     // Keep the control mask in r3, stage its copy in r2 and retain zero in r5 for the border.
     volatile u16 & output = StageDisplayValue(scratch);
@@ -1912,13 +1912,13 @@ extern "C" void InitializeCookingRecipeBookDisplay(CookingSceneCore * core)
         (StageDisplayValue(scratch) = BGCNT_PRIORITY(1) | BGCNT_MOSAIC | BGCNT_SCREENBASE(31));
     GetHardwareDisplayState(&core->state)->registers.background_control[1] =
         (StageDisplayValue(scratch) = BGCNT_PRIORITY(2) | BGCNT_MOSAIC | BGCNT_SCREENBASE(30));
-    CopyHardwareDma3(gUiSharedTiles, reinterpret_cast<void *>(BG_VRAM), gUiSharedTileByteCount);
-    FillHardwareDma3(0x00030003, reinterpret_cast<void *>(BG_SCREEN_ADDR(28)), BG_SCREEN_SIZE);
-    DrawUiTextWindowBorder(reinterpret_cast<u16 *>(BG_SCREEN_ADDR(31)), 0, 0, 32, 3, zero, zero);
-    CopyHardwareDma3(gUiSharedPalette, reinterpret_cast<void *>(BG_PLTT), PLTT_SIZE_4BPP);
-    reinterpret_cast<u16 *>(BG_PLTT)[32] = RGB(0, 31, 0);
-    reinterpret_cast<u16 *>(BG_PLTT)[33] = zero;
-    reinterpret_cast<u16 *>(BG_PLTT)[34] = RGB(24, 16, 16);
+    CopyHardwareDma3(gUiSharedTiles, BG_VRAM_DATA->bytes, gUiSharedTileByteCount);
+    FillHardwareDma3(0x00030003, BG_SCREEN_BLOCKS[28], BG_SCREEN_SIZE);
+    DrawUiTextWindowBorder(BG_SCREEN_BLOCKS[31], 0, 0, 32, 3, zero, zero);
+    CopyHardwareDma3(gUiSharedPalette, BG_PLTT_BANKS[0], PLTT_SIZE_4BPP);
+    BG_PLTT_BANKS[2][0] = RGB(0, 31, 0);
+    BG_PLTT_BANKS[2][1] = zero;
+    BG_PLTT_BANKS[2][2] = RGB(24, 16, 16);
     FillHardwareDma3(~0u, core->tilemap, sizeof(core->tilemap));
     u16 tile = 0x2100;
     for (i32 row = 0; row < 8; ++row) {
@@ -1928,32 +1928,27 @@ extern "C" void InitializeCookingRecipeBookDisplay(CookingSceneCore * core)
         }
         tile += 40;
     }
-    CopyHardwareDma3(core->tilemap, reinterpret_cast<void *>(BG_SCREEN_ADDR(30)), sizeof(core->tilemap));
-    CopyHardwareDma3(gUiNumberGlyphTiles, reinterpret_cast<void *>(OBJ_VRAM0
-        + core->page_glyph_tiles.GetTileIndex() * TILE_SIZE_4BPP), 448);
+    CopyHardwareDma3(core->tilemap, BG_SCREEN_BLOCKS[30], sizeof(core->tilemap));
+    CopyHardwareDma3(gUiNumberGlyphTiles, OBJ_VRAM_TILES[core->page_glyph_tiles.GetTileIndex()], 448);
     IndexedResourceGroupResult group(nullptr, 0, nullptr, 0, nullptr, 0, nullptr, 0);
     group = core->previous_page.resource.GetGroupData();
     {
         IndexedResourcePaletteBank const * source = group.palettes.GetData();
-        void * destination = reinterpret_cast<void *>(OBJ_PLTT
-            + core->page_arrow_palette.GetIndex() * PLTT_SIZE_4BPP);
+        void * destination = OBJ_PLTT_BANKS[core->page_arrow_palette.GetIndex()];
         CopyHardwareDma3(source, destination, group.palettes.GetByteCount());
     }
     group = core->hand_cursor_archive.GetGroupData(0);
     {
         IndexedResourcePaletteBank const * source = group.palettes.GetData();
-        void * destination = reinterpret_cast<void *>(OBJ_PLTT
-            + core->hand_cursor_palette.GetIndex() * PLTT_SIZE_4BPP);
+        void * destination = OBJ_PLTT_BANKS[core->hand_cursor_palette.GetIndex()];
         CopyHardwareDma3(source, destination, group.palettes.GetByteCount());
     }
     {
         IndexedResourceTileUnit const * source = group.tiles.GetData();
-        void * destination = reinterpret_cast<void *>(OBJ_VRAM0
-            + core->hand_cursor_tiles.GetTileIndex() * TILE_SIZE_4BPP);
+        void * destination = OBJ_VRAM_TILES[core->hand_cursor_tiles.GetTileIndex()];
         CopyHardwareDma3(source, destination, group.tiles.GetByteCount());
     }
-    FillHardwareDma3(0, reinterpret_cast<void *>(OBJ_VRAM0
-        + core->label_tiles.GetTileIndex() * TILE_SIZE_4BPP), 1792);
+    FillHardwareDma3(0, OBJ_VRAM_TILES[core->label_tiles.GetTileIndex()], 1792);
     UiSpriteGlyphBuffer glyph;
 #if defined(REGION_JP)
     for (i32 i = 0; i < 11; ++i) {
@@ -1966,7 +1961,7 @@ extern "C" void InitializeCookingRecipeBookDisplay(CookingSceneCore * core)
             u32 lead = scratch[0] << 8;
             glyph.DrawCharacterExt(0, 0, scratch[1] | lead, 0, 1);
             CopyHardwareDma3(glyph.TileData(),
-                reinterpret_cast<void *>(OBJ_VRAM0 + (core->label_tiles.GetTileIndex() + i * 4) * TILE_SIZE_4BPP),
+                OBJ_VRAM_TILES[core->label_tiles.GetTileIndex() + i * 4],
                 glyph.TileBytes());
         }
     }
@@ -1976,17 +1971,14 @@ extern "C" void InitializeCookingRecipeBookDisplay(CookingSceneCore * core)
         if (character != 0) {
             glyph.Clear();
             glyph.DrawCharacterExt(0, 0, character, 0, 1);
-            CopyHardwareDma3(glyph.TileData(), reinterpret_cast<void *>(OBJ_VRAM0
-                + (core->label_tiles.GetTileIndex() + index * 2) * TILE_SIZE_4BPP), glyph.TileBytes());
+            CopyHardwareDma3(glyph.TileData(),
+                OBJ_VRAM_TILES[core->label_tiles.GetTileIndex() + index * 2], glyph.TileBytes());
         }
     }
 #endif
-    reinterpret_cast<u16 *>(OBJ_PLTT
-        + core->label_palette.GetIndex() * PLTT_SIZE_4BPP)[0] = RGB(0, 31, 0);
-    reinterpret_cast<u16 *>(OBJ_PLTT
-        + core->label_palette.GetIndex() * PLTT_SIZE_4BPP)[1] = 0;
-    reinterpret_cast<u16 *>(OBJ_PLTT
-        + core->label_palette.GetIndex() * PLTT_SIZE_4BPP)[2] = RGB(24, 16, 16);
+    OBJ_PLTT_BANKS[core->label_palette.GetIndex()][0] = RGB(0, 31, 0);
+    OBJ_PLTT_BANKS[core->label_palette.GetIndex()][1] = 0;
+    OBJ_PLTT_BANKS[core->label_palette.GetIndex()][2] = RGB(24, 16, 16);
 }
 
 static inline void SubmitCookingLabelSprite(HardwareSpriteBufferState * buffer, HardwareSpriteOamRecord const & sprite)
@@ -2218,9 +2210,9 @@ extern "C" void InitializeCookingUtensilSelection(CookingSceneCore * core, Cooki
                 glyph.TileBytes());
         }
     }
-    reinterpret_cast<u16 volatile *>(OBJ_PLTT)[core->label_palette.GetIndex() * 16] = RGB(0, 31, 0);
-    reinterpret_cast<u16 volatile *>(OBJ_PLTT)[core->label_palette.GetIndex() * 16 + 1] = 0;
-    reinterpret_cast<u16 volatile *>(OBJ_PLTT)[core->label_palette.GetIndex() * 16 + 2] = RGB(24, 16, 16);
+    static_cast<volatile u16 &>(OBJ_PLTT_BANKS[core->label_palette.GetIndex()][0]) = RGB(0, 31, 0);
+    static_cast<volatile u16 &>(OBJ_PLTT_BANKS[core->label_palette.GetIndex()][1]) = 0;
+    static_cast<volatile u16 &>(OBJ_PLTT_BANKS[core->label_palette.GetIndex()][2]) = RGB(24, 16, 16);
 }
 
 extern "C" void RenderCookingCursorAndSeasoningNames(CookingSceneCore * core, u8 show_seasonings)
@@ -2392,27 +2384,27 @@ extern "C" void InitializeCookingIngredientSelection(CookingSceneCore * core)
         8, gText_Cooking_Recipe_Empty, false);
     core->right_panel->DrawFrame();
     CopyHardwareDma3(gUiNumberGlyphTiles,
-        reinterpret_cast<void *>(OBJ_VRAM0 + core->page_glyph_tiles.GetTileIndex() * TILE_SIZE_4BPP), 448);
+        OBJ_VRAM_TILES[core->page_glyph_tiles.GetTileIndex()], 448);
     {
         IndexedResourceGroupResult group(nullptr, 0, nullptr, 0, nullptr, 0, nullptr, 0);
         group = core->scroll_up.resource.GetGroupData();
         CopyHardwareDma3(group.palettes.GetData(),
-            reinterpret_cast<void *>(OBJ_PLTT + core->page_arrow_palette.GetIndex() * PLTT_SIZE_4BPP),
+            OBJ_PLTT_BANKS[core->page_arrow_palette.GetIndex()],
             group.palettes.GetByteCount());
         group = ResolveIndexedResourceGroup(&core->selection_highlight_archive, 1);
         CopyHardwareDma3(group.palettes.GetData(),
-            reinterpret_cast<void *>(OBJ_PLTT + core->selection_highlight_palette.GetIndex() * PLTT_SIZE_4BPP),
+            OBJ_PLTT_BANKS[core->selection_highlight_palette.GetIndex()],
             group.palettes.GetByteCount());
         group = core->hand_cursor_archive.GetGroupData(0);
         CopyHardwareDma3(group.palettes.GetData(),
-            reinterpret_cast<void *>(OBJ_PLTT + core->hand_cursor_palette.GetIndex() * PLTT_SIZE_4BPP),
+            OBJ_PLTT_BANKS[core->hand_cursor_palette.GetIndex()],
             group.palettes.GetByteCount());
         CopyHardwareDma3(group.tiles.GetData(),
-            reinterpret_cast<void *>(OBJ_VRAM0 + core->hand_cursor_tiles.GetTileIndex() * TILE_SIZE_4BPP),
+            OBJ_VRAM_TILES[core->hand_cursor_tiles.GetTileIndex()],
             group.tiles.GetByteCount());
     }
     FillHardwareDma3(0,
-        reinterpret_cast<void *>(OBJ_VRAM0 + core->label_tiles.GetTileIndex() * TILE_SIZE_4BPP), 1792);
+        OBJ_VRAM_TILES[core->label_tiles.GetTileIndex()], 1792);
     UiSpriteGlyphBuffer glyph;
 #if defined(REGION_JP)
     u8 character[2];
@@ -2426,7 +2418,7 @@ extern "C" void InitializeCookingIngredientSelection(CookingSceneCore * core)
             u32 lead = character[0] << 8;
             glyph.DrawCharacterExt(0, 0, character[1] | lead, 0, 1);
             CopyHardwareDma3(glyph.TileData(),
-                reinterpret_cast<void *>(OBJ_VRAM0 + (core->label_tiles.GetTileIndex() + i * 4) * TILE_SIZE_4BPP),
+                OBJ_VRAM_TILES[core->label_tiles.GetTileIndex() + i * 4],
                 glyph.TileBytes());
         }
     }
@@ -2437,14 +2429,14 @@ extern "C" void InitializeCookingIngredientSelection(CookingSceneCore * core)
             glyph.Clear();
             glyph.DrawCharacterExt(0, 0, character, 0, 1);
             CopyHardwareDma3(glyph.TileData(),
-                reinterpret_cast<void *>(OBJ_VRAM0 + (core->label_tiles.GetTileIndex() + i * 2) * TILE_SIZE_4BPP),
+                OBJ_VRAM_TILES[core->label_tiles.GetTileIndex() + i * 2],
                 glyph.TileBytes());
         }
     }
 #endif
-    *reinterpret_cast<u16 volatile *>(OBJ_PLTT + core->label_palette.GetIndex() * PLTT_SIZE_4BPP) = RGB(0, 31, 0);
-    *reinterpret_cast<u16 volatile *>(OBJ_PLTT + core->label_palette.GetIndex() * PLTT_SIZE_4BPP + 2) = 0;
-    *reinterpret_cast<u16 volatile *>(OBJ_PLTT + core->label_palette.GetIndex() * PLTT_SIZE_4BPP + 4) = RGB(24, 16, 16);
+    static_cast<volatile u16 &>(OBJ_PLTT_BANKS[core->label_palette.GetIndex()][0]) = RGB(0, 31, 0);
+    static_cast<volatile u16 &>(OBJ_PLTT_BANKS[core->label_palette.GetIndex()][1]) = 0;
+    static_cast<volatile u16 &>(OBJ_PLTT_BANKS[core->label_palette.GetIndex()][2]) = RGB(24, 16, 16);
     FillHardwareDma3(0x00030003, core->tilemap, 768);
     for (i32 selection = 0; selection < 8;) {
         ++selection;

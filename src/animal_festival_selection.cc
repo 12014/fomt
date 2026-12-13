@@ -455,7 +455,7 @@ resolve_tiles:
 static inline void QueueFestivalSprite(HardwareDmaQueue * queue, void const * source, i32 tile, i32 bytes)
 {
     DmaTransferDescriptor copy;
-    copy.SetCopy(source, reinterpret_cast<void *>(OBJ_VRAM0 + (tile << 5)), bytes);
+    copy.SetCopy(source, OBJ_VRAM_TILES[tile], bytes);
     queue->PushBack(copy);
 }
 
@@ -463,7 +463,7 @@ static inline void QueueFestivalPalette(
     HardwareDmaQueue * queue, void const * source, i32 palette, i32 bytes)
 {
     DmaTransferDescriptor copy;
-    copy.SetCopy(source, reinterpret_cast<void *>(OBJ_PLTT + (palette << 5)), bytes);
+    copy.SetCopy(source, OBJ_PLTT_BANKS[palette], bytes);
     queue->PushBack(copy);
 }
 
@@ -500,7 +500,7 @@ SceneTransitionOwner RunFestivalAnimalSelectionCore(FestivalAnimalSelectionCore 
         *slot = 0x3F42;
         reg = *slot;
     }
-    FillHardwareDma3(0xFFFFFFFF, reinterpret_cast<void *>(BG_SCREEN_ADDR(29)), 3 * BG_SCREEN_SIZE);
+    FillHardwareDma3(0xFFFFFFFF, BG_SCREEN_BLOCKS[29], 3 * BG_SCREEN_SIZE);
     FillHardwareDma3(0, BG_VRAM_TILES[1023], TILE_SIZE_4BPP);
     {
         u16 & reg = GetHardwareDisplayState(&core->state)->registers.control.dispcnt;
@@ -509,7 +509,7 @@ SceneTransitionOwner RunFestivalAnimalSelectionCore(FestivalAnimalSelectionCore 
         reg = *slot;
     }
     CopyHardwareDma3(gUiSharedTiles, BG_VRAM_TILES[0], gUiSharedTileByteCount);
-    FillHardwareDma3(0x00030003, reinterpret_cast<void *>(BG_SCREEN_ADDR(31)), BG_SCREEN_SIZE);
+    FillHardwareDma3(0x00030003, BG_SCREEN_BLOCKS[31], BG_SCREEN_SIZE);
     {
         u32 size;
         for (digit = 0; digit <= 9; ++digit) {
@@ -584,13 +584,13 @@ SceneTransitionOwner RunFestivalAnimalSelectionCore(FestivalAnimalSelectionCore 
     QueueFestivalGraphics(GetHardwareDmaQueue(&core->state), gAnimalFestivalIcon01Tiles,
         BG_VRAM_TILES[winner_tile], 4 * TILE_SIZE_4BPP);
     QueueFestivalGraphics(GetHardwareDmaQueue(&core->state), gAnimalFestivalIcon01Palette,
-        reinterpret_cast<void *>(BG_PLTT + 32), 32);
+        BG_PLTT_BANKS[1], PLTT_SIZE_4BPP);
     tile_offset += 4;
     i32 heart_tile = tile_offset + 32;
     QueueFestivalGraphics(GetHardwareDmaQueue(&core->state), gAnimalAffectionHeartIconTiles,
         BG_VRAM_TILES[heart_tile], TILE_SIZE_4BPP);
     QueueFestivalGraphics(GetHardwareDmaQueue(&core->state), gAnimalAffectionHeartIconPalette,
-        reinterpret_cast<void *>(BG_PLTT + 64), 32);
+        BG_PLTT_BANKS[2], PLTT_SIZE_4BPP);
 
     FillHardwareDma3(0x03FF03FF, BG_VRAM_DATA->screen_blocks[30], BG_SCREEN_SIZE);
     ReplaceFestivalScroll(

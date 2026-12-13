@@ -896,8 +896,7 @@ SceneTransitionOwner RunGameSceneState(GameSceneState * state)
                     u16 color = state->screen_flash_color;
                     HardwareDmaQueue * dma = &state->dma_queue;
                     DmaTransferDescriptor fill;
-                    fill.SetFill(color,
-                        reinterpret_cast<void *>(BG_PLTT + sizeof(u16)), sizeof(u16));
+                    fill.SetFill(color, &BG_PLTT_BANKS[0][1], sizeof(u16));
                     DmaTransferDescriptor const * source = SceneFillDescriptor(fill);
                     dma->PushBack(*source);
                 }
@@ -939,7 +938,7 @@ SceneTransitionOwner RunGameSceneState(GameSceneState * state)
             {
                 HardwareDmaQueue * dma = &state->dma_queue;
                 DmaTransferDescriptor fill;
-                fill.SetFill(color, reinterpret_cast<void *>(BG_PLTT), sizeof(u16));
+                fill.SetFill(color, BG_PLTT_BANKS[0], sizeof(u16));
                 DmaTransferDescriptor const * source = SceneFillDescriptor(fill);
                 dma->PushBack(*source);
             }

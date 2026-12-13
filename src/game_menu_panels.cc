@@ -698,14 +698,14 @@ void GameMenuSpritePanel::SetHeaderIcon(u8 const * archive, u16 icon, u32 quanti
         IndexedResourceTileUnit const * source = this->header_icon.GetTiles();
         HardwareDmaQueue * queue = this->dma_queue;
         QueueHardwareDmaTransfer(queue, source,
-            reinterpret_cast<void *>(OBJ_VRAM0 + tile_index * TILE_SIZE_4BPP + (tile_index % 2u) / 2u),
+            OBJ_VRAM_TILES[tile_index] + (tile_index % 2u) / 2u,
             4 * TILE_SIZE_4BPP);
     }
     {
         IndexedResourcePaletteBank const * source = this->header_icon.GetPalette();
         HardwareDmaQueue * queue = this->dma_queue;
         QueueHardwareDmaTransfer(queue, source,
-            reinterpret_cast<void *>(OBJ_PLTT + palette_bank * PLTT_SIZE_4BPP + (palette_bank % 2u) / 2u),
+            OBJ_PLTT_BANKS[palette_bank] + (palette_bank % 2u) / 2u,
             PLTT_SIZE_4BPP);
     }
     MenuGridPosition position = GetSpriteMenuTilePosition(gMenuGridTilePositions[0]);
