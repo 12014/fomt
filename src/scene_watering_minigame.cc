@@ -480,17 +480,15 @@ extern "C" void DrawWateringMinigameFrame(HarvestSpriteWateringCore * core)
 
     {
         HardwareSpriteBufferState * buffer = GetHardwareSpriteBuffer(&core->state);
-        HardwareSpriteOamWords const * timer =
-            reinterpret_cast<HardwareSpriteOamWords const *>(&core->timer_sprite);
+        HardwareSpriteOamEntry const & timer = core->timer_sprite;
         u32 count = buffer->sprite_count;
         if (count < ARRAY_COUNT(buffer->sprites)) {
             HardwareSpriteOamWords & destination = buffer->sprites[count].words;
-            destination.position_and_mode = timer->position_and_mode;
-            // Preserve the timer palette halfword load separately from the position word.
-            enum { TimerPalette = offsetof(HarvestSpriteWateringCore, timer_sprite)
-                                 + offsetof(HardwareSpriteOamWords, tile_palette) };
-            u8 const * scene = reinterpret_cast<u8 const *>(core);
-            destination.tile_palette = *reinterpret_cast<u16 const *>(scene + TimerPalette);
+            // Preserve the affine coefficient when appending the timer.
+            memcpy(&destination.position_and_mode, &timer, sizeof(destination.position_and_mode));
+            memcpy(&destination.tile_palette,
+                   reinterpret_cast<u8 const *>(&core->timer_sprite) + offsetof(HardwareSpriteOamWords, tile_palette),
+                   sizeof(destination.tile_palette));
             buffer->sprite_count = count + 1;
         }
     }
