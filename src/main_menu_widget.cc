@@ -141,7 +141,7 @@ u32 MainMenuWidget::UpdateImpl(HardwareCoreState * input, HardwareSpriteBufferSt
         if (refresh_pending)
         {
             MainMenuData * menu = data;
-            MainMenuSpriteResource * cursor = menu->cursor.value;
+            MainMenuSpriteResource * cursor = menu->cursor.Get();
             IndexedResourceGroupResult frame = cursor->handle.GetGroupData();
             void const * source = frame.palettes.data;
             u32 palette_index = menu->palette.GetIndex();
@@ -162,7 +162,7 @@ u32 MainMenuWidget::UpdateImpl(HardwareCoreState * input, HardwareSpriteBufferSt
             // separately from the palette lookup in agbcp.
             MainMenuData * base = data;
             u32 x = selection * 16 + 16;
-            uptr cursor = reinterpret_cast<uptr>(base->cursor.value);
+            uptr cursor = reinterpret_cast<uptr>(base->cursor.Get());
             DrawMainMenuIcon(
                 reinterpret_cast<MainMenuSpriteResource *>(cursor + (cursor >> 31 >> 1)),
                 x, base->palette.GetIndex(), out, queue);
@@ -171,7 +171,7 @@ u32 MainMenuWidget::UpdateImpl(HardwareCoreState * input, HardwareSpriteBufferSt
             MainMenuData * base = data;
             for (u32 index = 0; index < ARRAY_COUNT(base->icons); ++index)
             {
-                MainMenuSpriteResource * icon = (base->icons + index)->value;
+                MainMenuSpriteResource * icon = base->icons[index].Get();
                 // Retain the same address lifetime as the cursor draw.
                 DrawMainMenuIcon(icon + (reinterpret_cast<uptr>(icon) >> 31 >> 1),
                     index * 16 + 16, base->palette.GetIndex(), out, queue);

@@ -2,7 +2,7 @@
 #define SCENE_CHICKEN_FESTIVAL_HH
 
 #include "hardware_blend_owner.hh"
-#include "scene.hh"
+#include "smart_ptr.hh"
 #include "utility/fixed_str.hh"
 #include "hardware_context.hh"
 #include "hardware_sound.hh"
@@ -19,46 +19,6 @@ struct ChickenFestivalPaletteSlot : ObjPaletteCollectionEntry {
     ChickenFestivalPaletteSlot() : ObjPaletteCollectionEntry(false) {}
 };
 
-struct ChickenFestivalResourceHandleOwner {
-    ChickenFestivalResourceHandleOwner() : value(nullptr) {}
-
-    IndexedResourceHandle * value;
-    IndexedResourceHandle * Get() const { return value; }
-    ChickenFestivalResourceHandleOwner & operator=(IndexedResourceHandle * input)
-    {
-        if (input != value)
-            delete value;
-        value = input;
-        return *this;
-    }
-
-    ~ChickenFestivalResourceHandleOwner() { delete value; }
-};
-
-struct ChickenFestivalSpriteParametersOwner {
-    ChickenFestivalSpriteParametersOwner() : value(nullptr) {}
-
-    IndexedResourceSpriteParameters * value;
-    IndexedResourceSpriteParameters * Get() const { return value; }
-    ChickenFestivalSpriteParametersOwner & operator=(IndexedResourceSpriteParameters * input)
-    {
-        if (input != value)
-            delete value;
-        value = input;
-        return *this;
-    }
-
-    ~ChickenFestivalSpriteParametersOwner() { delete value; }
-};
-
-struct ChickenFestivalArchiveOwner {
-    ChickenFestivalArchiveOwner(IndexedResourceArchive * pointer) : value(pointer) {}
-
-    IndexedResourceArchive * value;
-    ~ChickenFestivalArchiveOwner() { delete value; }
-};
-
-
 #pragma interface "scene_chicken_festival.hh"
 
 // Copied into the minigame's participant records. The old ARM ABI rounds
@@ -69,7 +29,6 @@ struct ChickenFestivalEntrant {
     u8 year;
     u8 affection;
 };
-
 
 struct PACKED ChickenFestivalSlotPresentation {
     char name[13];
@@ -166,57 +125,57 @@ struct ChickenFestivalMinigameCore : HardwareContext {
     ObjPaletteCollectionEntry palette_724;
     ChickenFestivalPaletteSlot palettes_72C[2];
     ChickenFestivalPaletteSlot palettes_73C[8];
-    ChickenFestivalArchiveOwner archive_77C;
-    ChickenFestivalArchiveOwner archive_780;
-    ChickenFestivalArchiveOwner archive_784;
-    ChickenFestivalArchiveOwner archive_788;
-    ChickenFestivalArchiveOwner archive_78C;
-    ChickenFestivalArchiveOwner archive_790;
-    ChickenFestivalArchiveOwner archive_794;
-    ChickenFestivalArchiveOwner archive_798;
-    ChickenFestivalArchiveOwner archive_79C;
+    SmartPtr<IndexedResourceArchive> archive_77C;
+    SmartPtr<IndexedResourceArchive> archive_780;
+    SmartPtr<IndexedResourceArchive> archive_784;
+    SmartPtr<IndexedResourceArchive> archive_788;
+    SmartPtr<IndexedResourceArchive> archive_78C;
+    SmartPtr<IndexedResourceArchive> archive_790;
+    SmartPtr<IndexedResourceArchive> archive_794;
+    SmartPtr<IndexedResourceArchive> archive_798;
+    SmartPtr<IndexedResourceArchive> archive_79C;
     HardwareBlendOwner blend;
-    ChickenFestivalResourceHandleOwner handles_7A4[2];
-    ChickenFestivalSpriteParametersOwner parameters_7AC[2];
-    ChickenFestivalResourceHandleOwner handles_7B4[5];
-    ChickenFestivalSpriteParametersOwner parameters_7C8[5];
+    SmartPtr<IndexedResourceHandle> handles_7A4[2];
+    SmartPtr<IndexedResourceSpriteParameters> parameters_7AC[2];
+    SmartPtr<IndexedResourceHandle> handles_7B4[5];
+    SmartPtr<IndexedResourceSpriteParameters> parameters_7C8[5];
     IndexedResourceGroupResult groups_7DC[5];
-    ChickenFestivalResourceHandleOwner handles_87C[2];
-    ChickenFestivalSpriteParametersOwner parameters_884[2];
+    SmartPtr<IndexedResourceHandle> handles_87C[2];
+    SmartPtr<IndexedResourceSpriteParameters> parameters_884[2];
     IndexedResourceGroupResult groups_88C[2];
     // Each handle and parameter block is owned separately. Resource groups borrow archive data.
-    ChickenFestivalResourceHandleOwner sprite_8CC_handle;
-    ChickenFestivalSpriteParametersOwner sprite_8CC_parameters;
+    SmartPtr<IndexedResourceHandle> sprite_8CC_handle;
+    SmartPtr<IndexedResourceSpriteParameters> sprite_8CC_parameters;
     IndexedResourceGroupResult sprite_8CC_group;
-    ChickenFestivalResourceHandleOwner sprite_8F4_handle;
-    ChickenFestivalSpriteParametersOwner sprite_8F4_parameters;
+    SmartPtr<IndexedResourceHandle> sprite_8F4_handle;
+    SmartPtr<IndexedResourceSpriteParameters> sprite_8F4_parameters;
     IndexedResourceGroupResult sprite_8F4_group;
-    ChickenFestivalResourceHandleOwner handles_91C[2];
-    ChickenFestivalSpriteParametersOwner parameters_924[2];
+    SmartPtr<IndexedResourceHandle> handles_91C[2];
+    SmartPtr<IndexedResourceSpriteParameters> parameters_924[2];
     IndexedResourceGroupResult groups_92C[2];
-    ChickenFestivalResourceHandleOwner sprite_96C_handle;
-    ChickenFestivalSpriteParametersOwner sprite_96C_parameters;
+    SmartPtr<IndexedResourceHandle> sprite_96C_handle;
+    SmartPtr<IndexedResourceSpriteParameters> sprite_96C_parameters;
     IndexedResourceGroupResult sprite_96C_group;
-    ChickenFestivalResourceHandleOwner sprite_994_handle;
-    ChickenFestivalSpriteParametersOwner sprite_994_parameters;
+    SmartPtr<IndexedResourceHandle> sprite_994_handle;
+    SmartPtr<IndexedResourceSpriteParameters> sprite_994_parameters;
     IndexedResourceGroupResult sprite_994_group;
-    ChickenFestivalResourceHandleOwner sprite_9BC_handle;
-    ChickenFestivalSpriteParametersOwner sprite_9BC_parameters;
+    SmartPtr<IndexedResourceHandle> sprite_9BC_handle;
+    SmartPtr<IndexedResourceSpriteParameters> sprite_9BC_parameters;
     IndexedResourceGroupResult sprite_9BC_group;
-    ChickenFestivalResourceHandleOwner handle_9E4;
-    ChickenFestivalSpriteParametersOwner parameters_9E8[2];
+    SmartPtr<IndexedResourceHandle> handle_9E4;
+    SmartPtr<IndexedResourceSpriteParameters> parameters_9E8[2];
     IndexedResourceGroupResult groups_9F0[2];
-    ChickenFestivalResourceHandleOwner handle_A30;
-    ChickenFestivalSpriteParametersOwner parameters_A34[2];
+    SmartPtr<IndexedResourceHandle> handle_A30;
+    SmartPtr<IndexedResourceSpriteParameters> parameters_A34[2];
     IndexedResourceGroupResult groups_A3C[2];
-    ChickenFestivalResourceHandleOwner sprite_A7C_handle;
-    ChickenFestivalSpriteParametersOwner sprite_A7C_parameters;
+    SmartPtr<IndexedResourceHandle> sprite_A7C_handle;
+    SmartPtr<IndexedResourceSpriteParameters> sprite_A7C_parameters;
     IndexedResourceGroupResult sprite_A7C_group;
-    ChickenFestivalResourceHandleOwner handle_AA4;
+    SmartPtr<IndexedResourceHandle> handle_AA4;
     IndexedResourceGroupResult group_AA8;
-    ChickenFestivalResourceHandleOwner handle_AC8;
+    SmartPtr<IndexedResourceHandle> handle_AC8;
     IndexedResourceGroupResult group_ACC;
-    ChickenFestivalSpriteParametersOwner parameters_AEC[10];
+    SmartPtr<IndexedResourceSpriteParameters> parameters_AEC[10];
     i32 phase;
     i32 round_index;
     ChickenFestivalEntrant player_entrant;
@@ -253,9 +212,6 @@ struct ChickenFestivalMinigameCore : HardwareContext {
     u8 unk_B77;
 };
 
-
-
-
 extern "C" void UpdateChickenFestivalOpponentResponse(ChickenFestivalMinigameCore *);
 extern "C" void func_080B9428(ChickenFestivalMinigameCore *);
 
@@ -269,7 +225,6 @@ extern "C" void ResetChickenFestivalParticipants(ChickenFestivalMinigameCore *);
 extern "C" bool IsChickenFestivalTargetInCone(ChickenFestivalMinigameCore const *,
     u16 origin_y, u16 origin_x, i32 direction, u16 target_y, u16 target_x,
     u8 radius, u16 half_angle);
-
 
 enum
 {
@@ -319,7 +274,6 @@ extern u16 const gUnk_080BB890FirstValues[5];
 extern u16 const gUnk_080BB890TableValues[4][4];
 extern u16 const gUnk_080BB890LastValues[3];
 extern ChickenFestivalDecorationPosition const gChickenFestivalResultDecorationPositions[8];
-
 
 EXTERN_C
 void ShowChickenFestivalInstruction(ChickenFestivalMinigameCore * core, u32 instruction);

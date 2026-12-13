@@ -2,6 +2,7 @@
 #define MAIN_MENU_DATA_HH
 
 #include "ui_text_window.hh"
+#include "smart_ptr.hh"
 #include "resource_handle.hh"
 #include "obj_palette_collection.hh"
 #include "obj_tile_collection.hh"
@@ -14,19 +15,6 @@ struct MainMenuSpriteResource {
 
     MainMenuSpriteResource(IndexedResourceProvider * provider, u32 index, i32 delta)
         : tiles(2), upload(), handle(provider, index, delta) {}
-};
-
-struct MainMenuSpriteOwner {
-    MainMenuSpriteResource * value;
-    MainMenuSpriteOwner() : value(0) {}
-    explicit MainMenuSpriteOwner(MainMenuSpriteResource * resource) : value(resource) {}
-    ~MainMenuSpriteOwner() { delete value; }
-    void operator=(MainMenuSpriteResource * resource)
-    {
-        if (resource != value && value != 0)
-            delete value;
-        value = resource;
-    }
 };
 
 // The menu draws a twelve-by-two-tile label after this untouched prefix.
@@ -53,15 +41,13 @@ struct MainMenuData {
     IndexedResourceArchive archive;
     ObjPaletteCollectionEntry palette;
     HardwareDmaCopyLink palette_upload;
-    MainMenuSpriteOwner cursor;
-    MainMenuSpriteOwner icons[7];
+    SmartPtr<MainMenuSpriteResource> cursor;
+    SmartPtr<MainMenuSpriteResource> icons[7];
     MainMenuLabelRenderer label;
 
     MainMenuData();
     ~MainMenuData();
 };
-
-
 
 extern u32 const gMenuEntryIds[7];
 extern char const gText_Menu_Diary[];
