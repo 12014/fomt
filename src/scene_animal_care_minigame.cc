@@ -9,7 +9,6 @@ extern "C" void UpdateAnimalCareChickenStates(HarvestSpriteAnimalCareCore *);
 extern "C" void AdvanceAnimalCareSlotCounters(HarvestSpriteAnimalCareCore *);
 #include "scene_minigames.hh"
 #include "obj_palette_collection.hh"
-#include "prelude.h"
 #include "fomt_constants.hh"
 #include "scene_animal_care_minigame.hh"
 // The UI scene allocates its concrete minigame core.
@@ -20,7 +19,6 @@ extern "C" void AdvanceAnimalCareSlotCounters(HarvestSpriteAnimalCareCore *);
 #include "decimal_text.hh"
 #include "hardware_dma_queue.hh"
 #include "hardware_dma.hh"
-#include "hardware_display_state.hh"
 
 extern "C" void DrawAnimalCareMinigameFrame(HarvestSpriteAnimalCareCore *);
 

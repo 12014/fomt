@@ -25,7 +25,6 @@ extern NewGameMenuLabelRow const gNewGameMenuLabels[6] = {
 #include "time_of_day.hh"
 #include "ui_graphics_sizes.hh"
 #include "ui_text_window_border.hh"
-#include "new_game_data.hh"
 
 #include "hardware_context.hh"
 #include "intro_scene.hh"

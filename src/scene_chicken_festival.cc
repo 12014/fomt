@@ -31,7 +31,6 @@ ChickenFestivalEntrant::ChickenFestivalEntrant()
 
 extern "C" {
 void LoadChickenFestivalGraphics(ChickenFestivalMinigameCore * core);
-void ResetChickenFestivalParticipants(ChickenFestivalMinigameCore * core);
 extern u8 const gFarmOutdoorTilesLz[];
 extern u8 const gUiLayeredSceneAuxMap0[];
 extern u8 const gUiLayeredSceneAuxMap1[];

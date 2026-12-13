@@ -11,7 +11,11 @@ EXTERN_C
 void MakeUnsignedWordHeap(u32 * first, u32 * last);
 // The input range must already be a max-heap.
 void SortUnsignedWordHeap(u32 * first, u32 * last);
-void SortUnsignedWords(u32 * first, u32 * last);
+void SortUnsignedWords(u32 * first, u32 * last)
+#ifndef FOMT_ARM_CODE
+    __attribute__((long_call))
+#endif
+    ;
 
 EXTERN_C_END
 

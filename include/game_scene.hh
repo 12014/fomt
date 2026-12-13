@@ -318,19 +318,16 @@ struct GameScene : AScene {
     void CureAllSickLivestock();
 };
 
-
 EXTERN_C
 
+void RemoveLivestockDeadFromNeglect(GameScene * scene);
+void RemoveNaturallyDeadLivestock(GameScene * scene);
 void UpdateGameSceneHardwareFrame(GameSceneState * state, HardwareSpriteBufferState * buffer);
 GameSceneSongPlayerPool & GetSceneSongPlayerPool(GameScene & scene);
 
 EXTERN_C_END
 
-
-
-
 #pragma interface "game_scene.hh"
-
 
 #if defined(REGION_US) || defined(REGION_EU) || defined(REGION_DE)
 extern char const gText_AnimalMemorial_FarmSuffix[];

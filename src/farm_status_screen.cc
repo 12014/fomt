@@ -1634,8 +1634,6 @@ FarmStatusScreenScene::FarmStatusScreenScene(SceneTransitionOwner next, GameStat
 {
 }
 
-#if defined(REGION_JP)
-
 FarmStatusScreenScene::~FarmStatusScreenScene()
 {
 }
@@ -1646,66 +1644,19 @@ SceneTransitionOwner FarmStatusScreenScene::Run()
     return continuation;
 }
 
-#include "game_state_types.hh"
-#include "farm.hh"
-
-extern "C" bool func_08069EB4(FarmStatusScreenCore const * self);
-
-bool func_08069EB4(FarmStatusScreenCore const * self)
+extern "C" bool func_08069EB4(FarmStatusScreenCore const * self)
 {
     return self->save->farm.barn.CountSheeps() != 0;
 }
 
-extern "C" bool func_08069ED4(FarmStatusScreenCore const * self);
-
-bool func_08069ED4(FarmStatusScreenCore const * self)
+extern "C" bool func_08069ED4(FarmStatusScreenCore const * self)
 {
     return self->save->farm.barn.CountCows() != 0;
 }
 
-extern "C" bool func_08069EF4(FarmStatusScreenCore const * self);
-
-bool func_08069EF4(FarmStatusScreenCore const * self)
+extern "C" bool func_08069EF4(FarmStatusScreenCore const * self)
 {
     return self->save->farm.coop.CountChickens() != 0;
 }
-
-#elif defined(REGION_US) || defined(REGION_EU) || defined(REGION_DE)
-
-FarmStatusScreenScene::~FarmStatusScreenScene()
-{
-}
-
-SceneTransitionOwner FarmStatusScreenScene::Run()
-{
-    RunScrollMenu(core.value);
-    return continuation;
-}
-
-#include "game_state_types.hh"
-#include "farm.hh"
-
-extern "C" bool func_08069EB4(FarmStatusScreenCore const * self);
-
-bool func_08069EB4(FarmStatusScreenCore const * self)
-{
-    return self->save->farm.barn.CountSheeps() != 0;
-}
-
-extern "C" bool func_08069ED4(FarmStatusScreenCore const * self);
-
-bool func_08069ED4(FarmStatusScreenCore const * self)
-{
-    return self->save->farm.barn.CountCows() != 0;
-}
-
-extern "C" bool func_08069EF4(FarmStatusScreenCore const * self);
-
-bool func_08069EF4(FarmStatusScreenCore const * self)
-{
-    return self->save->farm.coop.CountChickens() != 0;
-}
-
-#endif
 
 #include FOMT_TEXT_INCLUDE(farm_status_screen.cc)

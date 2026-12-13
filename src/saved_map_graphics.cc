@@ -54,7 +54,6 @@ u32 GameSceneSavedMap::SelectMapData()
     return SelectMapDataId(this->map, season, house, coop, barn);
 }
 
-#include "hardware_dma.hh"
 void CopyFarmMapTileAttributes(GameSceneWorldMap * map, u32 destination)
 {
     if (destination == 0)
@@ -65,7 +64,6 @@ void CopyFarmMapTileAttributes(GameSceneWorldMap * map, u32 destination)
 }
 
 #include "world_map.hh"
-#include "map_data.hh"
 u8 GetWorldMapEnvironment(GameSceneWorldMap * map)
 {
     return GetMapData(map->map_data_id)->environment;

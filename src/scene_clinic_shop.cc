@@ -23,8 +23,6 @@ ClinicShopSceneCore::~ClinicShopSceneCore()
 {
 }
 
-extern "C" void SetShopDescriptionText(ShopScreenCore * core, char const * text);
-
 void ClinicShopSceneCore::UpdateDescription(u32 selection)
 {
     Food food(gClinicCatalog[catalog[selection]].food_id);

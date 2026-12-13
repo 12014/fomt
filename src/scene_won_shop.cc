@@ -30,8 +30,6 @@ WonShopSceneCore::~WonShopSceneCore()
 {
 }
 
-extern "C" void SetShopDescriptionText(ShopScreenCore * core, char const * text);
-
 void WonShopSceneCore::UpdateDescription(u32 selection)
 {
     i32 index = catalog[selection];

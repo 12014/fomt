@@ -1327,10 +1327,8 @@ extern "C" void DeselectMatchingCookingIngredients(CookingSceneCore * core, Ruck
 }
 
 extern "C" void InitializeCookingRecipePanels(CookingSceneCore *, CookingRecipeRecord const &);
-extern "C" i16 ExecuteCookingRecipe(CookingSceneCore *);
 extern "C" void RenderCookingSelectionMarkers(CookingSceneCore *, u16 utensils,
     u16 ingredients, u8 show_seasonings);
-extern "C" void UpdateCookingDialogue(CookingSceneCore *);
 
 extern "C" i16 ConfirmAndCookRecipe(CookingSceneCore * core)
 {

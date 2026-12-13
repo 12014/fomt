@@ -58,8 +58,6 @@ extern "C" bool CanStoreScriptFood(ScriptEngine * engine, u32 item_id);
 extern "C" bool HasScriptArticle(ScriptEngine * engine, u32 item_id);
 extern "C" bool CanStoreScriptArticle(ScriptEngine * engine, u32 item_id);
 extern "C" Animal * GetScriptAnimal(ScriptEngine * engine, MaryAnimalKind kind, i32 index);
-extern "C" void RemoveLivestockDeadFromNeglect(GameScene *);
-extern "C" void RemoveNaturallyDeadLivestock(GameScene *);
 extern "C" void ShowLivestockNeglectDeathSummary(GameScene *);
 extern "C" void ShowNaturalLivestockDeathSummary(GameScene *);
 extern "C" void GenerateMineFloorLayout(GameScene *, i32, i32);
@@ -3094,10 +3092,6 @@ int ScriptEngine::OnCall(int id)
     return 0;
 }
 
-#include "game_state_types.hh"
-#include "game_scene.hh"
-#include "game_scene_controller.hh"
-#include "child.hh"
 #include "wedding_date.hh"
 
 extern "C" u32 GetScriptDaysSinceFinalRomanceEvent(ScriptEngine * engine, u32 character_id, bool rival)

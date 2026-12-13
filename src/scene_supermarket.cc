@@ -24,8 +24,6 @@ SupermarketSceneCore::~SupermarketSceneCore()
 {
 }
 
-extern "C" void SetShopDescriptionText(ShopScreenCore * core, char const * text);
-
 void SupermarketSceneCore::UpdateDescription(u32 selection)
 {
     Tool tool(gSupermarketCropSeedCatalog[catalog[selection]].item_id);

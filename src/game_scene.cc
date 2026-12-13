@@ -34,7 +34,6 @@
 #include "gbasvc.h"
 #include "gbaio.h"
 
-#include "game_scene.hh"
 #include "game_scene_return.hh"
 #include "game_scene_state.hh"
 #include "animal_memorial.hh"

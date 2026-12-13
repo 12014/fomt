@@ -7,7 +7,6 @@
 #include "hardware_blend_owner.hh"
 #include "interrupt.h"
 #include "interrupt_table.h"
-#include "obj_palette_collection.hh"
 #include "obj_tile_collection.hh"
 
 GameCubeLinkUiCore::GameCubeLinkUiCore(GameStateSaveImage * image)

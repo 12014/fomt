@@ -9,7 +9,6 @@ extern "C" void HandleHarvestingRoundInput(HarvestSpriteHarvestingCore *);
 #include <iterator>
 #include "scene_minigames.hh"
 #include "obj_palette_collection.hh"
-#include "prelude.h"
 #include "scene_harvesting_minigame.hh"
 // The UI scene allocates its concrete minigame core.
 #include <new>

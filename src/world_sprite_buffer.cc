@@ -3,8 +3,6 @@
 #include "iwram_sort.hh"
 #include <string.h>
 
-extern "C" void SortUnsignedWords(u32 * first, u32 * last) __attribute__((long_call));
-
 void WorldSpriteDrawBuffer::WriteSprites(HardwareSpriteBufferState & destination)
 {
     uptr collected_oam = reinterpret_cast<uptr>(sprites);

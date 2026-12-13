@@ -75,9 +75,7 @@ void HandleSoftResetKeyInterrupt(void)
     }
 }
 
-void HandleGamePakInterrupt(void) SECTION(".text.iwram");
-
-void HandleGamePakInterrupt(void)
+SECTION(".text.iwram") void HandleGamePakInterrupt(void)
 {
     REG_IME_L = 0;
     REG_IE = 0;
