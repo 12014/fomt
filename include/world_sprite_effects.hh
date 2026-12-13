@@ -40,14 +40,6 @@ struct WorldSpriteEffectFrames {
 
     void PrepareResources(HardwareDmaQueue & queue);
 
-    void ReleaseTiles()
-    {
-        for (u32 index = 0; index < ARRAY_COUNT(tiles); ++index)
-            tiles[index].Clear();
-        tiles_allocated = false;
-        tiles_upload_pending = false;
-    }
-
     WorldSpriteEffectFrames & operator=(WorldSpriteEffectFrames const & other);
 };
 
@@ -97,7 +89,10 @@ struct WorldSpriteEffectsState {
             for (u32 kind = 0; kind < ARRAY_COUNT(frames); ++kind) {
                 WorldSpriteEffectFrames & frame = frames[kind];
                 if (frame.tiles_allocated) {
-                    frame.ReleaseTiles();
+                    for (u32 tile = 0; tile < ARRAY_COUNT(frame.tiles); ++tile)
+                        frame.tiles[tile].Clear();
+                    frame.tiles_allocated = false;
+                    frame.tiles_upload_pending = false;
                 }
             }
         }

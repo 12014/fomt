@@ -355,14 +355,13 @@ struct GameSceneWorldInstanceTransfer {
 
 struct GameSceneWorldInstanceOwner {
     GameSceneWorld * value;
-    GameSceneWorld * release()
-    {
-        GameSceneWorld * world = value;
-        value = nullptr;
-        return world;
-    }
+
     explicit GameSceneWorldInstanceOwner(GameSceneWorld * input = nullptr) : value(input) {}
-    GameSceneWorldInstanceOwner(GameSceneWorldInstanceOwner & other) : value(other.release()) {}
+    GameSceneWorldInstanceOwner(GameSceneWorldInstanceOwner & other) : value(other.value)
+    {
+        other.value = nullptr;
+    }
+
     GameSceneWorldInstanceOwner(GameSceneWorldInstanceTransfer input) : value(input.release()) {}
     operator GameSceneWorldInstanceTransfer()
     {

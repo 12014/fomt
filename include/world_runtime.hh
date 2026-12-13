@@ -73,13 +73,14 @@ struct GameSceneWorldMapOwner {
 
     explicit GameSceneWorldMapOwner(GameSceneWorldMap * input) : value(input) {}
     GameSceneWorldMap * operator->() const { return value; }
-    GameSceneWorldMap * Release()
+
+    GameSceneWorldMapOwner(GameSceneWorldMapOwner & source)
     {
-        GameSceneWorldMap * result = value;
-        value = nullptr;
-        return result;
+        GameSceneWorldMap * map = source.value;
+        source.value = nullptr;
+        value = map;
     }
-    GameSceneWorldMapOwner(GameSceneWorldMapOwner & source) : value(source.Release()) {}
+
     ~GameSceneWorldMapOwner() { delete value; }
 
 private:
