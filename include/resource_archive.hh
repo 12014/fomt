@@ -91,11 +91,11 @@ struct IndexedResourceGroupResult
     IndexedResourceAuxiliaryRange auxiliary;
 };
 
-// Resolve an entry index to the group referenced by its first entry.
+// Resolve a sequence frame to its sprite group. Static icons use the first frame.
 static inline IndexedResourceGroupResult ResolveIndexedResourceGroup(
-    IndexedResourceProvider const * resource, u32 index)
+    IndexedResourceProvider const * resource, u32 index, u32 frame = 0)
 {
-    return resource->GetGroupData(resource->Resolve(index)[0].group_index);
+    return resource->GetGroupData(resource->Resolve(index)[frame].group_index);
 }
 
 // An archive borrows its payload; destroying it never frees that payload.

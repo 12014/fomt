@@ -2149,21 +2149,6 @@ static inline void DrawWateringResultsNumber(HarvestSpriteWateringCore * const c
     }
 }
 
-// The archive's GCC 2.95 table places the destructor before these lookups.
-struct WateringArchiveDispatch
-{
-    uptr header[2];
-    void (*destroy)(IndexedResourceArchive *, u32);
-    IndexedResourceResult (*resolve)(IndexedResourceArchive const *, u32);
-    IndexedResourceGroupResult (*get_group)(IndexedResourceArchive const *, u32);
-};
-
-static inline IndexedResourceGroupResult GetWateringResultArchiveGroup(
-    WateringArchiveDispatch const * dispatch, IndexedResourceArchive const * archive, u32 group)
-{
-    return dispatch->get_group(archive, group);
-}
-
 extern "C" void ShowWateringMinigameResults(HarvestSpriteWateringCore * const core)
 {
     enum {
@@ -2292,11 +2277,7 @@ extern "C" void ShowWateringMinigameResults(HarvestSpriteWateringCore * const co
         core->sprite_7E8_parameters->mosaic = true;
         {
             IndexedResourceGroupResult * group = &core->sprite_7E8_group;
-            IndexedResourceArchive const * archive = core->emotion_bubble_archive.Get();
-            WateringArchiveDispatch const * dispatch =
-                *reinterpret_cast<WateringArchiveDispatch const * const *>(archive);
-            IndexedResourceResult sequence = dispatch->resolve(archive, 6);
-            *group = GetWateringResultArchiveGroup(dispatch, archive, sequence[3].group_index);
+            *group = ResolveIndexedResourceGroup(core->emotion_bubble_archive.Get(), 6, 3);
         }
         UPLOAD_MINIGAME_GROUP(&core->state, core->sprite_7E8_group, *slot, EmotionPalette);
     }

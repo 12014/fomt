@@ -145,8 +145,7 @@ void GameSceneWeatherEffect::Draw(WorldSpriteDrawBuffer * buffer)
     for (u32 index = first; index < end; ++index) {
         WorldWeatherRecords<WorldWeatherResource, 5> const & groups = resources;
         WorldWeatherParticle const & particle = particles[index];
-        u32 group = particle.animation.resolved_resource[
-            particle.animation.current_entry_index].group_index;
+        u32 group = particle.animation.CurrentGroupIndex();
         // Wrap camera-relative pixels to the native [-8, 247] range.
         i32 x = (((particle.x_q16 >> 16) - camera_x + 8) & 255) - 8;
         i32 y = (((particle.y_q16 >> 16) - camera_y + 8) & 255) - 8;

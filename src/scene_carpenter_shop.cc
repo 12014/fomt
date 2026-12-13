@@ -48,11 +48,6 @@ enum CarpenterShopProduct {
     CARPENTER_STRANGE_MAILBOX = 19,
 };
 
-static inline IndexedResourceGroupResult ReadCarpenterIcon(IndexedResourceHandle const & handle, u16 const & index)
-{
-    return handle.resource->GetGroupData(handle.resolved_resource[index].group_index);
-}
-
 i32 CarpenterShopSceneCore::DrawCatalog()
 {
     u32 * limit;
@@ -134,12 +129,9 @@ i32 CarpenterShopSceneCore::DrawCatalog()
                     icon = Article(ITEM_ARTICLE_LUMBER).GetIconId();
                 else
                     icon = Article(ITEM_ARTICLE_GOLDEN_LUMBER).GetIconId();
-                IndexedResourceHandle * handle = &sprite.handle;
-                // Keep the handle address and the catalog bound live across icon resolution.
-                asm("" : "+l"(handle));
-                if (limit == &catalog.count)
-                    ResolveIndexedResourceHandle(handle, icon);
-                group = ReadCarpenterIcon(sprite.handle, handle->current_entry_index);
+
+                ResolveIndexedResourceHandle(&sprite.handle, icon);
+                group = sprite.handle.GetGroupData();
                 row.y = tile_row * 8;
                 row.tiles = group.tiles.GetData();
                 row.palette = group.palettes.GetData();

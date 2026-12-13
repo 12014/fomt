@@ -17,11 +17,6 @@
 
 enum { HORSE_RACE_PRIZE_ROW_HEIGHT = 16 };
 
-static inline IndexedResourceGroupResult PrizeSpriteGroup(IndexedResourceHandle const & handle)
-{
-    return handle.resource->GetGroupData(handle.resolved_resource[handle.current_entry_index].group_index);
-}
-
 HorseRaceMedalExchangeCore::HorseRaceMedalExchangeCore(GameStateSaveImage * image)
     : HardwareContext(HardwareInputRepeatParameters(30, 1)), save(image),
       unk_00C(0),
@@ -384,7 +379,7 @@ void InitializeHorseRacePrizeGraphics(HorseRaceMedalExchangeCore * core)
 void InitializeHorseRacePrizeCatalogGraphics(HorseRaceMedalExchangeCore * core)
 {
     IndexedResourceGroupResult group(nullptr, 0, nullptr, 0, nullptr, 0, nullptr, 0);
-    group = PrizeSpriteGroup(core->up_arrow.resource);
+    group = HorseRaceSpriteGroup(core->up_arrow.resource);
     CopyHardwareDma3(group.palettes.GetData(),
         OBJ_PLTT_BANKS[core->arrow_palette.GetIndex()],
         group.palettes.GetByteCount());
@@ -495,7 +490,7 @@ void RenderHorseRacePrizeSprites(HorseRaceMedalExchangeCore * core)
     if (core->phase > 0)
     {
         UpdateIndexedResourceHandle(&core->cursor.resource);
-        group = PrizeSpriteGroup(core->cursor.resource);
+        group = HorseRaceSpriteGroup(core->cursor.resource);
         parameters = core->cursor.parameters;
         parameters.x = 12;
         parameters.y = core->selection * HORSE_RACE_PRIZE_ROW_HEIGHT -
@@ -510,7 +505,7 @@ void RenderHorseRacePrizeSprites(HorseRaceMedalExchangeCore * core)
     if (core->scroll_y != 0)
     {
         UpdateIndexedResourceHandle(&core->up_arrow.resource);
-        group = PrizeSpriteGroup(core->up_arrow.resource);
+        group = HorseRaceSpriteGroup(core->up_arrow.resource);
         parameters = core->up_arrow.parameters;
         parameters.x = 232;
         parameters.y = 26;
@@ -526,7 +521,7 @@ void RenderHorseRacePrizeSprites(HorseRaceMedalExchangeCore * core)
             HORSE_RACE_PRIZE_ROW_HEIGHT - 1)
     {
         UpdateIndexedResourceHandle(&core->down_arrow.resource);
-        group = PrizeSpriteGroup(core->down_arrow.resource);
+        group = HorseRaceSpriteGroup(core->down_arrow.resource);
         parameters = core->down_arrow.parameters;
         parameters.x = 232;
         parameters.y = 152;

@@ -95,17 +95,6 @@ char const * const gHorseRaceTicketControls[] = {
     nullptr,
 };
 
-static inline IndexedResourceGroupResult HorseRaceSpriteGroup(IndexedResourceHandle const & handle)
-{
-    return handle.resource->GetGroupData(handle.resolved_resource[handle.current_entry_index].group_index);
-}
-
-static inline IndexedResourceGroupResult HorseRaceResolvedGroup(IndexedResourceProvider const * provider,
-    u32 index, u32 frame)
-{
-    return provider->GetGroupData(provider->Resolve(index)[frame].group_index);
-}
-
 extern "C" void PrepareHorseRaceEntries(HorseRaceSaveData * state, bool compete, u32 difficulty)
 {
     state->round_index = 0;
@@ -1382,7 +1371,7 @@ extern "C" void LoadHorseRaceSpriteResources(HorseRaceCore * core)
     {
         for (i32 frame = 0; frame < 2; ++frame)
         {
-            group = HorseRaceResolvedGroup(&core->stamina_archive, index, frame);
+            group = ResolveIndexedResourceGroup(&core->stamina_archive, index, frame);
             CopyHardwareDma3(group.tiles.GetData(),
                 OBJ_VRAM_TILES[core->tiles_5E0.GetTileIndex() + tile_offset],
                 group.tiles.GetByteCount());
@@ -1400,7 +1389,7 @@ extern "C" void LoadHorseRaceSpriteResources(HorseRaceCore * core)
     for (i32 index = 0; index < 4; ++index)
     {
         core->runner_effect_tile_offsets[index] = tile_offset;
-        group = HorseRaceResolvedGroup(&core->runner_dust_archive, 0, index);
+        group = ResolveIndexedResourceGroup(&core->runner_dust_archive, 0, index);
         CopyHardwareDma3(group.tiles.GetData(),
             OBJ_VRAM_TILES[core->tiles_628.GetTileIndex() + tile_offset],
             group.tiles.GetByteCount());
@@ -1414,7 +1403,7 @@ extern "C" void LoadHorseRaceSpriteResources(HorseRaceCore * core)
     for (i32 index = 0; index < 4; ++index)
     {
         core->runner_overlay_tile_offsets[index] = tile_offset;
-        group = HorseRaceResolvedGroup(&core->boost_overlay_archive, 0, index);
+        group = ResolveIndexedResourceGroup(&core->boost_overlay_archive, 0, index);
         CopyHardwareDma3(group.tiles.GetData(),
             OBJ_VRAM_TILES[core->tiles_630.GetTileIndex() + tile_offset],
             group.tiles.GetByteCount());

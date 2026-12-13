@@ -54,6 +54,13 @@ extern u16 const gHorseRacePrizeExchangeCharacterCodes[];
 // Article and Food values itself; the Power Berry slot retains its unused
 // ITEM_ARTICLE_FLOWER_MOON_DROP placeholder because it has a dedicated branch.
 extern u16 const gHorseRacePrizeItemIds[HORSE_RACE_PRIZE_COUNT];
+
+// Both race screens read the current entry directly to preserve the result stack slot.
+static inline IndexedResourceGroupResult HorseRaceSpriteGroup(IndexedResourceHandle const & handle)
+{
+    return handle.resource->GetGroupData(handle.resolved_resource[handle.current_entry_index].group_index);
+}
+
 struct HorseRacePrizeSpriteState {
     HorseRacePrizeSpriteState(IndexedResourceProvider * provider, u32 index)
         : resource(provider, index, 256), parameters(), unk_30(0) {}
