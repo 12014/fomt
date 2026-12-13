@@ -429,18 +429,9 @@ extern "C" {
 extern u8 TownMapUiCoreVTable[] asm("__vt_13TownMapUiCore");
 extern u8 TownMapUiSceneVTable[] asm("__vt_14TownMapUiScene");
 
-void ReadTownMapFarmerLocation(ActorLocation *, Farmer const *) asm("GetLocation__C6Farmer");
-void ReadTownMapActorLocation(ActorLocation *, Actor const *) asm("GetLocation__C5Actor");
-void ReadTownMapBasketLocation(Location *, ShippingBasketContents const *)
-    asm("GetLocation__C22ShippingBasketContents");
-void ReadTownMapArchiveGroup(IndexedResourceGroupResult *, IndexedResourceArchive const *, u32)
-    asm("GetGroupData__C22IndexedResourceArchiveUi");
-void ReadTownMapArchiveResult(IndexedResourceResult *, IndexedResourceArchive const *, u32)
-    asm("Resolve__C22IndexedResourceArchiveUi");
 // The original field access consumes these packed and legacy return ABIs.
 u8 ReadTownMapArticleId(HeldItem const *) asm("GetArticle__C8HeldItem");
 i32 ReadTownMapHeldItemKind(HeldItem const *) asm("GetKind__C8HeldItem");
-i32 FindTownMapShelfArticle(Shelf const *, u32) asm("GetFirstSlotWith__C5ShelfUi");
 }
 
 // Delay folding the legacy Thumb address dependencies until register allocation.
@@ -569,7 +560,8 @@ extern "C" TownMapUiScene * ConstructTownMapScene(TownMapUiScene * scene,
     new (InPlace, &core->renderer) ResourceSpriteRenderer();
     IndexedResourceArchive * cursor_archive = &core->cursor_archive;
     new (InPlace, cursor_archive) IndexedResourceArchive(gUiHandCursorArchive);
-    ReadTownMapArchiveGroup(&core->cursor_group, cursor_archive, 0);
+    new (InPlace, &core->cursor_group) IndexedResourceGroupResult(
+        cursor_archive->IndexedResourceArchive::GetGroupData(0));
     // The legacy Thumb compiler lays out the provider, entry and rate in order.
     new (InPlace, &core->cursor) IndexedResourceHandle(
         reinterpret_cast<IndexedResourceArchive *>(reinterpret_cast<u8 *>(cursor_archive)
@@ -625,9 +617,9 @@ extern "C" TownMapUiScene * ConstructTownMapScene(TownMapUiScene * scene,
 
     // Re-form each address from its stack slot for the original Thumb calls.
     while (cursor < cursor_count) {
-        u32 output = TOWN_MAP_HALFWORD_DEPENDENCY(cursor) + offsetof(TownMapConstructionState, cursor);
-        ReadTownMapArchiveGroup(reinterpret_cast<IndexedResourceGroupResult *>(
-            reinterpret_cast<u8 *>(&state) + output), &core->cursor_archive, cursor);
+        u32 output = TOWN_MAP_HALFWORD_DEPENDENCY(cursor);
+        new (InPlace, state.cursor.cursor_group + output) IndexedResourceGroupResult(
+            core->cursor_archive.IndexedResourceArchive::GetGroupData(cursor));
         u32 group = TOWN_MAP_BYTE_DEPENDENCY(cursor) + offsetof(TownMapConstructionState, cursor);
         LoadResourceSprite(reinterpret_cast<ResourceSpriteRenderer *>(reinterpret_cast<u8 *>(&core->renderer)
             + TOWN_MAP_HALFWORD_DEPENDENCY(group)), reinterpret_cast<IndexedResourceGroupResult *>(
@@ -643,10 +635,9 @@ extern "C" TownMapUiScene * ConstructTownMapScene(TownMapUiScene * scene,
     u32 marker = 0;
     entries = snapshot;
     do {
-        ReadTownMapArchiveResult(returned, marker_archive, ({
-            u32 offset = marker * sizeof(*marker_ids);
-            *reinterpret_cast<u16 const *>(reinterpret_cast<u8 const *>(marker_ids) + offset);
-        }));
+        u16 const * id = marker_ids + marker;
+        new (InPlace, returned) IndexedResourceResult(
+            marker_archive->IndexedResourceArchive::Resolve(*id));
         new (InPlace, state.resolved_entries) IndexedResourceResult(
             reinterpret_cast<IndexedResourceResult const &>(state.returned_entries));
         u32 entry = 0;
@@ -668,9 +659,9 @@ extern "C" TownMapUiScene * ConstructTownMapScene(TownMapUiScene * scene,
                 reinterpret_cast<IndexedResourceEntry *>(reinterpret_cast<u8 *>(entries->entries)
                     + offset)->group_index;
             });
-            u32 output = TOWN_MAP_HALFWORD_DEPENDENCY(entry) + offsetof(TownMapConstructionState, marker_group);
-            ReadTownMapArchiveGroup(reinterpret_cast<IndexedResourceGroupResult *>(
-                reinterpret_cast<u8 *>(&state) + output), marker_archive, group_id);
+            u32 output = TOWN_MAP_HALFWORD_DEPENDENCY(entry);
+            new (InPlace, state.marker_group + output) IndexedResourceGroupResult(
+                marker_archive->IndexedResourceArchive::GetGroupData(group_id));
             u32 group = TOWN_MAP_BYTE_DEPENDENCY(entry) + offsetof(TownMapConstructionState, marker_group);
             LoadResourceSprite(reinterpret_cast<ResourceSpriteRenderer *>(reinterpret_cast<u8 *>(&core->renderer)
                 + TOWN_MAP_HALFWORD_DEPENDENCY(group)), reinterpret_cast<IndexedResourceGroupResult *>(
@@ -687,7 +678,8 @@ extern "C" TownMapUiScene * ConstructTownMapScene(TownMapUiScene * scene,
     register GameStateSaveImage * save asm("r4") = core->save;
     Farmer * farmer = &save->farmer;
     // Retain the producer-specific address lifetimes of the shared location slot.
-    ReadTownMapFarmerLocation(TOWN_MAP_CONSTRUCT_LOCATION(state, TOWN_MAP_HALFWORD_DEPENDENCY(farmer)), farmer);
+    new (InPlace, TOWN_MAP_CONSTRUCT_LOCATION(state, TOWN_MAP_HALFWORD_DEPENDENCY(farmer)))
+        ActorLocation(farmer->GetLocation());
     AddTownMapMarker(reinterpret_cast<TownMapUiCore *>(reinterpret_cast<u8 *>(core)
         + TOWN_MAP_HALFWORD_DEPENDENCY(farmer + 1)),
         TOWN_MAP_CONSTRUCT_LOCATION(state, TOWN_MAP_BYTE_DEPENDENCY(farmer)), TOWN_MAP_MARKER_PLAYER);
@@ -699,7 +691,8 @@ extern "C" TownMapUiScene * ConstructTownMapScene(TownMapUiScene * scene,
     if (static_cast<i32>(static_cast<u32>(contestant) << (31 - DogSelectedBit)) >= 0) {
         {
             Dog const * dog = &dog_save->dog;
-            ReadTownMapActorLocation(TOWN_MAP_CONSTRUCT_LOCATION(state, TOWN_MAP_HALFWORD_DEPENDENCY(dog)), dog);
+            new (InPlace, TOWN_MAP_CONSTRUCT_LOCATION(state, TOWN_MAP_HALFWORD_DEPENDENCY(dog)))
+                ActorLocation(dog->GetLocation());
         }
         AddTownMapMarker(reinterpret_cast<TownMapUiCore *>(reinterpret_cast<u8 *>(core)
             + TOWN_MAP_HALFWORD_DEPENDENCY(save + 1)),
@@ -712,7 +705,8 @@ extern "C" TownMapUiScene * ConstructTownMapScene(TownMapUiScene * scene,
             || ReadTownMapHeldItemKind(held) != HeldItem::KIND_BASKET) {
             {
                 ShippingBasketContents const * basket = &core->save->shipping_basket;
-                ReadTownMapBasketLocation(TOWN_MAP_CONSTRUCT_LOCATION(state, TOWN_MAP_HALFWORD_DEPENDENCY(basket)), basket);
+                new (InPlace, TOWN_MAP_CONSTRUCT_LOCATION(state, TOWN_MAP_HALFWORD_DEPENDENCY(basket)))
+                    Location(basket->GetLocation());
             }
             AddTownMapMarker(reinterpret_cast<TownMapUiCore *>(reinterpret_cast<u8 *>(core)
                 + TOWN_MAP_HALFWORD_DEPENDENCY(held + 1)),
@@ -729,7 +723,7 @@ extern "C" TownMapUiScene * ConstructTownMapScene(TownMapUiScene * scene,
             && static_cast<i32>(farmer->rucksack.GetFirstSlotWithArticle(ITEM_ARTICLE_BALL)) < 0) {
             FarmHouse const & house = core->save->farm.farm_house;
             Shelf const * shelf = house.GetShelf();
-            if (shelf == nullptr || FindTownMapShelfArticle(shelf, ITEM_ARTICLE_BALL) < 0) {
+            if (shelf == nullptr || static_cast<i32>(shelf->GetFirstSlotWith(ITEM_ARTICLE_BALL)) < 0) {
                 AddTownMapMarker(core, &core->save->ball_location, TOWN_MAP_MARKER_BALL);
             } else {
                 Location * location = TOWN_MAP_CONSTRUCT_LOCATION(state, TOWN_MAP_HALFWORD_DEPENDENCY(core));
