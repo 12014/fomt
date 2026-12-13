@@ -6,27 +6,18 @@
 enum { BANK_CACHE_BIAS = 16 };
 
 static inline void AppendWorldSpriteRecord(WorldSpriteDrawBuffer & buffer,
-    HardwareSpriteOamRecord const & attributes, u32 sort_key, i32 palette_bank)
+    HardwareSpriteOamRecord const & attributes, u32 sort_key)
 {
-    register i32 bank asm("ip") = palette_bank;
-    u32 sprite_index = buffer.count;
+    u32 const sprite_index = buffer.count;
     if (sprite_index < ARRAY_COUNT(buffer.sprites)) {
-        // Keep the palette result live until the output index is loaded into r0.
-        asm ("" : : "r"(bank));
         u32 const bucket = attributes.priority;
+        // Add the queue header offset separately for the ARM writeback load.
         u32 const queue_offset = bucket * sizeof(WorldSpritePriorityQueue);
-        u8 * queue_base = reinterpret_cast<u8 *>(&buffer) - -static_cast<i32>(queue_offset);
-        u32 used;
-        u32 key;
-        register u32 order asm("r2") = sort_key;
-        u32 const index = sprite_index;
-        // Load the queue count with writeback before packing the sort key.
-        asm ("ldr %0, [%2, %3]!\n"
-             "orr %1, %4, %5, lsl #7"
-             : "=&r"(used), "=&r"(key), "+r"(queue_base)
-             : "I"(offsetof(WorldSpriteDrawBuffer, priorities)), "r"(index), "r"(order)
-             : "memory");
+        u8 * queue_base = reinterpret_cast<u8 *>(&buffer) + queue_offset;
+        queue_base += offsetof(WorldSpriteDrawBuffer, priorities);
         WorldSpritePriorityQueue & queue = *reinterpret_cast<WorldSpritePriorityQueue *>(queue_base);
+        u32 const used = queue.count;
+        u32 const key = sprite_index | (sort_key << 7);
         if (used < ARRAY_COUNT(queue.keys)) {
             register u32 offset asm("r3") =
                 offsetof(WorldSpritePriorityQueue, keys) + used * sizeof(u32);
@@ -73,14 +64,13 @@ extern "C" SECTION(".text.iwram") u32 SubmitWorldSpriteRecords(WorldSpriteDrawBu
         i32 screen_y = y + (static_cast<i32>(coordinates << 24) >> 24);
         if (screen_y > 159)
             continue;
-        u32 shape_offset = coordinates;
-        u32 size_index;
-        // Extract the OAM shape row and size column in ARM register order.
-        asm ("mov %1, %0, lsr #30\n"
-             "and %0, %0, #0xc000\n"
-             "mov %0, %0, lsr #11"
-             : "+r"(shape_offset), "=&r"(size_index));
-        u32 offset = shape_offset | (size_index << 1);
+
+        // Keep size and shape separate until both OAM fields have been extracted.
+        u32 const size_index = coordinates >> 30;
+        asm ("" : : "r"(size_index));
+        u32 const shape_offset = (coordinates & 0xc000u) >> 11;
+        asm ("" : : "r"(shape_offset));
+        u32 const offset = shape_offset | (size_index * sizeof(HardwareSpriteDimensions));
         HardwareSpriteDimensions const dimensions =
             *reinterpret_cast<HardwareSpriteDimensions const *>(
                 reinterpret_cast<u8 const *>(gHardwareSpriteDimensions) - -static_cast<i32>(offset));
@@ -88,8 +78,8 @@ extern "C" SECTION(".text.iwram") u32 SubmitWorldSpriteRecords(WorldSpriteDrawBu
             continue;
 
         u32 const tile_palette = *reinterpret_cast<u32 *>(&sprite.words.tile_palette);
-        u32 palette_bits = tile_palette & (15u << 12);
-        u32 palette_index = palette_bits >> 12;
+        u32 const palette_bits = tile_palette & (15u << 12);
+        u32 const palette_index = palette_bits >> 12;
         i32 palette_bank = banks[palette_index] - BANK_CACHE_BIAS;
         if (palette_bank < 0) {
             palette_bank = palette_source->GetSpritePaletteBank(*reinterpret_cast<u8 const *>(
@@ -104,7 +94,7 @@ extern "C" SECTION(".text.iwram") u32 SubmitWorldSpriteRecords(WorldSpriteDrawBu
         // This word also contains the affine coefficient in its high half.
         // The full palette result is shifted in, including the failure value.
         *reinterpret_cast<u32 *>(&sprite.words.tile_palette) = base_attributes | priority;
-        AppendWorldSpriteRecord(*buffer, sprite.bits, sort_key, palette_bank);
+        AppendWorldSpriteRecord(*buffer, sprite.bits, sort_key);
         ++visible_count;
     }
     return visible_count;
