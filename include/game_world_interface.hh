@@ -13,8 +13,7 @@ struct IndexedResourceArchive;
 EXTERN_C
 
 // Construct the concrete world and its saved-map owner.
-// The last argument's role is unknown; native callers pass false or true.
-GameSceneWorldInstanceOwner CreateGameWorld(GameStateSaveImage * save, GameScene * scene, bool unk);
+GameSceneWorldInstanceOwner CreateGameWorld(GameStateSaveImage * save, GameScene * scene, bool update_audio);
 
 IndexedResourceArchive * func_0801FBDC(GameSceneWorld & world);
 IndexedResourceArchive * GetWorldMapSpriteArchive(GameSceneWorld & world);

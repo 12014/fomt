@@ -5,10 +5,10 @@
 #include <new>
 #include <iterator>
 
-EC GameSceneWorldInstanceOwner CreateGameWorld(GameStateSaveImage * save, GameScene * scene, bool unk)
+EC GameSceneWorldInstanceOwner CreateGameWorld(GameStateSaveImage * save, GameScene * scene, bool update_audio)
 {
     return GameSceneWorldInstanceOwner(new GameSceneWorld(save, scene,
-        GameSceneWorldMapOwner(new GameSceneSavedMap(save)), unk));
+        GameSceneWorldMapOwner(new GameSceneSavedMap(save)), update_audio));
 }
 
 EC IndexedResourceArchive * func_0801FBDC(GameSceneWorld & world)

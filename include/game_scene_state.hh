@@ -173,10 +173,11 @@ static inline HardwareMusicPlayerSlot * FindActorSoundPlayer(GameSceneSongPlayer
 
 struct GameSceneWorldOwner {
     GameObject * value;
+
     explicit GameSceneWorldOwner(GameObject * input = nullptr) : value(input) {}
-    GameSceneWorldOwner(GameSceneWorldOwnerTransfer other) : value(other.release()) {}
     GameObject * operator->() const { return value; }
     ~GameSceneWorldOwner() { delete value; }
+
     GameSceneWorldOwner & operator=(GameObject * world)
     {
         if (world != value)
@@ -184,13 +185,10 @@ struct GameSceneWorldOwner {
         value = world;
         return *this;
     }
+
     GameSceneWorldOwner & operator=(GameSceneWorldOwnerTransfer other)
     {
-        GameObject * world = other.release();
-        if (world != value)
-            delete value;
-        value = world;
-        return *this;
+        return operator=(other.release());
     }
 };
 

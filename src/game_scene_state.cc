@@ -19,8 +19,7 @@
 EC void RefreshSceneNpcSchedules(GameSceneState * state)
 {
     for (u32 id = ENTITY_LILLIA; id <= ENTITY_CHILD; ++id) {
-        GameObject * & game_object = state->game_object.value;
-        ANpcEntity * entity = static_cast<ANpcEntity *>(game_object->GetEntity(id));
+        ANpcEntity * entity = static_cast<ANpcEntity *>(state->game_object->GetEntity(id));
         if (entity != nullptr)
             entity->UpdateSchedule(3);
     }
@@ -28,7 +27,7 @@ EC void RefreshSceneNpcSchedules(GameSceneState * state)
 
 EC void SuspendSceneWorldForScript(GameSceneState * state)
 {
-    state->game_object.value->SuspendUpdates();
+    state->game_object->SuspendUpdates();
     state->script_state = 2;
 }
 

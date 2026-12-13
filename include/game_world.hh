@@ -150,7 +150,7 @@ struct GameSceneWorld : GameObject {
     virtual MaryItemArticleId SwapRecordPlayerAlbum(MaryItemArticleId article);
     virtual void RefreshChickenCoopIncubator(MaryChickenCoopIncubatorIndex incubator);
     virtual bool IsTimePaused() const;
-    virtual void ChangeMap(Location const & location, bool unk);
+    virtual void ChangeMap(Location const & location, bool update_audio);
     virtual void RefreshMapTimeOfDayPalette();
     virtual void AdvanceClockTo(GameTime const & time);
     virtual u32 DigFarmSoil(Location const & location);
@@ -198,7 +198,7 @@ struct GameSceneWorld : GameObject {
     virtual void RemoveEventIcon(MaryEventIconSlot slot);
 
     GameSceneWorld(GameStateSaveImage * save, GameScene * scene,
-        GameSceneWorldMapOwner map, bool unk);
+        GameSceneWorldMapOwner map, bool update_audio);
 
     GameSceneWorldData data;
     GameStateSaveImage * save;
@@ -322,14 +322,16 @@ EXTERN_C_END
 
 // Transfer from the factory's concrete world slot to the base-world owner.
 struct GameSceneWorldOwnerTransfer {
-    GameSceneWorld * & source;
+    GameSceneWorld *& source;
     GameObject * value;
-    GameSceneWorldOwnerTransfer(GameSceneWorld * & input, GameObject * world)
+
+    GameSceneWorldOwnerTransfer(GameSceneWorld *& input, GameObject * world)
         : source(input), value(world)
     {
         // Cache the base pointer before releasing the concrete source slot.
         input = nullptr;
     }
+
     GameObject * release() const
     {
         return value;
@@ -340,10 +342,12 @@ struct GameSceneWorldOwnerTransfer {
 // through its eight-byte transfer record; assignment to the base owner uses
 // the separate transfer contract above.
 struct GameSceneWorldInstanceTransfer {
-    GameSceneWorld * & source;
+    GameSceneWorld *& source;
     GameSceneWorld * value;
-    GameSceneWorldInstanceTransfer(GameSceneWorld * & input, GameSceneWorld * world)
+
+    GameSceneWorldInstanceTransfer(GameSceneWorld *& input, GameSceneWorld * world)
         : source(input), value(world) {}
+
     GameSceneWorld * release() const
     {
         GameSceneWorld * world = value;
@@ -366,14 +370,14 @@ struct GameSceneWorldInstanceOwner {
     {
         return GameSceneWorldInstanceTransfer(value, value);
     }
+
     ~GameSceneWorldInstanceOwner() { delete value; }
+
     operator GameSceneWorldOwnerTransfer()
     {
         GameSceneWorld * world = value;
         return GameSceneWorldOwnerTransfer(value, world);
     }
 };
-
-
 
 #endif // GAME_WORLD_HH

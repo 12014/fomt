@@ -14,13 +14,13 @@ static inline void ApplyEntityLocation(GameSceneState * current, i32 entity_id,
 {
     if (entity_id <= ENTITY_SCRIPT_VISUAL_EFFECT_SLOT_3) {
         AActorEntity * entity = static_cast<AActorEntity *>(
-            current->game_object.value->GetEntity(entity_id));
+            current->game_object->GetEntity(entity_id));
         if (entity != nullptr) {
             entity->SetLocation(ActorLocation(Location(map, x, y), facing));
             entity->SuspendNormalUpdates();
         }
     } else {
-        AEntity * entity = current->game_object.value->GetEntity(entity_id);
+        AEntity * entity = current->game_object->GetEntity(entity_id);
         if (entity != nullptr) {
             entity->SetLocation(Location(map, x, y));
             entity->SuspendNormalUpdates();
