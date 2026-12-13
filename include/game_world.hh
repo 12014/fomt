@@ -44,7 +44,6 @@ struct FarmMoleState {
     FarmMoleState() : sprite(nullptr) {}
 
     u8 State() const { return status.state; }
-    u8 Phase() const { return status.phase; }
 
     u8 remaining_frames;
     FarmMoleStatus status;

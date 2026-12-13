@@ -52,10 +52,6 @@ struct MapClockStatusHudWidget : ControlWidget {
     virtual ~MapClockStatusHudWidget();
     virtual u32 Draw(HardwareSpriteBufferState * sprites, HardwareDisplayState * display,
         HardwareLinkedList * uploads, HardwareLinkedList * commands);
-    void UpdateCalendar(GameCalendar const & calendar, u8 show_colon) const
-    {
-        UpdateMapClockStatusHudCalendar(&content, calendar, show_colon);
-    }
     MapClockStatusHudContent content;
 };
 

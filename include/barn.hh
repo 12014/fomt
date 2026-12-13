@@ -63,9 +63,7 @@ struct Barn
     BarnAnimal const * GetBarnAnimal(u32 ent_idx) const;
     int GetNextFreeStall(u32 ent_idx) const;
     u32 CountCows() const;
-    bool HasCows() const { return CountCows() != 0; }
     u32 CountSheeps() const;
-    bool HasSheep() const { return CountSheeps() != 0; }
     u32 CountBarnAnimals() const;
     int GetContestAnimalIndex() const;
     Vec2 method_0800D074(u32 ent_idx) const;

@@ -81,7 +81,6 @@ struct Coop
     Chicken const * GetChicken(u32 ent_idx) const;
     int GetNextFreeEnt(u32 ent_idx) const;
     u32 CountChickens() const;
-    bool HasChickens() const { return CountChickens() != 0; }
     u32 GetIncubatorCapacity() const;
     bool IsIncubatorOccupied(u32 incubator_idx) const;
     Egg const * GetEgg(u32 ent_idx) const;

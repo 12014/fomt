@@ -176,15 +176,18 @@ FarmStatusScreenCore::FarmStatusScreenCore(GameStateSaveImage * image, u8 argume
     entry.Clear();
     entry.page = PAGE_OVERVIEW;
     pages.PushBack(entry);
-    if (GetSave()->farm.coop.HasChickens()) {
+    bool const has_chickens = (GetSave()->farm.coop.CountChickens() != 0);
+    if (has_chickens) {
         entry.page = PAGE_CHICKENS;
         pages.PushBack(entry);
     }
-    if (GetSave()->farm.barn.HasCows()) {
+    bool const has_cows = (GetSave()->farm.barn.CountCows() != 0);
+    if (has_cows) {
         entry.page = PAGE_COWS;
         pages.PushBack(entry);
     }
-    if (GetSave()->farm.barn.HasSheep()) {
+    bool const has_sheep = (GetSave()->farm.barn.CountSheeps() != 0);
+    if (has_sheep) {
         entry.page = PAGE_SHEEP;
         pages.PushBack(entry);
     }

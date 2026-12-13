@@ -1145,7 +1145,8 @@ void GameScene::SetGameTime(GameTime const & time)
     {
         MapClockStatusHudWidget * clock = current->time_window.value;
         bool show_colon = IsSceneClockColonVisible(current);
-        clock->UpdateCalendar(current->save->clock.calendar, show_colon);
+        GameCalendar const & calendar = current->save->clock.calendar;
+        UpdateMapClockStatusHudCalendar(&clock->content, calendar, show_colon);
     }
     RefreshSceneNpcSchedules(current);
 }

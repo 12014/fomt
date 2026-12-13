@@ -2342,7 +2342,8 @@ EC u32 ApplyHammerToFarmPlot(GameSceneWorld & world, i32 column, i32 row, i32 po
         for (u32 index = 0; index < ARRAY_COUNT(world.farm_moles); ++index) {
             FarmMoleState & entry = world.farm_moles[index];
             if (entry.State() == 1 && tile_x == entry.tile.x && tile_y == entry.tile.y) {
-                if (entry.Phase() != 2) {
+                u8 const phase = entry.status.phase;
+                if (phase != 2) {
                     world.scene->PlaySong(0, 192);
                     entry.status.phase = 2;
                     entry.sprite->SetAnimation(ANIMATION_ID_2163);

@@ -22,13 +22,9 @@ struct FieldPlot
 
     int GetSoilState() const { return soil_state; }
 
-    fu16 GetSoilStateBits() const { return soil_state; }
-
     int GetContentsType() const { return contents_type; }
 
     u8 GetContentsStage() const { return contents_stage; }
-
-    u32 GetObstacleDurability() const { return obstacle_durability; }
 
     u32 GetInitialObstacleDurability() const;
     bool IsTerrainBlocking() const;

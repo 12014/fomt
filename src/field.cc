@@ -265,7 +265,8 @@ u32 FieldPlot::HitWithHammer(int power)
     {
         power = power - required_power;
 
-        if (power >= GetObstacleDurability())
+        u32 const durability = obstacle_durability;
+        if (power >= durability)
         {
             obstacle_durability = 0;
             contents_stage = 0;
@@ -315,7 +316,8 @@ u32 FieldPlot::HitWithAxe(int power)
     {
         power = power - required_power;
 
-        if (power >= GetObstacleDurability())
+        u32 const durability = obstacle_durability;
+        if (power >= durability)
         {
             obstacle_durability = 0;
             contents_stage = 0;
@@ -1046,7 +1048,8 @@ void FieldPlot::OnSeasonChange(Season season)
 
 u16 const * FieldPlot::GetGroundTiles() const
 {
-    switch (GetSoilStateBits())
+    u16 const soil = soil_state;
+    switch (soil)
     {
         case 0:
             return gFieldPlotUntilledGroundTiles;
