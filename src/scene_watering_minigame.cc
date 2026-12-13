@@ -1549,10 +1549,11 @@ extern "C" void ShowWateringMinigameTargetScore(HarvestSpriteWateringCore * core
                          | DISPCNT_BG2_ON | DISPCNT_OBJ_ON,
         };
 #if defined(REGION_JP) || defined(REGION_DE)
-        // Preserve the Thumb immediate expansion used with the two halfword writes.
-        register u16 value asm("r1");
-        asm("mov r3, %1\n\tlsl r3, r3, #5\n\tadd %0, r3, #0"
-            : "=l"(value) : "I"(DisplayFlags >> 5) : "r3", "cc");
+        // Expand the mask in r3 and keep the halfword value in r1 for both stores.
+        register u32 mask asm("r3") = DisplayFlags;
+        asm("" : : "l"(mask));
+        register u16 value asm("r1") = mask;
+        asm("" : : "l"(value));
 #elif defined(REGION_US) || defined(REGION_EU)
         u16 const value = DisplayFlags;
 #endif
@@ -1573,23 +1574,15 @@ extern "C" void ShowWateringMinigameTargetScore(HarvestSpriteWateringCore * core
     }
 
 #if defined(REGION_JP) || defined(REGION_DE)
-    i32 phase;
+    u32 phase;
     // The first frame and subsequent frames share the draw and phase check.
     goto draw_frame;
     do
     {
         {
             UpdateHardwareFrame(core);
-            i32 previous_state;
-            GameSceneTalkWindowOwner * owner;
-            {
-                // Keep the owner slot address in the original register across both window calls.
-                register u32 owner_offset asm("r0") = offsetof(HarvestSpriteWateringCore, ui_state);
-                register GameSceneTalkWindowOwner * window_owner asm("r4");
-                asm("add %0, %1, %2" : "=l"(window_owner) : "l"(core), "l"(owner_offset));
-                owner = window_owner;
-                previous_state = owner->Get()->GetState();
-            }
+            GameSceneTalkWindowOwner * owner = &core->ui_state;
+            i32 previous_state = owner->Get()->GetState();
             {
                 UiStateOwner * window = owner->Get();
                 HardwareCoreState * hardware = GetHardwareCoreState(&core->state);
@@ -1629,11 +1622,7 @@ extern "C" void ShowWateringMinigameTargetScore(HarvestSpriteWateringCore * core
                 case 5:
                 case 6:
                 {
-                    // Retain the native load, increment and save of the frame count.
-                    register i32 current_frame asm("r1");
-                    asm("ldr %0, %1\n\tadd %0, #1\n\tstr %0, %1"
-                        : "=&l"(current_frame), "+m"(elapsed_frames) : : "cc");
-                    if (current_frame > 120)
+                    if (++elapsed_frames > 120)
                     {
                         // Use the timeout scratch register for the owner slot.
                         register u32 owner_offset asm("r2") = offsetof(HarvestSpriteWateringCore, ui_state);
@@ -1652,10 +1641,9 @@ draw_frame:
         {
             // Preserve the scratch register used for the phase field load.
             register u32 phase_offset asm("r3") = offsetof(HarvestSpriteWateringCore, phase);
-            register i32 current_phase asm("r0");
-            asm("add %0, %1, %2\n\tldr %0, [%0]"
-                : "=l"(current_phase) : "l"(core), "l"(phase_offset) : "memory", "cc");
-            phase = current_phase;
+            register u32 const * phase_address asm("r0");
+            asm("add %0, %1, %2" : "=l"(phase_address) : "l"(core), "l"(phase_offset) : "cc");
+            phase = *phase_address;
         }
     } while (phase == 1);
 #elif defined(REGION_US) || defined(REGION_EU)
@@ -2057,23 +2045,15 @@ extern "C" void RunWateringMinigameTimeUp(HarvestSpriteWateringCore * core)
                 core->phase = Demonstration;
                 core->watering_order_broken = 0;
                 {
+                    // Keep allocation, archive lookup and ownership transfer separate for the DMA stack slots.
                     void * storage = ::operator new(sizeof(IndexedResourceHandle));
-                    // Keep the scaled member offset and the constructor's archive
-                    // operand in the same low registers as the native Thumb sequence.
-                    register u32 archive_offset asm("r5");
-                    asm ("movs %0, %1\n\tlsl %0, %0, #3"
-                        : "=l"(archive_offset)
-                        : "I"(offsetof(HarvestSpriteWateringCore, pause_banner_archive) / 8)
-                        : "cc");
-                    register WateringMinigameArchiveOwner * archive asm("r1");
-                    asm ("add %0, %1, %2"
-                        : "=l"(archive) : "l"(core), "l"(archive_offset) : "cc");
-                    IndexedResourceHandle * handle =
-        new (InPlace, storage) IndexedResourceHandle(archive->value, 0, PlaybackDelta);
-                    IndexedResourceHandle ** slot = &core->sprite_550_handle.value;
-                    if (handle != *slot)
-                        ::operator delete(*slot);
-                    *slot = handle;
+                    asm("" : : "l"(storage));
+                    IndexedResourceArchive * resource = core->start_banner_archive.value;
+                    asm("" : : "l"(resource));
+                    IndexedResourceHandle * handle = new (InPlace, storage) IndexedResourceHandle(
+                        resource, 0, PlaybackDelta);
+                    asm("" : : "l"(handle));
+                    SetWateringDisplayOwner(core->sprite_550_handle, handle);
                 }
                 ResolveIndexedResourceHandle(core->sprite_550_handle.value, 0);
                 core->sprite_550_group = core->sprite_550_handle.value->GetGroupData();

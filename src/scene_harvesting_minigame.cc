@@ -858,9 +858,11 @@ extern "C" void ShowHarvestingMinigameTargetScore(HarvestSpriteHarvestingCore * 
         // Form the local halfword address before expanding the display mask.
         register u16 * flags asm("r2") = &prompt.display_flags;
         asm("" : "+l"(flags));
-        register u16 value asm("r1");
-        asm("mov r3, %1\n\tlsl r3, r3, #5\n\tadd %0, r3, #0"
-            : "=l"(value) : "I"(DisplayFlags >> 5) : "r3", "cc");
+        // Expand the mask in r3 and keep the halfword value in r1 for both stores.
+        register u32 mask asm("r3") = DisplayFlags;
+        asm("" : : "l"(mask));
+        register u16 value asm("r1") = mask;
+        asm("" : : "l"(value));
         *flags = value;
         *shadow = value;
     }
@@ -901,10 +903,7 @@ extern "C" void ShowHarvestingMinigameTargetScore(HarvestSpriteHarvestingCore * 
         {
             UpdateHardwareFrame(core);
             UpdateHardwareInput(&core->state);
-            // Keep the owner slot across GetState and the window update.
-            register u32 owner_offset asm("r0") = offsetof(HarvestSpriteHarvestingCore, ui_state);
-            register GameSceneTalkWindowOwner * owner asm("r4");
-            asm("add %0, %1, %2" : "=l"(owner) : "l"(core), "l"(owner_offset));
+            GameSceneTalkWindowOwner * owner = &core->ui_state;
             i32 previous_state = owner->Get()->GetState();
             UiStateOwner * window = owner->Get();
             HardwareCoreState * hardware = GetHardwareCoreState(&core->state);
@@ -950,10 +949,9 @@ extern "C" void ShowHarvestingMinigameTargetScore(HarvestSpriteHarvestingCore * 
             register i32 pending asm("r1") = prompt.score_pending;
             asm("" : "+l"(pending));
             if (!pending) {
-                // Use the original stack load, increment, and store for the frame counter.
-                register i32 frame asm("r2");
-                asm("ldr %0, %1\n\tadd %0, #1\n\tstr %0, %1"
-                    : "=&l"(frame), "+m"(prompt.elapsed_frames) : : "cc");
+                // Keep the increment and timeout comparison in the same scratch register.
+                register i32 frame asm("r2") = ++prompt.elapsed_frames;
+                asm("" : "+l"(frame));
                 if (frame > 120) {
                     // Reload the owner slot for both timeout calls.
                     register u32 owner_offset asm("r3") = offsetof(HarvestSpriteHarvestingCore, ui_state);
@@ -964,13 +962,7 @@ extern "C" void ShowHarvestingMinigameTargetScore(HarvestSpriteHarvestingCore * 
                 }
             }
             DrawHarvestingMinigameFrame(core);
-            {
-                // Retain the scratch register used by the loop-back path.
-                register u32 phase_offset asm("r1") = offsetof(HarvestSpriteHarvestingCore, phase);
-                register u32 const * observed asm("r0");
-                asm("add %0, %1, %2" : "=l"(observed) : "l"(core), "l"(phase_offset));
-                phase = observed;
-            }
+            phase = &core->phase;
         }
 check_phase:
         ;
