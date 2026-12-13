@@ -409,33 +409,18 @@ static inline DmaTransferDescriptor * SetWateringFrameTransfer(DmaTransferDescri
     return transfer;
 }
 
-static inline void UploadWateringFrameTiles(HardwareDmaQueue * queue,
-    IndexedResourceTileUnit const * source, u32 tile, u32 bytes)
-{
-    DmaTransferDescriptor transfer;
-    HardwareDmaQueue * destination = queue;
-    destination->PushBack(*SetWateringFrameTransfer(&transfer, source, OBJ_VRAM_TILES[tile], bytes));
-}
-
 static inline void UploadWateringFramePalette(HardwareDmaQueue * queue,
     IndexedResourcePaletteRange const & range, void * address)
 {
     DmaTransferDescriptor transfer;
-    HardwareDmaQueue * destination;
+    // Keep the palette address separate from the range during DMA setup.
     IndexedResourcePaletteBank const * data = range.data;
-    IndexedResourcePaletteBank const * palette;
-    palette = data;
-    {
-        u32 bytes = 0;
-        if (palette != nullptr)
-            bytes = range.byte_count;
-        destination = queue;
-        {
-            DmaTransferDescriptor * descriptor =
-                SetWateringFrameTransfer(&transfer, palette, address, bytes);
-            destination->PushBack(*descriptor);
-        }
-    }
+    IndexedResourcePaletteBank const * palette = data;
+    u32 bytes = 0;
+    if (palette != nullptr)
+        bytes = range.byte_count;
+    HardwareDmaQueue * destination = queue;
+    destination->PushBack(*SetWateringFrameTransfer(&transfer, palette, address, bytes));
 }
 
 // Borrow the range after obtaining the buffer, and use it for both loads.
@@ -457,7 +442,10 @@ static inline void UploadWateringFramePalette(HardwareDmaQueue * queue,
         IndexedResourceTileRange const & tiles = (group).tiles; \
         IndexedResourceTileUnit const * data = tiles.data; \
         u32 index = (tile).GetTileIndex(); \
-        UploadWateringFrameTiles(queue, data, index, tiles.GetByteCount()); \
+        u32 bytes = tiles.GetByteCount(); \
+        DmaTransferDescriptor transfer; \
+        HardwareDmaQueue * destination = queue; \
+        destination->PushBack(*SetWateringFrameTransfer(&transfer, data, OBJ_VRAM_TILES[index], bytes)); \
     } \
     UploadWateringFramePalette(GetHardwareDmaQueue(&core->state), (group).palettes, OBJ_PLTT_BANKS[(palette)]); \
 }
@@ -2235,20 +2223,14 @@ static inline void QueueWateringResultsPalette(HardwareDmaQueue * queue,
     IndexedResourcePaletteRange const & range, uptr address)
 {
     DmaTransferDescriptor transfer;
-    HardwareDmaQueue * destination;
+    // Keep the palette address separate from the range during DMA setup.
     IndexedResourcePaletteBank const * data = range.data;
-    IndexedResourcePaletteBank const * palette;
-    palette = data;
-    {
-        u32 size = 0;
-        if (palette != nullptr)
-            size = range.byte_count;
-        destination = queue;
-        {
-            DmaTransferDescriptor * descriptor = SetWateringResultsDmaCopy(&transfer, palette, address, size);
-            destination->PushBack(*descriptor);
-        }
-    }
+    IndexedResourcePaletteBank const * palette = data;
+    u32 size = 0;
+    if (palette != nullptr)
+        size = range.byte_count;
+    HardwareDmaQueue * destination = queue;
+    destination->PushBack(*SetWateringResultsDmaCopy(&transfer, palette, address, size));
 }
 
 // Keep the hardware accessors and UI call in one expression scope.

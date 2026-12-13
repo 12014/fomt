@@ -1575,10 +1575,7 @@ static inline SavedMapTreeIterator FindSavedMapSlot(SavedMapTree * owner,
     FieldItemKind const & kind = *input;
     SavedMapTreeNode * candidate = static_cast<SavedMapTreeNode *>(state->header);
     SavedMapTreeNode * current = static_cast<SavedMapTreeNode *>(candidate->parent);
-    // Keep the state live across the lookup and in the original argument register.
-    register SavedMapTreeState * keep asm("r9") = state;
-    asm ("" : "+h"(keep) : "l"(current), "l"(candidate));
-    cache = keep;
+    cache = state;
     while (current != nullptr) {
         bool below = false;
         if (current->entry.key < kind)
@@ -1590,7 +1587,7 @@ static inline SavedMapTreeIterator FindSavedMapSlot(SavedMapTree * owner,
             current = static_cast<SavedMapTreeNode *>(current->right);
         }
     }
-    // lower_bound may land on the sentinel or on the next greater key.
+    // Keep the sentinel in r3 for the comparison with the lower bound.
     register SavedMapTreeNode * header asm("r3") = static_cast<SavedMapTreeNode *>(state->header);
     asm ("" : "+l"(header));
     if (candidate == header)
@@ -1618,9 +1615,8 @@ extern "C" SavedMapGraphicsSlot GetOrAllocateSavedMapGraphicsSlot(SavedMapTree *
     if (kind == FIELD_ITEM_APPLE)
         return SavedMapGraphicsSlot(FARM_FALL_APPLE_FIRST_TILE, FARM_FALL_APPLE_PALETTE_ROW);
 
-    SavedMapTreeState * keep;
-    SavedMapTreeIterator found = FindSavedMapSlot(tree, &kind, keep);
-    SavedMapTreeState * state = keep;
+    SavedMapTreeState * state;
+    SavedMapTreeIterator found = FindSavedMapSlot(tree, &kind, state);
     SavedMapTreeIterator end(static_cast<SavedMapTreeNode *>(state->header));
     if (found == end) {
         SavedMapTreeInsertResult result =

@@ -722,19 +722,8 @@ static inline void GrowFrisbeeDmaQueue(HardwareDmaQueue * queue, DmaTransferDesc
     u32 old_size = queue->last - queue->first;
     u32 new_size = old_size + max_ref_inl(old_size, count);
     DmaTransferDescriptor * replacement = AllocateDmaDescriptors(new_size);
-    DmaTransferDescriptor * replacement_end;
-    // Keep the new array cursor separate during the legacy allocator copy.
-    do
-    {
-        replacement_end = replacement;
-    } while (0);
-    do
-    {
-        do
-        {
-            replacement_end = CopyDmaDescriptors(queue->first, old_end, replacement_end);
-        } while (0);
-    } while (0);
+    DmaTransferDescriptor * replacement_end = replacement;
+    replacement_end = CopyDmaDescriptors(queue->first, old_end, replacement_end);
     if (count == 1)
     {
         std::construct(replacement_end, *transfer);
@@ -743,28 +732,17 @@ static inline void GrowFrisbeeDmaQueue(HardwareDmaQueue * queue, DmaTransferDesc
     else
     {
         // Preserve the fill cursor when the grow operation inserts several entries.
-        do
-        {
-            replacement_end = FillDmaDescriptors(replacement_end, count, *transfer);
-        } while (0);
+        THUMB_REGISTER_SCOPE(1, replacement_end = FillDmaDescriptors(replacement_end, count, *transfer));
     }
-    {
-        DmaTransferDescriptor * previous_end = queue->last;
-        std::destroy(queue->first, previous_end);
-    }
+    std::destroy(queue->first, queue->last);
     if (queue->first != nullptr)
         free(queue->first);
-    {
-        DmaTransferDescriptor * capacity_end;
-        // Calculate the allocation end before replacing the queue pointers.
-        do
-        {
-            capacity_end = replacement + new_size;
-        } while (0);
-        queue->first = replacement;
-        queue->last = replacement_end;
-        queue->allocation.end = capacity_end;
-    }
+    DmaTransferDescriptor * capacity_end;
+    // Keep the capacity calculation in its own register before updating the queue.
+    THUMB_REGISTER_SCOPE(1, capacity_end = replacement + new_size);
+    queue->first = replacement;
+    queue->last = replacement_end;
+    queue->allocation.end = capacity_end;
 }
 
 static inline void AppendFrisbeeDmaTransfer(HardwareDmaQueue * queue, const DmaTransferDescriptor * transfer)
@@ -772,15 +750,8 @@ static inline void AppendFrisbeeDmaTransfer(HardwareDmaQueue * queue, const DmaT
     const DmaTransferDescriptor * descriptor = transfer;
     if (queue->last != queue->allocation.end)
     {
-        // Keep the appended descriptor live until placement construction completes.
-        do
-        {
-            do
-            {
-                std::construct(queue->last, *descriptor);
-            } while (0);
-        } while (0);
-        queue->last++;
+        std::construct(queue->last, *descriptor);
+        ++queue->last;
     }
     else
     {

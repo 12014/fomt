@@ -1697,18 +1697,6 @@ struct ResultWindowResources {
     ObjPaletteCollection palettes;
 };
 
-static inline void ClearResultsDialog(GameSceneTalkWindowOwner & window)
-{
-    UiStateOwner * old = window.Get();
-    UiStateOwner * empty = nullptr;
-    if (old != empty) {
-        // Keep the owner check separate from the destructor null check.
-        asm("" : "+r"(old));
-        delete old;
-    }
-    window.value = empty;
-}
-
 static inline void CreateResultsDialog(HarvestSpriteAnimalCareCore * core)
 {
     void * memory = ::operator new(sizeof(UiStateOwner));
@@ -1793,7 +1781,17 @@ extern "C" void ShowAnimalCareMinigameResults(HarvestSpriteAnimalCareCore * core
     i32 count_frame = 0;
 
     SetResultsDisplay(core);
-    ClearResultsDialog(core->ui_state);
+    {
+        GameSceneTalkWindowOwner & window = core->ui_state;
+        UiStateOwner * old = window.Get();
+        UiStateOwner * empty = nullptr;
+        if (old != empty) {
+            // Keep the owner check separate from the destructor null check.
+            asm("" : "+r"(old));
+            delete old;
+        }
+        window.value = empty;
+    }
     CreateResultsDialog(core);
     {
         UiStateOwner * window = core->ui_state.Get();
