@@ -1,4 +1,3 @@
-// The text-output types contain the actual inline row/pixel allocations.
 #include <new>
 #include "ui_text_rows.hh"
 #include "ui_state.hh"
@@ -34,11 +33,27 @@ bool UiTextTileCopyCommand::Run()
     return false;
 }
 
+// Keep the four-column tile check local so the glyph result stays live for the dirty flag.
+static inline u32 DrawUiTextEntry(UiTextRowEntry & entry, u32 code, u32 column)
+{
+    if (column <= 3) {
+        UiTextTileBuffer4x2 * buffer = entry.pixels.Get();
+        u32 x = (column & 3) * 8;
+        UiTextTileDimensions dimensions(4, 2);
+        u32 result = DrawCharacterGlyphTo2DGfxBuffer(dimensions.Pack(),
+            buffer->tiles, x, 0, code);
+        if (result == 1 || result == 2)
+            entry.changed = entry.state.HasHandle();
+        return result;
+    }
+    return 0;
+}
+
 bool UiTextRowOutput::Emit(u32 code)
 {
     u32 column = cursor_column;
     UiTextRow * row = rows[GetUiTextPhysicalRow(this, cursor_row)].Get();
-    UiTextRowEntry * entry = &row->Entry(column >> 2);
+    UiTextRowEntry & entry = row->Entry(column >> 2);
     u32 advanced = DrawUiTextEntry(entry, code, column & 3);
     if (advanced == 0)
         return false;
@@ -70,7 +85,7 @@ void UiTextRowOutput::LineFeed()
         UiTextRow * row_buffer = rows[row].Get();
         for (int column = 0; column <= 6; ++column) {
             UiTextRowEntry * entry = &row_buffer->Entry(column);
-            UiTextTileBuffer4x2 * pixels = entry->pixels.value;
+            UiTextTileBuffer4x2 * pixels = entry->pixels.Get();
             UiTextTileDimensions dimensions(4, 2);
             Clear2DGfxBuffer(dimensions.Pack(), pixels->tiles, 0);
             entry->changed = entry->state.handle != 0;
@@ -85,10 +100,10 @@ void UiTextRowOutput::NextPage()
     for (int row = 0; row <= 2; ++row) {
         for (int column = 0; column <= 6; ++column) {
             UiTextRowEntry * entry = &GetUiTextEntry(*this, row, column);
-            UiTextTileBuffer4x2 * buffer = entry->pixels.value;
+            UiTextTileBuffer4x2 * buffer = entry->pixels.Get();
             UiTextTileDimensions dimensions(4, 2);
             Clear2DGfxBuffer(dimensions.Pack(), buffer->tiles, 0);
-            entry->changed = HasUiSelectionState(entry->state);
+            entry->changed = entry->state.HasHandle();
         }
     }
     cursor_row = 0;
@@ -105,8 +120,7 @@ u8 UiTextRowOutput::ShouldStop()
 
 bool UiTextInputAdapter::Fast()
 {
-    UiTextInputAdapter const * input = this;
-    return HasUiTextAdvanceKeys(static_cast<u8>(input->pressed));
+    return HasUiTextAdvanceKeys(static_cast<u8>(pressed));
 }
 
 bool UiTextInputAdapter::WaitForInput()
@@ -116,13 +130,14 @@ bool UiTextInputAdapter::WaitForInput()
 
 bool UiTextInputAdapter::Resume()
 {
-    UiTextInputAdapter const * input = this;
-    bool result = false;
-    if (input->allow_resume) {
-        if (HasUiTextAdvanceKeys(static_cast<u8>(input->pressed)))
-            result = true;
-    }
-    return result;
+    return allow_resume && HasUiTextAdvanceKeys(static_cast<u8>(pressed));
+}
+
+static inline void FillUiFastWords(u32 value, void * destination, u32 count)
+{
+    // Keep the fill word in its own stack slot for the BIOS transfer.
+    u32 volatile source = value;
+    CpuFastSet(const_cast<u32 const *>(&source), destination, CPUSET_SRC_FIXED | count);
 }
 
 bool UiTextWindowSetupCommand::Run()
@@ -130,8 +145,7 @@ bool UiTextWindowSetupCommand::Run()
     UiTextWindowSetupCommand * command = this;
     u16 tile = ((command->first_tile + 3) & 0x3FF) | (command->background_palette << 12);
     u32 fill = tile | (static_cast<u32>(tile) << 16);
-    FillUiFastWords(fill, BG_SCREEN_BLOCKS[command->screen_block],
-        160);
+    FillUiFastWords(fill, BG_SCREEN_BLOCKS[command->screen_block], 160);
     DrawUiTextWindowBorder(BG_SCREEN_BLOCKS[command->screen_block],
         16, 0, 14, 3, command->first_tile, command->background_palette);
     DrawUiTextWindowBorder(BG_SCREEN_BLOCKS[command->screen_block],

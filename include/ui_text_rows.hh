@@ -2,6 +2,7 @@
 #define UI_TEXT_ROWS_HH
 
 #include "prelude.h"
+#include "smart_ptr.hh"
 #include "font_draw.hh"
 #include "gbaio.h"
 #include "gbasvc.h"
@@ -11,7 +12,6 @@
 #include "obj_tile_collection.hh"
 #include "utility/container_algorithms.hh"
 #include <string.h>
-
 
 struct UiDmaTransferQueue;
 
@@ -30,19 +30,12 @@ struct UiTextTileBuffer4x2
     u32 tiles[64];
 };
 
-struct UiTextTileBufferOwner
-{
-    UiTextTileBuffer4x2 * value;
-    UiTextTileBufferOwner() : value(new UiTextTileBuffer4x2) {}
-    ~UiTextTileBufferOwner() { delete value; }
-};
-
 struct UiTextRowEntry
 {
-    UiTextTileBufferOwner pixels;
+    SmartPtr<UiTextTileBuffer4x2> pixels;
     ObjTileCollectionEntry state;
     bool changed;
-    UiTextRowEntry() : changed(false) {}
+    UiTextRowEntry() : pixels(new UiTextTileBuffer4x2), changed(false) {}
 };
 
 struct UiTextRow
@@ -50,24 +43,6 @@ struct UiTextRow
     UiTextRowEntry entries[7];
     UiTextRowEntry & Entry(unsigned index) { return entries[index]; }
 };
-
-struct UiTextRowOwner
-{
-    UiTextRow * value;
-    UiTextRowOwner() : value(nullptr) {}
-    ~UiTextRowOwner() { delete value; }
-    UiTextRow * Get() const { return value; }
-    UiTextRow * operator->() const { return value; }
-    UiTextRowOwner & operator=(UiTextRow * input)
-    {
-        UiTextRow * const previous = value;
-        if (input != previous && previous != nullptr)
-            delete previous;
-        value = input;
-        return *this;
-    }
-};
-
 
 struct UiTextTileDimensions
 {
@@ -83,7 +58,6 @@ struct UiTextTileDimensions
         return packed;
     }
 };
-
 
 // Only the counted descriptors have been initialized.
 struct UiDmaTransferQueue
@@ -121,7 +95,6 @@ struct UiTextInput
     virtual bool Resume() { return true; }
 };
 
-
 // A repeating BG tile upload. Alternating mode toggles its nibble mask each
 // run; it is not compression. That mode requires at least one 32-byte tile.
 #pragma interface "ui_text_commands.hh"
@@ -147,7 +120,7 @@ struct UiTextRowOutput : UiTextOutput
     // Return the stored byte unchanged; do not normalize it to a C++ bool.
     virtual u8 ShouldStop();
     ObjPaletteCollectionEntry * palette;
-    UiTextRowOwner rows[3];
+    SmartPtr<UiTextRow> rows[3];
     u16 cursor_column;
     u16 cursor_row;
     u8 top_row;
@@ -178,19 +151,8 @@ struct UiDmaTransferCommand : HardwareLinkBase
     virtual bool Run();
 };
 
-
 // Upload changed glyph buffers from the three physical rows, then retire
 // this queued command. The output storage and its resource handles are borrowed.
-static inline bool HasUiSelectionState(ObjTileCollectionEntry const & state)
-{
-    return state.handle != 0;
-}
-
-static inline u32 UiSelectionTileIndex(ObjTileCollectionEntry & state)
-{
-    return GetObjTileIndex(&state, state.handle);
-}
-
 static inline UiTextRowEntry & GetUiTextEntry(UiTextRowOutput & object,
     int row, int column)
 {
@@ -207,10 +169,10 @@ static inline void UploadUiTextOutput(UiTextRowOutput * object)
             UiTextRowEntry & entry = GetUiTextEntry(*object, row, column);
             if (entry.changed)
             {
-                if (HasUiSelectionState(entry.state))
+                if (entry.state.HasHandle())
                 {
-                    u32 const * pixels = entry.pixels.value->tiles;
-                    u32 const index = UiSelectionTileIndex(entry.state);
+                    u32 const * pixels = entry.pixels->tiles;
+                    u32 const index = entry.state.GetTileIndex();
                     CpuFastSet(pixels, OBJ_VRAM_TILES[index], 64);
                 }
                 entry.changed = false;
@@ -246,32 +208,6 @@ struct UiTextWindowSetupCommand : HardwareLinkBase
     unsigned unk_0c_23 : 9;
 };
 
-
-
-
-
-static inline void FillUiFastWords(u32 value, void * destination, u32 count)
-{
-    u32 volatile source = value;
-    CpuFastSet((void const *)&source, destination, CPUSET_SRC_FIXED | count);
-}
-
-
-static inline u32 DrawUiTextEntry(UiTextRowEntry * entry, u32 code, u32 column)
-{
-    if (column <= 3) {
-        UiTextTileBuffer4x2 * buffer = entry->pixels.value;
-        u32 x = (column & 3) * 8;
-        UiTextTileDimensions dimensions(4, 2);
-        u32 result = DrawCharacterGlyphTo2DGfxBuffer(dimensions.Pack(),
-            buffer->tiles, x, 0, code);
-        if (result == 1 || result == 2)
-            entry->changed = HasUiSelectionState(entry->state);
-        return result;
-    }
-    return 0;
-}
-
 static inline int GetUiTextPhysicalRow(UiTextRowOutput const * object, int row)
 {
     int result = row + object->top_row;
@@ -284,6 +220,5 @@ static inline bool HasUiTextAdvanceKeys(u8 value)
 {
     return value;
 }
-
 
 #endif // UI_TEXT_ROWS_HH

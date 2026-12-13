@@ -82,10 +82,7 @@ EC inline UiTextRow * func_080512C8(UiTextRowOutput const * object, u32 index)
 
 EC inline int GetUiTextOutputPhysicalRow(UiTextRowOutput const * object, int index)
 {
-    int result = index + object->top_row;
-    if (result > 2)
-        result -= 3;
-    return result;
+    return GetUiTextPhysicalRow(object, index);
 }
 
 inline UiTextRowOutput::UiTextRowOutput(ObjPaletteCollectionEntry * palette,
@@ -99,12 +96,13 @@ inline UiTextRowOutput::UiTextRowOutput(ObjPaletteCollectionEntry * palette,
         {
             UiTextRowEntry * entry = &GetUiTextEntry(*this, row, column);
             entry->state = state.Get(3);
-            bool available = HasUiSelectionState(entry->state);
+            bool available = entry->state.HasHandle();
             if (available)
             {
-                UiTextTileBuffer4x2 * const buffer = entry->pixels.value;
+                UiTextTileBuffer4x2 * const buffer = entry->pixels.Get();
                 UiTextTileDimensions dimensions(4, 2);
                 Clear2DGfxBuffer(dimensions.Pack(), buffer->tiles, 0);
+                // Keep the successful allocation flag live across the buffer clear.
                 available = true;
             }
             entry->changed = available;
@@ -132,7 +130,7 @@ inline void DrawUiTextRows(UiTextRowOutput * object, HardwareSpriteBufferState *
                 attributes.bits.mosaic = 1;
                 attributes.bits.shape = 1;
                 attributes.bits.size = 2;
-                if (HasUiSelectionState(entry.state))
+                if (entry.state.HasHandle())
                     attributes.bits.tile_index = GetObjTileIndex(&entry.state, entry.state.handle);
                 else
                     attributes.bits.affine_mode = 2;
@@ -158,9 +156,9 @@ inline UiTextInputAdapter::UiTextInputAdapter(u32 const & pressed, u8 allow_resu
 {
 }
 
-EC inline bool func_08050F4C(u8 const * object)
+EC inline bool func_08050F4C(UiTextInputAdapter const * input)
 {
-    return HasUiTextAdvanceKeys(object[4]);
+    return HasUiTextAdvanceKeys(static_cast<u8>(input->pressed));
 }
 
 inline UiTextWindowSetupCommand::UiTextWindowSetupCommand(u32 screen, u32 tile, u32 background, u32 cursor)
