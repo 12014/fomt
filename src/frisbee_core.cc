@@ -939,8 +939,7 @@ extern "C" i32 UpdateFrisbeeRound(FrisbeeCore * core)
                     }
                     core->music_player_2.Start(AUDIO_SFX_DOCTOR_EXAMINATION);
                     core->disc_flight_progress = 0;
-                    i16 * phase = &core->disc_phase;
-                    asm("" : : "l"(phase));
+                    i16 * const phase = &core->disc_phase;
                     register u8 visible asm("r2") = 1;
                     asm("" : : "l"(visible));
                     *phase = 1;

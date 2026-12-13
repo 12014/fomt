@@ -1454,16 +1454,12 @@ extern "C" void ShowWateringMinigameTargetScore(HarvestSpriteWateringCore * core
     // The score follows the translated prefix directly in JP and DE.
     {
         // Form the stack-buffer arguments before loading the text symbols.
-        char * prefix_buffer = prefix_copy;
-        asm("" : "+l"(prefix_buffer));
+        char * const prefix_buffer = prefix_copy;
         char const * prefix = gText_HarvestSpriteMiniGame_Watering_ScorePrefix;
         asm("" : : "l"(prefix));
         memcpy(prefix_buffer, prefix, PrefixBytes);
-        char * suffix_buffer = suffix_copy;
-        asm("" : "+l"(suffix_buffer));
-        char const * suffix = gText_HarvestSpriteMiniGame_Watering_ScoreResultSuffix;
-        asm("" : : "l"(suffix));
-        memcpy(suffix_buffer, suffix, SuffixBytes);
+        char const * const suffix = gText_HarvestSpriteMiniGame_Watering_ScoreResultSuffix;
+        memcpy(suffix_copy, suffix, SuffixBytes);
         // Both copies start on word boundaries. Keep the first pair in r2/r3
         // so the later field offsets use the original scratch registers.
         typedef char AlignedChar ALIGN(4);
@@ -2028,9 +2024,8 @@ extern "C" void RunWateringMinigameTimeUp(HarvestSpriteWateringCore * core)
                     asm("" : : "l"(storage));
                     IndexedResourceArchive * resource = core->start_banner_archive.value;
                     asm("" : : "l"(resource));
-                    IndexedResourceHandle * handle = new (InPlace, storage) IndexedResourceHandle(
+                    IndexedResourceHandle * const handle = new (InPlace, storage) IndexedResourceHandle(
                         resource, 0, PlaybackDelta);
-                    asm("" : : "l"(handle));
                     SetWateringDisplayOwner(core->sprite_550_handle, handle);
                 }
                 ResolveIndexedResourceHandle(core->sprite_550_handle.value, 0);

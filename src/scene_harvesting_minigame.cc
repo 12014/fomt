@@ -773,8 +773,7 @@ extern "C" void ShowHarvestingMinigameTargetScore(HarvestSpriteHarvestingCore * 
 #endif
 
     // Form each stack-buffer argument before loading its source symbol.
-    char * prefix_copy_buffer = prompt.prefix_copy;
-    asm("" : "+l"(prefix_copy_buffer));
+    char * const prefix_copy_buffer = prompt.prefix_copy;
     register char const * prefix asm("r4") = gText_HarvestSpriteMiniGame_Harvest_ScorePrefix;
     memcpy(prefix_copy_buffer, prefix, PrefixBytes);
 #if defined(REGION_US) || defined(REGION_EU) || defined(REGION_DE)
@@ -783,8 +782,7 @@ extern "C" void ShowHarvestingMinigameTargetScore(HarvestSpriteHarvestingCore * 
     char const * lead = gText_HarvestSpriteMiniGame_Harvest_ScoreResultPrefix;
     memcpy(lead_copy_buffer, lead, LeadBytes);
 #endif
-    char * suffix_copy_buffer = prompt.suffix_copy;
-    asm("" : "+l"(suffix_copy_buffer));
+    char * const suffix_copy_buffer = prompt.suffix_copy;
     char const * suffix = gText_HarvestSpriteMiniGame_Harvest_ScoreResultSuffix;
     memcpy(suffix_copy_buffer, suffix, SuffixBytes);
 
@@ -838,8 +836,7 @@ extern "C" void ShowHarvestingMinigameTargetScore(HarvestSpriteHarvestingCore * 
                          | DISPCNT_BG2_ON | DISPCNT_OBJ_ON,
         };
         // Form the local halfword address before expanding the display mask.
-        u16 * flags = &prompt.display_flags;
-        asm("" : "+l"(flags));
+        u16 * const flags = &prompt.display_flags;
         // Expand the mask in r3 and keep the halfword value in r1 for both stores.
         register u32 mask asm("r3") = DisplayFlags;
         asm("" : : "l"(mask));
@@ -911,10 +908,7 @@ extern "C" void ShowHarvestingMinigameTargetScore(HarvestSpriteHarvestingCore * 
                     asm ("" : : "l"(&core->ui_state), "l"(owner_offset));
                     SetUiWindowText(core->ui_state.Get(), prompt.message);
                     core->ui_state.Get()->DisableResume();
-                    // Store the cleared pending flag from the return register.
-                    i32 shown = 0;
-                    asm("" : "+l"(shown));
-                    prompt.score_pending = shown;
+                    prompt.score_pending = 0;
                 }
                 break;
             case 1:

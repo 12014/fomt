@@ -604,9 +604,8 @@ extern "C" void DrawAnimalCareMinigameFrame(HarvestSpriteAnimalCareCore * core)
             HardwareSpriteBufferState * buffer =
                 GetHardwareSpriteBuffer(&core->state);
             HardwareSpriteOamRecord const * sprites = FRAME_GROUP_RANGE(groups_578, i, sprites)->data;
-            IndexedResourceSpriteRange const * range =
+            IndexedResourceSpriteRange const * const range =
                 FRAME_GROUP_RANGE(groups_578, i, sprites);
-            asm("" : : "l"(range));
             u16 count = range->Count();
             DrawIndexedResourceSprites(buffer, sprites, count, FRAME_SLOT(parameters_564, i)->value);
         }
@@ -1411,8 +1410,7 @@ extern "C" void ShowAnimalCareMinigameTargetScore(HarvestSpriteAnimalCareCore * 
 #endif
 
     // Form each stack-buffer argument before loading its source symbol.
-    char * prefix_copy_buffer = prompt.prefix_copy;
-    asm("" : "+l"(prefix_copy_buffer));
+    char * const prefix_copy_buffer = prompt.prefix_copy;
     register char const * prefix asm("r4") = gText_HarvestSpriteMiniGame_AnimalHusbandry_ScorePrefix;
     memcpy(prefix_copy_buffer, prefix, PrefixBytes);
 #if defined(REGION_US) || defined(REGION_EU) || defined(REGION_DE)
@@ -1421,8 +1419,7 @@ extern "C" void ShowAnimalCareMinigameTargetScore(HarvestSpriteAnimalCareCore * 
     char const * lead = gText_HarvestSpriteMiniGame_AnimalHusbandry_ScoreResultPrefix;
     memcpy(lead_copy_buffer, lead, LeadBytes);
 #endif
-    char * suffix_copy_buffer = prompt.suffix_copy;
-    asm("" : "+l"(suffix_copy_buffer));
+    char * const suffix_copy_buffer = prompt.suffix_copy;
     char const * suffix = gText_HarvestSpriteMiniGame_AnimalHusbandry_ScoreResultSuffix;
     memcpy(suffix_copy_buffer, suffix, SuffixBytes);
 
@@ -1471,8 +1468,7 @@ extern "C" void ShowAnimalCareMinigameTargetScore(HarvestSpriteAnimalCareCore * 
                          | DISPCNT_BG2_ON | DISPCNT_OBJ_ON,
         };
         // Form the local halfword address before expanding the display mask.
-        u16 * flags = &prompt.display_flags;
-        asm("" : "+l"(flags));
+        u16 * const flags = &prompt.display_flags;
         // Expand the mask in r3 and keep the halfword value in r1 for both stores.
         register u32 mask asm("r3") = DisplayFlags;
         asm("" : : "l"(mask));
@@ -1537,10 +1533,7 @@ extern "C" void ShowAnimalCareMinigameTargetScore(HarvestSpriteAnimalCareCore * 
                     asm ("" : : "l"(&core->ui_state), "l"(owner_offset));
                     SetUiWindowText(core->ui_state.Get(), prompt.message);
                     core->ui_state.Get()->DisableResume();
-                    // Store the cleared pending flag from the return register.
-                    i32 shown = 0;
-                    asm("" : "+l"(shown));
-                    prompt.score_pending = shown;
+                    prompt.score_pending = 0;
                 }
                 // Fall through to the timeout while the window is active.
             case 1:

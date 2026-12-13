@@ -3157,8 +3157,7 @@ bool GameSceneWorld::GrazeNearestMatureGrass(Vec2 const & position)
                 i32 dy = y - position.y;
                 i32 distance = static_cast<i32>(static_cast<u32>(dx) * dx + static_cast<u32>(dy) * dy);
                 // The comparison and the saved distance use separate registers.
-                register i32 candidate asm("r0") = distance;
-                asm("" : "+l"(candidate));
+                i32 const candidate = distance;
                 if (!found || distance < best_distance) {
                     found = true;
                     best_column = column;

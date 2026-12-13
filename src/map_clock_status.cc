@@ -304,16 +304,7 @@ extern "C" void UpdateMapClockStatusHudCalendar(MapClockStatusHudContent const *
     state->date_tiles.SetTile(3, GetMapClockStatusGlyph(ones));
     WriteCalendarWeekday(state, weekday);
 
-    // The clock reads the full calendar word and takes the hour from bits 16-20.
-    u32 calendar_word;
-    memcpy(&calendar_word, &calendar, sizeof(calendar_word));
-#if defined(REGION_DE)
-    u32 hour = (calendar_word << 11) >> 27;
-#elif defined(REGION_JP) || defined(REGION_US) || defined(REGION_EU)
-    // Keep the hour in r0 until the 12-hour conversion starts.
-    register u32 hour asm("r0") = (calendar_word << 11) >> 27;
-    asm("" : : "l"(hour));
-#endif
+    u32 const hour = calendar.time.clock_hour;
     WriteCalendarHour(state, hour);
 
     u32 minute_digits = (calendar.time.clock_minute / 10) * 10;

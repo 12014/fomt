@@ -376,14 +376,8 @@ extern "C" void RenderCookingSelectionMarkers(CookingSceneCore *, u16, u16, u8);
 
 static inline void AppendCookingBlend(HardwareLinkedList * list, HardwareBlendObject * const & object)
 {
-    // Keep the virtual table fetch before the queued object load.
-    HardwareLinkedListVTable const * dispatch =
-        *reinterpret_cast<HardwareLinkedListVTable const * const *>(
-            reinterpret_cast<u8 const *>(&list->next) + sizeof(list->next));
-    asm ("" : "+l"(dispatch));
-    HardwareLinkBase * link = object;
-    asm ("" : "+l"(link));
-    dispatch->append(list, link);
+    // Pass the slot by reference so the virtual call loads the object after the vtable.
+    list->Append(object);
 }
 
 extern "C" i16 RunSelectedCookingRecipe(CookingSceneCore * core)
@@ -430,8 +424,7 @@ extern "C" i16 RunSelectedCookingRecipe(CookingSceneCore * core)
             HardwareDisplayState * display = GetHardwareDisplayState(&core->state);
             HardwareDisplayRegisterValue * registers =
                 new (const_cast<u32 *>(&preparation_storage)) HardwareDisplayRegisterValue;
-            u16 control = BLDCNT_TGT1_ALL;
-            asm ("" : "+l"(control));
+            u16 const control = BLDCNT_TGT1_ALL;
             WriteHardwareDisplayHalfword(registers->value, control);
             WriteHardwareDisplayHalfword(display->registers.blend_control, control);
         }
