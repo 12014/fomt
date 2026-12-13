@@ -1,4 +1,5 @@
 #include "prelude.h"
+#include "new.hh"
 #include "gbaio.h"
 #include "thumb_register_scope.h"
 #include "ui_state.hh"
@@ -28,60 +29,6 @@ bool UiTextWindowBorderCommand::Run()
     return false;
 }
 
-// The legacy ABI stores the virtual table after the two link pointers.
-struct HardwareCommandLinkRecord {
-    HardwareLinkBase ** previous_slot;
-    HardwareLinkBase * next;
-    void const * vtable;
-};
-
-extern "C" {
-extern u8 const gWindowListVTable[] asm("__vt_18HardwareLinkedList");
-extern u8 const gWindowSentinelVTable[] asm("__vt_12HardwareLink");
-extern u8 const gWindowTileUploadVTable[] asm("__vt_29UiTextWindowTileUploadCommand");
-extern u8 const gWindowBorderVTable[] asm("__vt_25UiTextWindowBorderCommand");
-}
-
-static inline void WriteWindowCommandVTable(HardwareLinkBase & link, void const * table)
-{
-    reinterpret_cast<HardwareCommandLinkRecord &>(link).vtable = table;
-}
-
-static inline void StoreWindowListVTable(HardwareLinkBase & link, u8 const * table)
-{
-    // Write the table relative to the list or sentinel being initialized.
-    asm volatile ("str %1, [%0, %2]"
-        : : "l"(&link), "l"(table), "I"(offsetof(HardwareCommandLinkRecord, vtable))
-        : "memory");
-}
-
-static inline void InitializeWindowTileUpload(UiTextWindowTileUploadCommand * command,
-    u32 empty_link, u32 const * source, u32 * destination, u8 count, u8 dither)
-{
-    command->previous_slot = reinterpret_cast<HardwareLinkBase **>(empty_link);
-    command->next = reinterpret_cast<HardwareLinkBase *>(empty_link);
-    WriteWindowCommandVTable(*command, gWindowTileUploadVTable);
-    command->source = source;
-    command->destination = destination;
-    command->tile_count = count;
-    command->dither = dither;
-}
-
-static inline void InitializeWindowBorder(UiTextWindowBorderCommand * command, u32 empty_link,
-    i32 x, i32 y, u32 width, u32 height, u8 screen, u32 tile, u32 palette)
-{
-    command->previous_slot = reinterpret_cast<HardwareLinkBase **>(empty_link);
-    command->next = reinterpret_cast<HardwareLinkBase *>(empty_link);
-    WriteWindowCommandVTable(*command, gWindowBorderVTable);
-    command->x = x;
-    command->y = y;
-    command->width = width;
-    command->height = height;
-    command->screen_block = screen;
-    command->first_tile = tile;
-    command->palette = palette;
-}
-
 // This is the stack-argument and return convention of the window constructor.
 extern "C" UiTextWindow * ConstructUiTextWindow(UiTextWindow * window, i32 x, i32 y,
     u32 width, u32 height, u32 background, u32 screen, u32 palette, u32 mode)
@@ -102,16 +49,11 @@ extern "C" UiTextWindow * ConstructUiTextWindow(UiTextWindow * window, i32 x, i3
         SharedTileOffset = 20,
         ConfigurationOffset = offsetof(UiTextWindow, height) + sizeof(window->height),
     };
-    HardwareLinkedList * list;
-    HardwareLink * sentinel;
-    u32 first_tile, character_configuration, tile_state;
-    u8 dither;
-    u32 tile_width, tile_height, background_and_screen, palette_configuration;
-    u32 empty_link;
-    u16 initial_phase[1];
-    u32 tile_index, character_block;
-    empty_link = 0;
-    initial_phase[0] = 0;
+    u32 character_configuration, tile_state;
+    u32 background_and_screen, palette_configuration;
+    UiTextWindow::Phase initial_phase_value = UiTextWindow::HIDDEN;
+    // The frame and upload phase share a staged halfword.
+    u16 initial_phase[1] = { initial_phase_value };
 
     window->position.x = x;
     window->position.y = y;
@@ -177,52 +119,43 @@ extern "C" UiTextWindow * ConstructUiTextWindow(UiTextWindow * window, i32 x, i3
     }
 
     window->mode = mode;
-    window->phase = UiTextWindow::HIDDEN;
+    window->phase = initial_phase_value;
     window->frame = initial_phase[0];
 
-    list = &window->pending_uploads;
-    list->previous_slot = reinterpret_cast<HardwareLinkBase **>(empty_link);
-    list->next = reinterpret_cast<HardwareLinkBase *>(empty_link);
-    StoreWindowListVTable(*list, gWindowListVTable);
+    new (InPlace, &window->pending_uploads) HardwareLinkedList();
 
-    sentinel = &list->sentinel;
-    list->first = sentinel;
-    // Preserve the base link's initial null next pointer before closing the ring.
-    static_cast<volatile HardwareLink *>(sentinel)->next = reinterpret_cast<HardwareLinkBase *>(empty_link);
-    StoreWindowListVTable(*sentinel, gWindowSentinelVTable);
-    sentinel->previous_slot = &list->first;
-    // Address the final link from the list base.
-    asm volatile ("str %1, [%0, %2]"
-        : : "l"(list), "l"(sentinel), "I"(offsetof(HardwareLinkedList, sentinel)
-            + offsetof(HardwareLinkBase, next))
-        : "memory");
-
-    character_block = (character_configuration << 23) >> 30;
+    u32 character_block = (character_configuration << 23) >> 30;
     // Keep the upload tile index separate from the packed window configuration.
+    u32 first_tile;
     THUMB_REGISTER_SCOPE(1, tile_state <<= 13; first_tile = tile_state >> 22);
-    tile_index = (character_block << 9) + first_tile;
+    u32 tile_index = (character_block << 9) + first_tile;
     // Reuse the tile temporary for the shared graphics transfer count.
     tile_state = gUiSharedTileByteCount >> 5;
-    dither = 0;
-    if (mode == 1)
-        dither = 1;
+    u8 dither = (mode == 1);
     {
         UiTextWindowTileUploadCommand * upload = &window->upload;
         u32 const * source = gUiSharedTiles;
         u32 * destination = BG_VRAM_TILES[tile_index];
-        InitializeWindowTileUpload(upload, empty_link, source, destination, tile_state, dither);
+        new (InPlace, upload) UiTextWindowTileUploadCommand;
+        upload->source = source;
+        upload->destination = destination;
+        upload->tile_count = tile_state;
+        upload->dither = dither;
         upload->phase = initial_phase[0];
     }
     {
         i32 tile_x = static_cast<i16>(window->position.x) / 8;
         i32 tile_y = static_cast<i16>(window->position.y) / 8;
-        tile_width = window->width >> 3;
-        tile_height = window->height >> 3;
+        u32 tile_width = window->width >> 3;
+        u32 tile_height = window->height >> 3;
         {
             u8 screen_block = (background_and_screen << 25) >> 27;
             u32 palette_bank = (palette_configuration << 25) >> 28;
-            InitializeWindowBorder(&window->border, empty_link, tile_x, tile_y,
-                tile_width, tile_height, screen_block, first_tile, palette_bank);
+            new (InPlace, &window->border) UiTextWindowBorderCommand(
+                tile_x, tile_y, tile_width, tile_height, screen_block & ScreenBlockMask,
+                first_tile, palette_bank);
+            // Keep the initial zero live through both link constructors on Thumb.
+            initial_phase_value = UiTextWindow::HIDDEN;
         }
     }
     return window;
