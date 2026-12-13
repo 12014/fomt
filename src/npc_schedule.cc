@@ -35,6 +35,7 @@
 #include "npc_schedule_may.hh"
 #include "npc_schedule_barley.hh"
 #include "time_of_day.hh"
+#include <string.h>
 
 static inline void PreviousGameDate(GameDate & date)
 {
@@ -57,21 +58,14 @@ struct PACKED ScheduleWeekday {
     {
         if (days > DAY_OF_WEEK_SATURDAY)
             days %= DAY_OF_WEEK_SATURDAY + 1;
-        // Merge the normalized weekday into the low three bits. The native
-        // register's upper bits are preserved but never read as a C++ value.
-        register u8 raw __asm__("r6");
-        __asm__ (".syntax unified\n"
-            "movs r1, #8\n"
-            "negs r1, r1\n"
-            "movs r0, #7\n"
-            "ands r0, %1\n"
-            "ands r1, %0\n"
-            "adds %0, r1, #0\n"
-            "orrs %0, r0\n"
-            ".syntax divided\n"
-            : "=&l"(raw)
-            : "l"(days)
-            : "r0", "r1", "cc");
+
+        // Replace only the low three bits of r6, preserving its upper bits.
+        register u32 raw asm("r6");
+        asm ("" : "=l"(raw));
+        u32 upper = ~7u;
+        u32 const weekday = days & 7;
+        upper &= raw;
+        raw = upper | weekday;
         reinterpret_cast<u8 &>(*this) = raw;
     }
 };
@@ -89,10 +83,10 @@ GameDayDate::GameDayDate(GameCalendar const & calendar)
     // Retain the native callee-save set selected for the packed temporaries.
     __asm__ volatile ("" : : : "r9", "sl");
     u32 year = calendar.GetYear(200);
-    // Calendar references here originate in the word-aligned save clock.
-    // Preserve the native packed word read before extracting the five hour bits.
+
+    // Read the full calendar word. The hour occupies bits 16 through 20.
     u32 packed;
-    __asm__("ldr %0, [%1]" : "=l"(packed) : "l"(&calendar), "m"(calendar));
+    memcpy(&packed, &calendar, sizeof(packed));
     if (((packed << 11) >> 27) < 6) {
         PreviousGameDate(date);
         if (date.GetSeason() == SEASON_WINTER && date.GetDay() == 29)
