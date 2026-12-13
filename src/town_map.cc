@@ -1,4 +1,5 @@
 #include "rucksack.hh"
+#include "new.hh"
 #include "game_state_types.hh"
 #include "obj_palette_collection.hh"
 #include "prelude.h"
@@ -309,15 +310,6 @@ struct TownMapMarkerLookup {
     TownMapMarkerIterator hint;
 };
 
-// Stack slots are always available. Keep ordinary placement construction
-// for copies into the marker queue's allocated storage.
-struct TownMapStackPlacement {};
-
-inline void * operator new(size_t, void * storage, TownMapStackPlacement)
-{
-    return storage;
-}
-
 static inline void FindTownMapPositionLowerBound(RedBlackTreeNode ** result, TownMapMarkerCounts * counts,
     TownMapMarkerPosition const * position)
 {
@@ -410,7 +402,7 @@ void AddTownMapMarker(TownMapUiCore * core, Location const * location, u32 resou
     // The resource handle reuses the space occupied by the completed lookup.
     storage.lookup.~TownMapMarkerLookup();
     new (&storage.lookup) IndexedResourceHandle(&core->marker_archive, resource_id, MarkerScrollDelta);
-    new (marker, TownMapStackPlacement()) TownMapMarker(
+    new (InPlace, marker) TownMapMarker(
         stacked_x, y, *reinterpret_cast<IndexedResourceHandle *>(&storage.lookup));
 
     core->markers.PushBack(*reinterpret_cast<TownMapMarker *>(storage.marker));
@@ -556,15 +548,15 @@ extern "C" TownMapUiScene * ConstructTownMapScene(TownMapUiScene * scene,
 
     SceneTransition * continuation = state.continuation;
     state.continuation = nullptr;
-    new (&core->continuation, TownMapStackPlacement()) SceneTransitionOwner(continuation);
+    new (InPlace, &core->continuation) SceneTransitionOwner(continuation);
     core->allow_teleport = can_teleport;
     core->show_alternate_text = false;
 
-    new (tile_slot, TownMapStackPlacement()) ObjTileCollection();
+    new (InPlace, tile_slot) ObjTileCollection();
     {
         // Form the first palette address in the original call argument register.
         u32 offset = TOWN_MAP_HALFWORD_DEPENDENCY(tile_slot) + offsetof(TownMapConstructionState, window_palette);
-        new (reinterpret_cast<u8 *>(&state) + offset, TownMapStackPlacement()) ObjPaletteCollection();
+        new (InPlace, reinterpret_cast<u8 *>(&state) + offset) ObjPaletteCollection();
     }
     u8 * palette_slot = state.window_palette;
     ConstructUiStateOwner(&core->ui, 0, 31, 15, 0,
@@ -573,8 +565,8 @@ extern "C" TownMapUiScene * ConstructTownMapScene(TownMapUiScene * scene,
     reinterpret_cast<ObjPaletteCollection *>(palette_slot)->~ObjPaletteCollection();
     tile_slot->~ObjTileCollection();
 
-    new (&core->clock, TownMapStackPlacement()) MapClockStatusHudContent();
-    new (&core->renderer, TownMapStackPlacement()) ResourceSpriteRenderer();
+    new (InPlace, &core->clock) MapClockStatusHudContent();
+    new (InPlace, &core->renderer) ResourceSpriteRenderer();
     IndexedResourceArchive * cursor_archive = &core->cursor_archive;
     ConstructIndexedResourceArchive(cursor_archive, gUiHandCursorArchive);
     ReadTownMapArchiveGroup(&core->cursor_group, cursor_archive, 0);
@@ -655,7 +647,7 @@ extern "C" TownMapUiScene * ConstructTownMapScene(TownMapUiScene * scene,
             u32 offset = marker * sizeof(*marker_ids);
             *reinterpret_cast<u16 const *>(reinterpret_cast<u8 const *>(marker_ids) + offset);
         }));
-        new (state.resolved_entries, TownMapStackPlacement()) IndexedResourceResult(
+        new (InPlace, state.resolved_entries) IndexedResourceResult(
             reinterpret_cast<IndexedResourceResult const &>(state.returned_entries));
         u32 entry = 0;
         u32 count;
@@ -973,7 +965,7 @@ extern "C" SceneTransitionOwner * RunTownMapScene(SceneTransitionOwner * result,
         delete state.first_slot.transition;
 
     StageTownMapTransition(&state.final_handoff, &state.continuation);
-    new (result_slot, TownMapStackPlacement()) SceneTransitionOwner(ReleaseTownMapTransition(&state.final_handoff));
+    new (InPlace, result_slot) SceneTransitionOwner(ReleaseTownMapTransition(&state.final_handoff));
     delete state.continuation;
     return result;
 }

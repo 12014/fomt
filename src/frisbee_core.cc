@@ -1,4 +1,5 @@
 #include "frisbee_core.hh"
+#include "new.hh"
 #include "thumb_register_scope.h"
 #include "hardware_blend_owner.hh"
 #include "hardware_dma_queue.hh"
@@ -880,8 +881,6 @@ static inline void ReadFrisbeeRewardGroup(IndexedResourceGroupResult * out, void
     entry(destination, provider, index);
 }
 
-// Placement new here inserts a null check or spills the reward address across the call.
-extern "C" Article * ConstructFrisbeeRewardArticle(Article *, u32) asm("__7ArticleUi");
 extern "C" i32 SelectFrisbeeThrowResult(FrisbeeCore *);
 
 // Loading through byte-based member addresses preserves the legacy compiler's
@@ -1505,7 +1504,7 @@ extern "C" i32 UpdateFrisbeeRound(FrisbeeCore * core)
                     i32 reward_index = ARRAY_COUNT(gAnimalFestivalRewardArticleIds) - 1;
                     i32 weight_index = 0;
                     u8 const * weights = gAnimalFestivalRewardChanceWeights;
-                    Article * article = reinterpret_cast<Article *>(article_storage);
+                    void * reward_slot = article_storage;
                     IndexedResourceResult * resolved_entries = reinterpret_cast<IndexedResourceResult *>(
                         state_bytes + offsetof(FrisbeeCore, sprite_430) + offsetof(IndexedResourceHandle, resolved_resource));
                     // Form the palette range address before the resource group call.
@@ -1540,7 +1539,8 @@ extern "C" i32 UpdateFrisbeeRound(FrisbeeCore * core)
                         *reinterpret_cast<u8 **>(state_bytes + offsetof(FrisbeeCore, save)) + offsetof(GameStateSaveImage, farmer) + offsetof(Farmer, rucksack))
                         ->AddAmountOfArticle(article_id, 1);
                     u8 * reward_handle = state_bytes + offsetof(FrisbeeCore, sprite_430);
-                    ConstructFrisbeeRewardArticle(article, article_id);
+                    new (InPlace, reward_slot) Article(article_id);
+                    Article const * article = static_cast<Article *>(reward_slot);
                     ResolveIndexedResourceHandle(reinterpret_cast<IndexedResourceHandle *>(reward_handle), article->GetIconId());
                     void ** provider = *reinterpret_cast<void ***>(reward_handle);
                     FrisbeeRewardGroupEntry const * const vtable = reinterpret_cast<FrisbeeRewardGroupEntry const *>(*provider);

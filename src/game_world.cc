@@ -1,4 +1,5 @@
 #include "rucksack.hh"
+#include "new.hh"
 #include "prelude.h"
 #include "thumb_register_scope.h"
 #include "game_world.hh"
@@ -193,15 +194,6 @@ static inline void ReplaceChangeMapIcon(SmartPtr<GameSceneGroupSprite> * owner, 
     owner = nullptr;
 }
 
-// The world already owns this storage. The ordinary placement overload
-// makes agbcp check each member for a null address before construction.
-enum WorldPlacement { WorldMember };
-
-inline void * operator new(size_t, WorldPlacement, void * storage)
-{
-    return storage;
-}
-
 extern "C" {
 extern char const gBaseObjectVtable[] asm("__vt_10GameObject");
 extern char const gWorldVtable[] asm("__vt_14GameSceneWorld");
@@ -218,11 +210,11 @@ GameSceneWorld * ConstructGameSceneWorld(GameSceneWorld * world, GameStateSaveIm
     void const ** table = reinterpret_cast<void const **>(world);
     *table = gBaseObjectVtable;
     *table = gWorldVtable;
-    new (WorldMember, &world->data) GameSceneWorldData(*map);
+    new (InPlace, &world->data) GameSceneWorldData(*map);
     world->save = save;
     world->updates_suspended = 0;
 
-    new (WorldMember, &world->calendar) WorldCalendarSource(world->save->clock.calendar);
+    new (InPlace, &world->calendar) WorldCalendarSource(world->save->clock.calendar);
     // Take the destination before the call so agbcp keeps it through both time lookups.
     i32 * period = &world->time_of_day_period;
     *period = GetWorldTimeOfDayPeriod(*world, world->calendar.Value().time.clock_hour);
@@ -234,17 +226,17 @@ GameSceneWorld * ConstructGameSceneWorld(GameSceneWorld * world, GameStateSaveIm
     world->scene = scene;
 
     typedef SmartPtr<GameSceneIndexedSprite> SpriteOwner;
-    new (WorldMember, &world->television_sprite) SpriteOwner;
-    new (WorldMember, &world->fireplace_sprite) SpriteOwner;
-    new (WorldMember, &world->beach_house_sprite) SpriteOwner;
-    new (WorldMember, &world->vase_sprite) SmartPtr<GameSceneGroupSprite>;
+    new (InPlace, &world->television_sprite) SpriteOwner;
+    new (InPlace, &world->fireplace_sprite) SpriteOwner;
+    new (InPlace, &world->beach_house_sprite) SpriteOwner;
+    new (InPlace, &world->vase_sprite) SmartPtr<GameSceneGroupSprite>;
 
     // The array constructors count down while advancing through the slots.
     {
         SpriteOwner * sprite = world->hill_seasonal_sprites;
         i32 last = ARRAY_COUNT(world->hill_seasonal_sprites) - 1;
         do {
-            new (WorldMember, sprite) SpriteOwner;
+            new (InPlace, sprite) SpriteOwner;
             ++sprite;
         } while (--last != -1);
     }
@@ -256,21 +248,21 @@ GameSceneWorld * ConstructGameSceneWorld(GameSceneWorld * world, GameStateSaveIm
         // Keep this address live until all entity slots have been refreshed.
         weather_slot = &world->weather_effect;
         do {
-            new (WorldMember, seasonal) SpriteOwner;
+            new (InPlace, seasonal) SpriteOwner;
             ++seasonal;
         } while (--last != -1);
     }
-    new (WorldMember, &world->weather_effect) SmartPtr<GameSceneWeatherEffect>;
+    new (InPlace, &world->weather_effect) SmartPtr<GameSceneWeatherEffect>;
 
     {
         FarmMoleState * mole = world->farm_moles;
         i32 last = ARRAY_COUNT(world->farm_moles) - 1;
         do {
-            new (WorldMember, mole) FarmMoleState;
+            new (InPlace, mole) FarmMoleState;
             ++mole;
         } while (--last != -1);
     }
-    new (WorldMember, &world->event_icon_sprites) GameSceneWorldEventIconSprites;
+    new (InPlace, &world->event_icon_sprites) GameSceneWorldEventIconSprites;
     world->dog_ball_removal_pending = 0;
 
     world->data.map->SetLocation(world->save->farmer.GetLocation(), world->time_of_day_period,

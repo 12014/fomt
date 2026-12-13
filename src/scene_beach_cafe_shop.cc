@@ -1,4 +1,6 @@
 #include <new>
+
+#include "new.hh"
 #include "hardware_blend.hh"
 #include "font_decimal.hh"
 #include "game_state.hh"
@@ -49,9 +51,6 @@ enum BeachCafePhase {
     BEACH_CAFE_CLOSING
 };
 
-// Invoke the Food constructor in the shared stack slot.
-void ConstructFood(void *, u32) asm("__4FoodUi");
-
 typedef ShopScreenList<u32, 40> ShopCatalog;
 
 // Keep the index scale and the catalog member offset in one address calculation.
@@ -76,7 +75,7 @@ void BeachCafeShopSceneCore::Run()
     u32 catalog_index;
     BeachCafeShopMenuEntry *selected_entry;
     ShopCatalog *catalog_entries;
-    u32 *shared_slot;
+    void * shared_slot;
     HardwareBlendObject *blend;
     BeachCafeShopOrder *new_order;
     void **order_slot;
@@ -108,7 +107,7 @@ void BeachCafeShopSceneCore::Run()
     catalog_index = 0;
     {
         u32 count = (&reinterpret_cast<BeachCafeShopSceneCore *>(scene)->catalog)->count;
-        shared_slot = reinterpret_cast<u32 *>(storage.bytes);
+        shared_slot = storage.bytes;
         if (catalog_index < count)
         {
             do
@@ -127,8 +126,8 @@ void BeachCafeShopSceneCore::Run()
                 selected_entry = &work.menu_entry;
                 if (entry->uses_description_override == 0)
                 {
-                    ConstructFood(shared_slot, work.menu_entry.food_ui_id);
-                    icon = reinterpret_cast<Food const *>(shared_slot)->GetIconId();
+                    new (InPlace, shared_slot) Food(work.menu_entry.food_ui_id);
+                    icon = static_cast<Food *>(shared_slot)->GetIconId();
                 }
                 else
                 {

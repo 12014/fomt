@@ -1,4 +1,5 @@
 #include "font_decimal.hh"
+#include "new.hh"
 #include "font_draw.hh"
 #include "game_state_types.hh"
 #include "hardware_blend.hh"
@@ -42,9 +43,6 @@ void InnShopSceneCore::UpdateDescription(u32 selection)
 extern "C" u8 const gCommonIndexedResourceArchive[];
 
 namespace {
-
-// Call the Food constructor with the shared slot already in a low register.
-void ConstructFood(void *, u32) asm("__4FoodUi");
 
 enum InnMenuSlot {
     InnWater,
@@ -120,7 +118,7 @@ void InnShopSceneCore::Run()
             THUMB_REGISTER_SCOPE(1, override_icon = destination->uses_description_override);
             u32 icon_id;
             if (override_icon == 0) {
-                ConstructFood(preview_storage, offer.food_ui_id);
+                new (InPlace, preview_storage) Food(offer.food_ui_id);
                 Food const * preview = static_cast<Food *>(preview_storage);
                 icon_id = preview->GetIconId();
             } else {

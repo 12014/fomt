@@ -3,6 +3,15 @@
 
 #include "prelude.h"
 
+// The caller already owns suitably aligned storage. Unlike ordinary placement
+// new, this overload lets agbcp construct there without a null check.
+enum InPlaceStorage { InPlace };
+
+inline void * operator new(size_t, InPlaceStorage, void * storage)
+{
+    return storage;
+}
+
 // Standard new operators use this independent runtime callback.
 extern void (*__new_handler)();
 
