@@ -1252,35 +1252,12 @@ static inline void GrowFlashDmaQueue(HardwareDmaQueue * queue, DmaTransferDescri
     }
 }
 
-// Preserve the transfer pointer across the four-word descriptor copy.
-static inline DmaTransferDescriptor const * BorrowFlashDmaTransfer(DmaTransferDescriptor const * transfer)
-{
-    return transfer;
-}
-
 static inline void QueueFlashDmaFill(HardwareDmaQueue * queue, DmaTransferDescriptor * transfer,
-    u32 value, i32 destination, i32 count)
+    u32 value, u32 base_address, i32 count, u32 tile = 0)
 {
     HardwareDmaQueue * current = queue;
-    DmaTransferDescriptor const * source;
-    transfer->SetFill(value, reinterpret_cast<void *>(destination), count);
-    source = BorrowFlashDmaTransfer(transfer);
-    if (queue->last != queue->allocation.end) {
-        if (queue->last != nullptr)
-            new (queue->last) DmaTransferDescriptor(*source);
-        ++queue->last;
-    } else {
-        GrowFlashDmaQueue(current, queue->last, 1, source);
-    }
-}
-
-static inline void QueueFlashDmaTile(HardwareDmaQueue * queue, DmaTransferDescriptor * transfer,
-    u32 value, u32 tile_index, u32 video_memory, i32 count)
-{
-    HardwareDmaQueue * current = queue;
-    DmaTransferDescriptor const * source;
-    transfer->SetFill(value, reinterpret_cast<void *>((tile_index << 5) + video_memory), count);
-    source = BorrowFlashDmaTransfer(transfer);
+    transfer->SetFill(value, reinterpret_cast<void *>(tile * TILE_SIZE_4BPP + base_address), count);
+    DmaTransferDescriptor const * source = transfer;
     if (queue->last != queue->allocation.end) {
         if (queue->last != nullptr)
             new (queue->last) DmaTransferDescriptor(*source);
@@ -1324,8 +1301,8 @@ void GameScene::FlashScreenColor(u32 color)
         {
             // Every pixel uses palette entry 1.
             u32 tile_pixels = 0x11111111u;
-            QueueFlashDmaTile(&current->dma_queue, &transfer, tile_pixels,
-                (character_block << 9) + tile_index, video_memory, TILE_SIZE_4BPP);
+            QueueFlashDmaFill(&current->dma_queue, &transfer, tile_pixels,
+                video_memory, TILE_SIZE_4BPP, (character_block << 9) + tile_index);
         }
         {
             u16 entry = ((palette_bank << 12) & 0xF000) | tile_index;

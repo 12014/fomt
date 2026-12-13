@@ -4429,11 +4429,6 @@ tile_ready:
     }
 }
 
-static inline u8 PendingPlayerCondition(PlayerActor const & player)
-{
-    return player.condition_action;
-}
-
 extern "C" void UpdateIdlePlayerInput(PlayerActor * player, HardwareInputState * input)
 {
     u8 footstep_intervals[3];
@@ -4446,9 +4441,8 @@ extern "C" void UpdateIdlePlayerInput(PlayerActor * player, HardwareInputState *
     u32 reset = 0;
     active = reset;
     player->holding_tool = false;
-    u32 pending_action = PendingPlayerCondition(*player);
-    if (pending_action) {
-        player->action_state = PendingPlayerCondition(*player);
+    if (player->condition_action) {
+        player->action_state = player->condition_action;
         player->empty_handed_idle_frames = reset;
         player->condition_action = reset;
         player->PrepareForScriptedAnimation();
@@ -4855,8 +4849,6 @@ static inline void GetToolTargetCoordinates(
         break;
     }
 }
-
-static inline u32 TileIsWater(FieldRenderTileAttributes t) { return t.fields.water; }
 
 static inline bool HasPlayerCaughtFish(FishingCatchResult const & result)
 {
@@ -5559,7 +5551,7 @@ void PlayerActor::UpdateAction(HardwareInputState * input, bool minute_advanced)
                 = static_cast<GameObject *>(world)->GetMapTerrain(map_id);
             FieldRenderTileAttributes const * tile
                 = ::GetTerrainTile(terrain, front_x >> 3, front_y >> 3);
-            if (tile && TileIsWater(*tile)) {
+            if (tile && tile->fields.water) {
                 FindPlayerActionSoundSlot(world)->Start(0x6d);
                 u32 idle = 0;
                 this->fishing_elapsed_frames = 0;
@@ -5876,16 +5868,10 @@ void PlayerActor::UpdateAction(HardwareInputState * input, bool minute_advanced)
                 FieldRenderTileAttributes const * tile
                     = ::GetTerrainTile(terrain, target.x / 8, target.y / 8);
                 if (!tile)
-                    goto next_row;
-                {
-                    FieldRenderTileAttributes tile_attributes = *tile;
-                    if (tile_attributes.fields.blocks_movement)
-                        goto clear_row;
-                    if (TileIsWater(tile_attributes)) {
-                    clear_row:
-                        this->tool_target.hoe.active_rows[lane] = 0;
-                        goto next_row;
-                    }
+                    continue;
+                if (tile->fields.blocks_movement || tile->fields.water) {
+                    this->tool_target.hoe.active_rows[lane] = 0;
+                    continue;
                 }
                 u32 dig_result = static_cast<GameObject *>(world)->DigFarmSoil(target);
                 if (dig_result == 4 && this->save_image->farm.GetUnkFlag12())
@@ -5907,7 +5893,6 @@ void PlayerActor::UpdateAction(HardwareInputState * input, bool minute_advanced)
                 }
                 this->action_had_effect |= (dig_result != 0);
             }
-        next_row:;
         }
         ++this->tool_target.hoe.column;
         if (this->tool_target.hoe.column != this->tool_target.hoe.end_column)
