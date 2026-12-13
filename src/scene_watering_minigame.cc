@@ -761,7 +761,7 @@ extern "C" void RunWateringMinigameInstructions(HarvestSpriteWateringCore * core
         UpdateHardwareFrame(core);
         UpdateHardwareInput(&core->state);
         GameSceneTalkWindowOwner const & owner = core->ui_state;
-        i32 previous_state = owner.Get()->GetState();
+        i32 previous_state = owner->GetState();
         UiStateOwner * window = owner.Get();
         HardwareCoreState * hardware = GetHardwareCoreState(&core->state);
         HardwareSpriteBufferState * sprites = GetHardwareSpriteBuffer(&core->state);
@@ -857,7 +857,7 @@ extern "C" void RunWateringMinigameInstructions(HarvestSpriteWateringCore * core
             case 5:
                 break;
             case 6: {
-                i32 choice = core->ui_state.Get()->GetChoiceResult();
+                i32 choice = core->ui_state->GetChoiceResult();
                 switch (choice) {
                 case 1:
                     if (page == ASK_FOR_INSTRUCTIONS)
@@ -1533,7 +1533,7 @@ extern "C" void ShowWateringMinigameTargetScore(HarvestSpriteWateringCore * core
                         register u32 owner_offset asm("r3") = offsetof(HarvestSpriteWateringCore, ui_state);
                         asm ("" : : "l"(&core->ui_state), "l"(owner_offset));
                         SetUiWindowText(core->ui_state.Get(), message);
-                        core->ui_state.Get()->DisableResume();
+                        core->ui_state->DisableResume();
                         pending_score = 0;
                     }
                     // Fall through to the window timeout.
@@ -1545,7 +1545,7 @@ extern "C" void ShowWateringMinigameTargetScore(HarvestSpriteWateringCore * core
                 {
                     if (++elapsed_frames > 120)
                     {
-                        core->ui_state.Get()->EnableResume();
+                        core->ui_state->EnableResume();
                         CloseUiWindow(core->ui_state.Get());
                     }
                     break;
@@ -1568,7 +1568,7 @@ draw_frame:
     if (core->phase == 1) do
     {
         UpdateHardwareFrame(core);
-        i32 previous_state = core->ui_state.Get()->GetState();
+        i32 previous_state = core->ui_state->GetState();
         {
             UiStateOwner * window = core->ui_state.Get();
             HardwareCoreState * hardware = GetHardwareCoreState(&core->state);
@@ -1590,7 +1590,7 @@ draw_frame:
                 if (previous_state == 1)
                 {
                     SetUiWindowText(core->ui_state.Get(), message);
-                    core->ui_state.Get()->DisableResume();
+                    core->ui_state->DisableResume();
                     pending_score = 0;
                 }
                 // Fall through to the window timeout.
@@ -1601,7 +1601,7 @@ draw_frame:
             case 6:
                 if (++elapsed_frames > 120)
                 {
-                    core->ui_state.Get()->EnableResume();
+                    core->ui_state->EnableResume();
                     CloseUiWindow(core->ui_state.Get());
                 }
                 break;
@@ -2348,7 +2348,7 @@ extern "C" void ShowWateringMinigameResults(HarvestSpriteWateringCore * const co
             }
         } else {
             u32 keys = GetHardwareRepeatedKeys(&core->state);
-            u32 previous_window_state = core->ui_state.Get()->GetState();
+            u32 previous_window_state = core->ui_state->GetState();
             switch (WATERING_RESULTS_WINDOW_STEP(core)) {
             case 0:
                 OpenUiWindow(core->ui_state.Get());
@@ -2356,7 +2356,7 @@ extern "C" void ShowWateringMinigameResults(HarvestSpriteWateringCore * const co
             case 3:
                 if (previous_window_state == 1) {
                     SetUiWindowText(core->ui_state.Get(), gText_HarvestSpriteMiniGame_Watering_ScoreSummary);
-                    core->ui_state.Get()->DisableResume();
+                    core->ui_state->DisableResume();
                     core->show_score_summary = previous_window_state;
                 }
                 break;

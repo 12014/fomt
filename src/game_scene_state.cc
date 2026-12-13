@@ -375,8 +375,8 @@ SceneTransitionOwner RunGameSceneState(GameSceneState * state)
     case FROM_HELP:
         state->script_state = 6;
         state->talk_window = new UiStateOwner(0, 31, 0, 1, ObjTileCollection(), ObjPaletteCollection());
-        OpenUiWindowImmediately(state->talk_window.value);
-        OfferHelpTopics(state->talk_window.value, gText_HelpMenu_Crops, gText_HelpMenu_Animals,
+        OpenUiWindowImmediately(state->talk_window.Get());
+        OfferHelpTopics(state->talk_window.Get(), gText_HelpMenu_Crops, gText_HelpMenu_Animals,
             gText_HelpMenu_UsefulTips, gText_HelpMenu_Exit);
         state->screen_blend->Begin(0x889, 1, 1);
         break;
@@ -506,13 +506,13 @@ SceneTransitionOwner RunGameSceneState(GameSceneState * state)
             break;
         }
         case 6: case 10: case 11: case 12: {
-            UiStateOwner * window = state->talk_window.value;
+            UiStateOwner * window = state->talk_window.Get();
             UpdateSceneDialogue(window, &input, &sprites, &state->display, SceneCommands(state),
                 GetHardwareManagerFrameCommands(&state->manager), &state->music_player_3);
             break;
         }
         case 2:
-            if (UiStateOwner * window = state->talk_window.value)
+            if (UiStateOwner * window = state->talk_window.Get())
                 UpdateSceneDialogue(window, &input, &sprites, &state->display, SceneCommands(state),
                     GetHardwareManagerFrameCommands(&state->manager), &state->music_player_3);
             // Fall through to draw the clock alongside the dialogue.
@@ -523,12 +523,12 @@ SceneTransitionOwner RunGameSceneState(GameSceneState * state)
                     GetHardwareManagerFrameCommands(&state->manager));
             break;
         case 14: case 15: case 16: case 20:
-            if (UiStateOwner * window = state->talk_window.value)
+            if (UiStateOwner * window = state->talk_window.Get())
                 UpdateSceneDialogue(window, &input, &sprites, &state->display, SceneCommands(state),
                     GetHardwareManagerFrameCommands(&state->manager), &state->music_player_3);
             break;
         case 17:
-            if (UiStateOwner * window = state->talk_window.value) {
+            if (UiStateOwner * window = state->talk_window.Get()) {
                 u32 keys = input.repeated;
                 // Clear individual repeat bits while retaining the original key word.
                 SceneKeyButtons & buttons = *reinterpret_cast<SceneKeyButtons *>(&keys);
@@ -612,27 +612,27 @@ SceneTransitionOwner RunGameSceneState(GameSceneState * state)
             if (state->pause_menu_selector->GetPhase() == 0) {
                 state->pause_menu_selector = nullptr;
                 state->talk_window = new UiStateOwner(0, 31, 0, 1, ObjTileCollection(), ObjPaletteCollection());
-                OpenUiWindow(state->talk_window.value);
+                OpenUiWindow(state->talk_window.Get());
                 state->script_state = 12;
             }
             break;
         case 12:
-            if (state->talk_window.value->GetState() == 3) {
-                OfferHelpTopics(state->talk_window.value, gText_HelpMenu_Crops, gText_HelpMenu_Animals,
+            if (state->talk_window->GetState() == 3) {
+                OfferHelpTopics(state->talk_window.Get(), gText_HelpMenu_Crops, gText_HelpMenu_Animals,
                     gText_HelpMenu_UsefulTips, gText_HelpMenu_Exit);
                 state->script_state = 6;
             }
             break;
         case 6:
             if (!IsScreenFading(state->screen_blend.Get())) {
-                if (state->talk_window.value->GetState() == 6) {
+                if (state->talk_window->GetState() == 6) {
                     u32 pressed = input.pressed;
                     if (pressed & B_BUTTON) {
-                        CloseUiWindow(state->talk_window.value);
+                        CloseUiWindow(state->talk_window.Get());
                         state->script_state = 10;
                     }
                 } else {
-                    switch (static_cast<i32>(state->talk_window.value->GetChoiceResult())) {
+                    switch (static_cast<i32>(state->talk_window->GetChoiceResult())) {
                     case 1: {
                         state->screen_blend->End(0x889, 1, 1);
                         state->script_state = 11;
@@ -655,7 +655,7 @@ SceneTransitionOwner RunGameSceneState(GameSceneState * state)
                         break;
                     }
                     case 4:
-                        CloseUiWindow(state->talk_window.value);
+                        CloseUiWindow(state->talk_window.Get());
                         state->script_state = 10;
                         break;
                     }
@@ -663,7 +663,7 @@ SceneTransitionOwner RunGameSceneState(GameSceneState * state)
             }
             break;
         case 10:
-            if (state->talk_window.value->GetState() == 0) {
+            if (state->talk_window->GetState() == 0) {
                 state->talk_window = nullptr;
                 ShowPauseMenu<6>(state);
                 state->script_state = 1;
@@ -775,7 +775,7 @@ SceneTransitionOwner RunGameSceneState(GameSceneState * state)
                     THUMB_REGISTER_SCOPE(3, gCurrentGameSceneScriptController->script_engine.LoadById(
                         request.script_id, request.context_value));
                 } else {
-                    if (state->talk_window.value)
+                    if (state->talk_window.Get())
                         state->talk_window = nullptr;
                     FixedStr<899> ** slot = &state->memorial_text;
                     FixedStr<899> * cleared = nullptr;
@@ -794,22 +794,22 @@ SceneTransitionOwner RunGameSceneState(GameSceneState * state)
             break;
         }
         case 14:
-            if (state->talk_window.value->GetState() == 3)
+            if (state->talk_window->GetState() == 3)
                 state->script_state = 2;
             break;
         case 15:
-            if (state->talk_window.value->GetState() == 0) {
+            if (state->talk_window->GetState() == 0) {
                 state->talk_window = nullptr;
                 state->script_state = 2;
             }
             break;
         case 16:
-            if (state->talk_window.value->GetState() == 3)
+            if (state->talk_window->GetState() == 3)
                 state->script_state = 2;
             break;
         case 17: {
             u32 keys = input.repeated;
-            switch (state->talk_window.value->GetState()) {
+            switch (state->talk_window->GetState()) {
             case 0: case 1: case 2: case 3: case 6:
                 state->script_state = 2;
                 gCurrentGameSceneScriptController->script_engine.Push(4);
@@ -857,8 +857,8 @@ SceneTransitionOwner RunGameSceneState(GameSceneState * state)
             }
             break;
         case 20:
-            if (state->talk_window.value->GetState() != 6) {
-                gCurrentGameSceneScriptController->script_engine.Push(state->talk_window.value->GetChoiceResult());
+            if (state->talk_window->GetState() != 6) {
+                gCurrentGameSceneScriptController->script_engine.Push(state->talk_window->GetChoiceResult());
                 state->script_state = 2;
             }
             break;

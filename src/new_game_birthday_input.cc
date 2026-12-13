@@ -149,7 +149,7 @@ SceneTransitionOwner RunBirthdayInputCore(NewGameBirthdayInputCore * core)
 
 void UpdateBirthdayInputUi(NewGameBirthdayInputCore * core)
 {
-    UiStateOwner const * ui = core->ui_state.value;
+    UiStateOwner const * ui = core->ui_state.Get();
     HardwareCoreState * state = static_cast<HardwareCoreState *>(GetHardwareCoreState(&core->state));
     HardwareSpriteBufferState * sprites = GetHardwareSpriteBuffer(&core->state);
     HardwareDisplayState * display = GetHardwareDisplayState(&core->state);
@@ -159,7 +159,7 @@ void UpdateBirthdayInputUi(NewGameBirthdayInputCore * core)
     switch (ui->Update(&state->input, sprites, display, links, manager, music)) {
     case 0:
         if (core->dialogue_state == 0) {
-            OpenUiWindow(core->ui_state.value);
+            OpenUiWindow(core->ui_state.Get());
             core->dialogue_state = 3;
         } else {
             core->dialogue_state = 2;
@@ -167,16 +167,16 @@ void UpdateBirthdayInputUi(NewGameBirthdayInputCore * core)
         break;
     case 3:
         if (core->dialogue_state == 5) {
-            CloseUiWindow(core->ui_state.value);
+            CloseUiWindow(core->ui_state.Get());
             core->dialogue_state = 1;
         } else if (core->dialogue_state == 4) {
-            u32 selection = core->ui_state.value->GetChoiceResult();
+            u32 selection = core->ui_state->GetChoiceResult();
             core->dialogue_state = 5;
             if (selection == 1) core->dialogue_choice = 0;
             else if (selection == 2) core->dialogue_choice = 1;
         } else if (core->dialogue_state == 3) {
             core->dialogue_state = 5;
-            SetUiWindowPromptChoices(core->ui_state.value, gText_NewGameBirthdayInput_Confirmation,
+            SetUiWindowPromptChoices(core->ui_state.Get(), gText_NewGameBirthdayInput_Confirmation,
                 gText_NewGameBirthdayInput_Yes, gText_NewGameBirthdayInput_No, nullptr, nullptr, nullptr);
             core->dialogue_state = 4;
         }

@@ -77,7 +77,6 @@ struct UiStateOwner
     UiStatePayload * value;
 };
 
-
 struct GameSceneTalkWindowOwner {
     UiStateOwner * value;
 
@@ -88,6 +87,7 @@ struct GameSceneTalkWindowOwner {
         ObjPaletteCollection const & palettes = ObjPaletteCollection());
     ~GameSceneTalkWindowOwner() { delete value; }
     UiStateOwner * Get() const { return value; }
+    UiStateOwner * operator->() const { return value; }
     GameSceneTalkWindowOwner & operator=(UiStateOwner * next)
     {
         if (next != value)
@@ -256,7 +256,6 @@ struct UiStatePayload
         ScriptTextVariableStore *);
     i32 Update(HardwareInputState *, HardwareSpriteBufferState *, HardwareDisplayState *,
         HardwareLinkedList *, HardwareInterruptList *, HardwareMusicPlayerSlot *);
-    // Known portrait operation; its body remains native until byte-matched.
     void ShowPortrait(u32 index);
     void ShowHeartIndicator(u32 level);
     void HideHeartIndicator();

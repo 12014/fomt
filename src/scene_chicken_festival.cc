@@ -108,7 +108,7 @@ ChickenFestivalMinigameCore::ChickenFestivalMinigameCore(ChickenFestivalEntrant 
         palettes_72C[i].Reset();
     for (i32 i = 0; i < 8; ++i)
         palettes_73C[i].Reset();
-    ui_state.Get()->ShowPortrait(0);
+    ui_state->ShowPortrait(0);
 }
 
 bool ChickenFestivalMinigameCore::HasWon() const
@@ -183,7 +183,7 @@ void ChickenFestivalMinigameCore::UpdateRoundIntroduction()
         ObjPaletteCollection palettes;
         ui_state = new (InPlace, storage) UiStateOwner(0, 15, 0, 0, tiles, palettes);
     }
-    ui_state.Get()->ShowPortrait(0);
+    ui_state->ShowPortrait(0);
 
     ObjTileCollectionEntry participant_tiles;
     ObjTileCollectionEntry arena_tiles;
@@ -252,7 +252,7 @@ void ChickenFestivalMinigameCore::UpdateRoundIntroduction()
             if (round_index == 0 || unk_B33[0] == 1) {
                 timer = UpdateChickenFestivalDialogue(this, timer);
             } else if (static_cast<u32>(round_index - 1) <= 1) {
-                i32 previous_state = ui_state.Get()->GetState();
+                i32 previous_state = ui_state->GetState();
                 UiStateOwner const * window = ui_state.Get();
                 HardwareInputState * input = &GetHardwareCoreState(&this->state)->input;
                 HardwareSpriteBufferState * sprites = GetHardwareSpriteBuffer(&this->state);
@@ -293,7 +293,7 @@ void ChickenFestivalMinigameCore::UpdateRoundIntroduction()
                                 nullptr, nullptr);
                         break;
                     case 6:
-                        switch (ui_state.Get()->GetChoiceResult()) {
+                        switch (ui_state->GetChoiceResult()) {
                         case 1:
                             switch (round_index) {
                             case 0:
@@ -312,7 +312,7 @@ void ChickenFestivalMinigameCore::UpdateRoundIntroduction()
                                     gText_HarvestSpriteMiniGame_ChickenFestival_FinalsStart);
                                 break;
                             }
-                            ui_state.Get()->DisableResume();
+                            ui_state->DisableResume();
                             timer = 0;
                             break;
                         case 2:
@@ -332,17 +332,17 @@ void ChickenFestivalMinigameCore::UpdateRoundIntroduction()
                     if (timer == 120) {
                         match_sprite_frame = 1;
                         timer = 122;
-                        ui_state.Get()->EnableResume();
+                        ui_state->EnableResume();
                         SetUiWindowText(ui_state.Get(),
                                         gText_HarvestSpriteMiniGame_ChickenFestival_Start);
-                        ui_state.Get()->DisableResume();
+                        ui_state->DisableResume();
                     }
                     if (static_cast<u32>(timer - 122) <= 89)
                         ++timer;
                     if (timer == 212) {
                         match_sprite_frame = 0;
                         timer = 121;
-                        ui_state.Get()->EnableResume();
+                        ui_state->EnableResume();
                         CloseUiWindow(ui_state.Get());
                         unk_B33[0] = 0;
                         unk_B33[1] = 1;
@@ -475,7 +475,7 @@ extern "C" void UpdateChickenFestivalInstructionDemo(ChickenFestivalMinigameCore
         else if (core->slots[0].ring_boundary_result == 0)
         {
             core->slots[0].state = 0;
-            core->ui_state.Get()->EnableResume();
+            core->ui_state->EnableResume();
         }
         break;
     case 5:
@@ -501,7 +501,7 @@ extern "C" void UpdateChickenFestivalInstructionDemo(ChickenFestivalMinigameCore
             core->slots[0].ring_boundary_result = GetChickenFestivalRingBoundaryResult(core, core->slots[0].y_q8, core->slots[0].x_q8);
             if (core->slots[0].ring_boundary_result < 0)
             {
-                core->ui_state.Get()->EnableResume();
+                core->ui_state->EnableResume();
                 core->unk_B3B[0] = 180;
                 core->slots[0].state = 0;
                 if (core->slots[0].x_q8 >> 11 <= 9)
@@ -1310,7 +1310,7 @@ void ChickenFestivalMinigameCore::UpdateRoundResult()
         ObjPaletteCollection palettes;
         ui_state = new (InPlace, storage) UiStateOwner(0, 15, 0, 0, tiles, palettes);
     }
-    ui_state.Get()->ShowPortrait(0);
+    ui_state->ShowPortrait(0);
 
     ObjTileCollectionEntry participant_tiles;
     ObjTileCollectionEntry arena_tiles;
@@ -1345,7 +1345,7 @@ void ChickenFestivalMinigameCore::UpdateRoundResult()
         GameSceneTalkWindowOwner & dialogue = ui_state;
         UpdateHardwareFrame(this);
         UpdateHardwareInput(&this->state);
-        i32 previous_state = dialogue.Get()->GetState();
+        i32 previous_state = dialogue->GetState();
         UiStateOwner const * window = dialogue.Get();
         HardwareInputState * input = &GetHardwareCoreState(&this->state)->input;
         HardwareSpriteBufferState * sprites = GetHardwareSpriteBuffer(&this->state);
@@ -1396,7 +1396,7 @@ void ChickenFestivalMinigameCore::UpdateRoundResult()
                         match_sprite_frame = 0;
                         winner_message += gText_HarvestSpriteMiniGame_ChickenFestival_WinnerSuffix;
                         SetUiWindowText(dialogue.Get(), winner_message);
-                        dialogue.Get()->DisableResume();
+                        dialogue->DisableResume();
                         resume_timer = 0;
                         ++message_step;
                         break;
@@ -1409,7 +1409,7 @@ void ChickenFestivalMinigameCore::UpdateRoundResult()
         if (resume_timer < WINNER_MESSAGE_DELAY)
             ++resume_timer;
         if (resume_timer == WINNER_MESSAGE_DELAY)
-            dialogue.Get()->EnableResume();
+            dialogue->EnableResume();
 
         for (i32 i = 0; i < 2; ++i) {
             if (slots[0].ring_boundary_result < 0)
@@ -2239,7 +2239,7 @@ extern "C" void func_080BA284(ChickenFestivalMinigameCore * self)
 
 extern "C" i32 UpdateChickenFestivalDialogue(ChickenFestivalMinigameCore * core, i32 timer)
 {
-    i32 previous_state = core->ui_state.Get()->GetState();
+    i32 previous_state = core->ui_state->GetState();
     UiStateOwner * window = core->ui_state.Get();
     HardwareCoreState * hardware = GetHardwareCoreState(&core->state);
     HardwareSpriteBufferState * sprites = GetHardwareSpriteBuffer(&core->state);
@@ -2267,9 +2267,9 @@ extern "C" i32 UpdateChickenFestivalDialogue(ChickenFestivalMinigameCore * core,
             break;
         case 1:
             if (core->unk_B3B[1] == 4 && core->slots[0].ring_boundary_result > 0)
-                core->ui_state.Get()->DisableResume();
+                core->ui_state->DisableResume();
             if (core->unk_B3B[1] == 5 && core->slots[0].ring_boundary_result == 0)
-                core->ui_state.Get()->DisableResume();
+                core->ui_state->DisableResume();
             ShowChickenFestivalInstruction(core, core->unk_B3B[1]);
             break;
         case 4:
@@ -2287,7 +2287,7 @@ extern "C" i32 UpdateChickenFestivalDialogue(ChickenFestivalMinigameCore * core,
                     nullptr, nullptr, nullptr);
             break;
         case 6:
-            switch (core->ui_state.Get()->GetChoiceResult())
+            switch (core->ui_state->GetChoiceResult())
             {
             case 1:
                 switch (core->round_index)
@@ -2317,7 +2317,7 @@ extern "C" i32 UpdateChickenFestivalDialogue(ChickenFestivalMinigameCore * core,
 #endif
                     break;
                 }
-                core->ui_state.Get()->DisableResume();
+                core->ui_state->DisableResume();
                 timer = 0;
                 break;
             case 2:
@@ -2339,14 +2339,14 @@ extern "C" i32 UpdateChickenFestivalDialogue(ChickenFestivalMinigameCore * core,
         {
             core->match_sprite_frame = 1;
             timer = 122;
-            core->ui_state.Get()->EnableResume();
+            core->ui_state->EnableResume();
             SetUiWindowText(core->ui_state.Get(),
 #if defined(REGION_DE)
                 gText_HarvestSpriteMiniGame_ChickenFestival_Start_2);
 #else
                 gText_HarvestSpriteMiniGame_ChickenFestival_Start);
 #endif
-            core->ui_state.Get()->DisableResume();
+            core->ui_state->DisableResume();
         }
         if (static_cast<u32>(timer - 122) <= 89)
             ++timer;
@@ -2354,7 +2354,7 @@ extern "C" i32 UpdateChickenFestivalDialogue(ChickenFestivalMinigameCore * core,
         {
             core->match_sprite_frame = 0;
             timer = 121;
-            core->ui_state.Get()->EnableResume();
+            core->ui_state->EnableResume();
             CloseUiWindow(core->ui_state.Get());
             core->unk_B33[0] = 0;
             core->unk_B33[1] = 1;

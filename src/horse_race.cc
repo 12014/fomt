@@ -248,7 +248,7 @@ SceneTransitionOwner HorseRaceCore::Run()
         &HardwareDisplayRegisters::blend_control, BLDCNT_TGT1_ALL);
     HardwareBlendOwner blend(new HardwareBlendObject(
         GetHardwareDisplayState(&this->state)));
-    ui_state.value->ShowPortrait(117);
+    ui_state->ShowPortrait(117);
     for (i32 index = 0; index < 4; ++index)
     {
         runners[index].contestant_name_id = save->horse_race.entries[index].contestant_name_id;
@@ -477,12 +477,12 @@ SceneTransitionOwner HorseRaceCore::Run()
                 dialogue_state = 0;
                 if (!player_competes_this_round)
                 {
-                    HideUiWindowPortrait(ui_state.value);
+                    HideUiWindowPortrait(ui_state.Get());
                     phase = 22;
                 }
                 else
                 {
-                    ui_state.value->ShowPortrait(117);
+                    ui_state->ShowPortrait(117);
                     ++phase;
                 }
             }
@@ -499,7 +499,7 @@ SceneTransitionOwner HorseRaceCore::Run()
             if (dialogue_state == 2)
             {
                 dialogue_state = 0;
-                HideUiWindowPortrait(ui_state.value);
+                HideUiWindowPortrait(ui_state.Get());
                 ++phase;
             }
             break;
@@ -606,7 +606,7 @@ SceneTransitionOwner HorseRaceCore::Run()
         case 29:
             if (!blend.IsQueued())
             {
-                HideUiWindowPortrait(ui_state.value);
+                HideUiWindowPortrait(ui_state.Get());
                 dialogue_state = 0;
                 ++phase;
             }
@@ -660,7 +660,7 @@ SceneTransitionOwner HorseRaceCore::Run()
             // Preserve the native signed countdown branch, including its > 0 test.
             if (--timer > 0)
             {
-                ui_state.value->ShowPortrait(117);
+                ui_state->ShowPortrait(117);
                 dialogue_state = 0;
                 ++phase;
             }
@@ -725,7 +725,7 @@ extern "C" i32 AdjustHorseRaceTicketQuantity(HorseRaceCore * core, i32 delta)
 
 extern "C" void UpdateHorseRaceDialogue(HorseRaceCore * core)
 {
-    UiStateOwner * ui = core->ui_state.value;
+    UiStateOwner * ui = core->ui_state.Get();
     HardwareCoreState * state = GetHardwareCoreState(&core->state);
     HardwareSpriteBufferState * sprites = GetHardwareSpriteBuffer(&core->state);
     HardwareDisplayState * display = GetHardwareDisplayState(&core->state);
@@ -737,7 +737,7 @@ extern "C" void UpdateHorseRaceDialogue(HorseRaceCore * core)
     case 0:
         if (core->dialogue_state == 0)
         {
-            OpenUiWindow(core->ui_state.value);
+            OpenUiWindow(core->ui_state.Get());
             core->dialogue_state = 3;
         }
         else
@@ -749,12 +749,12 @@ extern "C" void UpdateHorseRaceDialogue(HorseRaceCore * core)
     case 3:
         if (core->dialogue_state == 5)
         {
-            CloseUiWindow(core->ui_state.value);
+            CloseUiWindow(core->ui_state.Get());
             core->dialogue_state = 1;
         }
         else if (core->dialogue_state == 4)
         {
-            u32 choice = core->ui_state.value->GetChoiceResult();
+            u32 choice = core->ui_state->GetChoiceResult();
             core->dialogue_state = 3;
             switch (core->phase)
             {
@@ -782,87 +782,87 @@ extern "C" void UpdateHorseRaceDialogue(HorseRaceCore * core)
             switch (core->phase)
             {
             case 2:
-                ShowUiTwoChoicePrompt(core->ui_state.value, gText_HorseRace_BuyTicketDeclined,
+                ShowUiTwoChoicePrompt(core->ui_state.Get(), gText_HorseRace_BuyTicketDeclined,
                     gText_HorseRace_Yes, gText_HorseRace_No, &core->text_variables);
                 core->dialogue_state = 4;
                 break;
             case 3:
-                SetUiWindowTextWithVariables(core->ui_state.value, gText_HorseRace_ComeAgain, &core->text_variables);
+                SetUiWindowTextWithVariables(core->ui_state.Get(), gText_HorseRace_ComeAgain, &core->text_variables);
                 break;
             case 4:
-                SetUiWindowTextWithVariables(core->ui_state.value, gText_HorseRace_TakeYourTime, &core->text_variables);
+                SetUiWindowTextWithVariables(core->ui_state.Get(), gText_HorseRace_TakeYourTime, &core->text_variables);
                 break;
             case 7:
-                ShowUiTwoChoicePrompt(core->ui_state.value, gText_HorseRace_TicketPurchaseConfirmation,
+                ShowUiTwoChoicePrompt(core->ui_state.Get(), gText_HorseRace_TicketPurchaseConfirmation,
                     gText_HorseRace_Yes, gText_HorseRace_No, &core->text_variables);
                 core->dialogue_state = 4;
                 break;
             case 8:
                 if (!core->player_competes_this_round)
-                    SetUiWindowTextWithVariables(core->ui_state.value, gText_HorseRace_TicketPurchaseApproval, &core->text_variables);
+                    SetUiWindowTextWithVariables(core->ui_state.Get(), gText_HorseRace_TicketPurchaseApproval, &core->text_variables);
                 else
 #if defined(REGION_JP)
-                    SetUiWindowTextWithVariables(core->ui_state.value, gText_HorseRace_TicketPurchaseApproval_2, &core->text_variables);
+                    SetUiWindowTextWithVariables(core->ui_state.Get(), gText_HorseRace_TicketPurchaseApproval_2, &core->text_variables);
 #elif defined(REGION_US) || defined(REGION_EU) || defined(REGION_DE)
-                    SetUiWindowTextWithVariables(core->ui_state.value, gText_HorseRace_TicketPurchaseApproval, &core->text_variables);
+                    SetUiWindowTextWithVariables(core->ui_state.Get(), gText_HorseRace_TicketPurchaseApproval, &core->text_variables);
 #endif
                 break;
             case 9:
-                SetUiWindowTextWithVariables(core->ui_state.value, gText_HorseRace_ChangeMind, &core->text_variables);
+                SetUiWindowTextWithVariables(core->ui_state.Get(), gText_HorseRace_ChangeMind, &core->text_variables);
                 break;
             case 14:
-                ShowUiTwoChoicePrompt(core->ui_state.value, gText_HorseRace_ExplanationQuestion,
+                ShowUiTwoChoicePrompt(core->ui_state.Get(), gText_HorseRace_ExplanationQuestion,
                     gText_HorseRace_Yes, gText_HorseRace_No, &core->text_variables);
                 core->dialogue_state = 4;
                 break;
             case 15:
-                SetUiWindowTextWithVariables(core->ui_state.value, gText_HorseRace_ExplanationBasics, &core->text_variables);
+                SetUiWindowTextWithVariables(core->ui_state.Get(), gText_HorseRace_ExplanationBasics, &core->text_variables);
                 core->phase = 16;
                 core->dialogue_state = 3;
                 break;
             case 16:
-                SetUiWindowTextWithVariables(core->ui_state.value, gText_HorseRace_ExplanationGreenStamina, &core->text_variables);
+                SetUiWindowTextWithVariables(core->ui_state.Get(), gText_HorseRace_ExplanationGreenStamina, &core->text_variables);
                 core->phase = 17;
                 core->dialogue_state = 3;
                 break;
             case 17:
-                SetUiWindowTextWithVariables(core->ui_state.value, gText_HorseRace_ExplanationYellowStamina, &core->text_variables);
+                SetUiWindowTextWithVariables(core->ui_state.Get(), gText_HorseRace_ExplanationYellowStamina, &core->text_variables);
                 core->runners[2].stamina = 120;
                 core->phase = 18;
                 core->dialogue_state = 3;
                 break;
             case 18:
-                SetUiWindowTextWithVariables(core->ui_state.value, gText_HorseRace_ExplanationRedStamina, &core->text_variables);
+                SetUiWindowTextWithVariables(core->ui_state.Get(), gText_HorseRace_ExplanationRedStamina, &core->text_variables);
                 core->runners[2].stamina = 60;
                 core->phase = 19;
                 core->dialogue_state = 3;
                 break;
             case 19:
-                SetUiWindowTextWithVariables(core->ui_state.value, gText_HorseRace_ExplanationStaminaRecovery, &core->text_variables);
+                SetUiWindowTextWithVariables(core->ui_state.Get(), gText_HorseRace_ExplanationStaminaRecovery, &core->text_variables);
                 core->runners[2].stamina = 255;
                 core->phase = 20;
                 core->dialogue_state = 3;
                 break;
             case 20:
-                ShowUiTwoChoicePrompt(core->ui_state.value, gText_HorseRace_ExplanationUnderstoodQuestion,
+                ShowUiTwoChoicePrompt(core->ui_state.Get(), gText_HorseRace_ExplanationUnderstoodQuestion,
                     gText_HorseRace_ExplanationUnderstood, gText_HorseRace_ExplanationRepeat,
                     &core->text_variables);
                 core->dialogue_state = 4;
                 break;
             case 21:
-                SetUiWindowTextWithVariables(core->ui_state.value, gText_HorseRace_StartRace, &core->text_variables);
+                SetUiWindowTextWithVariables(core->ui_state.Get(), gText_HorseRace_StartRace, &core->text_variables);
                 break;
             case 22:
-                SetUiWindowTextWithVariables(core->ui_state.value, gText_HorseRace_RaceStartAnnouncement, &core->text_variables);
+                SetUiWindowTextWithVariables(core->ui_state.Get(), gText_HorseRace_RaceStartAnnouncement, &core->text_variables);
                 break;
             case 26:
-                SetUiWindowTextWithVariables(core->ui_state.value, gText_HorseRace_RaceResults, &core->text_variables);
+                SetUiWindowTextWithVariables(core->ui_state.Get(), gText_HorseRace_RaceResults, &core->text_variables);
                 break;
             case 30:
-                SetUiWindowTextWithVariables(core->ui_state.value, gText_HorseRace_RacePayouts, &core->text_variables);
+                SetUiWindowTextWithVariables(core->ui_state.Get(), gText_HorseRace_RacePayouts, &core->text_variables);
                 break;
             case 33:
-                SetUiWindowTextWithVariables(core->ui_state.value, gText_HorseRace_MedalExchangeExplanation, &core->text_variables);
+                SetUiWindowTextWithVariables(core->ui_state.Get(), gText_HorseRace_MedalExchangeExplanation, &core->text_variables);
                 break;
             }
         }

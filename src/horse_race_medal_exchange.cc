@@ -49,7 +49,7 @@ SceneTransitionOwner HorseRaceMedalExchangeCore::Run()
     display->SetBlendControl(display_value);
     HardwareBlendOwner blend(new HardwareBlendObject(
         GetHardwareDisplayState(&this->state)));
-    ui_state.value->ShowPortrait(TALK_PORTRAIT_THOMAS_NORMAL);
+    ui_state->ShowPortrait(TALK_PORTRAIT_THOMAS_NORMAL);
     for (i32 index = 0; index < static_cast<i32>(ARRAY_COUNT(menu_prize_ids)); ++index)
         menu_prize_ids[index] = index;
     if (save->horse_race.jewel_of_truth_redeemed)
@@ -212,7 +212,7 @@ SceneTransitionOwner HorseRaceMedalExchangeCore::Run()
 
 void UpdateHorseRacePrizeDialogue(HorseRaceMedalExchangeCore * core)
 {
-    UiStateOwner const * ui = core->ui_state.value;
+    UiStateOwner const * ui = core->ui_state.Get();
     HardwareCoreState * state = static_cast<HardwareCoreState *>(
         GetHardwareCoreState(&core->state));
     HardwareSpriteBufferState * sprites = GetHardwareSpriteBuffer(&core->state);
@@ -225,7 +225,7 @@ void UpdateHorseRacePrizeDialogue(HorseRaceMedalExchangeCore * core)
     case 0:
         if (core->dialogue_state == 0)
         {
-            OpenUiWindow(core->ui_state.value);
+            OpenUiWindow(core->ui_state.Get());
             core->dialogue_state = 3;
         }
         else
@@ -234,12 +234,12 @@ void UpdateHorseRacePrizeDialogue(HorseRaceMedalExchangeCore * core)
     case 3:
         if (core->dialogue_state == 5)
         {
-            CloseUiWindow(core->ui_state.value);
+            CloseUiWindow(core->ui_state.Get());
             core->dialogue_state = 1;
         }
         else if (core->dialogue_state == 4)
         {
-            u32 choice = core->ui_state.value->GetChoiceResult();
+            u32 choice = core->ui_state->GetChoiceResult();
             core->dialogue_state = 3;
             switch (core->phase)
             {
@@ -276,31 +276,31 @@ void UpdateHorseRacePrizeDialogue(HorseRaceMedalExchangeCore * core)
             switch (core->phase)
             {
             case 2:
-                ShowUiTwoChoicePrompt(core->ui_state.value, gText_HorseRace_PrizeExchangePrompt,
+                ShowUiTwoChoicePrompt(core->ui_state.Get(), gText_HorseRace_PrizeExchangePrompt,
                     gText_HorseRace_PrizeExchangeYes, gText_HorseRace_PrizeExchangeNo,
                     &core->text_variables);
                 core->dialogue_state = 4;
                 break;
             case 3:
-                SetUiWindowTextWithVariables(core->ui_state.value, gText_HorseRace_PrizeExchangeComeAgain,
+                SetUiWindowTextWithVariables(core->ui_state.Get(), gText_HorseRace_PrizeExchangeComeAgain,
                     &core->text_variables);
                 break;
             case 4:
-                SetUiWindowTextWithVariables(core->ui_state.value, gText_HorseRace_PrizeExchangeTakeYourTime,
+                SetUiWindowTextWithVariables(core->ui_state.Get(), gText_HorseRace_PrizeExchangeTakeYourTime,
                     &core->text_variables);
                 break;
             case 8:
-                ShowUiTwoChoicePrompt(core->ui_state.value, gText_HorseRace_PrizeSelectionConfirmation,
+                ShowUiTwoChoicePrompt(core->ui_state.Get(), gText_HorseRace_PrizeSelectionConfirmation,
                     gText_HorseRace_PrizeExchangeYes, gText_HorseRace_PrizeExchangeNo,
                     &core->text_variables);
                 core->dialogue_state = 4;
                 break;
             case 10:
-                SetUiWindowTextWithVariables(core->ui_state.value, gText_HorseRace_PrizeExchangeLeaveConfirmation,
+                SetUiWindowTextWithVariables(core->ui_state.Get(), gText_HorseRace_PrizeExchangeLeaveConfirmation,
                     &core->text_variables);
                 break;
             case 7:
-                SetUiWindowTextWithVariables(core->ui_state.value, gText_HorseRace_PrizeExchangeInsufficientMedals,
+                SetUiWindowTextWithVariables(core->ui_state.Get(), gText_HorseRace_PrizeExchangeInsufficientMedals,
                     &core->text_variables);
                 break;
             }

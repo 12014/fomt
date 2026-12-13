@@ -335,7 +335,7 @@ void InitializeNewGameIdentityScreen(NewGameIdentityCore * core)
 
 void UpdateNewGameIdentityDialog(NewGameIdentityCore * core)
 {
-    int state = core->ui_state.Get()->GetState();
+    int state = core->ui_state->GetState();
     UiStateOwner * owner = core->ui_state.Get();
     HardwareCoreState * hardware = static_cast<HardwareCoreState *>(
         GetHardwareCoreState(&core->state));
@@ -370,7 +370,7 @@ void UpdateNewGameIdentityDialog(NewGameIdentityCore * core)
                 gText_NewGameIdentity_No, nullptr, nullptr, nullptr);
             break;
         case 6:
-            switch (core->ui_state.Get()->GetChoiceResult())
+            switch (core->ui_state->GetChoiceResult())
             {
             case 1:
                 core->unk_1A75 = 1;

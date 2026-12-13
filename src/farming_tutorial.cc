@@ -72,7 +72,7 @@ SceneTransitionOwner FarmingTutorialScene::Run()
 #endif
             TutorialStartPressed(&state) && !IsTutorialFading(screen_blend.Get())) {
             if (!talk_window.Get()
-                || (talk_window.Get()->GetState() != 1 && talk_window.Get()->GetState() != 2)) {
+                || (talk_window->GetState() != 1 && talk_window->GetState() != 2)) {
                 screen_blend->End(0x889, 1, 1);
                 script_state = 1;
             }
@@ -108,25 +108,25 @@ SceneTransitionOwner FarmingTutorialScene::Run()
             break;
         case 2:
             suspend_world = true;
-            if (talk_window.Get()->GetState() == 3)
+            if (talk_window->GetState() == 3)
                 script_state = 0;
             break;
         case 3:
             suspend_world = true;
-            if (talk_window.Get()->GetState() == 0) {
+            if (talk_window->GetState() == 0) {
                 talk_window = nullptr;
                 script_state = 0;
             }
             break;
         case 4:
             suspend_world = true;
-            if (talk_window.Get()->GetState() == 3)
+            if (talk_window->GetState() == 3)
                 script_state = 0;
             break;
         case 7:
             suspend_world = true;
-            if (talk_window.Get()->GetState() != 6) {
-                Push(talk_window.Get()->GetChoiceResult());
+            if (talk_window->GetState() != 6) {
+                Push(talk_window->GetChoiceResult());
                 script_state = 0;
             }
             break;

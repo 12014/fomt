@@ -793,7 +793,7 @@ void HarvestSpriteAnimalCareCore::RunInstructions()
     while (phase == 0) {
         UpdateHardwareFrame(this);
         UpdateHardwareInput(&state);
-        i32 previous_state = ui_state.Get()->GetState();
+        i32 previous_state = ui_state->GetState();
         u32 window_state;
         {
             UiStateOwner * window = ui_state.Get();
@@ -923,7 +923,7 @@ void HarvestSpriteAnimalCareCore::RunInstructions()
                 }
                 break;
             case 6:
-                switch (ui_state.Get()->GetChoiceResult()) {
+                switch (ui_state->GetChoiceResult()) {
                 case 1:
                     if (lesson == OfferExplanation)
                         lesson = OpenIntroduction;
@@ -962,7 +962,7 @@ void HarvestSpriteAnimalCareCore::RunInstructions()
             if (lesson == FeedingExample && previous_state == 5) {
                 ++message_pauses;
                 if (!feeding_shown && message_pauses == 2)
-                    ui_state.Get()->DisableResume();
+                    ui_state->DisableResume();
             }
             break;
         case 5:
@@ -1061,7 +1061,7 @@ void HarvestSpriteAnimalCareCore::RunInstructions()
                 music_player_4.Start(AUDIO_SFX_STAR_SPARKLE);
             } else if (frame == 300) {
                 timers[2] = 0;
-                ui_state.Get()->EnableResume();
+                ui_state->EnableResume();
                 frame = -1;
                 feeding_shown = 1;
             }
@@ -1500,7 +1500,7 @@ extern "C" void ShowAnimalCareMinigameTargetScore(HarvestSpriteAnimalCareCore * 
                     register u32 owner_offset asm("r3") = offsetof(HarvestSpriteAnimalCareCore, ui_state);
                     asm ("" : : "l"(&core->ui_state), "l"(owner_offset));
                     SetUiWindowText(core->ui_state.Get(), prompt.message);
-                    core->ui_state.Get()->DisableResume();
+                    core->ui_state->DisableResume();
                     prompt.score_pending = 0;
                 }
                 // Fall through to the timeout while the window is active.
@@ -1516,7 +1516,7 @@ extern "C" void ShowAnimalCareMinigameTargetScore(HarvestSpriteAnimalCareCore * 
                     // Keep the owner offset separate when reloading the window on timeout.
                     register u32 owner_offset asm("r2") = offsetof(HarvestSpriteAnimalCareCore, ui_state);
                     asm ("" : : "l"(&core->ui_state), "l"(owner_offset));
-                    core->ui_state.Get()->EnableResume();
+                    core->ui_state->EnableResume();
                     CloseUiWindow(core->ui_state.Get());
                 }
                 break;
@@ -1929,7 +1929,7 @@ extern "C" void ShowAnimalCareMinigameResults(HarvestSpriteAnimalCareCore * core
             }
         } else {
             u32 keys = GetHardwareRepeatedKeys(&core->state);
-            i32 previous_window_state = core->ui_state.Get()->GetState();
+            i32 previous_window_state = core->ui_state->GetState();
             u32 state;
             {
                 UiStateOwner * window = core->ui_state.Get();
@@ -1955,7 +1955,7 @@ extern "C" void ShowAnimalCareMinigameResults(HarvestSpriteAnimalCareCore * core
                 if (previous_window_state == 1) {
                     SetUiWindowText(core->ui_state.Get(),
                                     gText_HarvestSpriteMiniGame_AnimalHusbandry_ScoreSummary);
-                    core->ui_state.Get()->DisableResume();
+                    core->ui_state->DisableResume();
                     core->show_score_summary = previous_window_state;
                 }
                 break;

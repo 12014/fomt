@@ -488,7 +488,7 @@ extern "C" void RunHarvestingMinigameInstructions(HarvestSpriteHarvestingCore * 
         UpdateHardwareFrame(core);
         UpdateHardwareInput(&core->state);
 
-        i32 previous_state = core->ui_state.Get()->GetState();
+        i32 previous_state = core->ui_state->GetState();
         UiStateOwner * window = core->ui_state.Get();
         HardwareCoreState * hardware = GetHardwareCoreState(&core->state);
         HardwareSpriteBufferState * sprites = GetHardwareSpriteBuffer(&core->state);
@@ -550,7 +550,7 @@ extern "C" void RunHarvestingMinigameInstructions(HarvestSpriteHarvestingCore * 
                 case 4:
                     SetUiWindowText(core->ui_state.Get(),
                         gText_HarvestSpriteMiniGame_Harvest_RestInstructions);
-                    core->ui_state.Get()->DisableResume();
+                    core->ui_state->DisableResume();
                     frame = 0;
                     ++page;
                     core->instruction_fatigue_animation = 0;
@@ -579,7 +579,7 @@ extern "C" void RunHarvestingMinigameInstructions(HarvestSpriteHarvestingCore * 
             case 5:
                 break;
             case 6:
-                switch (core->ui_state.Get()->GetChoiceResult()) {
+                switch (core->ui_state->GetChoiceResult()) {
                 case 1:
                     if (page == 0)
                         page = 1;
@@ -600,7 +600,7 @@ extern "C" void RunHarvestingMinigameInstructions(HarvestSpriteHarvestingCore * 
             break;
         case 4:
             if (previous_state == 5 && !rested && page == 4)
-                core->ui_state.Get()->DisableResume();
+                core->ui_state->DisableResume();
             break;
         case 1:
         case 2:
@@ -645,7 +645,7 @@ extern "C" void RunHarvestingMinigameInstructions(HarvestSpriteHarvestingCore * 
                 core->animation_dirty = 1;
                 frame = 0;
                 rested = 1;
-                core->ui_state.Get()->EnableResume();
+                core->ui_state->EnableResume();
             }
             ++frame;
             break;
@@ -676,7 +676,7 @@ extern "C" void RunHarvestingMinigameInstructions(HarvestSpriteHarvestingCore * 
                 core->animation_dirty = 1;
                 core->music_player_2.Start(AUDIO_SFX_STAR_SPARKLE);
             } else if (frame == 210) {
-                core->ui_state.Get()->EnableResume();
+                core->ui_state->EnableResume();
                 frame = -1;
             }
             ++frame;
@@ -863,7 +863,7 @@ extern "C" void ShowHarvestingMinigameTargetScore(HarvestSpriteHarvestingCore * 
                     register u32 owner_offset asm("r3") = offsetof(HarvestSpriteHarvestingCore, ui_state);
                     asm ("" : : "l"(&core->ui_state), "l"(owner_offset));
                     SetUiWindowText(core->ui_state.Get(), prompt.message);
-                    core->ui_state.Get()->DisableResume();
+                    core->ui_state->DisableResume();
                     prompt.score_pending = 0;
                 }
                 break;
@@ -885,7 +885,7 @@ extern "C" void ShowHarvestingMinigameTargetScore(HarvestSpriteHarvestingCore * 
                     // Keep the owner offset separate when reloading the window on timeout.
                     register u32 owner_offset asm("r3") = offsetof(HarvestSpriteHarvestingCore, ui_state);
                     asm ("" : : "l"(&core->ui_state), "l"(owner_offset));
-                    core->ui_state.Get()->EnableResume();
+                    core->ui_state->EnableResume();
                     CloseUiWindow(core->ui_state.Get());
                 }
             }
@@ -1271,7 +1271,7 @@ extern "C" void ShowHarvestingMinigameResults(HarvestSpriteHarvestingCore * core
         } else {
             u32 keys = GetHardwareRepeatedKeys(&core->state);
             GameSceneTalkWindowOwner const & owner = core->ui_state;
-            u32 previous_state = owner.Get()->GetState();
+            u32 previous_state = owner->GetState();
             UiStateOwner * window = owner.Get();
             HardwareCoreState * hardware = GetHardwareCoreState(&core->state);
             HardwareSpriteBufferState * sprites = GetHardwareSpriteBuffer(&core->state);
@@ -1287,7 +1287,7 @@ extern "C" void ShowHarvestingMinigameResults(HarvestSpriteHarvestingCore * core
                 if (previous_state == 1) {
                     SetUiWindowText(core->ui_state.Get(),
                                     gText_HarvestSpriteMiniGame_Harvest_ScoreSummary);
-                    core->ui_state.Get()->DisableResume();
+                    core->ui_state->DisableResume();
                     core->show_score_summary = previous_state;
                 }
                 break;

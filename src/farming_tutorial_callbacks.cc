@@ -29,7 +29,7 @@ static inline char const * TutorialString(AScriptEngine const & script, u32 inde
 static inline i32 OfferTutorialPrompt(FarmingTutorialScene * scene, char const * prompt,
     char const * first, char const * second, char const * third = nullptr, char const * fourth = nullptr)
 {
-    UiStateOwner * window = scene->talk_window.value;
+    UiStateOwner * const window = scene->talk_window.Get();
     if (!window || !first || !second)
         return 0;
     if (!third)
@@ -45,7 +45,7 @@ static inline i32 OfferTutorialChoices(FarmingTutorialScene * scene,
     char const * first, char const * second, char const * third = nullptr, char const * fourth = nullptr,
     char const * fifth = nullptr, char const * sixth = nullptr)
 {
-    UiStateOwner * window = scene->talk_window.value;
+    UiStateOwner * const window = scene->talk_window.Get();
     if (!window || !first || !second)
         return 0;
     if (!third)
@@ -83,23 +83,21 @@ inline int FarmingTutorialScene::OnCall(int id)
     i32 position;
     switch (id) {
     case 0x01F: { // TalkOpen
-        UiStateOwner * current = talk_window.value;
-        GameSceneTalkWindowOwner & window = talk_window;
-        if (!current) {
+        if (!talk_window.Get()) {
             if (!world_hidden)
-                MakeTutorialWindow<1>(window);
+                MakeTutorialWindow<1>(talk_window);
             else
-                MakeTutorialWindow<0>(window);
+                MakeTutorialWindow<0>(talk_window);
         }
-        if (window.Get()->GetState() != 3) {
-            OpenUiWindow(window.Get());
+        if (talk_window->GetState() != 3) {
+            OpenUiWindow(talk_window.Get());
             script_state = 2;
         }
         return 1;
     }
     case 0x020: { // TalkClose
-        if (talk_window.value) {
-            CloseUiWindow(talk_window.value);
+        if (UiStateOwner * window = talk_window.Get()) {
+            CloseUiWindow(window);
             script_state = 3;
         }
         return 1;
@@ -108,8 +106,8 @@ inline int FarmingTutorialScene::OnCall(int id)
         u32 index = stack.Top();
         stack.Pop();
         char const * text = TutorialString(*this, index);
-        if (talk_window.value) {
-            SetUiWindowTextAtSpeed(talk_window.value, text, 0x40);
+        if (UiStateOwner * window = talk_window.Get()) {
+            SetUiWindowTextAtSpeed(window, text, 0x40);
             script_state = 4;
         }
         return 1;
@@ -118,8 +116,8 @@ inline int FarmingTutorialScene::OnCall(int id)
         u32 index = stack.Top();
         stack.Pop();
         char const * text = TutorialString(*this, index);
-        if (talk_window.value) {
-            SetUiWindowTextAtSpeed(talk_window.value, text, 0);
+        if (UiStateOwner * window = talk_window.Get()) {
+            SetUiWindowTextAtSpeed(window, text, 0);
             script_state = 4;
         }
         return 1;
@@ -128,8 +126,8 @@ inline int FarmingTutorialScene::OnCall(int id)
         u32 index = stack.Top();
         stack.Pop();
         char const * text = TutorialString(*this, index);
-        if (talk_window.value) {
-            SetUiWindowTextAtSpeed(talk_window.value, text, 0x100);
+        if (UiStateOwner * window = talk_window.Get()) {
+            SetUiWindowTextAtSpeed(window, text, 0x100);
             script_state = 4;
         }
         return 1;

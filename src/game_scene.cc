@@ -384,22 +384,17 @@ void GameScene::TalkOpen()
     GameSceneState * current = state;
     current->time_window = nullptr;
     current->pause_menu_selector = nullptr;
-    UiStateOwner * existing = current->talk_window.Get();
-    GameSceneTalkWindowOwner & talk_window = current->talk_window;
-    if (existing == nullptr) {
+    if (current->talk_window.Get() == nullptr) {
         if (current->world_display_hidden == 0)
-            CreateGameTalkWindow<1>(talk_window);
+            CreateGameTalkWindow<1>(current->talk_window);
         else
-            CreateGameTalkWindow<0>(talk_window);
+            CreateGameTalkWindow<0>(current->talk_window);
     }
-    if (talk_window.Get()->GetState() != 3) {
-        OpenUiWindow(talk_window.Get());
+    if (current->talk_window->GetState() != 3) {
+        OpenUiWindow(current->talk_window.Get());
         current->script_state = 0x0E;
     }
 }
-
-
-
 
 void GameScene::TalkResetUi()
 {
@@ -413,8 +408,8 @@ void GameScene::TalkResetUi()
 void GameScene::TalkClose()
 {
     GameSceneState * current = state;
-    if (current->talk_window.Get() != nullptr) {
-        CloseUiWindow(current->talk_window.Get());
+    if (UiStateOwner * window = current->talk_window.Get()) {
+        CloseUiWindow(window);
         ClearSceneDialogueNameplate(current);
         ClearSceneDialoguePortrait(current);
         HideSceneDialogueHeartIndicator(current);
@@ -425,8 +420,8 @@ void GameScene::TalkClose()
 void GameScene::TalkMessage(char const * text, u32 rate)
 {
     GameSceneState * current = state;
-    if (current->talk_window.Get() != nullptr) {
-        SetUiWindowTextAtSpeedWithVariables(current->talk_window.Get(),
+    if (UiStateOwner * window = current->talk_window.Get()) {
+        SetUiWindowTextAtSpeedWithVariables(window,
             text, static_cast<u16>(rate), current->text_variables.Get());
         current->script_state = 0x10;
     }
@@ -435,8 +430,8 @@ void GameScene::TalkMessage(char const * text, u32 rate)
 void GameScene::TalkTelevisionMessage(char const * text)
 {
     GameSceneState * current = state;
-    if (current->talk_window.Get() != nullptr) {
-        SetUiWindowTextAtSpeedWithVariables(current->talk_window.Get(),
+    if (UiStateOwner * window = current->talk_window.Get()) {
+        SetUiWindowTextAtSpeedWithVariables(window,
             text, 0x40, current->text_variables.Get());
         // Television uses a separate completion state, not slow dialogue.
         current->script_state = 0x11;
@@ -500,7 +495,7 @@ void GameScene::TalkShowHeartIndicator(u32 id)
             else if (love >= LOVE_HEART_BLUE_MIN) heart = 2;
             else if (love >= LOVE_HEART_PURPLE_MIN) heart = 1;
             else heart = 0;
-            current->talk_window.Get()->ShowHeartIndicator(heart);
+            current->talk_window->ShowHeartIndicator(heart);
         }
     }
 }
