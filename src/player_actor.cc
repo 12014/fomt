@@ -377,7 +377,7 @@ EntityVisualController * PlayerActor::CreateVisualController()
             || save_image->event_state.IsActiveRomanceEvent(VAR_KAREN_YELLOW_HEART_EVENT_STATE))
             priority = 1;
     }
-    unk_21 = priority;
+    SetObjPriority(priority);
     return new PlayerSpriteController(this);
 }
 

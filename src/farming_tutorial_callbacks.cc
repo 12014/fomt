@@ -470,7 +470,7 @@ inline int FarmingTutorialScene::OnCall(int id)
         break;
     }
     case 0x143: { // SetActorRenderProfile
-        u32 value = stack.Top();
+        u32 offset_kind = stack.Top();
         stack.Pop();
         u32 profile = stack.Top();
         stack.Pop();
@@ -479,7 +479,7 @@ inline int FarmingTutorialScene::OnCall(int id)
         AActorEntity * actor = static_cast<AActorEntity *>(game_object->GetEntity(entity_id));
         if (actor) {
             SetActorAuxRenderProfile(*actor, profile);
-            func_080323F0(*actor, value);
+            SetActorEffectOffsetKind(*actor, offset_kind);
         }
         break;
     }

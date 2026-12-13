@@ -50,7 +50,7 @@ struct EntitySpriteController : EntityVisualController {
     GameSceneIndexedSprite sprite;
     GameSceneIndexedSprite effect;
     u8 aux_render_profile;
-    i8 unk_89;
+    i8 aux_sprite_y_offset;
     u8 effect_mode : 2;
     u8 effect_offset_kind : 6;
     u8 priority_mode;
@@ -62,7 +62,7 @@ struct EntitySpriteController : EntityVisualController {
     // Canonical values are MaryEntityAuxRenderProfile. Native callers
     // store the low byte without validation.
     void SetAuxRenderProfile(u32 profile);
-    void SetUnknown89(u32 value);
+    void SetAuxSpriteYOffset(u32 value);
     void SetPriorityMode(u32 value);
     // Update sets this byte when the primary resource group changes.
     u8 GetFrameChangeFlag() const;
@@ -73,7 +73,7 @@ struct EntitySpriteController : EntityVisualController {
 
 struct AActorEntity : public AEntity
 {
-    AActorEntity(GameObjectBase * game_object, ActorLocation const & location, u32 arg_2, u32 arg_3);
+    AActorEntity(GameObjectBase * game_object, ActorLocation const & location, u32 priority, u32 anim_id);
     virtual ~AActorEntity() {}
 
     virtual Box GetBox() const;
@@ -116,7 +116,7 @@ struct AActorEntity : public AEntity
     /* +18 */ u32 x_speed_q16;
     /* +1C */ u32 y_speed_q16;
     /* +20 */ u8 facing;
-    /* +21 */ u8 unk_21; // Default OBJ priority; rendering uses its low two bits.
+    /* +21 */ u8 obj_priority; // Low two bits select the default OBJ priority.
     /* +22 */ u16 anim_id;
     /* +24 */ u16 animation_countdown; // Remaining animation-entry metric sum.
     /* +26 */ u16 animation_reload; // Reload value, truncated to the native halfword.
@@ -158,7 +158,7 @@ bool IsActorAxisMotionComplete(AActorEntity & self);
 void StartActorSpriteEffect(AActorEntity & self, u32 effect, bool persistent);
 void StopActorSpriteEffect(AActorEntity & self);
 void SetActorAuxRenderProfile(AActorEntity & self, u32 profile);
-void func_080323F0(AActorEntity & self, u32 value);
+void SetActorEffectOffsetKind(AActorEntity & self, u32 value);
 EXTERN_C_END
 
 // The native entry points operate directly on these actor fields. Definitions
@@ -169,8 +169,8 @@ inline i32 AActorEntity::GetXSpeedQ16() const { return x_speed_q16; }
 inline void AActorEntity::SetXSpeedQ16(i32 speed_q16) { x_speed_q16 = speed_q16; }
 inline i32 AActorEntity::GetYSpeedQ16() const { return y_speed_q16; }
 inline void AActorEntity::SetYSpeedQ16(i32 speed_q16) { y_speed_q16 = speed_q16; }
-inline u32 AActorEntity::GetObjPriority() const { return unk_21; }
-inline void AActorEntity::SetObjPriority(u32 priority) { unk_21 = priority; }
+inline u32 AActorEntity::GetObjPriority() const { return obj_priority; }
+inline void AActorEntity::SetObjPriority(u32 priority) { obj_priority = priority; }
 inline i32 AActorEntity::GetYSortKey() const { return 0x8000 - (y_q16 >> 16); }
 inline u32 AActorEntity::GetFacing() const { return facing; }
 inline void AActorEntity::SetFacingIfChanged(u32 new_facing)

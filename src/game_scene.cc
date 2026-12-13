@@ -244,7 +244,7 @@ void GameScene::SetEntitySpritePriority(u32 id, u32 priority)
 {
     AActorEntity * entity = static_cast<AActorEntity *>(state->game_object.value->GetEntity(id));
     if (entity != nullptr)
-        entity->unk_21 = priority;
+        entity->SetObjPriority(priority);
 }
 
 void GameScene::MoveEntityXTo(u32 id, u32 target, i32 speed_q16)

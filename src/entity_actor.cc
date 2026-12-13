@@ -40,8 +40,8 @@ extern "C" u32 GetActorAnimationDuration(IndexedResourceProvider * resource, u32
     return duration;
 }
 
-AActorEntity::AActorEntity(GameObjectBase * game_object, ActorLocation const & location, u32 arg_2, u32 anim_id)
-    : AEntity(game_object, location), x_speed_q16(0), y_speed_q16(0), facing(location.facing), unk_21(arg_2)
+AActorEntity::AActorEntity(GameObjectBase * game_object, ActorLocation const & location, u32 priority, u32 anim_id)
+    : AEntity(game_object, location), x_speed_q16(0), y_speed_q16(0), facing(location.facing), obj_priority(priority)
 {
     SetAnim(anim_id);
 }
@@ -213,7 +213,7 @@ EC void SetActorAuxRenderProfile(AActorEntity & self, u32 profile)
     }
 }
 
-EC void func_080323F0(AActorEntity & self, u32 value)
+EC void SetActorEffectOffsetKind(AActorEntity & self, u32 value)
 {
     if (self.unk_10.Get() != nullptr)
     {
@@ -277,7 +277,7 @@ EntitySpriteController::EntitySpriteController(AActorEntity * owner,
       sprite(owner->game_object->GetActorAnimationArchive(), owner->GetAnimationIndex(),
           owner->GetGameObject(), size_shift, palette_kind, sprite_unknown_3D),
       effect(owner->game_object->GetEmotionBubbleArchive(), 0, owner->GetGameObject(), 2, 14, false),
-      aux_render_profile(profile), unk_89(0), effect_mode(0),
+      aux_render_profile(profile), aux_sprite_y_offset(0), effect_mode(0),
       effect_offset_kind(effect_offset_kind), priority_mode(priority_mode)
 {
 }
@@ -289,7 +289,7 @@ EntitySpriteController::EntitySpriteController(AActorEntity * owner,
       sprite(owner->game_object->GetActorAnimationArchive(), owner->GetAnimationIndex(),
           owner->GetGameObject(), size_shift, palette_kinds, palette_count, sprite_unknown_3D),
       effect(owner->game_object->GetEmotionBubbleArchive(), 0, owner->GetGameObject(), 2, 14, false),
-      aux_render_profile(profile), unk_89(0), effect_mode(0),
+      aux_render_profile(profile), aux_sprite_y_offset(0), effect_mode(0),
       effect_offset_kind(effect_offset_kind), priority_mode(priority_mode)
 {
 }
@@ -342,7 +342,7 @@ void EntitySpriteController::Draw(EntityDrawContext const & context)
     case ENTITY_AUX_RENDER_DEFAULT: profile = 1; break;
     case ENTITY_AUX_RENDER_LIVESTOCK: profile = 2; break;
     }
-    world->GetEntityAuxiliarySprites()->Draw(context.buffer, x, y + unk_89, profile);
+    world->GetEntityAuxiliarySprites()->Draw(context.buffer, x, y + aux_sprite_y_offset, profile);
 }
 
 
@@ -446,9 +446,9 @@ void EntitySpriteController::SetPriorityMode(u32 value)
     this->priority_mode = value;
 }
 
-void EntitySpriteController::SetUnknown89(u32 value)
+void EntitySpriteController::SetAuxSpriteYOffset(u32 value)
 {
-    this->unk_89 = value;
+    this->aux_sprite_y_offset = value;
 }
 
 void EntitySpriteController::SetAuxRenderProfile(u32 profile)
