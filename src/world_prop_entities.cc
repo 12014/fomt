@@ -166,8 +166,6 @@ bool DogBallEntity::IsInFlight() const
 namespace
 {
 
-// The hidden result pointer lets the landing position reuse the airborne bounds storage.
-extern "C" void ReadDogBallLandingLocation(Location *, AEntity const *) asm("GetLocation__C7AEntity");
 // Refresh an axis only while its cached distance is outside the probe range.
 static inline i32 GetFlightDownLimit(TerrainMovementBounds * edges)
 {
@@ -258,25 +256,24 @@ void DogBallEntity::UpdateFlight()
     u16 map = location_map;
     MapTerrainView terrain = world->GetMapTerrain(map);
     MapTerrainView const * landing_terrain = &terrain;
-    // The airborne bounds and landing position have disjoint lifetimes.
-    u8 flight_storage[sizeof(TerrainMovementBounds)] ALIGN(4);
     vertical_velocity_q16 -= DogBallGravityQ16;
     height_q16 += vertical_velocity_q16;
     if (height_q16 > 0)
     {
+        TerrainMovementBounds flight_storage;
         // Preserve the returned box before initializing the terrain probe.
         Box box_result;
         Box collision_box;
         box_result = GetBox();
         collision_box = box_result;
-        InitializeFlightBounds(reinterpret_cast<TerrainMovementBounds *>(flight_storage), &terrain,
+        InitializeFlightBounds(&flight_storage, &terrain,
                                &collision_box, DogBallProbeDistance);
         i32 next_x = x_q16;
         i32 next_y = y_q16;
         switch (throw_direction)
         {
             case FACING_UP: {
-                i32 step_q16 = GetFlightUpLimit(reinterpret_cast<TerrainMovementBounds *>(flight_storage)) * 0x10000;
+                i32 step_q16 = GetFlightUpLimit(&flight_storage) * 0x10000;
                 if (step_q16 > -DogBallTravelQ16)
                     next_y += step_q16;
                 else
@@ -284,7 +281,7 @@ void DogBallEntity::UpdateFlight()
                 break;
             }
             case FACING_DOWN: {
-                i32 step_q16 = GetFlightDownLimit(reinterpret_cast<TerrainMovementBounds *>(flight_storage)) * 0x10000;
+                i32 step_q16 = GetFlightDownLimit(&flight_storage) * 0x10000;
                 if (step_q16 < DogBallTravelQ16)
                     next_y += step_q16;
                 else
@@ -292,7 +289,7 @@ void DogBallEntity::UpdateFlight()
                 break;
             }
             case FACING_RIGHT: {
-                i32 step_q16 = GetFlightRightLimit(reinterpret_cast<TerrainMovementBounds *>(flight_storage)) * 0x10000;
+                i32 step_q16 = GetFlightRightLimit(&flight_storage) * 0x10000;
                 if (step_q16 < DogBallTravelQ16)
                     next_x += step_q16;
                 else
@@ -300,7 +297,7 @@ void DogBallEntity::UpdateFlight()
                 break;
             }
             case FACING_LEFT: {
-                i32 step_q16 = GetFlightLeftLimit(reinterpret_cast<TerrainMovementBounds *>(flight_storage)) * 0x10000;
+                i32 step_q16 = GetFlightLeftLimit(&flight_storage) * 0x10000;
                 if (step_q16 > -DogBallTravelQ16)
                     next_x += step_q16;
                 else
@@ -315,11 +312,8 @@ void DogBallEntity::UpdateFlight()
     {
         height_q16 = 0;
         in_flight = false;
-        Location * landing;
-        // Keep the shared slot address live across the location copy and dog callback.
-        THUMB_REGISTER_SCOPE(2, landing = reinterpret_cast<Location *>(flight_storage));
-        ReadDogBallLandingLocation(landing, this);
-        *saved_location = *landing;
+        Location const & landing = GetLocation();
+        *saved_location = landing;
         i32 landing_x = x_q16;
         i32 landing_y = y_q16;
         FieldRenderTileAttributes const * tile = GetDogBallLandingTile(
@@ -336,7 +330,7 @@ void DogBallEntity::UpdateFlight()
         {
             DogActor * dog = static_cast<DogActor *>(GetGameWorld(*this)->GetEntity(ENTITY_FARM_DOG));
             if (dog != nullptr)
-                NotifyDogActorBallLanded(dog, *landing);
+                NotifyDogActorBallLanded(dog, landing);
         }
     }
 }

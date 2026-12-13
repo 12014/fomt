@@ -67,16 +67,8 @@ extern "C" u16 const gHarvestSpriteEffectAnimations[] = {
     0x05D0, 0x0624, 0x0480, 0x0000,
 };
 
-
-
 namespace
 {
-
-// The positional getters return a four-byte aggregate through a hidden pointer.
-extern "C" void ReadPregnancyFeederPosition(Vec2 volatile *, Barn const *,
-                                            u32) asm("method_0800D0C0__C4BarnUi");
-extern "C" void ReadBarnFeederPosition(Vec2 volatile *, Barn const *, u32) asm("method_0800D074__C4BarnUi");
-extern "C" void ReadCoopFeederPosition(Vec2 volatile *, Coop const *, u32) asm("method_0800C6F0__C4CoopUi");
 
 static inline void SetAnimalTargetKind(u8 * flags, HarvestSpriteWorkTargetKind kind, i32 keep_mask)
 {
@@ -84,11 +76,16 @@ static inline void SetAnimalTargetKind(u8 * flags, HarvestSpriteWorkTargetKind k
     *flags = (*flags & keep_mask) | kind;
 }
 
-static inline void ReadFeederCoordinatePair(Vec2 volatile * destination, Vec2 const volatile * source)
+// Each getter returns an aligned coordinate pair before its distance is evaluated.
+struct ALIGN(4) FeederPositions
 {
-    // Copy the pair as one aligned word.
-    *reinterpret_cast<volatile u32 *>(destination) = *reinterpret_cast<volatile u32 const *>(source);
-}
+    Vec2 pregnancy_result;
+    Vec2 pregnancy_position;
+    Vec2 barn_result;
+    Vec2 barn_position;
+    Vec2 coop_result;
+    Vec2 coop_position;
+};
 
 } // namespace
 
@@ -97,13 +94,7 @@ extern "C" HarvestSpriteWorkTarget SelectHarvestSpriteAnimalWorkTarget(
 {
     HarvestSpriteWorkTarget result;
     u8 candidate_storage[sizeof(HarvestSpriteWorkTarget)] ALIGN(4);
-    // The three hidden results are copied to separate coordinate pairs.
-    volatile Vec2 pregnancy_result ALIGN(4);
-    volatile Vec2 pregnancy_position ALIGN(4);
-    volatile Vec2 barn_result ALIGN(4);
-    volatile Vec2 barn_position ALIGN(4);
-    volatile Vec2 coop_result ALIGN(4);
-    volatile Vec2 coop_position ALIGN(4);
+    FeederPositions positions;
     Vec2 const * feeder_position;
     u8 * target_flags;
     i32 feeder_kind_mask;
@@ -111,7 +102,7 @@ extern "C" HarvestSpriteWorkTarget SelectHarvestSpriteAnimalWorkTarget(
     u32 feeder_distance;
     u32 feeder_index;
     u32 hungry_count;
-    // Only one of these facilities is selected by the map.
+    // The barn and coop paths share one facility pointer across calls.
     void const * facility;
 
     enum
@@ -125,23 +116,23 @@ extern "C" HarvestSpriteWorkTarget SelectHarvestSpriteAnimalWorkTarget(
     if (map == MAP_BARN)
     {
         facility = &farm->barn;
-        if (reinterpret_cast<Barn const *>(facility)->GetStoredBushelCount() != 0)
+        if (static_cast<Barn const *>(facility)->GetStoredBushelCount() != 0)
         {
             u32 occupied_barn_feeders = 0;
             u32 pregnancy_index = 0;
-            u32 pregnancy_capacity = reinterpret_cast<Barn const *>(facility)->GetPregnancyStallCapacity();
+            u32 pregnancy_capacity = static_cast<Barn const *>(facility)->GetPregnancyStallCapacity();
             if (nearest_distance < pregnancy_capacity)
             {
-                Vec2 const * pregnancy_coordinates = const_cast<Vec2 *>(&pregnancy_position);
+                Vec2 const * pregnancy_coordinates = &positions.pregnancy_position;
                 i32 pregnancy_kind_mask = ~0xF;
                 do
                 {
                     u32 has_linked_animal =
                         static_cast<u32>(
-                            ~reinterpret_cast<Barn const *>(facility)->GetPregnancyStallLinkedStall(
+                            ~static_cast<Barn const *>(facility)->GetPregnancyStallLinkedStall(
                                 pregnancy_index)) >>
                         31;
-                    if (reinterpret_cast<Barn const *>(facility)->HasBushelForPregnancyStall(pregnancy_index))
+                    if (static_cast<Barn const *>(facility)->HasBushelForPregnancyStall(pregnancy_index))
                     {
                         if (has_linked_animal == 0)
                         {
@@ -150,9 +141,9 @@ extern "C" HarvestSpriteWorkTarget SelectHarvestSpriteAnimalWorkTarget(
                     }
                     else if (has_linked_animal != 0)
                     {
-                        ReadPregnancyFeederPosition(&pregnancy_result, reinterpret_cast<Barn const *>(facility),
-                                                    pregnancy_index);
-                        ReadFeederCoordinatePair(&pregnancy_position, &pregnancy_result);
+                        new (&positions.pregnancy_result) Vec2(
+                            static_cast<Barn const *>(facility)->method_0800D0C0(pregnancy_index));
+                        positions.pregnancy_position = positions.pregnancy_result;
                         i32 pregnancy_dx = pregnancy_coordinates->x - x;
                         i32 pregnancy_dy = pregnancy_coordinates->y - y;
                         u32 pregnancy_distance = (pregnancy_dx * pregnancy_dx) + (pregnancy_dy * pregnancy_dy);
@@ -181,7 +172,7 @@ extern "C" HarvestSpriteWorkTarget SelectHarvestSpriteAnimalWorkTarget(
                 do
                 {
                     BarnAnimal const * livestock =
-                        reinterpret_cast<Barn const *>(facility)->GetBarnAnimal(animal_index);
+                        static_cast<Barn const *>(facility)->GetBarnAnimal(animal_index);
                     if (livestock != nullptr)
                     {
                         AEntity const * barn_entity =
@@ -204,7 +195,7 @@ extern "C" HarvestSpriteWorkTarget SelectHarvestSpriteAnimalWorkTarget(
                 {
                     do
                     {
-                        if (reinterpret_cast<Barn const *>(facility)->HasBushelForStall(barn_slot))
+                        if (static_cast<Barn const *>(facility)->HasBushelForStall(barn_slot))
                         {
                             ++occupied_barn_feeders;
                         }
@@ -242,7 +233,7 @@ extern "C" HarvestSpriteWorkTarget SelectHarvestSpriteAnimalWorkTarget(
                         feeder_index = 0;
                         if (feeder_index < barn_slots)
                         {
-                            feeder_position = const_cast<Vec2 *>(&barn_position);
+                            feeder_position = &positions.barn_position;
                             do
                             {
                                 target_flags = candidate_storage;
@@ -256,9 +247,9 @@ extern "C" HarvestSpriteWorkTarget SelectHarvestSpriteAnimalWorkTarget(
                                 }
                                 if (barn_feeder_empty != 0)
                                 {
-                                    ReadBarnFeederPosition(
-                                        &barn_result, reinterpret_cast<Barn const *>(facility), feeder_index);
-                                    ReadFeederCoordinatePair(&barn_position, &barn_result);
+                                    new (&positions.barn_result) Vec2(
+                                        static_cast<Barn const *>(facility)->method_0800D074(feeder_index));
+                                    positions.barn_position = positions.barn_result;
                                     i32 barn_feeder_dx = feeder_position->x - x;
                                     i32 barn_feeder_dy = feeder_position->y - y;
                                     feeder_distance =
@@ -287,9 +278,9 @@ extern "C" HarvestSpriteWorkTarget SelectHarvestSpriteAnimalWorkTarget(
     if (map == MAP_CHICKEN_COOP)
     {
         facility = &farm->coop;
-        if (reinterpret_cast<Coop const *>(facility)->GetStoredBushelCount() != 0)
+        if (static_cast<Coop const *>(facility)->GetStoredBushelCount() != 0)
         {
-            u32 coop_capacity = reinterpret_cast<Coop const *>(facility)->GetCapacity();
+            u32 coop_capacity = static_cast<Coop const *>(facility)->GetCapacity();
             hungry_count = 0;
             u32 chicken_index = 0;
             if (hungry_count < coop_capacity)
@@ -297,7 +288,7 @@ extern "C" HarvestSpriteWorkTarget SelectHarvestSpriteAnimalWorkTarget(
                 do
                 {
                     Chicken const * chicken =
-                        reinterpret_cast<Coop const *>(facility)->GetChicken(chicken_index);
+                        static_cast<Coop const *>(facility)->GetChicken(chicken_index);
                     if (chicken != nullptr)
                     {
                         AEntity const * coop_entity =
@@ -321,7 +312,7 @@ extern "C" HarvestSpriteWorkTarget SelectHarvestSpriteAnimalWorkTarget(
                 {
                     do
                     {
-                        if (reinterpret_cast<Coop const *>(facility)->HasBushelForEnt(coop_slot))
+                        if (static_cast<Coop const *>(facility)->HasBushelForEnt(coop_slot))
                         {
                             ++occupied_coop_feeders;
                         }
@@ -364,7 +355,7 @@ extern "C" HarvestSpriteWorkTarget SelectHarvestSpriteAnimalWorkTarget(
                         feeder_index = 0;
                         if (feeder_index < coop_slots)
                         {
-                            feeder_position = const_cast<Vec2 *>(&coop_position);
+                            feeder_position = &positions.coop_position;
                             do
                             {
                                 target_flags = candidate_storage;
@@ -378,9 +369,9 @@ extern "C" HarvestSpriteWorkTarget SelectHarvestSpriteAnimalWorkTarget(
                                 }
                                 if (coop_feeder_empty != 0)
                                 {
-                                    ReadCoopFeederPosition(
-                                        &coop_result, reinterpret_cast<Coop const *>(facility), feeder_index);
-                                    ReadFeederCoordinatePair(&coop_position, &coop_result);
+                                    new (&positions.coop_result) Vec2(
+                                        static_cast<Coop const *>(facility)->method_0800C6F0(feeder_index));
+                                    positions.coop_position = positions.coop_result;
                                     i32 coop_feeder_dx = feeder_position->x - x;
                                     i32 coop_feeder_dy = feeder_position->y - y;
                                     feeder_distance =
