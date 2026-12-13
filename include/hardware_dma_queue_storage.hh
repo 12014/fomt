@@ -12,7 +12,7 @@ inline void DestroyDmaDescriptors(DmaTransferDescriptor * first, DmaTransferDesc
     destroy_ptrs(start, last);
 }
 
-inline void * HardwareDmaQueue::AllocateDmaBytes(u32 bytes)
+inline void * AllocateDmaBytes(u32 bytes)
 {
     void * result = malloc(bytes);
     if (result == nullptr)
@@ -20,14 +20,14 @@ inline void * HardwareDmaQueue::AllocateDmaBytes(u32 bytes)
     return result;
 }
 
-inline DmaTransferDescriptor * HardwareDmaQueue::AllocateDmaDescriptors(u32 count)
+inline DmaTransferDescriptor * AllocateDmaDescriptors(u32 count)
 {
     return count != 0
         ? static_cast<DmaTransferDescriptor *>(AllocateDmaBytes(count * sizeof(DmaTransferDescriptor)))
         : nullptr;
 }
 
-inline DmaTransferDescriptor * HardwareDmaQueue::CopyDmaDescriptors(DmaTransferDescriptor const * first,
+inline DmaTransferDescriptor * CopyDmaDescriptors(DmaTransferDescriptor const * first,
     DmaTransferDescriptor const * last, DmaTransferDescriptor * result)
 {
     DmaTransferDescriptor * current = result;
@@ -36,7 +36,7 @@ inline DmaTransferDescriptor * HardwareDmaQueue::CopyDmaDescriptors(DmaTransferD
     return current;
 }
 
-inline DmaTransferDescriptor * HardwareDmaQueue::FillDmaDescriptors(DmaTransferDescriptor * first,
+inline DmaTransferDescriptor * FillDmaDescriptors(DmaTransferDescriptor * first,
     u32 count, DmaTransferDescriptor const & value)
 {
     DmaTransferDescriptor * current = first;

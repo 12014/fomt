@@ -13,6 +13,7 @@
 #include "hardware_blend.hh"
 #include "hardware_manager.hh"
 #include "hardware_dma.hh"
+#include "hardware_dma_queue_storage.hh"
 #include "hardware_context.hh"
 #include "game_state.hh"
 #include "field_item_data.hh"
@@ -1219,57 +1220,15 @@ void GameScene::BeginEggIncubation(MaryChickenCoopIncubatorIndex incubator)
     current->game_object.value->RefreshChickenCoopIncubator(incubator);
 }
 
-static inline void * AllocateFlashDmaBytes(u32 bytes)
-{
-    void * replacement = malloc(bytes);
-    if (replacement == nullptr)
-        replacement = RetryMemoryAllocation(bytes);
-    return replacement;
-}
-
-static inline DmaTransferDescriptor * AllocateFlashDmaDescriptors(u32 count)
-{
-    return count != 0
-        ? static_cast<DmaTransferDescriptor *>(AllocateFlashDmaBytes(count * sizeof(DmaTransferDescriptor)))
-        : nullptr;
-}
-
-static inline DmaTransferDescriptor * CopyFlashDmaDescriptors(DmaTransferDescriptor * first,
-    DmaTransferDescriptor * last, DmaTransferDescriptor * result)
-{
-    for (; first != last; ++first, ++result) {
-        if (result != nullptr)
-            new (result) DmaTransferDescriptor(*first);
-    }
-    return result;
-}
-
-static inline DmaTransferDescriptor * FillFlashDmaDescriptors(u32 count,
-    DmaTransferDescriptor * first, DmaTransferDescriptor const * value)
-{
-    for (; count != 0; --count, ++first) {
-        if (first != nullptr)
-            new (first) DmaTransferDescriptor(*value);
-    }
-    return first;
-}
-
-static inline void DestroyFlashDmaDescriptors(DmaTransferDescriptor * first,
-    DmaTransferDescriptor * last)
-{
-    for (; first != last; ++first)
-        first->~DmaTransferDescriptor();
-}
-
 static inline void GrowFlashDmaQueue(HardwareDmaQueue * queue, DmaTransferDescriptor * position,
     u32 count, DmaTransferDescriptor const * value)
 {
     u32 old_size = queue->last - queue->first;
     u32 capacity = old_size + std::max(old_size, count);
-    DmaTransferDescriptor * replacement = AllocateFlashDmaDescriptors(capacity);
+    DmaTransferDescriptor * replacement = AllocateDmaDescriptors(capacity);
     DmaTransferDescriptor * finish = replacement;
     // Reload the queue start after allocation before copying the old entries.
-    finish = CopyFlashDmaDescriptors(
+    finish = CopyDmaDescriptors(
         static_cast<HardwareDmaQueue volatile *>(queue)->first, position, finish);
 
     if (count == 1) {
@@ -1277,11 +1236,12 @@ static inline void GrowFlashDmaQueue(HardwareDmaQueue * queue, DmaTransferDescri
             new (finish) DmaTransferDescriptor(*value);
         ++finish;
     } else {
-        finish = FillFlashDmaDescriptors(count, finish, value);
+        finish = FillDmaDescriptors(finish, count, *value);
     }
     {
         DmaTransferDescriptor * last = queue->last;
-        DestroyFlashDmaDescriptors(queue->first, last);
+        for (DmaTransferDescriptor * it = queue->first; it != last; ++it)
+            it->~DmaTransferDescriptor();
     }
     if (queue->first != nullptr)
         free(queue->first);

@@ -242,81 +242,6 @@ ScrollMenuPage::~ScrollMenuPage()
 {
 }
 
-
-static inline void * AllocateScrollTransferStorage(u32 byte_count)
-{
-    void * storage = malloc(byte_count);
-    if (storage == nullptr)
-        storage = RetryMemoryAllocation(byte_count);
-    return storage;
-}
-
-static inline DmaTransferDescriptor * AllocateScrollTransfers(u32 count)
-{
-    return count != 0
-        ? static_cast<DmaTransferDescriptor *>(AllocateScrollTransferStorage(count * sizeof(DmaTransferDescriptor)))
-        : nullptr;
-}
-
-static inline DmaTransferDescriptor * CopyScrollTransfers(DmaTransferDescriptor * first,
-    DmaTransferDescriptor * last, DmaTransferDescriptor * destination)
-{
-    for (; first != last; first++, destination++) {
-        std::construct(destination, *first);
-    }
-    return destination;
-}
-
-static inline DmaTransferDescriptor * FillScrollTransfers(u32 count,
-    DmaTransferDescriptor * destination, DmaTransferDescriptor const * value)
-{
-    for (; count != 0; count--, destination++) {
-        std::construct(destination, *value);
-    }
-    return destination;
-}
-
-// Keep the old end while appending through the two descriptor construction paths.
-static inline void GrowScrollTransfers(HardwareDmaQueue * queue, DmaTransferDescriptor * old_end,
-    u32 count, DmaTransferDescriptor const * value)
-{
-    u32 size = queue->last - queue->first;
-    u32 capacity = size + std::max(size, count);
-    DmaTransferDescriptor * replacement = AllocateScrollTransfers(capacity);
-    DmaTransferDescriptor * end;
-    end = replacement;
-    end = CopyScrollTransfers(queue->first, old_end, end);
-    if (count == 1) {
-        std::construct(end, *value);
-        end++;
-    } else {
-        end = FillScrollTransfers(count, end, value);
-    }
-    {
-        DmaTransferDescriptor * last = queue->last;
-        for (DmaTransferDescriptor * descriptor = queue->first; descriptor != last; ++descriptor)
-            descriptor->~DmaTransferDescriptor();
-    }
-    if (queue->first != nullptr)
-        free(queue->first);
-    {
-        DmaTransferDescriptor * capacity_end = replacement + capacity;
-        queue->first = replacement;
-        queue->last = end;
-        queue->allocation.end = capacity_end;
-    }
-}
-
-static inline void QueueScrollTransfer(HardwareDmaQueue * queue, DmaTransferDescriptor * value)
-{
-    if (queue->last != queue->allocation.end) {
-        std::construct(queue->last, *value);
-        queue->last++;
-    } else {
-        GrowScrollTransfers(queue, queue->last, 1, value);
-    }
-}
-
 template <typename Rows>
 static inline u32 GetScrollRowCount(Rows * rows)
 {
@@ -364,7 +289,7 @@ u32 ScrollMenuPage::Draw()
             queue = destination;
             transfer.SetCopy(row->tiles, reinterpret_cast<void *>(OBJ_VRAM0 + tile * TILE_SIZE_4BPP),
                 4 * TILE_SIZE_4BPP);
-            QueueScrollTransfer(queue, &transfer);
+            queue->Append<true>(transfer);
         }
         {
             HardwareDmaQueue * destination = GetHardwareDmaQueue(&menu->state);
@@ -372,7 +297,7 @@ u32 ScrollMenuPage::Draw()
             queue = destination;
             transfer.SetCopy(row->palette, reinterpret_cast<void *>(OBJ_PLTT + palette * PLTT_SIZE_4BPP),
                 PLTT_SIZE_4BPP);
-            QueueScrollTransfer(queue, &transfer);
+            queue->Append<true>(transfer);
         }
 
         buffer = GetHardwareSpriteBuffer(&menu->state);
@@ -420,7 +345,7 @@ u32 ScrollMenuPage::Draw()
                     ScrollMenuTransferRow * row = rows->first + index;
                     queue = destination;
                     transfer.SetCopy(row->source, row->destination, row->size);
-                    QueueScrollTransfer(queue, &transfer);
+                    queue->Append<true>(transfer);
                 }
             }
         }

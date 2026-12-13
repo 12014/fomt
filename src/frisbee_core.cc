@@ -716,55 +716,12 @@ void UpdateFrisbeeDialogue(FrisbeeCore * core)
     }
 }
 
-static inline u32 const * LargerDmaQueueCount(u32 const * first, u32 const * second)
-{
-    if (*first < *second)
-        return second;
-    return first;
-}
-
-static inline void * AllocateFrisbeeDmaStorage(u32 bytes)
-{
-    void * storage = malloc(bytes);
-    if (storage == nullptr)
-        storage = RetryMemoryAllocation(bytes);
-    return storage;
-}
-
-static inline DmaTransferDescriptor * AllocateFrisbeeDmaDescriptors(u32 count)
-{
-    return count != 0 ? static_cast<DmaTransferDescriptor *>(AllocateFrisbeeDmaStorage(count * sizeof(DmaTransferDescriptor))) : nullptr;
-}
-
-static inline DmaTransferDescriptor * CopyFrisbeeDmaDescriptors(DmaTransferDescriptor * first, DmaTransferDescriptor * last, DmaTransferDescriptor * result)
-{
-    for (; first != last; first++, result++)
-    {
-        std::construct(result, *first);
-    }
-    return result;
-}
-
-static inline DmaTransferDescriptor * FillFrisbeeDmaDescriptors(u32 count, DmaTransferDescriptor * first, DmaTransferDescriptor const * transfer)
-{
-    for (; count != 0; count--, first++)
-    {
-        std::construct(first, *transfer);
-    }
-    return first;
-}
-
-static inline void FreeFrisbeeDmaStorage(DmaTransferDescriptor * storage)
-{
-    if (storage != nullptr)
-        free(storage);
-}
-
-static inline void GrowFrisbeeDmaQueue(HardwareDmaQueue * queue, DmaTransferDescriptor * old_end, u32 count, const DmaTransferDescriptor * transfer)
+static inline void GrowFrisbeeDmaQueue(HardwareDmaQueue * queue, DmaTransferDescriptor * old_end,
+    u32 count, DmaTransferDescriptor const * transfer)
 {
     u32 old_size = queue->last - queue->first;
-    u32 new_size = old_size + *LargerDmaQueueCount(&old_size, &count);
-    DmaTransferDescriptor * replacement = AllocateFrisbeeDmaDescriptors(new_size);
+    u32 new_size = old_size + max_ref_inl(old_size, count);
+    DmaTransferDescriptor * replacement = AllocateDmaDescriptors(new_size);
     DmaTransferDescriptor * replacement_end;
     // Keep the new array cursor separate during the legacy allocator copy.
     do
@@ -775,7 +732,7 @@ static inline void GrowFrisbeeDmaQueue(HardwareDmaQueue * queue, DmaTransferDesc
     {
         do
         {
-            replacement_end = CopyFrisbeeDmaDescriptors(queue->first, old_end, replacement_end);
+            replacement_end = CopyDmaDescriptors(queue->first, old_end, replacement_end);
         } while (0);
     } while (0);
     if (count == 1)
@@ -788,14 +745,15 @@ static inline void GrowFrisbeeDmaQueue(HardwareDmaQueue * queue, DmaTransferDesc
         // Preserve the fill cursor when the grow operation inserts several entries.
         do
         {
-            replacement_end = FillFrisbeeDmaDescriptors(count, replacement_end, transfer);
+            replacement_end = FillDmaDescriptors(replacement_end, count, *transfer);
         } while (0);
     }
     {
         DmaTransferDescriptor * previous_end = queue->last;
         std::destroy(queue->first, previous_end);
     }
-    FreeFrisbeeDmaStorage(queue->first);
+    if (queue->first != nullptr)
+        free(queue->first);
     {
         DmaTransferDescriptor * capacity_end;
         // Calculate the allocation end before replacing the queue pointers.

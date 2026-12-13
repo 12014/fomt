@@ -1972,51 +1972,20 @@ extern "C" void RunWateringMinigameRound(HarvestSpriteWateringCore * core)
 
 // This queue path keeps the native range reload after allocation and the
 // descriptor address used by the final word of the fast-path copy.
-static inline DmaTransferDescriptor * CopyTimeUpDmaDescriptors(
-    DmaTransferDescriptor * first, DmaTransferDescriptor * end, DmaTransferDescriptor * output)
-{
-    for (; first != end; ++first, ++output)
-        std::construct(output, *first);
-    return output;
-}
-
-static inline DmaTransferDescriptor * FillTimeUpDmaDescriptors(
-    u32 count, DmaTransferDescriptor * output, DmaTransferDescriptor const * value)
-{
-    for (; count != 0; --count, ++output)
-        std::construct(output, *value);
-    return output;
-}
-
-static inline void * AllocateTimeUpDmaStorage(u32 size)
-{
-    void * storage = malloc(size);
-    if (storage == nullptr)
-        storage = RetryMemoryAllocation(size);
-    return storage;
-}
-
-static inline DmaTransferDescriptor * AllocateTimeUpDmaDescriptors(u32 count)
-{
-    return count != 0
-        ? static_cast<DmaTransferDescriptor *>(AllocateTimeUpDmaStorage(count * sizeof(DmaTransferDescriptor)))
-        : nullptr;
-}
-
 static inline void GrowTimeUpDmaQueue(HardwareDmaQueue * queue,
     DmaTransferDescriptor * position, u32 count, DmaTransferDescriptor const * value)
 {
     u32 old_size = queue->last - queue->first;
     u32 new_size = old_size + std::max(old_size, count);
-    DmaTransferDescriptor * storage = AllocateTimeUpDmaDescriptors(new_size);
+    DmaTransferDescriptor * storage = AllocateDmaDescriptors(new_size);
     DmaTransferDescriptor * end;
     end = storage;
-    end = CopyTimeUpDmaDescriptors(static_cast<HardwareDmaQueue volatile *>(queue)->first, position, end);
+    end = CopyDmaDescriptors(static_cast<HardwareDmaQueue volatile *>(queue)->first, position, end);
     if (count == 1) {
         std::construct(end, *value);
         ++end;
     } else {
-        end = FillTimeUpDmaDescriptors(count, end, value);
+        end = FillDmaDescriptors(end, count, *value);
     }
 
     std::destroy(queue->first, queue->last);

@@ -5,7 +5,7 @@
 #include "hardware_context.hh"
 #include "new_game_data.hh"
 #include "ui_graphics_sizes.hh"
-#include "allocation_failure.hh"
+#include "hardware_dma_queue_storage.hh"
 #include "hardware_blend.hh"
 #include "hardware_dma.hh"
 #include "hardware_sound.hh"
@@ -106,9 +106,7 @@ SceneTransitionOwner RunNameInputCore(NewGameNameInputCore * core)
     return SceneTransitionOwner();
 }
 
-// The retail text rasterizers inline this descriptor-append path. Keep
-// its real allocation, copy construction and destruction order here.
-// Other queue consumers retain their separately recovered inline body.
+// The keyboard rasterizer needs the early return on allocation failure for Thumb register allocation.
 static inline void * AllocateTextDmaBytes(u32 bytes)
 {
     void * memory = malloc(bytes);
@@ -123,26 +121,6 @@ static inline DmaTransferDescriptor * AllocateTextDmaDescriptors(u32 count)
         AllocateTextDmaBytes(count * sizeof(DmaTransferDescriptor))) : nullptr;
 }
 
-static inline DmaTransferDescriptor * CopyTextDmaDescriptors(DmaTransferDescriptor const * first,
-    DmaTransferDescriptor const * last, DmaTransferDescriptor * result)
-{
-    DmaTransferDescriptor * current = result;
-    for (; first != last; ++first, ++current)
-        if (current != nullptr)
-            new (current) DmaTransferDescriptor(*first);
-    return current;
-}
-
-static inline DmaTransferDescriptor * FillTextDmaDescriptors(DmaTransferDescriptor * first,
-    u32 count, DmaTransferDescriptor const & value)
-{
-    DmaTransferDescriptor * current = first;
-    for (; count != 0; --count, ++current)
-        if (current != nullptr)
-            new (current) DmaTransferDescriptor(value);
-    return current;
-}
-
 static inline void GrowTextDmaQueue(HardwareDmaQueue * queue,
     DmaTransferDescriptor * old_end, u32 count, DmaTransferDescriptor const & value)
 {
@@ -150,18 +128,17 @@ static inline void GrowTextDmaQueue(HardwareDmaQueue * queue,
     u32 new_size = old_size + max_ref_inl(old_size, count);
     DmaTransferDescriptor * replacement = AllocateTextDmaDescriptors(new_size);
     DmaTransferDescriptor * end = replacement;
-    end = CopyTextDmaDescriptors(queue->first, old_end, end);
+    end = CopyDmaDescriptors(queue->first, old_end, end);
     if (count == 1) {
         if (end != nullptr)
             new (end) DmaTransferDescriptor(value);
         ++end;
     } else {
-        end = FillTextDmaDescriptors(end, count, value);
+        end = FillDmaDescriptors(end, count, value);
     }
-    typedef __type_traits<DmaTransferDescriptor>::has_trivial_destructor TrivialDestructor;
     DmaTransferDescriptor * old_last = queue->last;
     DmaTransferDescriptor * const old_first = queue->first;
-    destroy_range_inl(old_first, old_last, TrivialDestructor());
+    DestroyDmaDescriptors(old_first, old_last);
     if (old_first != nullptr)
         free(old_first);
     DmaTransferDescriptor * capacity_end = replacement + new_size;
