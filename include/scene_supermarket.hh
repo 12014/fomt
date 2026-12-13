@@ -3,9 +3,6 @@
 
 #include "scene.hh"
 #include "fomt_constants.hh"
-
-#include "scene.hh"
-#include "fomt_constants.hh"
 #include "shop_common.hh"
 #include "utility/fixed_str.hh"
 
