@@ -523,9 +523,7 @@ void CarpenterShopSceneCore::Run()
                         dialog.ShowPortrait(TALK_PORTRAIT_GOTZ_NORMAL);
                         phase = CLOSE_MAIN_MESSAGE;
                     } else {
-                        GameStateSaveImage * game;
-                        // Weight the save pointer load to keep it live through the price check.
-                        THUMB_REGISTER_SCOPE(4, game = save);
+                        GameStateSaveImage * game = save;
                         balance = game->money_account.GetBalance();
                         bool insufficient = balance < entry->gold_cost;
                         if (insufficient) {

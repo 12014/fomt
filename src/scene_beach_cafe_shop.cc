@@ -202,9 +202,7 @@ void BeachCafeShopSceneCore::Run()
                         u32 balance = this->save->money_account.GetBalance();
                         can_afford_order = false;
                         {
-                            u32 price;
-                            // Keep the price load at the register weight used for the balance check.
-                            THUMB_REGISTER_SCOPE(2, price = entry->price);
+                            u32 price = entry->price;
                             selected_entry = entry;
                             if (balance >= price)
                                 can_afford_order = true;

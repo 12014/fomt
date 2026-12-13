@@ -1078,15 +1078,6 @@ static inline void FillSpritePaletteTint(u16 * first, u16 * last, u32 const * va
         *first = *value;
 }
 
-static inline void FillSpritePaletteTintWithScopedEnd(u16 * first, u16 * tint_colors, u32 const * value)
-{
-    u16 * last;
-    // Keep the address of the end of the tint bank separate from the running cursor.
-    THUMB_REGISTER_SCOPE(2, last = tint_colors + sizeof(IndexedResourcePaletteBank) / sizeof(u16););
-    for (; first != last; ++first)
-        *first = *value;
-}
-
 static inline Rgb5BlendWeights MakeSpritePaletteBlendWeights(u32 first_weight, u32 second_weight)
 {
     Rgb5BlendWeights value;
@@ -1926,8 +1917,7 @@ void GameSceneWorld::SetSpritePaletteColors(u16 const * colors, u32 palette_reso
         GameScenePaletteResource & resource = resources[palette_resource];
         CopyWorldBytes(resource.base_palette.colors, colors, sizeof(IndexedResourcePaletteBank));
         resource.palette_dirty = true;
-        // Keep the tint flag in its argument register through the copy.
-        THUMB_REGISTER_SCOPE(2, resource.apply_environment_tint = apply_environment_tint;);
+        resource.apply_environment_tint = apply_environment_tint;
         return;
     }
 
@@ -2031,7 +2021,7 @@ void GameSceneWorld::SetSpritePaletteColors(u16 const * colors, u32 palette_reso
                             Rgb5BlendWeights * packed_weights = &weights;
                             temporary_channel = 8;
                             u32 color = ((temporary_channel << 5) | (palette_word = 0x20)) | (temporary_channel << 10);
-                            FillSpritePaletteTintWithScopedEnd(tint.colors, tint.colors, &color);
+                            FillSpritePaletteTint(tint.colors, tint.colors + ARRAY_COUNT(tint.colors), &color);
                             BlendRgb5PaletteBank(destination, tint.colors, palette->base_palette.colors, *packed_weights);
                         }
                         break;
@@ -2051,8 +2041,7 @@ void GameSceneWorld::SetSpritePaletteColors(u16 const * colors, u32 palette_reso
                                 u16 * first_color;
                                 u16 * last_color;
                                 u32 const * tint_value;
-                                // Materialize the repeated channel before bringing in the tint pointer.
-                                THUMB_REGISTER_SCOPE(4, tint_channel = 8;);
+                                tint_channel = 8;
                                 packed_tint = (tint_channel << 5) | 0x20;
                                 packed_tint |= (tint_channel << 10);
                                 color = packed_tint;
@@ -2066,13 +2055,8 @@ void GameSceneWorld::SetSpritePaletteColors(u16 const * colors, u32 palette_reso
                                 // agbcp sees these palette temporaries before folding the always-zero test.
                                 if (((reinterpret_cast<uptr>(destination) & (1u << 6)) >> 7))
                                 {
-                                    u32 first_address;
-                                    u32 second_address;
-                                    // Keep the alternative palette bases distinct during allocation.
-                                    THUMB_REGISTER_SCOPE(8,
-                                        first_address = reinterpret_cast<uptr>(palette->base_palette.colors) + 1;);
-                                    THUMB_REGISTER_SCOPE(4,
-                                        second_address = reinterpret_cast<uptr>(palette->base_palette.colors) + 2;);
+                                    u32 const first_address = reinterpret_cast<uptr>(palette->base_palette.colors) + 1;
+                                    u32 const second_address = reinterpret_cast<uptr>(palette->base_palette.colors) + 2;
                                     asm("" : "=m"(destination[0]) : "g"(first_address));
                                     THUMB_REGISTER_SCOPE(2, asm("" : "=m"(destination[2]) : "g"(second_address)););
                                     asm(""
@@ -2140,7 +2124,7 @@ void GameSceneWorld::SetSpritePaletteColors(u16 const * colors, u32 palette_reso
         // The copies are within the local tint bank and produce no runtime stores.
         if (((reinterpret_cast<uptr>(palette_base) & (1u << 6)) >> 7))
         {
-            THUMB_REGISTER_SCOPE(4, temporary_channel = 8;);
+            temporary_channel = 8;
             memcpy(tint.colors + 4, &temporary_channel, sizeof(temporary_channel));
             asm("" : : "m"(tint.colors[4]));
             palette_word = 0x20;

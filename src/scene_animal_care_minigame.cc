@@ -2,7 +2,6 @@
 
 #include "prelude.h"
 #include "new.hh"
-#include "thumb_register_scope.h"
 #include "hardware_input.hh"
 struct HarvestSpriteAnimalCareCore;
 extern "C" void DrawAnimalCareMinigameFrame(HarvestSpriteAnimalCareCore *);
@@ -616,10 +615,9 @@ extern "C" void DrawAnimalCareMinigameFrame(HarvestSpriteAnimalCareCore * core)
         }
     }
 
-    // Retain the register weighting of the final sprite submission.
-    THUMB_REGISTER_SCOPE(3, if (core->show_result_sprite) {
+    if (core->show_result_sprite) {
         SUBMIT_ANIMAL_CARE_SPRITES(core->sprite_7E4_group.sprites, core->sprite_7E4_parameters.value);
-    });
+    }
 }
 
 #undef FRAME_GROUP_RANGE

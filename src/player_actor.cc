@@ -899,12 +899,11 @@ extern "C" void ResolvePlayerTerrainMovement(PlayerActor * player, i32 direction
             slide_distance = across_up;
             if (across_up <= MaxSlideProbe) {
                 i32 up_offset = -static_cast<i32>(across_up);
-                // Keep the collision-box source and offsets in the original registers.
-                THUMB_REGISTER_SCOPE(5, {
+                {
                     Box const * source = &bounds;
                     SetTerrainSlideBox(source->x1, source->y1, source->x2, source->y2,
                         0, up_offset, &upper_probe);
-                });
+                }
                 if ((IsMapTerrainBoxBlocked(*map, upper_probe) ^ 1) << 24) {
                     slide_direction = FACING_UP;
                     break;
@@ -913,12 +912,11 @@ extern "C" void ResolvePlayerTerrainMovement(PlayerActor * player, i32 direction
             u32 across_down = player->FindUnblockedTerrainStepY(*map, leading_probe, 1, MaxSlideProbe);
             slide_distance = across_down;
             if (across_down <= MaxSlideProbe) {
-                // Keep the collision-box source and offsets in the original registers.
-                THUMB_REGISTER_SCOPE(5, {
+                {
                     Box const * source = &bounds;
                     SetTerrainSlideBox(source->x1, source->y1, source->x2, source->y2,
                         0, slide_distance, &lower_probe);
-                });
+                }
                 if ((IsMapTerrainBoxBlocked(*map, lower_probe) ^ 1) << 24)
                     slide_direction = FACING_DOWN;
             }
@@ -3511,9 +3509,7 @@ extern "C" void UpdateMountedPlayerInput(PlayerActor * player, HardwareInputStat
         MapTerrainView * terrain = new (frame.terrain_result) MapTerrainView(world->GetMapTerrain(map_id));
         u32 x = frame.target.x >> 3;
         u32 y = static_cast<i16>(frame.target.y) >> 3;
-        FieldRenderTileAttributes const * tile;
-        // Keep the resolved attributes in the register used by the script check.
-        THUMB_REGISTER_SCOPE(2, tile = FindMountedInteractionTile(*terrain, x, y));
+        FieldRenderTileAttributes const * tile = FindMountedInteractionTile(*terrain, x, y);
         if (tile && tile->fields.interaction_script_id) {
             GetGameWorld(*player)->QueueScript(
                 frame.request.Assign(tile->fields.interaction_script_id, 0), 0);
