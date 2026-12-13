@@ -1143,19 +1143,19 @@ extern "C" void RefreshCookingIngredientPage(CookingSceneCore * core)
         u32 y = cell.y;
         u32 tile = 0x101C;
         u32 origin = offsetof(CookingSceneCore, tilemap);
-        u32 next = (x + 1) * sizeof(u16);
-        u16 * right = reinterpret_cast<u16 *>(
-            y * sizeof(core->tilemap[0]) + (next + origin) + reinterpret_cast<uptr>(core));
-        u16 * left = reinterpret_cast<u16 *>(
-            y * sizeof(core->tilemap[0]) + (x * sizeof(u16) + origin) + reinterpret_cast<uptr>(core));
+        u32 const next = (x + 1) * sizeof(u16);
+        uptr const base = reinterpret_cast<uptr>(core);
+        u32 const row_offset = y * sizeof(core->tilemap[0]);
+        u16 * right = reinterpret_cast<u16 *>(row_offset + (origin + next) + base);
+        u16 * left = reinterpret_cast<u16 *>(row_offset + (origin + x * sizeof(u16)) + base);
         for (i32 row = 1; row >= 0; --row) {
             *left = tile;
             *right = tile;
             right += 32;
             left += 32;
         }
-        // The zero high half keeps the grid base live across both tile rows in agbcp.
-        selection += static_cast<u16>(reinterpret_cast<uptr>(grid) + selection) >> 16;
+        // The zero high half keeps the loop indexed instead of advancing a grid pointer.
+        selection += static_cast<u16>(selection) >> 16;
     }
     if (static_cast<u32>(slots) < 8) {
         for (i32 selection = slots; selection < 8;) {
@@ -1166,19 +1166,19 @@ extern "C" void RefreshCookingIngredientPage(CookingSceneCore * core)
             u32 y = cell.y;
             u32 tile = 3;
             u32 origin = offsetof(CookingSceneCore, tilemap);
-            u32 next = (x + 1) * sizeof(u16);
-            u16 * right = reinterpret_cast<u16 *>(
-                y * sizeof(core->tilemap[0]) + (next + origin) + reinterpret_cast<uptr>(core));
-            u16 * left = reinterpret_cast<u16 *>(
-                y * sizeof(core->tilemap[0]) + (x * sizeof(u16) + origin) + reinterpret_cast<uptr>(core));
+            u32 const next = (x + 1) * sizeof(u16);
+            uptr const base = reinterpret_cast<uptr>(core);
+            u32 const row_offset = y * sizeof(core->tilemap[0]);
+            u16 * right = reinterpret_cast<u16 *>(row_offset + (origin + next) + base);
+            u16 * left = reinterpret_cast<u16 *>(row_offset + (origin + x * sizeof(u16)) + base);
             for (i32 row = 1; row >= 0; --row) {
                 *left = tile;
                 *right = tile;
                 right += 32;
                 left += 32;
             }
-            // The zero high half keeps the grid base live across both tile rows in agbcp.
-            selection += static_cast<u16>(reinterpret_cast<uptr>(grid) + selection) >> 16;
+            // The zero high half keeps the loop indexed instead of advancing a grid pointer.
+            selection += static_cast<u16>(selection) >> 16;
         }
     }
     i32 row = 0;
@@ -1499,27 +1499,23 @@ extern "C" u16 EvaluateCookingRecipeWithFallback(CookingSceneCore const *,
     if (result.recipe_id == 0) {
         result.stamina_bonus = 0;
         result.fatigue_bonus = 0;
-        typedef CookingRecipeInventoryMaskEntry Entry;
+
+        // The last entry supplies the default when no utensil matches.
+        i32 const last = ARRAY_COUNT(gCookingRecipeInventoryMaskEntries) - 1;
         i32 row = 0;
-        Entry const (&rules)[ARRAY_COUNT(gCookingRecipeInventoryMaskEntries)] =
-            gCookingRecipeInventoryMaskEntries;
-        // Advance both halfword columns within the interleaved rule table.
-        u8 const * table = reinterpret_cast<u8 const *>(&rules);
-        u16 utensil_mask = result.utensil_mask;
-        u8 const * value = table + offsetof(Entry, selected_value);
-        u8 const * mask = table + offsetof(Entry, required_mask);
+        CookingRecipeInventoryMaskEntry const * rules = gCookingRecipeInventoryMaskEntries;
+        u16 const utensil_mask = result.utensil_mask;
         do {
-            if (*reinterpret_cast<u16 const *>(mask) & utensil_mask) {
-                result.recipe_id = *reinterpret_cast<u16 const *>(value);
+            if (rules[row].required_mask & utensil_mask) {
+                u16 const & recipe_id = gCookingRecipeInventoryMaskEntries[row].selected_value;
+                result.recipe_id = recipe_id;
                 break;
             }
-            value += sizeof(Entry);
-            mask += sizeof(Entry);
             ++row;
-        } while (row < static_cast<i32>(ARRAY_COUNT(gCookingRecipeInventoryMaskEntries)) - 1);
+        } while (row < last);
 
         if (result.recipe_id == 0)
-            result.recipe_id = rules[ARRAY_COUNT(rules) - 1].selected_value;
+            result.recipe_id = rules[last].selected_value;
     }
     return result.recipe_id;
 }
@@ -2438,19 +2434,19 @@ extern "C" void InitializeCookingIngredientSelection(CookingSceneCore * core)
         u32 y = cell.y;
         u32 tile = 0x101C;
         u32 origin = offsetof(CookingSceneCore, tilemap);
-        u32 next = (x + 1) * sizeof(u16);
-        u16 * right = reinterpret_cast<u16 *>(
-            y * sizeof(core->tilemap[0]) + (next + origin) + reinterpret_cast<uptr>(core));
-        u16 * left = reinterpret_cast<u16 *>(
-            y * sizeof(core->tilemap[0]) + (x * sizeof(u16) + origin) + reinterpret_cast<uptr>(core));
+        u32 const next = (x + 1) * sizeof(u16);
+        uptr const base = reinterpret_cast<uptr>(core);
+        u32 const row_offset = y * sizeof(core->tilemap[0]);
+        u16 * right = reinterpret_cast<u16 *>(row_offset + (origin + next) + base);
+        u16 * left = reinterpret_cast<u16 *>(row_offset + (origin + x * sizeof(u16)) + base);
         for (i32 row = 1; row >= 0; --row) {
             *left = tile;
             *right = tile;
             right += 32;
             left += 32;
         }
-        // The zero high half keeps the grid base live across both tile rows in agbcp.
-        selection += static_cast<u16>(reinterpret_cast<uptr>(grid) + selection) >> 16;
+        // The zero high half keeps the loop indexed instead of advancing a grid pointer.
+        selection += static_cast<u16>(selection) >> 16;
     }
     u16 left_tile = 8;
     u16 * border = &core->tilemap[0][14];
