@@ -151,11 +151,11 @@ void FrisbeeScoreboardCore::InitializeDisplay()
         WRITE_SCOREBOARD_REGISTER(background_scroll[3][0], 0);
         WRITE_SCOREBOARD_REGISTER(background_scroll[3][1], 0);
 
-        FillHardwareDma3(0, (void *)(BG_CHAR_ADDR(2) - TILE_SIZE_4BPP), 32);
-        FillHardwareDma3(~0u, BG_SCREEN_BLOCKS[28], 0x800);
-        FillHardwareDma3(~0u, BG_SCREEN_BLOCKS[29], 0x800);
-        FillHardwareDma3(~0u, BG_SCREEN_BLOCKS[30], 0x800);
-        FillHardwareDma3(~0u, BG_SCREEN_BLOCKS[31], 0x800);
+        FillHardwareDma3(0, BG_VRAM_TILES[0x3FF], 32);
+        FillHardwareDma3(~0u, BG_SCREEN_BLOCKS[28], BG_SCREEN_SIZE);
+        FillHardwareDma3(~0u, BG_SCREEN_BLOCKS[29], BG_SCREEN_SIZE);
+        FillHardwareDma3(~0u, BG_SCREEN_BLOCKS[30], BG_SCREEN_SIZE);
+        FillHardwareDma3(~0u, BG_SCREEN_BLOCKS[31], BG_SCREEN_SIZE);
 
         {
             u16 * control = &GetHardwareDisplayState(&state)->registers.control.dispcnt;
@@ -175,7 +175,7 @@ void FrisbeeScoreboardCore::InitializeDisplay()
             BGCNT_PRIORITY(0) | BGCNT_CHARBASE(0) | BGCNT_SCREENBASE(31) | BGCNT_MOSAIC);
 
         CopyHardwareDma3(gUiSharedTiles, BG_CHAR_BLOCKS[0], gUiSharedTileByteCount);
-        FillHardwareDma3(0x00030003, BG_SCREEN_BLOCKS[28], 0x800);
+        FillHardwareDma3(0x00030003, BG_SCREEN_BLOCKS[28], BG_SCREEN_SIZE);
         DrawUiTextWindowBorder(BG_SCREEN_BLOCKS[29], 0, 0, 32, 3, blank, blank);
         CopyHardwareDma3(gUiSharedPalette, BG_PLTT_BANKS[0], 32);
         BG_PLTT_BANKS[2][0] = RGB(0, 31, 0);
@@ -185,8 +185,7 @@ void FrisbeeScoreboardCore::InitializeDisplay()
             i32 glyph = 0;
             {
                 // Keep the renderer's address separate from the DMA source across the glyph loop.
-                u32 glyph_offset = offsetof(ScoreboardDisplayBuffers, rank_glyph)
-                    + offsetof(UiSpriteGlyphBuffer, tiles);
+                u32 glyph_offset = offsetof(ScoreboardDisplayBuffers, rank_glyph.tiles);
                 for (; glyph <= 12; glyph++) {
                     u32 character = gFrisbeeScoreboardCharacterCodes[glyph];
                     u32 glyph_foreground = 1;
@@ -194,12 +193,12 @@ void FrisbeeScoreboardCore::InitializeDisplay()
                     DrawCharacterGlyphTo2DGfxBufferExt(reinterpret_cast<u32 const &>(size),
                         reinterpret_cast<u8 *>(&work) + glyph_offset, 0, 0, character, 0, glyph_foreground);
                     CopyHardwareDma3(work.rank_glyph.tiles,
-                        (void *)(0x06001800 + glyph * sizeof(work.rank_glyph.tiles)),
+                        BG_VRAM_TILES[0xC0 + glyph * UiSpriteGlyphBuffer::TileCount],
                         sizeof(work.rank_glyph.tiles));
                 }
             }
         }
-        FillHardwareDma3(0x03FF03FF, tilemap, 0x800);
+        FillHardwareDma3(0x03FF03FF, tilemap, sizeof(tilemap));
         {
             AnimalFestivalRankingEntry * output = &entry;
             entry.animal_index = 0;
@@ -211,12 +210,9 @@ void FrisbeeScoreboardCore::InitializeDisplay()
         {
             i32 foreground = 1;
             // The two name branches keep independent address expressions for the same tile buffer.
-            u32 player_name_offset = offsetof(ScoreboardDisplayBuffers, name)
-                + offsetof(NewGameTextTileBuffer<12>, tiles);
-            u32 npc_name_offset = offsetof(ScoreboardDisplayBuffers, name)
-                + offsetof(NewGameTextTileBuffer<12>, tiles);
-            u32 clear_name_offset = offsetof(ScoreboardDisplayBuffers, name)
-                + offsetof(NewGameTextTileBuffer<12>, tiles);
+            u32 player_name_offset = offsetof(ScoreboardDisplayBuffers, name.tiles);
+            u32 npc_name_offset = player_name_offset;
+            u32 clear_name_offset = player_name_offset;
             do {
                 CopyAnimalFestivalRankingEntry(save->animal_festival_opponents.entries, &entry, contestant);
                 Clear2DGfxBuffer(WriteTileDimensions(&clear_name_size, 12, 2),
@@ -230,24 +226,21 @@ void FrisbeeScoreboardCore::InitializeDisplay()
                             animal_index, foreground);
                     } else {
 #if defined(REGION_JP)
-                        i32 name_offset;
-                        // Keep the record address separate from the reloaded index.
-                        asm volatile("ldrb %0, %1" : "=&l"(name_offset) : "m"(entry.animal_index));
-                        i32 name_stride = sizeof(gText_FrisbeeScoreboard_ContestantNames[0]);
-                        // The 13-byte row stride is multiplied into the index register.
-                        asm("mul %0, %1" : "+l"(name_offset) : "l"(name_stride) : "cc");
-                        char const * name = reinterpret_cast<char const *>(gText_FrisbeeScoreboard_ContestantNames)
-                            + (name_offset - sizeof(gText_FrisbeeScoreboard_ContestantNames[0]));
+                        i32 npc_index;
+                        // The byte reload must use a different register from the address.
+                        asm volatile("ldrb %0, %1" : "=&l"(npc_index) : "m"(entry.animal_index));
 #else
                         u8 const volatile & npc_index = entry.animal_index;
-                        char const * name = gText_FrisbeeScoreboard_ContestantNames[npc_index - 1];
 #endif
+                        char const * name = gText_FrisbeeScoreboard_ContestantNames[npc_index - 1];
                         DrawStringTo2DGfxBufferExt(WriteTileDimensions(&npc_name_size, 12, 2),
                             reinterpret_cast<u8 *>(&work) + npc_name_offset, 0, 0, name, 0, foreground);
                     }
                 }
-                CopyHardwareDma3(work.name.tiles, (void *)(0x06002800 + contestant * 768), 768);
-                tile = (u32)(0x21400000 + contestant * 0x180000) >> 16;
+                CopyHardwareDma3(work.name.tiles,
+                    BG_VRAM_TILES[0x140 + contestant * NewGameTextTileBuffer<12>::TileCount],
+                    sizeof(work.name.tiles));
+                tile = static_cast<u32>(0x21400000 + contestant * 0x180000) >> 16;
                 column = 0;
                 for (; column <= 11; column++) {
                     i32 upper_row = (contestant * 2 + 4) << 6;
@@ -290,15 +283,15 @@ void FrisbeeScoreboardCore::InitializeDisplay()
                 contestant++;
             } while (contestant <= 9);
         }
-        CopyHardwareDma3(tilemap, BG_SCREEN_BLOCKS[30], 0x800);
-        FillHardwareDma3(0x03FF03FF, tilemap, 0x800);
+        CopyHardwareDma3(tilemap, BG_SCREEN_BLOCKS[30], sizeof(tilemap));
+        FillHardwareDma3(0x03FF03FF, tilemap, sizeof(tilemap));
         heading.Clear();
         {
             char const * title = gText_Frisbee_TournamentScoreboard;
             i32 foreground = 1;
             heading.DrawStringExt(0, 0, title, 0, foreground);
         }
-        CopyHardwareDma3(heading.tiles, (void *)0x06002000, sizeof(heading.tiles));
+        CopyHardwareDma3(heading.tiles, BG_VRAM_TILES[0x100], sizeof(heading.tiles));
         {
             u16 first_tile = 0x2100;
             i32 heading_column = 0;
@@ -312,7 +305,7 @@ void FrisbeeScoreboardCore::InitializeDisplay()
                 *lower++ = next_lower_tile++;
             }
         }
-        CopyHardwareDma3(tilemap, BG_SCREEN_BLOCKS[31], 0x800);
+        CopyHardwareDma3(tilemap, BG_SCREEN_BLOCKS[31], sizeof(tilemap));
     }
     IndexedResourceGroupResult arrows = sprite_040.resource.GetGroupData();
     {

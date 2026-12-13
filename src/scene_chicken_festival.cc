@@ -870,7 +870,7 @@ extern u8 const gUiTwoLayerBackgroundMap0[];
 extern u8 const gUiTwoLayerBackgroundMap1[];
 extern u8 const gUiTwoLayerBackgroundTiles[];
 extern u16 const gChickenFestivalNameEntryBackgroundPalette[];
-u8 * CopyChickenFestivalNamePart(ChickenFestivalMinigameCore *, i32, i32, u8 const *);
+char * CopyChickenFestivalNamePart(ChickenFestivalMinigameCore *, i32, i32, char const *);
 }
 
 extern "C" void PrepareChickenFestivalNameDisplay(ChickenFestivalMinigameCore * core, u32 first_tile)
@@ -908,11 +908,10 @@ extern "C" void PrepareChickenFestivalNameDisplay(ChickenFestivalMinigameCore * 
 
     for (part = 0; part < NameParts; ++part) {
         core->name_tiles[part].Clear();
-        u8 * name = CopyChickenFestivalNamePart(core, NamePartCharacterPairs,
+        char const * name = CopyChickenFestivalNamePart(core, NamePartCharacterPairs,
             part * NamePartCharacterPairs,
-            reinterpret_cast<u8 const *>(core->slots[0].presentation.name));
-        core->name_tiles[part].DrawStringExt(0, 0,
-            reinterpret_cast<char const *>(name), 0, 1);
+            core->slots[0].presentation.name);
+        core->name_tiles[part].DrawStringExt(0, 0, name, 0, 1);
         QueueHardwareDmaTransfer(GetHardwareDmaQueue(&core->state),
             core->name_tiles[part].TileData(),
             OBJ_VRAM_TILES[first_tile + part * NamePart::TileCount],
@@ -921,9 +920,8 @@ extern "C" void PrepareChickenFestivalNameDisplay(ChickenFestivalMinigameCore * 
         core->name_tiles[part + NameParts].Clear();
         name = CopyChickenFestivalNamePart(core, NamePartCharacterPairs,
             part * NamePartCharacterPairs,
-            reinterpret_cast<u8 const *>(core->slots[1].presentation.name));
-        core->name_tiles[part + NameParts].DrawStringExt(0, 0,
-            reinterpret_cast<char const *>(name), 0, 1);
+            core->slots[1].presentation.name);
+        core->name_tiles[part + NameParts].DrawStringExt(0, 0, name, 0, 1);
         QueueHardwareDmaTransfer(GetHardwareDmaQueue(&core->state),
             core->name_tiles[part + NameParts].TileData(),
             OBJ_VRAM_TILES[first_tile + (NameParts + part) * NamePart::TileCount],
@@ -2843,8 +2841,8 @@ extern "C" void DrawChickenFestivalArenaSprites(ChickenFestivalMinigameCore * co
                                core->sprite_8CC_parameters.Get());
 }
 
-extern "C" u8 * CopyChickenFestivalNamePart(ChickenFestivalMinigameCore * self, i32 pair_count,
-    i32 pair_offset, u8 const * name)
+extern "C" char * CopyChickenFestivalNamePart(ChickenFestivalMinigameCore * self, i32 pair_count,
+    i32 pair_offset, char const * name)
 {
     for (i32 i = 0; i < pair_count * 2; i++)
     {
