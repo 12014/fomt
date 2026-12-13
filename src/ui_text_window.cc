@@ -5,6 +5,7 @@
 #include "ui_state.hh"
 #pragma implementation "ui_text_window.hh"
 #include "ui_text_window.hh"
+#include <string.h>
 
 static inline void FillUiTextWindowTilemap(void * destination, u32 value)
 {
@@ -240,20 +241,14 @@ u32 UiTextWindow::Update(HardwareDisplayState * display, HardwareLinkedList * up
             + offsetof(UiTextWindow, height) + sizeof(height));
         layer = background;
         {
-            register u32 flags asm("r0") = DISPCNT_BG0_ON << layer;
+            u32 flags = DISPCNT_BG0_ON << layer;
+            // Preserve the low-register copy of the window mask before accessing DISPCNT.
             register u32 window asm("r3") = EnableWindow0;
-            // Update DISPCNT with the original halfword access and scratch registers.
-            asm volatile(
-                "add r1, %2, #0\n\t"
-                "orr %0, r1\n\t"
-                "mov r5, %1\n\t"
-                "ldrh r1, [r5, %3]\n\t"
-                "orr %0, r1\n\t"
-                "strh %0, [r5, %3]"
-                : "+l"(flags)
-                : "h"(display), "l"(window), "I"(offsetof(HardwareDisplayState, registers)
-                    + offsetof(HardwareDisplayRegisters, control))
-                : "r1", "r5", "cc", "memory");
+            register u32 mask asm("r1");
+            asm ("" : "=l"(mask) : "0"(window));
+            flags |= mask;
+            register HardwareDisplayState * target asm("r5") = display;
+            target->registers.control.dispcnt |= flags;
         }
         {
             u32 control_offset = layer * 2;
@@ -286,22 +281,12 @@ u32 UiTextWindow::Update(HardwareDisplayState * display, HardwareLinkedList * up
             open_height = (height * opening_frame) / 9;
             {
                 i32 y_coordinate = static_cast<i16>(position.y);
-                register i32 center asm("r5") = y_coordinate + (y_coordinate + height);
-                // Divide both signed values by two with truncation toward zero.
-                // Keep the height and center in the registers used by the original.
-                asm (
-                    "lsr r0, %0, #31\n\t"
-                    "add %0, %0, r0\n\t"
-                    "asr %0, %0, #1\n\t"
-                    "mov r3, %1\n\t"
-                    "lsr r0, r3, #31\n\t"
-                    "add r0, %1\n\t"
-                    "asr r0, r0, #1\n\t"
-                    "sub %0, %0, r0"
-                    : "+l"(center)
-                    : "h"(open_height)
-                    : "r0", "r3", "cc");
-                y = center;
+                i32 center = (y_coordinate + (y_coordinate + height)) / 2;
+                // Keep the height in a low register for the signed division bias.
+                register u32 extent asm("r3") = open_height;
+                asm ("" : : "l"(extent));
+                register i32 sign asm("r0") = extent >> 31;
+                y = center - ((open_height + sign) >> 1);
             }
             open_width = (width * opening_frame) / 9;
             x = (static_cast<i16>(position.x) + (static_cast<i16>(position.x) + width)) / 2
@@ -331,16 +316,12 @@ u32 UiTextWindow::Update(HardwareDisplayState * display, HardwareLinkedList * up
             // Keep the inside mask in its original register through the blend write.
             THUMB_REGISTER_SCOPE(5, *window_inside |= WindowBlend);
             {
-                register u32 blend asm("r4") = background_mask | (1u << 6)
+                u32 const blend = background_mask | (1u << 6)
                     | (BLDCNT_TGT1_ALL << 8) | (8u << 16) | (8u << 24);
-                // Update BLDCNT and BLDALPHA in one aligned word write.
-                asm volatile(
-                    "mov r5, %1\n\t"
-                    "str %0, [r5, %2]"
-                    :
-                    : "l"(blend), "h"(display), "I"(offsetof(HardwareDisplayState, registers)
-                        + offsetof(HardwareDisplayRegisters, blend_control))
-                    : "r5", "memory");
+                // Write BLDCNT and BLDALPHA together through the same low register.
+                register HardwareDisplayState * target asm("r5") = display;
+                asm ("" : : "l"(target));
+                memcpy(&target->registers.blend_control, &blend, sizeof(blend));
             }
         }
         if (upload_mode == 1) {
