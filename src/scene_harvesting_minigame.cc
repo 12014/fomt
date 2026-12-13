@@ -1160,7 +1160,7 @@ static inline void DrawHarvestingResultNumber(HarvestSpriteHarvestingCore * core
         u8 * data =
             reinterpret_cast<u8 *>(row * sizeof(core->result_tiles[0]) + reinterpret_cast<uptr>(core));
         UiTextTileDimensions size(RowWidth, RowHeight);
-        u32 dimensions = reinterpret_cast<u32 const &>(size);
+        u32 dimensions = size.Pack();
         data += offsetof(HarvestSpriteHarvestingCore, result_tiles[0].tiles);
         Clear2DGfxBuffer(dimensions, data, 0);
     }
@@ -1179,7 +1179,7 @@ static inline void DrawHarvestingResultNumber(HarvestSpriteHarvestingCore * core
         u32 warning_color = 7;
 
         UiTextTileDimensions warning_size(RowWidth, RowHeight);
-        DrawStringTo2DGfxBufferExt(reinterpret_cast<u32 const &>(warning_size),
+        DrawStringTo2DGfxBufferExt(warning_size.Pack(),
                                    core->result_tiles[1].tiles, x, 0, text, 0, warning_color);
     }
     HardwareDmaQueue * queue = GetHardwareDmaQueue(&core->state);
@@ -1214,7 +1214,7 @@ extern "C" void ShowHarvestingMinigameResults(HarvestSpriteHarvestingCore * core
     };
 
     core->score = core->harvested_count - core->mistake_count;
-    if (static_cast<i32>(core->score) < 0)
+    if (core->score < 0)
         core->score = 0;
 
     HarvestingResultScores target;
@@ -1305,7 +1305,7 @@ extern "C" void ShowHarvestingMinigameResults(HarvestSpriteHarvestingCore * core
         }
     }
 
-    if (static_cast<i32>(core->score) < core->target_score) {
+    if (core->score < core->target_score) {
         core->result_banner_handle.Reset(
             new IndexedResourceHandle(core->miss_banner_archive.value, 0, PlaybackDelta));
     } else {

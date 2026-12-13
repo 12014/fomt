@@ -148,7 +148,7 @@ struct HarvestSpriteHarvestingCore : HardwareContext {
     u8 mistake_count;
     u8 target_score;
     u8 unk_601[3];
-    u32 score;
+    i32 score;
     u8 result_sprite_x;
     u8 action_active;
     u8 harvest_succeeded;

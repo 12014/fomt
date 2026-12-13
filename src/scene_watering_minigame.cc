@@ -1756,21 +1756,10 @@ extern "C" void RunWateringMinigameDemonstration(HarvestSpriteWateringCore * cor
     for (index = 0; index < BOARD_CELL_COUNT; ++index)
         reserved_cells[index] = 0;
 
+    for (index = 0; index < plant_count; ++index)
     {
-        index = 0;
-        if (index < plant_count)
-        {
-            // The random draw walks the cell bytes with the plant-record stride.
-            u8 * cell = reinterpret_cast<u8 *>(&core->plants)
-                + offsetof(WateringMinigamePlant, cell_index);
-            do
-            {
-                u16 range = BOARD_CELL_COUNT - index;
-                *cell = (static_cast<u32>(static_cast<u16>(rand())) * range) >> 16;
-                cell += sizeof(WateringMinigamePlant);
-                ++index;
-            } while (index < plant_count);
-        }
+        u16 range = BOARD_CELL_COUNT - index;
+        core->plants[index].cell_index = (static_cast<u32>(static_cast<u16>(rand())) * range) >> 16;
     }
     reserved_cells[core->plants[0].cell_index] = 1;
     i32 next;
@@ -2300,9 +2289,6 @@ static inline void QueueWateringResultsPalette(HardwareDmaQueue * queue,
     dialog->Update(&input->input, sprites, display, commands, events, music); \
 })
 
-// Keep the computed tile handle address for the subsequent index load.
-#define WATERING_RESULTS_TILE_INDEX(slot) reinterpret_cast<ObjTileCollectionEntry const *>(slot)->GetTileIndex()
-
 #define UPLOAD_WATERING_RESULTS_GROUP(tile_range, tile_slot, palette_range, bank) \
     { \
         HardwareDmaQueue * queue = GetHardwareDmaQueue(&core->state); \
@@ -2314,65 +2300,46 @@ static inline void QueueWateringResultsPalette(HardwareDmaQueue * queue,
     } \
     QueueWateringResultsPalette(GetHardwareDmaQueue(&core->state), (palette_range), (bank));
 
-static inline u8 * WateringResultRowAddress(u8 * scene, u32 row)
-{
-    return reinterpret_cast<u8 *>(row * sizeof(UiTextTileBuffer4x2) + reinterpret_cast<uptr>(scene));
-}
-
-static inline u8 * WateringResultRowAddress(u8 * scene, u32 row, u32 extra)
-{
-    return reinterpret_cast<u8 *>(row * sizeof(UiTextTileBuffer4x2) + (reinterpret_cast<uptr>(scene) + extra));
-}
-
-static inline u8 * WateringResultRowPixels(u8 * scene, u32 row)
-{
-    u8 * address = reinterpret_cast<u8 *>(row * sizeof(UiTextTileBuffer4x2) + reinterpret_cast<uptr>(scene));
-    address += offsetof(HarvestSpriteWateringCore, result_tiles) + offsetof(UiTextTileBuffer4x2, tiles);
-    return address;
-}
-
 static inline void DrawWateringResultsNumber(HarvestSpriteWateringCore * const core, u32 row, i32 value, char * text)
 {
-#define scene (reinterpret_cast<u8 *>(core))
-    enum { RowPixels = offsetof(HarvestSpriteWateringCore, result_tiles) + offsetof(UiTextTileBuffer4x2, tiles) };
+    // Apply the pixel offset after forming each row address for the two drawing calls.
+    enum { RowPixels = offsetof(HarvestSpriteWateringCore, result_tiles[0].tiles) };
 #if defined(REGION_JP)
     FormatFullWidthDecimal(value, text, 0);
 #elif defined(REGION_US) || defined(REGION_EU) || defined(REGION_DE)
     FormatSignedDecimal(value, text, 0);
 #endif
     {
-        u8 * pixels = WateringResultRowAddress(scene, row);
+        u8 * pixels = reinterpret_cast<u8 *>(row * sizeof(UiTextTileBuffer4x2) + reinterpret_cast<uptr>(core));
         UiTextTileDimensions size(4, 2);
-        Clear2DGfxBuffer(reinterpret_cast<u32 const &>(size), pixels += RowPixels, 0);
+        Clear2DGfxBuffer(size.Pack(), pixels += RowPixels, 0);
     }
     if (row != 2) {
         u32 x = 32 - strlen(text) * 8;
-        // The narrowed width preserves the row address calculation after strlen.
-        u8 * pixels = WateringResultRowAddress(scene, row, static_cast<u32>(static_cast<u16>(x)) >> 16);
+        u8 * pixels = reinterpret_cast<u8 *>(row * sizeof(UiTextTileBuffer4x2) + reinterpret_cast<uptr>(core));
         i32 color = 5;
         UiTextTileDimensions size(4, 2);
+        // Pass the original dimension word so the draw reuses its stack slot.
         DrawStringTo2DGfxBufferExt(reinterpret_cast<u32 const &>(size), pixels += RowPixels,
             x, 0, text, 0, color);
     } else {
         u32 x = 32 - strlen(text) * 8;
         i32 color = 7;
         UiTextTileDimensions size(4, row);
-        DrawStringTo2DGfxBufferExt(reinterpret_cast<u32 const &>(size),
-            scene + RowPixels + 2 * sizeof(UiTextTileBuffer4x2), x, 0, text, 0, color);
+        DrawStringTo2DGfxBufferExt(size.Pack(), core->result_tiles[2].tiles, x, 0, text, 0, color);
     }
     {
         HardwareDmaQueue * queue = GetHardwareDmaQueue(&core->state);
-        u8 * pixels = WateringResultRowPixels(scene, row);
-        u32 tiles_offset = offsetof(HarvestSpriteWateringCore, tiles) + offsetof(WateringMinigameTileHandles, result_score);
+        u32 const * pixels = core->result_tiles[row].tiles;
+        u32 tiles_offset = offsetof(HarvestSpriteWateringCore, tiles.result_score);
         u8 * slot;
         // Retain the tile handle address in its own register allocation scope.
-        THUMB_REGISTER_SCOPE(1, slot = scene + tiles_offset);
-        u32 tile = row * 8 + WATERING_RESULTS_TILE_INDEX(slot);
+        THUMB_REGISTER_SCOPE(1, slot = reinterpret_cast<u8 *>(core) + tiles_offset);
+        u32 tile = row * 8 + reinterpret_cast<ObjTileCollectionEntry const *>(slot)->GetTileIndex();
         u32 bytes = sizeof(core->result_tiles[row].tiles);
         QueueWateringResultsTiles(queue, pixels, tile, bytes, OBJ_VRAM0);
     }
 }
-#undef scene
 
 static inline void ReplaceWateringResultAnimation(WateringMinigameHandleOwner & owner,
     IndexedResourceHandle * handle)
@@ -2425,15 +2392,15 @@ extern "C" void ShowWateringMinigameResults(HarvestSpriteWateringCore * const co
     };
 
     i32 watering_score = core->total_watering_attempt_count - core->mistake_count;
-    reinterpret_cast<i32 &>(core->score) = watering_score + core->ordered_watering_count - core->mistake_count;
-    if (reinterpret_cast<i32 &>(core->score) < 0)
-        reinterpret_cast<i32 &>(core->score) = 0;
-    if (reinterpret_cast<i32 &>(core->score) >= core->target_score)
+    core->score = watering_score + core->ordered_watering_count - core->mistake_count;
+    if (core->score < 0)
+        core->score = 0;
+    if (core->score >= core->target_score)
         core->succeeded = true;
 
     WateringResultScores target;
     WateringResultScores snapshot(watering_score, core->ordered_watering_count,
-        core->mistake_count, reinterpret_cast<i32 &>(core->score));
+        core->mistake_count, core->score);
     target = snapshot;
     WriteWateringResultsDisplay(&GetHardwareDisplayState(&core->state)->registers.control.dispcnt);
     core->ui_state = nullptr;
@@ -2637,12 +2604,10 @@ extern "C" void ShowWateringMinigameResults(HarvestSpriteWateringCore * const co
 }
 
 #undef WATERING_RESULTS_WINDOW_STEP
-#undef WATERING_RESULTS_TILE_INDEX
 #undef UPLOAD_WATERING_RESULTS_GROUP
 
 #undef UPLOAD_WATERING_RESULTS_GROUP
 #undef WATERING_RESULTS_WINDOW_STEP
-#undef WATERING_RESULTS_TILE_INDEX
 
 void HarvestSpriteWateringCore::UpdateMotion()
 {

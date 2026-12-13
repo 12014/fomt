@@ -1773,13 +1773,13 @@ extern "C" void ShowAnimalCareMinigameResults(HarvestSpriteAnimalCareCore * core
 
     core->feeds_counted -= ARRAY_COUNT(core->chicken_phases);
     core->score = core->feeds_counted - core->feeding_mistakes;
-    if (static_cast<i32>(core->score) < 0)
+    if (core->score < 0)
         core->score = 0;
     if (core->feeds_counted > MAX_DISPLAYED_SCORE)
         core->feeds_counted = MAX_DISPLAYED_SCORE;
     if (core->feeding_mistakes > MAX_DISPLAYED_SCORE)
         core->feeding_mistakes = MAX_DISPLAYED_SCORE;
-    if (static_cast<i32>(core->score) > MAX_DISPLAYED_SCORE)
+    if (core->score > MAX_DISPLAYED_SCORE)
         core->score = MAX_DISPLAYED_SCORE;
 
     i32 final_scores[NUM_SCORE_ROWS];
@@ -1821,7 +1821,7 @@ extern "C" void ShowAnimalCareMinigameResults(HarvestSpriteAnimalCareCore * core
                 u8 * data = reinterpret_cast<u8 *>(i * sizeof(core->result_tiles[0])
                                                    + reinterpret_cast<uptr>(core));
                 UiTextTileDimensions size(4, 2);
-                u32 dimensions = reinterpret_cast<u32 const &>(size);
+                u32 dimensions = size.Pack();
                 data += offsetof(HarvestSpriteAnimalCareCore, result_tiles[0].tiles);
                 Clear2DGfxBuffer(dimensions, data, 0);
             }
@@ -1933,7 +1933,7 @@ extern "C" void ShowAnimalCareMinigameResults(HarvestSpriteAnimalCareCore * core
         }
     }
 
-    if (static_cast<i32>(core->score) < core->target_score) {
+    if (core->score < core->target_score) {
         IndexedResourceHandle * reaction =
             new IndexedResourceHandle(core->miss_banner_archive.value, 0, 256);
         core->sprite_7E4_handle.Reset(reaction);
@@ -2043,7 +2043,7 @@ extern "C" void ShowAnimalCareMinigameResults(HarvestSpriteAnimalCareCore * core
                                     reinterpret_cast<u8 *>(score_row * sizeof(core->result_tiles[0])
                                                            + reinterpret_cast<uptr>(core));
                                 UiTextTileDimensions size(4, 2);
-                                u32 dimensions = reinterpret_cast<u32 const &>(size);
+                                u32 dimensions = size.Pack();
                                 data += offsetof(HarvestSpriteAnimalCareCore, result_tiles[0].tiles);
                                 Clear2DGfxBuffer(dimensions, data, 0);
                             }
@@ -2055,7 +2055,7 @@ extern "C" void ShowAnimalCareMinigameResults(HarvestSpriteAnimalCareCore * core
                                                            + reinterpret_cast<uptr>(core));
                                 text_color = 5;
                                 UiTextTileDimensions size(4, 2);
-                                u32 dimensions = reinterpret_cast<u32 const &>(size);
+                                u32 dimensions = size.Pack();
                                 data += offsetof(HarvestSpriteAnimalCareCore, result_tiles[0].tiles);
                                 DrawStringTo2DGfxBufferExt(dimensions, data, x, 0, score_text, 0,
                                                            text_color);
@@ -2064,7 +2064,7 @@ extern "C" void ShowAnimalCareMinigameResults(HarvestSpriteAnimalCareCore * core
                                 text_color = 7;
 
                                 UiTextTileDimensions warning_size(4, 2);
-                                DrawStringTo2DGfxBufferExt(reinterpret_cast<u32 const &>(warning_size),
+                                DrawStringTo2DGfxBufferExt(warning_size.Pack(),
                                                            core->result_tiles[1].tiles, x, 0,
                                                            score_text, 0, text_color);
                             }
@@ -2096,7 +2096,7 @@ extern "C" void ShowAnimalCareMinigameResults(HarvestSpriteAnimalCareCore * core
                                     u8 * data = reinterpret_cast<u8 *>(i * sizeof(core->result_tiles[0])
                                                                        + reinterpret_cast<uptr>(core));
                                     UiTextTileDimensions size(4, 2);
-                                    u32 dimensions = reinterpret_cast<u32 const &>(size);
+                                    u32 dimensions = size.Pack();
                                     data +=
                                         offsetof(HarvestSpriteAnimalCareCore, result_tiles[0].tiles);
                                     Clear2DGfxBuffer(dimensions, data, 0);
@@ -2108,7 +2108,7 @@ extern "C" void ShowAnimalCareMinigameResults(HarvestSpriteAnimalCareCore * core
                                                                        + reinterpret_cast<uptr>(core));
                                     text_color = 5;
                                     UiTextTileDimensions size(4, 2);
-                                    u32 dimensions = reinterpret_cast<u32 const &>(size);
+                                    u32 dimensions = size.Pack();
                                     data +=
                                         offsetof(HarvestSpriteAnimalCareCore, result_tiles[0].tiles);
                                     DrawStringTo2DGfxBufferExt(dimensions, data, x, 0, score_text, 0,

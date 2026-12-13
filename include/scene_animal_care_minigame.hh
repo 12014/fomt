@@ -187,7 +187,7 @@ struct HarvestSpriteAnimalCareCore : HardwareContext {
     u8 feeding_mistakes;
     u8 target_score;
     u8 unk_90F;
-    u32 score;
+    i32 score;
     u8 feed_action_ready;               /* +0x914 */
     bool needs_wait_interval[5];
     u8 chicken_graphics_dirty[5];

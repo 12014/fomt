@@ -209,7 +209,7 @@ struct HarvestSpriteWateringCore : HardwareContext {
     u8 watering_attempt_count;
     u8 ordered_watering_count;
     u8 unk_971[3];
-    u32 score;
+    i32 score;
     u8 mistake_count;
     u8 watering_frame;
     u8 miss_frame;
