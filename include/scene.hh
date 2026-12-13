@@ -84,6 +84,7 @@ struct SceneOwner
 struct SceneTransitionOwner
 {
 private:
+    friend struct TownMapUiScene;
     friend SceneTransitionOwner RunGameSceneState(GameSceneState *);
     friend SceneTransitionOwner RunFestivalAnimalSelectionCore(FestivalAnimalSelectionCore *);
     // These handoffs reserve the return slot before the next scene is known.

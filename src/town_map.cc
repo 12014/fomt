@@ -754,42 +754,14 @@ union TownMapRunSlot {
     SceneTransition * transition;
 };
 
-struct TownMapTransitionHandoff {
-    SceneTransition ** source;
-    SceneTransition * saved;
-};
-
 struct TownMapRunState {
-    SceneTransition * continuation;
     TownMapRunSlot first_slot;
     Location location;
-    u8 audio_storage[sizeof(HardwareMusicPlayerSlot)] ALIGN(4);
-    HardwareKeySnapshot keys;
-    TownMapTransitionHandoff first_handoff;
-    TownMapTransitionHandoff final_handoff;
 };
-
-static inline TownMapTransitionHandoff * StageTownMapTransition(
-    TownMapTransitionHandoff * handoff, SceneTransition ** source)
-{
-    SceneTransition * transition = *source;
-    handoff->source = source;
-    handoff->saved = transition;
-    return handoff;
-}
-
-static inline SceneTransition * ReleaseTownMapTransition(TownMapTransitionHandoff * handoff)
-{
-    SceneTransition * transition = handoff->saved;
-    // Read back the source slot before clearing the final temporary owner.
-    *static_cast<TownMapTransitionHandoff volatile *>(handoff)->source = nullptr;
-    return transition;
-}
 
 // Stage each display value as a halfword before copying it to the register shadow.
 #define STORE_TOWN_MAP_DISPLAY(register_shadow, value) \
-    ({ TownMapRunSlot * slot = &state.first_slot; \
-        *(register_shadow) = (static_cast<volatile u16 &>(slot->display_flags) = (value)); })
+    ({ *(register_shadow) = (static_cast<volatile u16 &>(state.first_slot.display_flags) = (value)); })
 
 // Keep the call arguments in the same order as the original register setup.
 static inline void FillTownMapBackground(i32 value, u32 address, u32 length)
@@ -815,16 +787,15 @@ static inline void SetTownMapSelectionLocation(Location * destination,
     destination->y = y;
 }
 
-// The original virtual entry constructs the continuation in the caller's return slot.
-extern "C" SceneTransitionOwner * RunTownMapScene(SceneTransitionOwner * result,
-    TownMapUiScene * scene) asm("Run__14TownMapUiScene");
-
-extern "C" SceneTransitionOwner * RunTownMapScene(SceneTransitionOwner * result,
-    TownMapUiScene * scene)
+// Reserve the caller's return slot before processing input and transferring the continuation.
+SceneTransitionOwner TownMapUiScene::Run()
+    return result(SceneTransitionOwner::Pending)
 {
+    SceneTransitionOwner continuation(SceneTransitionOwner::Pending);
     TownMapRunState state;
-    SceneTransitionOwner * result_slot = result;
-    TownMapUiCore * core = scene->core;
+    HardwareKeySnapshot keys;
+    SceneTransitionOwner & result_slot = result;
+    TownMapUiCore * core = this->core;
     HardwareDisplayRegisters * registers = &GetHardwareDisplayState(&core->state)->registers;
     HardwareDisplayRegisters * background = registers;
     enum {
@@ -861,7 +832,6 @@ extern "C" SceneTransitionOwner * RunTownMapScene(SceneTransitionOwner * result,
     }
     SetInitialTownMapHotspot(core, 120 << 8, 50 << 8);
     FadeInTownMap(core);
-    TownMapRunSlot * first_slot = &state.first_slot;
 
     for (;;) {
         UpdateHardwareInput(&core->state);
@@ -877,9 +847,7 @@ extern "C" SceneTransitionOwner * RunTownMapScene(SceneTransitionOwner * result,
                 if (core->current_hotspot != TOWN_MAP_HOTSPOT_COUNT &&
                     static_cast<i32>(gTownMapHotspots[core->current_hotspot].map_id) <= MAP_LAKE_MINE_FLOOR_255) {
                     StartHardwareSong(AUDIO_SFX_FIREWORK_LAUNCH);
-                    HardwareMusicPlayerSlot * audio = reinterpret_cast<HardwareMusicPlayerSlot *>(state.audio_storage);
-                    new (InPlace, audio) HardwareMusicPlayerSlot(0);
-                    audio->FadeOut(2);
+                    HardwareMusicPlayerSlot(0).FadeOut(2);
 
                     TownMapHotspot const * hotspot = &gTownMapHotspots[core->current_hotspot];
                     static_cast<TownMapSelectionTransition *>(core->continuation.get())->has_selection = true;
@@ -902,18 +870,17 @@ extern "C" SceneTransitionOwner * RunTownMapScene(SceneTransitionOwner * result,
             }
         }
 
-        state.keys.value = GetHardwareHeldKeys(&core->state);
+        keys.value = GetHardwareHeldKeys(&core->state);
         i32 delta_x = 0;
         i32 delta_y = 0;
         i32 diagonal = 0;
         {
-            HardwareKeySnapshot held = state.keys;
             // Normalize the directional keys one at a time in the original Thumb order.
-            u32 down = held.value << 24;
-            u32 up = held.value << 25;
+            u32 down = keys.value << 24;
+            u32 up = keys.value << 25;
             if ((down >> 31) != (up >> 31)) {
-                u32 left = held.value << 26;
-                u32 right = held.value << 27;
+                u32 left = keys.value << 26;
+                u32 right = keys.value << 27;
                 diagonal = (left >> 31) != (right >> 31);
             }
         }
@@ -921,7 +888,7 @@ extern "C" SceneTransitionOwner * RunTownMapScene(SceneTransitionOwner * result,
         if (diagonal)
             speed = 362;
         {
-            HardwareKeySnapshot * held = &state.keys;
+            HardwareKeySnapshot * held = &keys;
             if (held->buttons.r)
                 speed *= 2;
             if (held->buttons.l)
@@ -948,20 +915,12 @@ extern "C" SceneTransitionOwner * RunTownMapScene(SceneTransitionOwner * result,
     }
 
     FadeOutTownMap(core);
-    state.first_slot.transition = core->continuation.release();
-    TownMapTransitionHandoff * first_handoff = StageTownMapTransition(&state.first_handoff, &state.first_slot.transition);
-    {
-        SceneTransition * continuation = first_handoff->saved;
-        first_slot->transition = nullptr;
-        state.continuation = continuation;
-    }
-    if (state.first_slot.transition != nullptr)
-        delete state.first_slot.transition;
+    SceneTransitionOwner * pending = new (InPlace, &state.first_slot)
+        SceneTransitionOwner(core->continuation);
+    continuation.value = SceneTransitionOwnerTransfer(*pending).release();
+    pending->~SceneTransitionOwner();
 
-    StageTownMapTransition(&state.final_handoff, &state.continuation);
-    new (InPlace, result_slot) SceneTransitionOwner(ReleaseTownMapTransition(&state.final_handoff));
-    delete state.continuation;
-    return result;
+    result_slot.value = SceneTransitionOwnerTransfer(continuation).release();
 }
 
 #undef STORE_TOWN_MAP_DISPLAY
