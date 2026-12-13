@@ -75,7 +75,7 @@ i32 WonShopSceneCore::DrawCatalog()
         begin = list->entries;
     ShopScreenRow * current = begin;
     u32 count = list->count;
-    ScrollState * scroll_buffer = scroll.value;
+    ScrollState * scroll_buffer = scroll.Get();
     while (current != finish)
         ++current;
     // Reuse the cursor for the start of the erased range.
@@ -128,11 +128,11 @@ i32 WonShopSceneCore::DrawCatalog()
             }
 
 #if defined(REGION_JP)
-            DrawDecimalTo2x2Tilemap(current_entry->price, &scroll.value->rows[tile_row][25], 160, 0, 32);
+            DrawDecimalTo2x2Tilemap(current_entry->price, &scroll->rows[tile_row][25], 160, 0, 32);
 #elif defined(REGION_US) || defined(REGION_EU) || defined(REGION_DE)
-            DrawDecimalTo1x2Tilemap(current_entry->price, &scroll.value->rows[tile_row][25], 160, 0, 32);
+            DrawDecimalTo1x2Tilemap(current_entry->price, &scroll->rows[tile_row][25], 160, 0, 32);
 #endif
-            Fill2DGfxTilemapRect(&scroll.value->rows[tile_row][26], 32, 2, 2, 0, 32);
+            Fill2DGfxTilemapRect(&scroll->rows[tile_row][26], 32, 2, 2, 0, 32);
             tile_row += 2;
             ++item_index;
             ++index;
@@ -189,8 +189,8 @@ void WonShopSceneCore::Run()
     catalog.PushBack(9);
 
     i32 rows_end = DrawCatalog();
-    SetScrollPosition(scroll.value, scroll_y);
-    SetScrollBottomLimit(scroll.value, (rows_end + 8) * 8);
+    SetScrollPosition(scroll.Get(), scroll_y);
+    SetScrollBottomLimit(scroll.Get(), (rows_end + 8) * 8);
     UpdateDescription(selected_row);
 
     {
@@ -333,9 +333,9 @@ void WonShopSceneCore::Run()
                                 if (catalog[selected_row] <= 2) {
                                     catalog.Erase(&catalog[selected_row]);
                                     rows_end = DrawCatalog();
-                                    SetScrollBottomLimit(scroll.value, (rows_end + 8) * 8);
-                                    i16 position = scroll.value->position;
-                                    UploadScrollBufferRows(scroll.value, position / 8, (position + 256) / 8);
+                                    SetScrollBottomLimit(scroll.Get(), (rows_end + 8) * 8);
+                                    i16 position = scroll->position;
+                                    UploadScrollBufferRows(scroll.Get(), position / 8, (position + 256) / 8);
                                 }
                                 has_purchased = true;
                             }

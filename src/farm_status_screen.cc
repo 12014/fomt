@@ -210,7 +210,7 @@ static inline FixedStr<22> FarmStatusTitle(GameStateSaveImage const & image)
 FarmStatusOverviewPage::FarmStatusOverviewPage(ScrollMenu * owner, GameStateSaveImage * image)
     : ScrollMenuPage(owner, image, 64, FarmStatusTitle(*image))
 {
-    ScrollState * view = scroll.value;
+    ScrollState * view = scroll.Get();
 
     // Keep the first counter buffer separate from its tile index in agbcp.
     NewGameTextTileBuffer<2> & birds = bird_count_label;
@@ -633,7 +633,7 @@ void FarmStatusAnimalPage::AddAnimalRow(u32 row, Livestock const & animal,
     sprite.palette = palette;
     sprites.PushBack(sprite);
 
-    ScrollState * state = scroll.value;
+    ScrollState * state = scroll.Get();
     if (animal.IsFestivalWinner())
         Fill2DGfxTilemapRect(&state->rows[tile_row - 2][1], CHAMPION_TILE, 2, 2, 1, 32);
 
@@ -704,7 +704,7 @@ FarmStatusChickenPage::FarmStatusChickenPage(ScrollMenu * menu, GameStateSaveIma
             ++count;
         }
     }
-    SetScrollBottomLimit(scroll.value, (count * 5 + 5) * 8);
+    SetScrollBottomLimit(scroll.Get(), (count * 5 + 5) * 8);
 }
 
 FarmStatusCowPage::FarmStatusCowPage(ScrollMenu * menu, GameStateSaveImage * image)
@@ -744,7 +744,7 @@ FarmStatusCowPage::FarmStatusCowPage(ScrollMenu * menu, GameStateSaveImage * ima
             ++count;
         }
     }
-    SetScrollBottomLimit(scroll.value, (count * 5 + 5) * 8);
+    SetScrollBottomLimit(scroll.Get(), (count * 5 + 5) * 8);
 }
 
 FarmStatusSheepPage::FarmStatusSheepPage(ScrollMenu * menu, GameStateSaveImage * image)
@@ -780,7 +780,7 @@ FarmStatusSheepPage::FarmStatusSheepPage(ScrollMenu * menu, GameStateSaveImage *
             ++count;
         }
     }
-    SetScrollBottomLimit(scroll.value, (count * 5 + 5) * 8);
+    SetScrollBottomLimit(scroll.Get(), (count * 5 + 5) * 8);
 }
 
 static inline void DrawHarvestSpriteSkill(ScrollState * view, i32 row, i32 offset,
@@ -804,7 +804,7 @@ static inline void DrawHarvestSpriteSkill(ScrollState * view, i32 row, i32 offse
 FarmStatusHarvestSpritesPage::FarmStatusHarvestSpritesPage(ScrollMenu * owner, GameStateSaveImage * image)
     : ScrollMenuPage(owner, image, 53, gText_FarmStatus_HarvestSpriteList)
 {
-    ScrollState * view = scroll.value;
+    ScrollState * view = scroll.Get();
     day_unit.DrawString(0, 0, gText_FarmStatus_DayUnit);
     i32 day_tile = 0x38;
     QueueReportTransfer(GetHardwareDmaQueue(&menu->state), day_unit.TileData(),
@@ -1048,7 +1048,7 @@ static inline void DrawFarmStatusNumber(u32 value, u16 * right_tile)
 FarmStatusEarningsPage::FarmStatusEarningsPage(ScrollMenu * owner, GameStateSaveImage * image)
     : ScrollMenuPage(owner, image, 150, gText_FarmStatus_EarningsReport)
 {
-    ScrollState * view = scroll.value;
+    ScrollState * view = scroll.Get();
 
 #if defined(REGION_JP)
     enum { INCOME_BAR_TILE = 0x80, SIGN_COLUMN = 5 };
@@ -1303,7 +1303,7 @@ FarmStatusToolsPage::FarmStatusToolsPage(ScrollMenu * owner, GameStateSaveImage 
     : ScrollMenuPage(owner, image, 32, gText_FarmStatus_ToolLevelList),
       archive(gCommonIndexedResourceArchive)
 {
-    ScrollState * view = scroll.value;
+    ScrollState * view = scroll.Get();
 #if defined(REGION_JP)
     upgrade_status_label.DrawString(0, 0, gText_FarmStatus_ToolUpgradeInProgress);
 #elif defined(REGION_US) || defined(REGION_EU) || defined(REGION_DE)

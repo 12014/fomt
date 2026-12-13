@@ -29,14 +29,14 @@ void UiPurchaseQuantitySelector::Configure(u32 price, u32 available, u32 new_col
     ShopScreenCore * owner = scene;
     u32 affordable = owner->save->money_account.balance / unit_price;
     if (affordable < maximum) maximum = affordable;
-    Fill2DGfxTilemapRect(&owner->scroll.value->rows[row + 1][new_column], 0x2E, 1, 1, 0, 32);
-    DrawDecimalToTilemap(quantity, &scene->scroll.value->rows[row + 1][new_column + 2], 0x24, 0, 32);
+    Fill2DGfxTilemapRect(&owner->scroll->rows[row + 1][new_column], 0x2E, 1, 1, 0, 32);
+    DrawDecimalToTilemap(quantity, &scene->scroll->rows[row + 1][new_column + 2], 0x24, 0, 32);
 #if defined(REGION_JP)
     // JP draws one additional tile before the final separator.
-    Fill2DGfxTilemapRect(&scene->scroll.value->rows[row + 1][new_column + 3], 0x30, 1, 1, 0, 32);
+    Fill2DGfxTilemapRect(&scene->scroll->rows[row + 1][new_column + 3], 0x30, 1, 1, 0, 32);
 #endif
-    Fill2DGfxTilemapRect(&scene->scroll.value->rows[row + 1][new_column + 4], 0x2F, 1, 1, 0, 32);
-    ScrollState * scroll = scene->scroll.value;
+    Fill2DGfxTilemapRect(&scene->scroll->rows[row + 1][new_column + 4], 0x2F, 1, 1, 0, 32);
+    ScrollState * scroll = scene->scroll.Get();
     UploadScrollBufferRows(scroll, scroll->position / 8, (scroll->position + 256) / 8);
     active = true;
 }
@@ -65,16 +65,16 @@ void UiPurchaseQuantitySelector::Update()
     }
     if (previous != quantity) changed = true;
     if (changed) {
-        FillHardwareDma3(0x03FF03FF, &scene->scroll.value->rows[row + 1][column + 1], 4);
-        FillHardwareDma3(0x03FF03FF, &scene->scroll.value->rows[row][12], 28);
-        FillHardwareDma3(0x03FF03FF, &scene->scroll.value->rows[row + 1][12], 28);
-        DrawDecimalToTilemap(quantity, &scene->scroll.value->rows[row + 1][column + 2], 0x24, 0, 32);
+        FillHardwareDma3(0x03FF03FF, &scene->scroll->rows[row + 1][column + 1], 4);
+        FillHardwareDma3(0x03FF03FF, &scene->scroll->rows[row][12], 28);
+        FillHardwareDma3(0x03FF03FF, &scene->scroll->rows[row + 1][12], 28);
+        DrawDecimalToTilemap(quantity, &scene->scroll->rows[row + 1][column + 2], 0x24, 0, 32);
 #if defined(REGION_JP)
-        DrawDecimalTo2x2Tilemap(quantity * unit_price, &scene->scroll.value->rows[row][25], 0xA0, 0, 32);
+        DrawDecimalTo2x2Tilemap(quantity * unit_price, &scene->scroll->rows[row][25], 0xA0, 0, 32);
 #elif defined(REGION_US) || defined(REGION_EU) || defined(REGION_DE)
-        DrawDecimalTo1x2Tilemap(quantity * unit_price, &scene->scroll.value->rows[row][25], 0xA0, 0, 32);
+        DrawDecimalTo1x2Tilemap(quantity * unit_price, &scene->scroll->rows[row][25], 0xA0, 0, 32);
 #endif
-        ScrollState * scroll = scene->scroll.value;
+        ScrollState * scroll = scene->scroll.Get();
         UploadScrollBufferRows(scroll, scroll->position / 8, (scroll->position + 256) / 8);
         scene->music.Start(0xCB);
     }
@@ -82,15 +82,15 @@ void UiPurchaseQuantitySelector::Update()
 
 void UiPurchaseQuantitySelector::Hide()
 {
-    FillHardwareDma3(0x03FF03FF, &scene->scroll.value->rows[row + 1][column], 16);
-    FillHardwareDma3(0x03FF03FF, &scene->scroll.value->rows[row][12], 28);
-    FillHardwareDma3(0x03FF03FF, &scene->scroll.value->rows[row + 1][12], 28);
+    FillHardwareDma3(0x03FF03FF, &scene->scroll->rows[row + 1][column], 16);
+    FillHardwareDma3(0x03FF03FF, &scene->scroll->rows[row][12], 28);
+    FillHardwareDma3(0x03FF03FF, &scene->scroll->rows[row + 1][12], 28);
 #if defined(REGION_JP)
-    DrawDecimalTo2x2Tilemap(unit_price, &scene->scroll.value->rows[row][25], 0xA0, 0, 32);
+    DrawDecimalTo2x2Tilemap(unit_price, &scene->scroll->rows[row][25], 0xA0, 0, 32);
 #elif defined(REGION_US) || defined(REGION_EU) || defined(REGION_DE)
-    DrawDecimalTo1x2Tilemap(unit_price, &scene->scroll.value->rows[row][25], 0xA0, 0, 32);
+    DrawDecimalTo1x2Tilemap(unit_price, &scene->scroll->rows[row][25], 0xA0, 0, 32);
 #endif
-    ScrollState * scroll = scene->scroll.value;
+    ScrollState * scroll = scene->scroll.Get();
     UploadScrollBufferRows(scroll, scroll->position / 8, (scroll->position + 256) / 8);
     active = false;
     row = 0;

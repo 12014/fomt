@@ -62,7 +62,6 @@ struct GameStateSaveImage;
 #include "ui_state.hh"
 #include "new_game_ui.hh"
 
-
 template <typename T, u32 Capacity>
 struct FestivalSelectionRecords {
     FestivalSelectionRecords() : count(0) {}
@@ -118,12 +117,6 @@ struct FestivalSelectionCursor {
     IndexedResourceSpriteParameters parameters;
     u8 visible;
     i32 scroll_frames;
-};
-
-struct FestivalSelectionScrollOwner {
-    FestivalSelectionScrollOwner() : value(nullptr) {}
-    ScrollState * value;
-    ~FestivalSelectionScrollOwner() { delete value; }
 };
 
 // The native selection keeps the requested kind even when no animal is chosen.
@@ -187,7 +180,7 @@ struct FestivalAnimalSelectionCore : HardwareContext {
     GameStateSaveImage * save;
     MaryFestivalAnimalKind kind;
     FestivalAnimalSelectionResult result;
-    FestivalSelectionScrollOwner scroll;
+    SmartPtr<ScrollState> scroll;
     i16 scroll_position;
     IndexedResourceArchive arrow_archive;
     IndexedResourceArchive cursor_archive;

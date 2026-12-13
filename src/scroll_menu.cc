@@ -61,9 +61,9 @@ static inline i16 GetScrollMenuBottomOffset(ScrollState const & scroll)
 
 void UpdateScrollMenu(ScrollMenu * menu)
 {
-    i32 limit = GetScrollMenuBottomOffset(*menu->page.Get()->scroll.value);
-    menu->scroll_down.visible = (menu->page.Get()->scroll_position < limit);
-    menu->scroll_up.visible = (menu->page.Get()->scroll_position > 0);
+    i32 limit = GetScrollMenuBottomOffset(*menu->page->scroll);
+    menu->scroll_down.visible = (menu->page->scroll_position < limit);
+    menu->scroll_up.visible = (menu->page->scroll_position > 0);
 
     IndexedResourceSpriteParameters parameters;
     UpdateIndexedResourceHandle(&menu->previous_page.handle);
@@ -117,7 +117,7 @@ void UpdateScrollMenu(ScrollMenu * menu)
         QueueHardwareDmaTransfer(GetHardwareDmaQueue(&menu->state),
             group.tiles.GetData(), OBJ_VRAM_TILES[3], group.tiles.GetByteCount());
     }
-    menu->page.Get()->Draw();
+    menu->page->Draw();
 }
 
 static inline u32 GetRepeatedPageDirection(u32 keys)
@@ -173,7 +173,7 @@ void RunScrollMenu(ScrollMenu * menu)
                 position = 0;
             SetScrollMenuPosition(menu, position >> 4);
         } else if (held_bytes[0] & DPAD_DOWN) {
-            i32 bottom = GetScrollMenuBottomOffset(*menu->page->scroll.value);
+            i32 bottom = GetScrollMenuBottomOffset(*menu->page->scroll);
             if ((position >> 4) < bottom) {
                 if (held_bytes[1] & (R_BUTTON >> 8))
                     position += 0x80;
@@ -350,7 +350,7 @@ u32 ScrollMenuPage::Draw()
             }
         }
     }
-    SetScrollPosition(scroll.value, scroll_position);
+    SetScrollPosition(scroll.Get(), scroll_position);
     return 1;
 }
 
@@ -362,13 +362,12 @@ void ScrollMenuPage::SetPosition(i16 position)
 
 i16 ScrollMenuPage::GetMaximumScrollPosition() const
 {
-    i32 limit = scroll.value->bottom_limit;
-    return limit - 0xA0;
+    return GetScrollMenuBottomOffset(*scroll);
 }
 
 ScrollState * ScrollMenuPage::GetScrollState() const
 {
-    return scroll.value;
+    return scroll.Get();
 }
 
 ScrollMenu * ScrollMenuPage::GetMenu() const

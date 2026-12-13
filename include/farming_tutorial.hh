@@ -1,6 +1,7 @@
 #ifndef FARMING_TUTORIAL_HH
 #define FARMING_TUTORIAL_HH
 #include "farming_tutorial_scene_base.hh"
+#include "smart_ptr.hh"
 
 #include "hardware_context.hh"
 #include "script_engine.hh"
@@ -25,7 +26,7 @@ struct FarmingTutorialScene : FarmingTutorialSceneBase, HardwareContext, AScript
     u32 script_state;
     FarmingTutorialWorldOwner game_object;
     GameSceneTalkWindowOwner talk_window;
-    GameSceneBlendOwner screen_blend;
+    SmartPtr<HardwareBlendController> screen_blend;
     HardwareMusicPlayerSlot music_player_0;
     HardwareMusicPlayerSlot music_player_1;
     HardwareMusicPlayerSlot music_player_2;

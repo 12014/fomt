@@ -113,7 +113,7 @@ void LoadResourceSprite(ResourceSpriteRenderer * renderer, IndexedResourceGroupR
     ResourceSpriteLookup work;
     IndexedResourceTileUnit const * tile_source;
     IndexedResourcePaletteBank const * palette_source;
-    ResourceSpriteRendererStorage * storage = renderer->storage.value;
+    ResourceSpriteRendererStorage * storage = renderer->storage.Get();
     IndexedResourceTileUnit const * tiles = group->tiles.GetData();
     IndexedResourcePaletteBank const * palettes = group->palettes.GetData();
     HardwareSpriteOamRecord const * sprite = group->sprites.Data();
@@ -187,7 +187,7 @@ void LoadResourceSprite(ResourceSpriteRenderer * renderer, IndexedResourceGroupR
 i32 FindResourceSpriteTileIndex(ResourceSpriteRenderer const * renderer,
     IndexedResourceTileUnit const * source)
 {
-    ResourceSpriteRendererStorage * storage = renderer->storage.value;
+    ResourceSpriteRendererStorage * storage = renderer->storage.Get();
     IndexedResourceTileUnit const * const key = source;
     ResourceSpriteCacheConstIterator entry = FindResourceTileCacheEntry(storage->tile_cache, key);
     ResourceSpriteCacheConstIterator end(storage->tile_cache.header);
@@ -199,7 +199,7 @@ i32 FindResourceSpriteTileIndex(ResourceSpriteRenderer const * renderer,
 i32 FindResourceSpritePaletteBank(ResourceSpriteRenderer const * renderer,
     IndexedResourcePaletteBank const * source)
 {
-    ResourceSpriteRendererStorage * storage = renderer->storage.value;
+    ResourceSpriteRendererStorage * storage = renderer->storage.Get();
     IndexedResourcePaletteBank const * const key = source;
     ResourceSpriteCacheConstIterator entry = FindResourcePaletteCacheEntry(storage->palette_cache, key);
     ResourceSpriteCacheConstIterator end(storage->palette_cache.header);
@@ -211,7 +211,7 @@ i32 FindResourceSpritePaletteBank(ResourceSpriteRenderer const * renderer,
 void DrawResourceSprite(ResourceSpriteRenderer * renderer, HardwareSpriteBufferState * buffer,
     IndexedResourceGroupResult const & group, i32 x, i32 y)
 {
-    DrawCachedResourceSprites(renderer->storage.value, buffer, &group, x, y);
+    DrawCachedResourceSprites(renderer->storage.Get(), buffer, &group, x, y);
 }
 
 // Each cell stores the width and height as shifts from eight pixels.

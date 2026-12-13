@@ -43,13 +43,6 @@ struct GameCubeLinkUiCore;
 
 #include "gamecube_link_save.hh"
 
-// The UI member is destroyed before the owned transfer buffers.
-struct GameCubeLinkSaveDataOwner {
-    explicit GameCubeLinkSaveDataOwner(GameCubeLinkSaveData * input) : value(input) {}
-    ~GameCubeLinkSaveDataOwner() { delete value; }
-    GameCubeLinkSaveData * value;
-};
-
 #pragma interface "scene_gamecube_link.hh"
 
 // These two native protocols differ in how they exchange their initial
@@ -324,7 +317,7 @@ struct GameCubeLinkUiCore : HardwareContext, JoyBusLinkProtocol {
     MaryGameCubeLinkResult GetUiResult() const;
 
     MaryGameCubeLinkResult result;
-    GameCubeLinkSaveDataOwner data;
+    SmartPtr<GameCubeLinkSaveData> data;
     GameStateSaveImage * save; // Borrowed.
     UiStateOwner ui;
     HardwareMusicPlayerSlot music;

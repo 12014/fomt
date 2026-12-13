@@ -1,8 +1,8 @@
 #ifndef GAME_SCENE_STATE_HH
 #define GAME_SCENE_STATE_HH
 
-
 #include "prelude.h"
+#include "smart_ptr.hh"
 #include <stdlib.h>
 #include "allocation_failure.hh"
 #include "scene.hh"
@@ -27,9 +27,7 @@
 #include "animal_actor.hh"
 
 #include "scene_text_variables.hh"
-#include "scene_clock.hh"
-
-
+#include "map_clock_status.hh"
 
 #include "utility/container_algorithms.hh"
 struct GameStateSaveImage;
@@ -46,22 +44,6 @@ extern char const gText_HelpMenu_UsefulTips[];
 extern char const gText_HelpMenu_Exit[];
 
 struct GameScene;
-
-struct GameScenePauseMenuOwner {
-    MainMenuWidget * value;
-
-    GameScenePauseMenuOwner() : value(nullptr) {}
-    explicit GameScenePauseMenuOwner(MainMenuWidget * input) : value(input) {}
-    ~GameScenePauseMenuOwner() { delete value; }
-    GameScenePauseMenuOwner & operator=(MainMenuWidget * next)
-    {
-        if (next != value)
-            delete value;
-        value = next;
-        return *this;
-    }
-};
-
 
 struct GameSceneBgmSettings {
     GameSceneBgmSettings()
@@ -189,19 +171,6 @@ static inline HardwareMusicPlayerSlot * FindActorSoundPlayer(GameSceneSongPlayer
 
 #include "game_scene.hh"
 
-struct GameSceneBlendOwner {
-    HardwareBlendController * value;
-    explicit GameSceneBlendOwner(HardwareBlendController * input = nullptr) : value(input) {}
-    ~GameSceneBlendOwner() { delete value; }
-    GameSceneBlendOwner & operator=(HardwareBlendController * next)
-    {
-        if (next != value)
-            delete value;
-        value = next;
-        return *this;
-    }
-};
-
 struct GameSceneWorldOwner {
     GameObject * value;
     explicit GameSceneWorldOwner(GameObject * input = nullptr) : value(input) {}
@@ -225,13 +194,6 @@ struct GameSceneWorldOwner {
     }
 };
 
-
-struct GameSceneTextVariablesOwner {
-    GameSceneTextVariables * value;
-    explicit GameSceneTextVariablesOwner(GameSceneTextVariables * input = nullptr) : value(input) {}
-    ~GameSceneTextVariablesOwner() { delete value; }
-};
-
 // The native constructor allocates 0xF8 bytes and places its vptr at +0xF4.
 // The display shadow at +0x10 is constructed as HardwareDisplayState.
 // Other fields are typed only where native construction or use proves them.
@@ -248,13 +210,13 @@ struct GameSceneState {
     GameStateSaveImage * save;
     GameSceneResumeRequest resume_request;
     u32 script_state;
-    GameSceneBlendOwner screen_blend;
+    SmartPtr<HardwareBlendController> screen_blend;
     SceneTransitionOwner pending_transition;
     GameSceneWorldOwner game_object;
     GameSceneTalkWindowOwner talk_window;
-    GameSceneTextVariablesOwner text_variables;
-    GameSceneClockWindowOwner time_window;
-    GameScenePauseMenuOwner pause_menu_selector;
+    SmartPtr<GameSceneTextVariables> text_variables;
+    SmartPtr<MapClockStatusHudWidget> time_window;
+    SmartPtr<MainMenuWidget> pause_menu_selector;
     HardwareMusicPlayerSlot bgm_player;
     HardwareMusicPlayerSlot music_player_1;
     HardwareMusicPlayerSlot music_player_2;
@@ -274,7 +236,6 @@ struct GameSceneState {
     virtual ~GameSceneState();
 };
 
-
 inline GameSceneState::GameSceneState(GameScene * owner, GameStateSaveImage * image,
     GameSceneResumeRequest const & request)
     : scene(owner), save(image), resume_request(request), screen_blend(nullptr),
@@ -285,8 +246,6 @@ inline GameSceneState::GameSceneState(GameScene * owner, GameStateSaveImage * im
     screen_flash_active = 0;
     memorial_text = nullptr;
 }
-
-
 
 EXTERN_C
 

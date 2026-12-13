@@ -126,14 +126,14 @@ void GameCubeLinkUiCore::Run()
             }
             break;
         case 4: {
-            PrepareGameCubeLinkOutgoingData(data.value);
-            u32 local_code = GetGameCubeLinkLocalGameCode(data.value);
-            u32 remote_code = GetGameCubeLinkRemoteGameCode(data.value);
-            GameCubeLinkSaveIds * ids = GetGameCubeLinkSaveIds(data.value);
-            void const * outgoing = GetGameCubeLinkOutgoingPacket(data.value);
-            u32 outgoing_size = GetGameCubeLinkOutgoingSize(data.value);
-            void * incoming = GetGameCubeLinkIncomingPacket(data.value);
-            u32 incoming_size = GetGameCubeLinkIncomingSize(data.value);
+            PrepareGameCubeLinkOutgoingData(data.Get());
+            u32 local_code = GetGameCubeLinkLocalGameCode(data.Get());
+            u32 remote_code = GetGameCubeLinkRemoteGameCode(data.Get());
+            GameCubeLinkSaveIds * ids = GetGameCubeLinkSaveIds(data.Get());
+            void const * outgoing = GetGameCubeLinkOutgoingPacket(data.Get());
+            u32 outgoing_size = GetGameCubeLinkOutgoingSize(data.Get());
+            void * incoming = GetGameCubeLinkIncomingPacket(data.Get());
+            u32 incoming_size = GetGameCubeLinkIncomingSize(data.Get());
             Initialize(local_code, remote_code, ids, outgoing, outgoing_size, incoming, incoming_size);
             SetPhase(5);
             break;
@@ -146,17 +146,17 @@ void GameCubeLinkUiCore::Run()
                     ui.ShowPortrait(0x39);
                     SetPhase(7);
                     result = GAMECUBE_LINK_RESULT_SUCCESS;
-                    save->link_record.SetPartnerSaveId(GetGameCubeLinkReceivedSaveId(data.value));
-                    copy_n_ptrs(GetGameCubeLinkReceivedMilestones(data.value),
+                    save->link_record.SetPartnerSaveId(GetGameCubeLinkReceivedSaveId(data.Get()));
+                    copy_n_ptrs(GetGameCubeLinkReceivedMilestones(data.Get()),
                         ARRAY_COUNT(save->link_record.received_milestones), save->link_record.received_milestones);
                     char farm_name[16];
-                    DecodeGameCubeLinkReceivedFarmName(data.value, farm_name);
+                    DecodeGameCubeLinkReceivedFarmName(data.Get(), farm_name);
                     save->link_record.partner_farm_name = farm_name;
                     char player_name[16];
-                    DecodeGameCubeLinkReceivedPlayerName(data.value, player_name);
+                    DecodeGameCubeLinkReceivedPlayerName(data.Get(), player_name);
                     save->link_record.partner_player_name = player_name;
                     char child_name[16];
-                    DecodeGameCubeLinkReceivedChildName(data.value, child_name);
+                    DecodeGameCubeLinkReceivedChildName(data.Get(), child_name);
                     save->link_record.partner_child_name = child_name;
                 } else {
                     SetPhase(6);

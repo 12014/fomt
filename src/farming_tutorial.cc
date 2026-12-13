@@ -76,10 +76,10 @@ SceneTransitionOwner FarmingTutorialScene::Run()
 #if defined(REGION_US) || defined(REGION_EU) || defined(REGION_DE)
             script_state != 1 &&
 #endif
-            TutorialStartPressed(&state) && !IsTutorialFading(screen_blend.value)) {
+            TutorialStartPressed(&state) && !IsTutorialFading(screen_blend.Get())) {
             if (!talk_window.Get()
                 || (talk_window.Get()->GetState() != 1 && talk_window.Get()->GetState() != 2)) {
-                screen_blend.value->End(0x889, 1, 1);
+                screen_blend->End(0x889, 1, 1);
                 script_state = 1;
             }
         }
@@ -109,7 +109,7 @@ SceneTransitionOwner FarmingTutorialScene::Run()
             break;
         case 1:
             suspend_world = true;
-            if (!IsTutorialFading(screen_blend.value))
+            if (!IsTutorialFading(screen_blend.Get()))
                 return continuation;
             break;
         case 2:
@@ -137,7 +137,7 @@ SceneTransitionOwner FarmingTutorialScene::Run()
             }
             break;
         case 5: {
-            u32 fading = IsTutorialFading(screen_blend.value);
+            u32 fading = IsTutorialFading(screen_blend.Get());
             if (!fading) {
                 world_hidden = 1;
                 GetHardwareDisplayState(&state)->registers.control.dispcnt &=
@@ -149,7 +149,7 @@ SceneTransitionOwner FarmingTutorialScene::Run()
             break;
         }
         case 6: {
-            u32 fading = IsTutorialFading(screen_blend.value);
+            u32 fading = IsTutorialFading(screen_blend.Get());
             if (!fading)
                 script_state = fading;
             break;
@@ -205,7 +205,7 @@ SceneTransitionOwner FarmingTutorialScene::Run()
             context.commands = commands;
             game_object->Draw(context);
         }
-        screen_blend.value->Update();
+        screen_blend->Update();
         UpdateHardwareFrame(this);
     }
 }

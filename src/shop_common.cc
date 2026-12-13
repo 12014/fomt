@@ -150,15 +150,8 @@ void InitializeShopScreenDisplay(ShopScreenCore * shop)
             gFarmStatusCreatureIcon11Palette, OBJ_PLTT_BANKS[bank], PLTT_SIZE_4BPP));
     }
 
-    ScrollState * replacement = new ScrollState(100, GetHardwareInterruptList(&shop->state),
+    shop->scroll = new ScrollState(100, GetHardwareInterruptList(&shop->state),
         GetHardwareDisplayState(&shop->state), BG_SCREEN_BLOCKS[29]);
-    ScrollState *& slot = shop->scroll.value;
-    // Bind the owner slot before moving the new scroll state into it.
-    ScrollState * scroll = replacement;
-    ScrollState * old = slot;
-    if (scroll != old && old)
-        delete old;
-    slot = scroll;
     {
         u16 & status = GetHardwareDisplayState(&shop->state)->registers.status;
         // Request a VCount interrupt just above the scrolling rows.
@@ -366,7 +359,7 @@ extern "C" void UpdateShopInputState(ShopScreenCore * shop, u32 row_count)
             }
 
             i16 scroll_limit;
-            scroll_limit = shop->scroll.value->bottom_limit;
+            scroll_limit = shop->scroll->bottom_limit;
             i16 bottom;
             bottom = scroll_limit - ViewportHeight;
             if (shop->cursor.y.value < last_row_y) {
@@ -392,7 +385,7 @@ extern "C" void UpdateShopInputState(ShopScreenCore * shop, u32 row_count)
                 shop->music.Start(AUDIO_SFX_MENU_CURSOR);
             }
         publish_scroll:
-            SetScrollPosition(shop->scroll.value, shop->scroll_y);
+            SetScrollPosition(shop->scroll.Get(), shop->scroll_y);
             return;
         }
     }
@@ -421,7 +414,7 @@ extern "C" void UpdateShopInputState(ShopScreenCore * shop, u32 row_count)
                 shop->cancel_ready = cancel;
             }
 
-            i16 scroll_limit = shop->scroll.value->bottom_limit;
+            i16 scroll_limit = shop->scroll->bottom_limit;
             i16 bottom = scroll_limit - ViewportHeight;
             i32 cursor_y = shop->cursor.y.value;
             if (cursor_y < ThirdRowY) {
@@ -622,7 +615,7 @@ extern "C" void UpdateShopInputState(ShopScreenCore * shop, u32 row_count)
                 shop->cancel_ready = cancel;
             }
 
-            i16 scroll_limit = shop->scroll.value->bottom_limit;
+            i16 scroll_limit = shop->scroll->bottom_limit;
             i16 bottom = scroll_limit - ViewportHeight;
             if (shop->scroll_y >= bottom) {
                 shop->scroll_y = bottom;
@@ -976,7 +969,7 @@ void UpdateShopScreenDisplay(ShopScreenCore * shop)
     }
 
     IndexedResourceSpriteParameters parameters;
-    if (shop->scroll_y >= shop->scroll.value->bottom_limit - 160)
+    if (shop->scroll_y >= shop->scroll->bottom_limit - 160)
         shop->down_arrow.visible = 0;
     else
         shop->down_arrow.visible = 1;

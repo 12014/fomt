@@ -322,7 +322,7 @@ inline int FarmingTutorialScene::OnCall(int id)
         default:
             goto finish_fade_out;
         }
-        screen_blend.value->End(step, mode, mosaic);
+        screen_blend->End(step, mode, mosaic);
         script_state = 5;
         world_hidden = 0;
         fade_to_black = mode == 2;
@@ -375,7 +375,7 @@ inline int FarmingTutorialScene::OnCall(int id)
         default:
             goto finish_fade_in;
         }
-        screen_blend.value->Begin(step, mode, mosaic);
+        screen_blend->Begin(step, mode, mosaic);
         script_state = 6;
         world_hidden = 0;
         fade_to_black = mode == 2;

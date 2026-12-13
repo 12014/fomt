@@ -72,7 +72,7 @@ void BlacksmithShopSceneCore::DrawToolIcon(u32 tool_id, u32 tile_x, u32 tile_y)
         4 * TILE_SIZE_4BPP);
     QueueHardwareDmaTransfer(GetHardwareDmaQueue(&this->state),
         group.palettes.GetData(), BG_PLTT_BANKS[1 + (tile_x >> 1)], PLTT_SIZE_4BPP);
-    Fill2DGfxTilemapRect(&scroll.value->rows[tile_y][tile_x],
+    Fill2DGfxTilemapRect(&scroll->rows[tile_y][tile_x],
         static_cast<u16>(first_tile), 2, 2, static_cast<u16>((tile_x >> 1) + 1), 32);
 }
 
@@ -102,7 +102,7 @@ void BlacksmithShopSceneCore::DrawCatalog()
     u32 const label_base = 0xD0;
     u32 offset = offsetof(BlacksmithShopSceneCore, label_tiles);
 
-    ClearScrollBuffer(scroll.value);
+    ClearScrollBuffer(scroll.Get());
 
     // Keep the list base and traversal cursors separate from the range used to update the count.
     ShopScreenList<ShopScreenRow, 40> * list = &rows;
@@ -124,13 +124,13 @@ void BlacksmithShopSceneCore::DrawCatalog()
         u32 first_tile = label_base + selected * (label_width * label_height);
         if (entry.entry_kind == 1) {
 #if defined(REGION_JP)
-            DrawDecimalTo2x2Tilemap(entry.price, &scroll.value->rows[row][price_column],
+            DrawDecimalTo2x2Tilemap(entry.price, &scroll->rows[row][price_column],
                 price_tile, 0, map_stride);
 #else
-            DrawDecimalTo1x2Tilemap(entry.price, &scroll.value->rows[row][price_column],
+            DrawDecimalTo1x2Tilemap(entry.price, &scroll->rows[row][price_column],
                 price_tile, 0, map_stride);
 #endif
-            Fill2DGfxTilemapRect(&scroll.value->rows[row][icon_column], icon_tile, 2, 2, 0, map_stride);
+            Fill2DGfxTilemapRect(&scroll->rows[row][icon_column], icon_tile, 2, 2, 0, map_stride);
         } else {
             BlacksmithShopLabelTiles * clear_label = GetCatalogLabel(this, selected, offset);
             UiTextTileDimensions clear_size(label_width, label_height);
@@ -160,10 +160,10 @@ void BlacksmithShopSceneCore::DrawCatalog()
             queue->PushBack(*descriptor);
 
             if (entry.entry_kind == 0)
-                Fill2DGfxTilemapRect(&scroll.value->rows[row][upgrade_column],
+                Fill2DGfxTilemapRect(&scroll->rows[row][upgrade_column],
                     static_cast<u16>(first_tile), label_width, label_height, 0, map_stride);
             else
-                Fill2DGfxTilemapRect(&scroll.value->rows[row][label_column],
+                Fill2DGfxTilemapRect(&scroll->rows[row][label_column],
                     static_cast<u16>(first_tile), label_width, label_height, 0, map_stride);
         }
 
@@ -198,8 +198,8 @@ void BlacksmithShopSceneCore::DrawCatalog()
     }
     scroll_y = 0;
     cursor.y = 40;
-    ResetScrollPosition(scroll.value, static_cast<i16>(scroll_y));
-    SetScrollBottomLimit(scroll.value, static_cast<i16>((row + 8) * 8));
+    ResetScrollPosition(scroll.Get(), static_cast<i16>(scroll_y));
+    SetScrollBottomLimit(scroll.Get(), static_cast<i16>((row + 8) * 8));
 }
 
 void BlacksmithShopSceneCore::PrepareCraftOrder(u32 ore, u32 price)

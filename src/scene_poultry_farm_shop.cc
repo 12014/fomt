@@ -86,14 +86,14 @@ u32 PoultryFarmShopSceneCore::DrawCatalog()
                 row.palette = group.palettes.GetData();
                 rows.PushBack(row);
             }
-            Fill2DGfxTilemapRect(&scroll.value->rows[tile_row][2], static_cast<u16>(tile_id), 12, 2, 0, 32);
+            Fill2DGfxTilemapRect(&scroll->rows[tile_row][2], static_cast<u16>(tile_id), 12, 2, 0, 32);
             if (catalog[index] <= 2) {
 #if defined(REGION_JP)
-                DrawDecimalTo2x2Tilemap(item.price, &scroll.value->rows[tile_row][25], 160, 0, 32);
+                DrawDecimalTo2x2Tilemap(item.price, &scroll->rows[tile_row][25], 160, 0, 32);
 #else
-                DrawDecimalTo1x2Tilemap(item.price, &scroll.value->rows[tile_row][25], 160, 0, 32);
+                DrawDecimalTo1x2Tilemap(item.price, &scroll->rows[tile_row][25], 160, 0, 32);
 #endif
-                Fill2DGfxTilemapRect(&scroll.value->rows[tile_row][26], 32, 2, 2, 0, 32);
+                Fill2DGfxTilemapRect(&scroll->rows[tile_row][26], 32, 2, 2, 0, 32);
             }
             tile_row += 2;
         } while (++index < catalog.Size());
@@ -182,7 +182,7 @@ u32 PoultryFarmShopSceneCore::DrawChickenSaleList()
         queue->Append<true>(MakeShopTransfer(transfer, tiles, BG_VRAM_TILES[label_tile],
             sizeof(name_tiles[index].tiles)));
 
-        Fill2DGfxTilemapRect(&scroll.value->rows.first[tile_row].tiles[6],
+        Fill2DGfxTilemapRect(&scroll->rows.first[tile_row].tiles[6],
             static_cast<u16>(label_tile), 12, 2, 0, 32);
 
         u32 icon = AFFECTION_HEART_TILE;
@@ -196,7 +196,7 @@ u32 PoultryFarmShopSceneCore::DrawChickenSaleList()
 
         for (u32 heart = 0; heart < GetChickenAffectionHearts(chicken); ++heart) {
             i32 heart_row = tile_row + 1;
-            Fill2DGfxTilemapRect(&scroll.value->rows.first[heart_row].tiles[19 + heart],
+            Fill2DGfxTilemapRect(&scroll->rows.first[heart_row].tiles[19 + heart],
                 static_cast<u16>(icon), 1, 1, AFFECTION_HEART_PALETTE_BANK, 32);
         }
         tile_row += 2;
@@ -348,8 +348,8 @@ i32 PoultryFarmShopSceneCore::Run()
     }
 
     u32 row_count = DrawCatalog();
-    SetScrollPosition(scroll.value, scroll_y);
-    SetScrollBottomLimit(scroll.value, (row_count + 8) * 8);
+    SetScrollPosition(scroll.Get(), scroll_y);
+    SetScrollBottomLimit(scroll.Get(), (row_count + 8) * 8);
     UpdateDescription(catalog[selected_row]);
     {
         HardwareDisplayRegisterValue display_value;
@@ -524,12 +524,12 @@ i32 PoultryFarmShopSceneCore::Run()
                                 ++count;
                             }
                         }
-                        ClearScrollBuffer(scroll.value);
+                        ClearScrollBuffer(scroll.Get());
                         row_count = DrawChickenSaleList();
                         scroll_y = 0;
                         cursor.y = 40;
-                        ResetScrollPosition(scroll.value, scroll_y);
-                        SetScrollBottomLimit(scroll.value, (row_count + 8) * 8);
+                        ResetScrollPosition(scroll.Get(), scroll_y);
+                        SetScrollBottomLimit(scroll.Get(), (row_count + 8) * 8);
                         selected_row = 0;
                         previous_selected_row = -1;
                         phase = POULTRY_SELL;
@@ -576,12 +576,12 @@ i32 PoultryFarmShopSceneCore::Run()
                     dialog.ShowPortrait(TALK_PORTRAIT_LILLIA_HAPPY);
                     phase = POULTRY_CONFIRM_SALE;
                 } else if (cancel_ready) {
-                    ClearScrollBuffer(scroll.value);
+                    ClearScrollBuffer(scroll.Get());
                     row_count = DrawCatalog();
                     scroll_y = 0;
                     cursor.y = 40;
-                    ResetScrollPosition(scroll.value, scroll_y);
-                    SetScrollBottomLimit(scroll.value, (row_count + 8) * 8);
+                    ResetScrollPosition(scroll.Get(), scroll_y);
+                    SetScrollBottomLimit(scroll.Get(), (row_count + 8) * 8);
                     phase = POULTRY_BROWSE;
                     selected_row = 0;
                     previous_selected_row = -1;
@@ -699,12 +699,12 @@ i32 PoultryFarmShopSceneCore::Run()
 
             case POULTRY_SOLD:
                 if (dialog_state == POULTRY_NOTICE_COMPLETE) {
-                    ClearScrollBuffer(scroll.value);
+                    ClearScrollBuffer(scroll.Get());
                     row_count = DrawCatalog();
                     scroll_y = 0;
                     cursor.y = 40;
-                    ResetScrollPosition(scroll.value, scroll_y);
-                    SetScrollBottomLimit(scroll.value, (row_count + 8) * 8);
+                    ResetScrollPosition(scroll.Get(), scroll_y);
+                    SetScrollBottomLimit(scroll.Get(), (row_count + 8) * 8);
                     selected_row = 0;
                     previous_selected_row = -1;
                     SetShopMessageText(this, gText_PoultryShop_PurchaseMorePrompt);

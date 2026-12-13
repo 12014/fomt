@@ -92,14 +92,6 @@ set_portrait:
     row.palette = palette;
 }
 
-static inline void ReplaceFestivalScroll(ScrollState ** slot, ScrollState * scroll)
-{
-    ScrollState * previous = *slot;
-    if (scroll != previous && previous)
-        delete previous;
-    *slot = scroll;
-}
-
 static inline u32 HasFestivalKey(u32 value, u32 mask)
 {
     u32 result = value & mask;
@@ -253,7 +245,7 @@ static inline void DrawFestivalName(FestivalAnimalSelectionCore * core, Livestoc
             ->TileData();
         {
             i32 tile = (visible_index & buffer_mask) * 24 + NAME_TILE;
-            Fill2DGfxTilemapRect(&core->scroll.value->rows[row][3], static_cast<u16>(tile), 12, 2, 0, 32);
+            Fill2DGfxTilemapRect(&core->scroll->rows[row][3], static_cast<u16>(tile), 12, 2, 0, 32);
             entry->destination = BG_VRAM_TILES[tile];
         }
     }
@@ -332,21 +324,21 @@ static inline void DrawFestivalRow(FestivalAnimalSelectionCore * core, Livestock
 #if defined(REGION_JP)
     if (kind == FESTIVAL_ANIMAL_CHICKEN && animal->IsFestivalWinner())
         Fill2DGfxTilemapRect(
-            &core->scroll.value->rows[row - 2][1], static_cast<u16>(winner_tile), 2, 2, 1, 32);
+            &core->scroll->rows[row - 2][1], static_cast<u16>(winner_tile), 2, 2, 1, 32);
 #elif defined(REGION_US) || defined(REGION_EU) || defined(REGION_DE)
     if (animal->IsFestivalWinner())
         Fill2DGfxTilemapRect(
-            &core->scroll.value->rows[row - 2][1], static_cast<u16>(winner_tile), 2, 2, 1, 32);
+            &core->scroll->rows[row - 2][1], static_cast<u16>(winner_tile), 2, 2, 1, 32);
 #endif
     {
         u32 heart;
         for (heart = 0; heart < animal->GetAffection() / 25; heart++)
             Fill2DGfxTilemapRect(
-                &core->scroll.value->rows[row + 2][heart + 5], static_cast<u16>(heart_tile), 1, 1, 2, 32);
+                &core->scroll->rows[row + 2][heart + 5], static_cast<u16>(heart_tile), 1, 1, 2, 32);
         DrawFestivalName<(kind == FESTIVAL_ANIMAL_CHICKEN)>(
             core, animal, row, name_slot, visible_index, names_offset, heart);
         {
-            u16 * condition_text = &core->scroll.value->rows[row][16];
+            u16 * condition_text = &core->scroll->rows[row][16];
             u16 const * labels = condition_tiles;
             i32 condition;
             if (animal->IsSick())
@@ -359,47 +351,47 @@ static inline void DrawFestivalRow(FestivalAnimalSelectionCore * core, Livestock
         }
 #if defined(REGION_JP)
         DrawDecimalTo2x2Tilemap(
-            animal->GetAge() / 120, &core->scroll.value->rows[row][26], DIGIT_TILE, 0, 32);
+            animal->GetAge() / 120, &core->scroll->rows[row][26], DIGIT_TILE, 0, 32);
 #elif defined(REGION_US) || defined(REGION_EU) || defined(REGION_DE)
         DrawDecimalTo1x2Tilemap(
-            animal->GetAge() / 120, &core->scroll.value->rows[row][26], DIGIT_TILE, 0, 32);
+            animal->GetAge() / 120, &core->scroll->rows[row][26], DIGIT_TILE, 0, 32);
 #endif
-        Fill2DGfxTilemapRect(&core->scroll.value->rows[row][27], static_cast<u16>(age_tile), 2, 2, 0, 32);
+        Fill2DGfxTilemapRect(&core->scroll->rows[row][27], static_cast<u16>(age_tile), 2, 2, 0, 32);
 #if defined(REGION_JP)
         if (kind == FESTIVAL_ANIMAL_CHICKEN) {
             u32 total = animal->GetAge();
             GameDate birthday = core->save->clock.calendar.date - total;
-            Fill2DGfxTilemapRect(&core->scroll.value->rows[row + 2][21],
+            Fill2DGfxTilemapRect(&core->scroll->rows[row + 2][21],
                 static_cast<u16>(season_tile + birthday.GetSeason() * SEASON_WIDTH * 2), SEASON_WIDTH, 2,
                 0, 32);
             DrawDecimalTo2x2Tilemap(
-                birthday.GetDay() + 1, &core->scroll.value->rows[row + 2][26], DIGIT_TILE, 0, 32);
+                birthday.GetDay() + 1, &core->scroll->rows[row + 2][26], DIGIT_TILE, 0, 32);
             Fill2DGfxTilemapRect(
-                &core->scroll.value->rows[row + 2][27], static_cast<u16>(day_tile), 2, 2, 0, 32);
+                &core->scroll->rows[row + 2][27], static_cast<u16>(day_tile), 2, 2, 0, 32);
         } else {
             u32 total = animal->GetAge();
             GameDate date = core->save->clock.calendar.date;
             u8 packed_birthday = BarnBirthDate(&date, total);
-            Fill2DGfxTilemapRect(&core->scroll.value->rows[row + 2][21],
+            Fill2DGfxTilemapRect(&core->scroll->rows[row + 2][21],
                 static_cast<u16>(
                     season_tile + ((static_cast<u32>(packed_birthday) << 30) >> 30) * SEASON_WIDTH * 2),
                 SEASON_WIDTH, 2, 0, 32);
             DrawDecimalTo2x2Tilemap(FestivalDay(packed_birthday) + 1,
-                &core->scroll.value->rows[row + 2][26], DIGIT_TILE, 0, 32);
+                &core->scroll->rows[row + 2][26], DIGIT_TILE, 0, 32);
             Fill2DGfxTilemapRect(
-                &core->scroll.value->rows[row + 2][27], static_cast<u16>(day_tile), 2, 2, 0, 32);
+                &core->scroll->rows[row + 2][27], static_cast<u16>(day_tile), 2, 2, 0, 32);
         }
     }
 #elif defined(REGION_US) || defined(REGION_EU) || defined(REGION_DE)
         u32 total = animal->GetAge();
         GameDate birthday = core->save->clock.calendar.date - total;
-        Fill2DGfxTilemapRect(&core->scroll.value->rows[row + 2][17],
+        Fill2DGfxTilemapRect(&core->scroll->rows[row + 2][17],
             static_cast<u16>(season_tile + birthday.GetSeason() * SEASON_WIDTH * 2), SEASON_WIDTH, 2, 0,
             32);
         DrawDecimalTo1x2Tilemap(
-            birthday.GetDay() + 1, &core->scroll.value->rows[row + 2][26], DIGIT_TILE, 0, 32);
+            birthday.GetDay() + 1, &core->scroll->rows[row + 2][26], DIGIT_TILE, 0, 32);
         Fill2DGfxTilemapRect(
-            &core->scroll.value->rows[row + 2][27], static_cast<u16>(day_tile), 2, 2, 0, 32);
+            &core->scroll->rows[row + 2][27], static_cast<u16>(day_tile), 2, 2, 0, 32);
     }
 #endif
 }
@@ -573,9 +565,8 @@ SceneTransitionOwner RunFestivalAnimalSelectionCore(FestivalAnimalSelectionCore 
         BG_PLTT_BANKS[2], PLTT_SIZE_4BPP);
 
     FillHardwareDma3(0x03FF03FF, BG_VRAM_DATA->screen_blocks[30], BG_SCREEN_SIZE);
-    ReplaceFestivalScroll(
-        &core->scroll.value, new ScrollState(100, GetHardwareInterruptList(&core->state),
-                                 GetHardwareDisplayState(&core->state), BG_VRAM_DATA->screen_blocks[30]));
+    core->scroll = new ScrollState(100, GetHardwareInterruptList(&core->state),
+        GetHardwareDisplayState(&core->state), BG_VRAM_DATA->screen_blocks[30]);
     // Separate the row counters from the label temporaries.
     KeepFestivalTemporaries<160>();
     i32 row = 0;
@@ -679,8 +670,8 @@ SceneTransitionOwner RunFestivalAnimalSelectionCore(FestivalAnimalSelectionCore 
         break;
     }
     }
-    SetScrollBottomLimit(core->scroll.value, (row + 6) * 8);
-    SetScrollPosition(core->scroll.value, core->scroll_position >> 4);
+    SetScrollBottomLimit(core->scroll.Get(), (row + 6) * 8);
+    SetScrollPosition(core->scroll.Get(), core->scroll_position >> 4);
     core->up_arrow.x = 232;
     core->up_arrow.y = 8;
     core->down_arrow.x = 232;
@@ -788,7 +779,7 @@ SceneTransitionOwner RunFestivalAnimalSelectionCore(FestivalAnimalSelectionCore 
                     if (next == -12)
                         *frames = 0;
                 }
-                SetScrollPosition(core->scroll.value, core->scroll_position);
+                SetScrollPosition(core->scroll.Get(), core->scroll_position);
                 break;
             }
             if (HasFestivalKey(GetHardwareRepeatedKeys(&core->state), DPAD_UP)) {
@@ -814,9 +805,9 @@ SceneTransitionOwner RunFestivalAnimalSelectionCore(FestivalAnimalSelectionCore 
                     --core->selected_row;
                     core->music.Start(203);
                 }
-                SetScrollPosition(core->scroll.value, core->scroll_position);
+                SetScrollPosition(core->scroll.Get(), core->scroll_position);
             } else if (HasFestivalKey(GetHardwareRepeatedKeys(&core->state), DPAD_DOWN)) {
-                i32 height = core->scroll.value->bottom_limit;
+                i32 height = core->scroll->bottom_limit;
                 u16 limit = height - 160;
                 i32 & y = core->cursor.row.position;
                 if (y < bottom) {
@@ -840,7 +831,7 @@ SceneTransitionOwner RunFestivalAnimalSelectionCore(FestivalAnimalSelectionCore 
                     ++core->selected_row;
                     core->music.Start(203);
                 }
-                SetScrollPosition(core->scroll.value, core->scroll_position);
+                SetScrollPosition(core->scroll.Get(), core->scroll_position);
             } else if (HasFestivalKey(GetHardwarePressedKeys(&core->state), A_BUTTON)) {
                 switch (core->kind) {
                 case FESTIVAL_ANIMAL_CHICKEN: {
@@ -1143,7 +1134,7 @@ SceneTransitionOwner RunFestivalAnimalSelectionCore(FestivalAnimalSelectionCore 
         }
 
         IndexedResourceSpriteParameters parameters;
-        if (core->scroll_position >= core->scroll.value->bottom_limit - 160)
+        if (core->scroll_position >= core->scroll->bottom_limit - 160)
             core->down_arrow.visible = 0;
         else
             core->down_arrow.visible = 1;
@@ -1298,7 +1289,7 @@ SceneTransitionOwner FestivalAnimalSelectionScene::Run()
 
 FestivalAnimalSelectionResult FestivalAnimalSelectionScene::GetSelectionResult() const
 {
-    return core.Get()->result;
+    return core->result;
 }
 
 #include FOMT_TEXT_INCLUDE(animal_festival_selection.cc)

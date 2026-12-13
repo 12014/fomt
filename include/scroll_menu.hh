@@ -85,7 +85,7 @@ struct ScrollMenuPage
     ScrollMenu * GetMenu() const;
 
     ScrollMenu * menu;
-    ScrollStateOwner scroll;
+    SmartPtr<ScrollState> scroll;
     NewGameTextTileBuffer<22> title;
     GameStateSaveImage const * save_image;
     i16 scroll_position;
@@ -122,7 +122,6 @@ struct ScrollMenu : HardwareContext
     ScrollMenuSprite previous_page;
     u8 allow_select_exit;
 };
-
 
 EXTERN_C
 

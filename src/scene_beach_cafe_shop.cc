@@ -121,7 +121,7 @@ void BeachCafeShopSceneCore::Run()
                 work.row.palette = group.palettes.GetData();
                 this->rows.PushBack(work.row);
                 {
-                    ScrollBufferRow * rows = this->scroll.value->rows.first;
+                    ScrollBufferRow * rows = this->scroll->rows.first;
                     u16 * destination = &rows[row_index].tiles[25];
 #if defined(REGION_JP)
                     ::DrawDecimalTo2x2Tilemap(selected_entry->price, destination, 160, 0, 32);
@@ -129,7 +129,7 @@ void BeachCafeShopSceneCore::Run()
                     ::DrawDecimalTo1x2Tilemap(selected_entry->price, destination, 160, 0, 32);
 #endif
                 }
-                Fill2DGfxTilemapRect(&this->scroll.value->rows[row_index].tiles[26],
+                Fill2DGfxTilemapRect(&this->scroll->rows[row_index].tiles[26],
                     32, 2, 2, 0, 32);
                 row_index += 2;
                 ++catalog_index;
@@ -137,8 +137,8 @@ void BeachCafeShopSceneCore::Run()
         }
     }
 
-    SetScrollPosition(this->scroll.value, this->scroll_y);
-    SetScrollBottomLimit(this->scroll.value, (row_index + 8) * 8);
+    SetScrollPosition(this->scroll.Get(), this->scroll_y);
+    SetScrollBottomLimit(this->scroll.Get(), (row_index + 8) * 8);
     this->UpdateDescription(this->selected_row);
     {
         HardwareDisplayState * display = ::GetHardwareDisplayState(&this->state);

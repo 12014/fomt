@@ -116,7 +116,7 @@ void ClinicShopSceneCore::Run()
             row.palette = group.palettes.GetData();
             display_rows->PushBack(row);
 
-            u16 * price_tile = &scroll.value->rows[tile_row][25];
+            u16 * price_tile = &scroll->rows[tile_row][25];
             u32 price;
             // Keep the price source live through the row insertion.
             THUMB_REGISTER_SCOPE(3, price = selected->price);
@@ -125,14 +125,14 @@ void ClinicShopSceneCore::Run()
 #elif defined(REGION_US) || defined(REGION_EU) || defined(REGION_DE)
             DrawDecimalTo1x2Tilemap(price, price_tile, PriceFirstTile, 0, 32);
 #endif
-            Fill2DGfxTilemapRect(&scroll.value->rows[tile_row][26], 32, 2, 2, 0, 32);
+            Fill2DGfxTilemapRect(&scroll->rows[tile_row][26], 32, 2, 2, 0, 32);
             tile_row += 2;
             // Preserve the loop counter separately from the catalog cursor.
             THUMB_REGISTER_SCOPE(2, ++i);
         } while (i < *item_count);
     }
-    SetScrollPosition(scroll.value, scroll_y);
-    SetScrollBottomLimit(scroll.value, static_cast<i16>((tile_row + 8) * 8));
+    SetScrollPosition(scroll.Get(), scroll_y);
+    SetScrollBottomLimit(scroll.Get(), static_cast<i16>((tile_row + 8) * 8));
     UpdateDescription(selected_row);
     {
         HardwareDisplayState * display = GetHardwareDisplayState(&state);

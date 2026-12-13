@@ -192,20 +192,20 @@ void SupermarketSceneCore::Run()
         icon.palette = group.palettes.GetData();
         AppendSupermarketEntry(entries, icon);
         {
-            u16 * tilemap = &scroll.value->rows[tile_row][25];
+            u16 * tilemap = &scroll->rows[tile_row][25];
 #if defined(REGION_JP)
             DrawDecimalTo2x2Tilemap(offer.price, tilemap, SeedPriceFirstTile, 0, 32);
 #elif defined(REGION_US) || defined(REGION_EU) || defined(REGION_DE)
             DrawDecimalTo1x2Tilemap(offer.price, tilemap, SeedPriceFirstTile, 0, 32);
 #endif
         }
-        u16 * tilemap = &scroll.value->rows[tile_row][26];
+        u16 * tilemap = &scroll->rows[tile_row][26];
         Fill2DGfxTilemapRect(tilemap, 32, 2, 2, 0, 32);
         tile_row += 2;
     }
 
-    SetScrollPosition(scroll.value, scroll_y);
-    SetScrollBottomLimit(scroll.value, static_cast<i16>((tile_row + 8) * 8));
+    SetScrollPosition(scroll.Get(), scroll_y);
+    SetScrollBottomLimit(scroll.Get(), static_cast<i16>((tile_row + 8) * 8));
     UpdateDescription(selected_row);
     {
         HardwareDisplayState * display = GetHardwareDisplayState(&state);
@@ -484,14 +484,14 @@ void SupermarketPurchaseSceneCore::Run()
     }
 
     {
-        u16 * price_tile = &scroll.value->rows[tile_row][25];
+        u16 * price_tile = &scroll->rows[tile_row][25];
 #if defined(REGION_JP)
         DrawDecimalTo2x2Tilemap(selected->price, price_tile, SeedPriceFirstTile, 0, 32);
 #elif defined(REGION_US) || defined(REGION_EU) || defined(REGION_DE)
         DrawDecimalTo1x2Tilemap(selected->price, price_tile, SeedPriceFirstTile, 0, 32);
 #endif
     }
-    Fill2DGfxTilemapRect(&scroll.value->rows[tile_row][26], 32, 2, 2, 0, 32);
+    Fill2DGfxTilemapRect(&scroll->rows[tile_row][26], 32, 2, 2, 0, 32);
     {
         HardwareDisplayState * display = GetHardwareDisplayState(&state);
         HardwareDisplayRegisterValue control;

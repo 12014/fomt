@@ -2,6 +2,7 @@
 #define SHOP_COMMON_HH
 
 #include "hardware_context.hh"
+#include "smart_ptr.hh"
 #include "hardware_dma.hh"
 #include "hardware_sound.hh"
 #include "scroll_state.hh"
@@ -111,7 +112,7 @@ struct ShopScreenCore : HardwareContext {
     u32 selected_row;
     i32 previous_selected_row;
     HardwareMusicPlayerSlot music;
-    ScrollStateOwner scroll;
+    SmartPtr<ScrollState> scroll;
     // Fixed native capacities, not counts of the current shop's ROM catalog.
     ShopScreenList<ShopScreenRow, 40> rows;
     ShopScreenList<u32, 40> catalog;
@@ -148,7 +149,6 @@ struct ShopScreenCore : HardwareContext {
     u8 cancel_pending;
     u8 cancel_ready;
 };
-
 
 EXTERN_C
 void DrawShopMoney(ShopScreenCore * core);

@@ -136,13 +136,13 @@ void InnShopSceneCore::Run()
                 rows.PushBack(row);
             }
 
-            u16 * price_tile = &scroll.value->rows[tile_row][25];
+            u16 * price_tile = &scroll->rows[tile_row][25];
 #if defined(REGION_JP)
             DrawDecimalTo2x2Tilemap(selected->price, price_tile, PriceFirstTile, 0, 32);
 #elif defined(REGION_US) || defined(REGION_EU) || defined(REGION_DE)
             DrawDecimalTo1x2Tilemap(selected->price, price_tile, PriceFirstTile, 0, 32);
 #endif
-            Fill2DGfxTilemapRect(&scroll.value->rows[tile_row][26], 32, 2, 2, 0, 32);
+            Fill2DGfxTilemapRect(&scroll->rows[tile_row][26], 32, 2, 2, 0, 32);
             tile_row += 2;
             // Retain the catalog cursor across the tilemap calls.
             do {
@@ -151,8 +151,8 @@ void InnShopSceneCore::Run()
         } while (i < *menu_size);
     }
 
-    SetScrollPosition(scroll.value, scroll_y);
-    SetScrollBottomLimit(scroll.value, static_cast<i16>((tile_row + 8) * 8));
+    SetScrollPosition(scroll.Get(), scroll_y);
+    SetScrollBottomLimit(scroll.Get(), static_cast<i16>((tile_row + 8) * 8));
     UpdateDescription(selected_row);
     {
         HardwareDisplayState * display = GetHardwareDisplayState(&state);

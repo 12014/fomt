@@ -94,7 +94,7 @@ ShippingRecordsPage::ShippingRecordsPage(ScrollMenu * menu, GameStateSaveImage *
         BG_VRAM_TILES[SuffixTile], shipped_count_suffix.TileBytes());
 
     IndexedResourceArchive archive(gCommonIndexedResourceArchive);
-    ScrollState * state = scroll.value;
+    ScrollState * state = scroll.Get();
     i32 y = 4;
     u32 text_index = 0;
     for (i32 i = 0; i < NUM_PRODUCTS; ++i) {
@@ -143,7 +143,7 @@ ShippingRecordsPage::ShippingRecordsPage(ScrollMenu * menu, GameStateSaveImage *
         ++text_index;
     }
 
-    SetScrollBottomLimit(scroll.value, static_cast<i16>(y * 8));
+    SetScrollBottomLimit(scroll.Get(), static_cast<i16>(y * 8));
 }
 
 u32 ShippingRecordsPage::Draw()
@@ -205,7 +205,7 @@ FishingRecordsPage::FishingRecordsPage(ScrollMenu * menu, GameStateSaveImage * i
     i32 y = 4;
     u32 text_index = 0;
     for (i32 i = 0; i < FISHING_RECORD_COUNT; ++i) {
-        ScrollState * state = scroll.value;
+        ScrollState * state = scroll.Get();
         // Keep the record ID live across the sprite and text queue updates.
         i32 const fish = i;
         if (save_image->fishing_records.GetCatchCount(fish) == 0)
@@ -295,7 +295,7 @@ FishingRecordsPage::FishingRecordsPage(ScrollMenu * menu, GameStateSaveImage * i
         ++text_index;
     }
 
-    SetScrollBottomLimit(scroll.value, static_cast<i16>(y * 8));
+    SetScrollBottomLimit(scroll.Get(), static_cast<i16>(y * 8));
 }
 
 u32 FishingRecordsPage::Draw()
@@ -398,7 +398,7 @@ OtherRecordsPage::OtherRecordsPage(ScrollMenu * menu, GameStateSaveImage * image
         MoleIcon               = 0x86B
     };
 
-    ScrollState * state = scroll.value;
+    ScrollState * state = scroll.Get();
     i32 row = 4;
     DmaTransferDescriptor transfer;
 
@@ -680,7 +680,7 @@ OtherRecordsPage::OtherRecordsPage(ScrollMenu * menu, GameStateSaveImage * image
         row += 3;
     }
 
-    SetScrollBottomLimit(scroll.value, static_cast<i16>(row * 8));
+    SetScrollBottomLimit(scroll.Get(), static_cast<i16>(row * 8));
     // Keep the page live across archive cleanup. Fewer inputs change
     // the stack offsets of the label buffers.
     asm ("" : : "r"(this));
@@ -700,26 +700,26 @@ OtherRecordsPage::OtherRecordsPage(ScrollMenu * menu, GameStateSaveImage * image
 void OtherRecordsPage::DrawAnimalLifetime(u32 days, u32 row)
 {
     u32 column = 26;
-    ScrollState * state = scroll.value;
+    ScrollState & state = *scroll;
     if (days != 0) {
         u32 days_part = days % 30;
         if (days_part != 0) {
-            Fill2DGfxTilemapRect(&state->rows[row][26], 104, 2, 2, 0, 32);
-            DrawDecimalTo2x2Tilemap(days_part, &state->rows[row][25], 0x120, 0, 32);
+            Fill2DGfxTilemapRect(&state.rows[row][26], 104, 2, 2, 0, 32);
+            DrawDecimalTo2x2Tilemap(days_part, &state.rows[row][25], 0x120, 0, 32);
             column = 22;
         }
         u32 seasons = (days / 30) & 3;
         if (seasons != 0) {
             column -= 4;
-            Fill2DGfxTilemapRect(&state->rows[row][column], 96, 4, 2, 0, 32);
-            DrawDecimalTo2x2Tilemap(seasons, &state->rows[row][column - 1], 0x120, 0, 32);
+            Fill2DGfxTilemapRect(&state.rows[row][column], 96, 4, 2, 0, 32);
+            DrawDecimalTo2x2Tilemap(seasons, &state.rows[row][column - 1], 0x120, 0, 32);
             column -= 2;
         }
         u32 years = days / 120;
         if (years != 0) {
             column -= 2;
-            Fill2DGfxTilemapRect(&state->rows[row][column], 92, 2, 2, 0, 32);
-            DrawDecimalTo2x2Tilemap(years, &state->rows[row][column - 1], 0x120, 0, 32);
+            Fill2DGfxTilemapRect(&state.rows[row][column], 92, 2, 2, 0, 32);
+            DrawDecimalTo2x2Tilemap(years, &state.rows[row][column - 1], 0x120, 0, 32);
         }
     }
 }
@@ -727,27 +727,27 @@ void OtherRecordsPage::DrawAnimalLifetime(u32 days, u32 row)
 void OtherRecordsPage::DrawAnimalLifetime(u32 days, u32 row)
 {
     u32 column = 26;
-    ScrollState * state = scroll.value;
+    ScrollState & state = *scroll;
     if (days != 0) {
         u32 days_part = days % 30;
         if (days_part != 0) {
-            Fill2DGfxTilemapRect(&state->rows[row][26], 136, 2, 2, 0, 32);
-            DrawDecimalTo1x2Tilemap(days_part, &state->rows[row][25], 0x120, 0, 32);
+            Fill2DGfxTilemapRect(&state.rows[row][26], 136, 2, 2, 0, 32);
+            DrawDecimalTo1x2Tilemap(days_part, &state.rows[row][25], 0x120, 0, 32);
             column = 22;
         }
         u32 seasons = (days / 30) & 3;
         if (seasons != 0) {
             column -= 4;
-            Fill2DGfxTilemapRect(&state->rows[row][column], 132, 2, 2, 0, 32);
-            DrawDecimalTo1x2Tilemap(seasons, &state->rows[row][column - 1], 0x120, 0, 32);
+            Fill2DGfxTilemapRect(&state.rows[row][column], 132, 2, 2, 0, 32);
+            DrawDecimalTo1x2Tilemap(seasons, &state.rows[row][column - 1], 0x120, 0, 32);
             column -= 6;
         }
         // The retail overseas year field reuses the preceding season seasons.
         u32 years = days / 120;
         if (years != 0) {
             column -= 6;
-            Fill2DGfxTilemapRect(&state->rows[row][column], 120, 6, 2, 0, 32);
-            DrawDecimalTo1x2Tilemap(seasons, &state->rows[row][column - 1], 0x120, 0, 32);
+            Fill2DGfxTilemapRect(&state.rows[row][column], 120, 6, 2, 0, 32);
+            DrawDecimalTo1x2Tilemap(seasons, &state.rows[row][column - 1], 0x120, 0, 32);
         }
     }
 }

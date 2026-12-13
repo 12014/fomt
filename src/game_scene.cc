@@ -61,7 +61,7 @@
 #include "map_clock_status.hh"
 #include "new_game_menu.hh"
 #include "world_map.hh"
-#include "scene_clock.hh"
+#include "scene_clock_transition.hh"
 #include "scene_cooking.hh"
 #include "scene_gamecube_link.hh"
 #include "scene_minigames.hh"
@@ -427,7 +427,7 @@ void GameScene::TalkMessage(char const * text, u32 rate)
     GameSceneState * current = state;
     if (current->talk_window.Get() != nullptr) {
         SetUiWindowTextAtSpeedWithVariables(current->talk_window.Get(),
-            text, static_cast<u16>(rate), current->text_variables.value);
+            text, static_cast<u16>(rate), current->text_variables.Get());
         current->script_state = 0x10;
     }
 }
@@ -437,7 +437,7 @@ void GameScene::TalkTelevisionMessage(char const * text)
     GameSceneState * current = state;
     if (current->talk_window.Get() != nullptr) {
         SetUiWindowTextAtSpeedWithVariables(current->talk_window.Get(),
-            text, 0x40, current->text_variables.value);
+            text, 0x40, current->text_variables.Get());
         // Television uses a separate completion state, not slow dialogue.
         current->script_state = 0x11;
     }
@@ -519,17 +519,17 @@ void GameScene::TalkPromptChoices(char const * prompt, char const * first, char 
     // A missing optional row terminates the list, even if later rows exist.
     if (current->talk_window.Get() != nullptr && first != nullptr && second != nullptr) {
         if (third == nullptr) {
-            ScriptTextVariableStore * variables = current->text_variables.value;
+            ScriptTextVariableStore * variables = current->text_variables.Get();
             SetUiWindowPromptChoices(current->talk_window.Get(),
                 prompt, first, second,
                 0, 0, variables);
         } else if (fourth == nullptr) {
-            ScriptTextVariableStore * variables = current->text_variables.value;
+            ScriptTextVariableStore * variables = current->text_variables.Get();
             SetUiWindowPromptChoices(current->talk_window.Get(),
                 prompt, first, second,
                 third, 0, variables);
         } else {
-            ScriptTextVariableStore * variables = current->text_variables.value;
+            ScriptTextVariableStore * variables = current->text_variables.Get();
             SetUiWindowPromptChoices(current->talk_window.Get(),
                 prompt, first, second,
                 third, fourth, variables);
@@ -545,25 +545,25 @@ void GameScene::TalkChoices(char const * first, char const * second, char const 
     // A missing optional row terminates the list, even if later rows exist.
     if (current->talk_window.Get() != nullptr && first != nullptr && second != nullptr) {
         if (third == nullptr) {
-            ScriptTextVariableStore * variables = current->text_variables.value;
+            ScriptTextVariableStore * variables = current->text_variables.Get();
             SetUiWindowChoices(current->talk_window.Get(), first,
                 second, 0, 0, 0, 0, variables);
         } else if (fourth == nullptr) {
-            ScriptTextVariableStore * variables = current->text_variables.value;
+            ScriptTextVariableStore * variables = current->text_variables.Get();
             SetUiWindowChoices(current->talk_window.Get(), first,
                 second, third, 0, 0, 0, variables);
         } else if (fifth == nullptr) {
-            ScriptTextVariableStore * variables = current->text_variables.value;
+            ScriptTextVariableStore * variables = current->text_variables.Get();
             SetUiWindowChoices(current->talk_window.Get(), first,
                 second, third, fourth,
                 0, 0, variables);
         } else if (sixth == nullptr) {
-            ScriptTextVariableStore * variables = current->text_variables.value;
+            ScriptTextVariableStore * variables = current->text_variables.Get();
             SetUiWindowChoices(current->talk_window.Get(), first,
                 second, third, fourth,
                 fifth, 0, variables);
         } else {
-            ScriptTextVariableStore * variables = current->text_variables.value;
+            ScriptTextVariableStore * variables = current->text_variables.Get();
             SetUiWindowChoices(current->talk_window.Get(), first,
                 second, third, fourth,
                 fifth, sixth, variables);
@@ -593,7 +593,7 @@ void GameScene::FadeScreen(u32 style, i32 speed, bool fade_out, bool call_scene_
     }
     // Start the original direction-specific controller and wait state.
     if (fade_out != 0) {
-        EndHardwareBlend(current->screen_blend.value, step, mode, mosaic);
+        EndHardwareBlend(current->screen_blend.Get(), step, mode, mosaic);
         current->script_state = 0x12;
         current->world_display_hidden = 0;
         current->fade_uses_black = mode == 2;
@@ -601,7 +601,7 @@ void GameScene::FadeScreen(u32 style, i32 speed, bool fade_out, bool call_scene_
         // The third callable uses this same path but suppresses the hook.
         if (call_scene_hook != 0)
             current->game_object.value->RefreshMapTimeOfDayPalette();
-        BeginHardwareBlend(current->screen_blend.value, step, mode, mosaic);
+        BeginHardwareBlend(current->screen_blend.Get(), step, mode, mosaic);
         current->script_state = 0x13;
         current->world_display_hidden = fade_out;
         current->fade_uses_black = mode == 2;
@@ -629,12 +629,12 @@ void GameScene::TextVariableSetNumber(u32 slot, i32 value)
 #elif defined(REGION_US) || defined(REGION_EU) || defined(REGION_DE)
     FormatSignedDecimal(value, text, 0);
 #endif
-    current->text_variables.value->Set(slot, text);
+    current->text_variables->Set(slot, text);
 }
 
 void GameScene::TextVariableSetString(u32 slot, char const * text)
 {
-    state->text_variables.value->Set(slot, text);
+    state->text_variables->Set(slot, text);
 }
 
 void GameScene::TextVariableSetNumberFieldWidth(u32 slot, i32 value, u32 width)
@@ -647,7 +647,7 @@ void GameScene::TextVariableSetNumberFieldWidth(u32 slot, i32 value, u32 width)
 #elif defined(REGION_US) || defined(REGION_EU) || defined(REGION_DE)
     FormatSignedDecimal(value, text, width);
 #endif
-    current->text_variables.value->Set(slot, text);
+    current->text_variables->Set(slot, text);
 }
 
 void GameScene::CallScript(i32 script_id, i32 context_value)
@@ -1140,9 +1140,9 @@ void GameScene::SetGameTime(GameTime const & time)
 {
     GameSceneState * current = state;
     current->game_object.value->AdvanceClockTo(time);
-    if (current->time_window.value != nullptr)
+    if (current->time_window.Get() != nullptr)
     {
-        MapClockStatusHudWidget * clock = current->time_window.value;
+        MapClockStatusHudWidget * clock = current->time_window.Get();
         bool show_colon = IsSceneClockColonVisible(current);
         GameCalendar const & calendar = current->save->clock.calendar;
         UpdateMapClockStatusHudCalendar(&clock->content, calendar, show_colon);
@@ -1540,7 +1540,7 @@ extern "C" void ShowLivestockNeglectDeathSummary(GameScene * scene)
     ResetMemorialOwner(state->memorial_text, next);
 
     if (UiStateOwner * window = state->talk_window.Get()) {
-        ShowMemorialText(window, *next, state->text_variables.value);
+        ShowMemorialText(window, *next, state->text_variables.Get());
         state->script_state = 0x10;
     }
 }
@@ -1603,7 +1603,7 @@ extern "C" void ShowNaturalLivestockDeathSummary(GameScene * scene)
     ResetMemorialOwner(state->memorial_text, next);
 
     if (UiStateOwner * window = state->talk_window.Get()) {
-        ShowMemorialText(window, *next, state->text_variables.value);
+        ShowMemorialText(window, *next, state->text_variables.Get());
         state->script_state = 0x10;
     }
 }

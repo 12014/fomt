@@ -76,7 +76,7 @@ void WineryShopSceneCore::Run()
             row.palette = group.palettes.GetData();
             list->PushBack(row);
 
-            u16 * price_tile = &scroll.value->rows[tile_y][25];
+            u16 * price_tile = &scroll->rows[tile_y][25];
             u32 price;
             // Keep the offer address live across icon resolution.
             THUMB_REGISTER_SCOPE(3, price = selected->price);
@@ -85,7 +85,7 @@ void WineryShopSceneCore::Run()
 #elif defined(REGION_US) || defined(REGION_EU) || defined(REGION_DE)
             DrawDecimalTo1x2Tilemap(price, price_tile, 160, 0, 32);
 #endif
-            Fill2DGfxTilemapRect(&scroll.value->rows[tile_y][26], 32, 2, 2, 0, 32);
+            Fill2DGfxTilemapRect(&scroll->rows[tile_y][26], 32, 2, 2, 0, 32);
             tile_y += 2;
             // Keep the index in a low register alongside the catalog cursor.
             do {
@@ -94,8 +94,8 @@ void WineryShopSceneCore::Run()
         } while (i < *count);
     }
 
-    SetScrollPosition(scroll.value, scroll_y);
-    SetScrollBottomLimit(scroll.value, (tile_y + 8) * 8);
+    SetScrollPosition(scroll.Get(), scroll_y);
+    SetScrollBottomLimit(scroll.Get(), (tile_y + 8) * 8);
     {
         new (storage) Food(gWineryShopCatalog[catalog[selected_row]].food_id);
         SetShopDescriptionText(this, reinterpret_cast<Food *>(storage)->GetDesc());

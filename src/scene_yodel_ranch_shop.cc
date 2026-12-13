@@ -60,16 +60,16 @@ u32 YodelRanchShopSceneCore::DrawCatalog()
                 row.palette = group.palettes.GetData();
                 rows.PushBack(row);
             }
-            Fill2DGfxTilemapRect(&scroll.value->rows[tile_row][2], static_cast<u16>(tile_id), 12, 2, 0, 32);
+            Fill2DGfxTilemapRect(&scroll->rows[tile_row][2], static_cast<u16>(tile_id), 12, 2, 0, 32);
             // Preserve the old compiler's catalogue-index lifetime across the price branch.
             __asm__ volatile ("" : : : "r7");
             if (catalog[index] <= 6) {
 #if defined(REGION_JP)
-                DrawDecimalTo2x2Tilemap(item.price, &scroll.value->rows[tile_row][25], 160, 0, 32);
+                DrawDecimalTo2x2Tilemap(item.price, &scroll->rows[tile_row][25], 160, 0, 32);
 #else
-                DrawDecimalTo1x2Tilemap(item.price, &scroll.value->rows[tile_row][25], 160, 0, 32);
+                DrawDecimalTo1x2Tilemap(item.price, &scroll->rows[tile_row][25], 160, 0, 32);
 #endif
-                Fill2DGfxTilemapRect(&scroll.value->rows[tile_row][26], 32, 2, 2, 0, 32);
+                Fill2DGfxTilemapRect(&scroll->rows[tile_row][26], 32, 2, 2, 0, 32);
             }
             tile_row += 2;
         } while (++index < catalog.Size());
@@ -171,7 +171,7 @@ u32 YodelRanchShopSceneCore::DrawAnimalSaleList(u32 animal_icon)
         HardwareDmaQueue * queue = dma;
         queue->Append<true>(MakeShopTransfer(upload, data, BG_VRAM_TILES[first_tile],
             sizeof(name_tiles[index].tiles)));
-        Fill2DGfxTilemapRect(&scroll.value->rows[row_index][NAME_COLUMN],
+        Fill2DGfxTilemapRect(&scroll->rows[row_index][NAME_COLUMN],
             static_cast<u16>(first_tile), LABEL_WIDTH, LABEL_HEIGHT, 0, 32);
 
         // Keep the same tile index live for the transfer and both heart loops.
@@ -185,12 +185,12 @@ u32 YodelRanchShopSceneCore::DrawAnimalSaleList(u32 animal_icon)
 
         if (animal_icon == COW_ICON) {
             for (u32 heart = 0; heart < GetAffectionHearts(cow->GetAffection()); ++heart) {
-                Fill2DGfxTilemapRect(&scroll.value->rows[row_index + 1][HEART_COLUMN + heart],
+                Fill2DGfxTilemapRect(&scroll->rows[row_index + 1][HEART_COLUMN + heart],
                     static_cast<u16>(heart_tile), 1, 1, HEART_PALETTE, 32);
             }
         } else {
             for (u32 heart = 0; heart < GetAffectionHearts(sheep->GetAffection()); ++heart) {
-                Fill2DGfxTilemapRect(&scroll.value->rows[row_index + 1][HEART_COLUMN + heart],
+                Fill2DGfxTilemapRect(&scroll->rows[row_index + 1][HEART_COLUMN + heart],
                     static_cast<u16>(heart_tile), 1, 1, HEART_PALETTE, 32);
             }
         }
@@ -476,8 +476,8 @@ i32 YodelRanchShopSceneCore::Run()
     for (i32 i = 15; i >= 0; --i)
         animal_descriptions[i].ready = ready;
     i32 row = DrawCatalog();
-    SetScrollPosition(scroll.value, scroll_y);
-    SetScrollBottomLimit(scroll.value, (row + 8) * 8);
+    SetScrollPosition(scroll.Get(), scroll_y);
+    SetScrollBottomLimit(scroll.Get(), (row + 8) * 8);
     UpdateDescription(catalog[selected_row]);
 
     {
@@ -682,12 +682,12 @@ i32 YodelRanchShopSceneCore::Run()
                                         }
                                     }
                                 }
-                                ClearScrollBuffer(scroll.value);
+                                ClearScrollBuffer(scroll.Get());
                                 row = DrawAnimalSaleList(30);
                                 scroll_y = 0;
                                 cursor.y = 40;
-                                ResetScrollPosition(scroll.value, scroll_y);
-                                SetScrollBottomLimit(scroll.value, (row + 8) * 8);
+                                ResetScrollPosition(scroll.Get(), scroll_y);
+                                SetScrollBottomLimit(scroll.Get(), (row + 8) * 8);
                                 selected_row = 0;
                                 previous_selected_row = -1;
                                 phase = LIVESTOCK_SELL;
@@ -731,12 +731,12 @@ i32 YodelRanchShopSceneCore::Run()
                                         }
                                     }
                                 }
-                                ClearScrollBuffer(scroll.value);
+                                ClearScrollBuffer(scroll.Get());
                                 row = DrawAnimalSaleList(31);
                                 scroll_y = 0;
                                 cursor.y = 40;
-                                ResetScrollPosition(scroll.value, scroll_y);
-                                SetScrollBottomLimit(scroll.value, (row + 8) * 8);
+                                ResetScrollPosition(scroll.Get(), scroll_y);
+                                SetScrollBottomLimit(scroll.Get(), (row + 8) * 8);
                                 selected_row = 0;
                                 previous_selected_row = -1;
                                 phase = LIVESTOCK_SELL;
@@ -780,12 +780,12 @@ i32 YodelRanchShopSceneCore::Run()
                     dialog.ShowPortrait(TALK_PORTRAIT_BARLEY_NORMAL);
                     phase = LIVESTOCK_CONFIRM_SALE;
                 } else if (cancel_ready) {
-                    ClearScrollBuffer(scroll.value);
+                    ClearScrollBuffer(scroll.Get());
                     row = DrawCatalog();
                     scroll_y = 0;
                     cursor.y = 40;
-                    ResetScrollPosition(scroll.value, scroll_y);
-                    SetScrollBottomLimit(scroll.value, (row + 8) * 8);
+                    ResetScrollPosition(scroll.Get(), scroll_y);
+                    SetScrollBottomLimit(scroll.Get(), (row + 8) * 8);
                     phase = LIVESTOCK_BROWSE;
                     selected_row = 0;
                     previous_selected_row = -1;
@@ -895,12 +895,12 @@ i32 YodelRanchShopSceneCore::Run()
                     --catalog.count;
                 catalog.PushBack(7);
                 catalog.PushBack(8);
-                ClearScrollBuffer(scroll.value);
+                ClearScrollBuffer(scroll.Get());
                 row = DrawCatalog();
                 scroll_y = 0;
                 cursor.y = 40;
-                ResetScrollPosition(scroll.value, scroll_y);
-                SetScrollBottomLimit(scroll.value, (row + 8) * 8);
+                ResetScrollPosition(scroll.Get(), scroll_y);
+                SetScrollBottomLimit(scroll.Get(), (row + 8) * 8);
                 // Take the phase address before clearing the selection.
                 i32 * next = &phase;
                 selected_row = 0;
@@ -972,12 +972,12 @@ i32 YodelRanchShopSceneCore::Run()
                 break;
             case LIVESTOCK_SOLD:
                 if (dialog_state == 3) {
-                    ClearScrollBuffer(scroll.value);
+                    ClearScrollBuffer(scroll.Get());
                     row = DrawCatalog();
                     scroll_y = 0;
                     cursor.y = 40;
-                    ResetScrollPosition(scroll.value, scroll_y);
-                    SetScrollBottomLimit(scroll.value, (row + 8) * 8);
+                    ResetScrollPosition(scroll.Get(), scroll_y);
+                    SetScrollBottomLimit(scroll.Get(), (row + 8) * 8);
                     selected_row = 0;
                     previous_selected_row = -1;
                     SetShopMessageText(this, gText_LivestockShop_PurchaseMorePrompt);

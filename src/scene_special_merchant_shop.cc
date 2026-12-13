@@ -65,7 +65,7 @@ void SpecialMerchantShopSceneCore::DrawCatalog()
     // The virtual group builder fills this aligned stack slot.
     u32 icon_return_storage[sizeof(IndexedResourceGroupResult) / sizeof(u32)];
 
-    ClearScrollBuffer(scroll.value);
+    ClearScrollBuffer(scroll.Get());
     // Keep the original range-clearing cursors and the count load independent.
     u32 * count_address = &rows.count;
     register ShopScreenRow * first asm("r12") = rows.Begin();
@@ -117,7 +117,7 @@ void SpecialMerchantShopSceneCore::DrawCatalog()
                 rows.PushBack(row);
             }
 
-            u16 * const price_tile = &scroll.value->rows[tile_row][25];
+            u16 * const price_tile = &scroll->rows[tile_row][25];
 #if defined(REGION_JP)
             DrawDecimalTo2x2Tilemap(entry.price, price_tile, 0xA0, 0, 32);
 #elif defined(REGION_US) || defined(REGION_EU) || defined(REGION_DE)
@@ -128,15 +128,15 @@ void SpecialMerchantShopSceneCore::DrawCatalog()
             do {
                 width = 32;
             } while (0);
-            Fill2DGfxTilemapRect(&scroll.value->rows[tile_row][26], 32, 2, 2, 0, width);
+            Fill2DGfxTilemapRect(&scroll->rows[tile_row][26], 32, 2, 2, 0, width);
             tile_row += 2;
         } while (++index < *catalog_count);
     }
 
     scroll_y = 0;
     cursor.y.value = 40;
-    ResetScrollPosition(scroll.value, scroll_y);
-    SetScrollBottomLimit(scroll.value, (tile_row + 8) * 8);
+    ResetScrollPosition(scroll.Get(), scroll_y);
+    SetScrollBottomLimit(scroll.Get(), (tile_row + 8) * 8);
 }
 
 #include "shop_ui.hh"

@@ -124,11 +124,11 @@ i32 CarpenterShopSceneCore::DrawCatalog()
             *item = gCarpenterCatalog[index];
             if (index <= CARPENTER_BUY_GOLDEN_LUMBER) {
 #if defined(REGION_JP)
-                DrawDecimalTo2x2Tilemap(item->gold_cost, &scroll.value->rows[tile_row][25], 0xA0, 0, 32);
+                DrawDecimalTo2x2Tilemap(item->gold_cost, &scroll->rows[tile_row][25], 0xA0, 0, 32);
 #elif defined(REGION_US) || defined(REGION_EU) || defined(REGION_DE)
-                DrawDecimalTo1x2Tilemap(item->gold_cost, &scroll.value->rows[tile_row][25], 0xA0, 0, 32);
+                DrawDecimalTo1x2Tilemap(item->gold_cost, &scroll->rows[tile_row][25], 0xA0, 0, 32);
 #endif
-                Fill2DGfxTilemapRect(&scroll.value->rows[tile_row][26], 32, 2, 2, 0, 32);
+                Fill2DGfxTilemapRect(&scroll->rows[tile_row][26], 32, 2, 2, 0, 32);
                 u16 icon;
                 if (catalog[i] == CARPENTER_BUY_LUMBER)
                     icon = Article(ITEM_ARTICLE_LUMBER).GetIconId();
@@ -151,7 +151,7 @@ i32 CarpenterShopSceneCore::DrawCatalog()
                 }
             } else {
                 u16 tile = index * 36;
-                Fill2DGfxTilemapRect(&scroll.value->rows[tile_row][2], static_cast<u16>(tile + 0xD0),
+                Fill2DGfxTilemapRect(&scroll->rows[tile_row][2], static_cast<u16>(tile + 0xD0),
                     18, 2, 0, 32);
             }
             tile_row += 2;
@@ -199,7 +199,7 @@ i32 CarpenterShopSceneCore::DrawRemodelChoices(i32 category)
     count_pos = label * (18 * 2) + 208;
     i32 rows_left = 2;
     do {
-        Fill2DGfxTilemapRect(&scroll.value->rows[tile_row][2], static_cast<u16>(count_pos), 18, 2, 0, 32);
+        Fill2DGfxTilemapRect(&scroll->rows[tile_row][2], static_cast<u16>(count_pos), 18, 2, 0, 32);
         tile_row += 2;
         count_pos += 36;
     } while (--rows_left >= 0);
@@ -305,8 +305,8 @@ static inline void RepositionCarpenterCatalog(CarpenterShopSceneCore * shop, i32
 {
     shop->scroll_y = 0;
     shop->cursor.y = 40;
-    ResetScrollPosition(shop->scroll.value, shop->scroll_y);
-    SetScrollBottomLimit(shop->scroll.value, (row_count + 8) * 8);
+    ResetScrollPosition(shop->scroll.Get(), shop->scroll_y);
+    SetScrollBottomLimit(shop->scroll.Get(), (row_count + 8) * 8);
 }
 
 static inline void AddRemodelChoice(u32 choice, ShopScreenList<u32, 3> * list)
@@ -356,8 +356,8 @@ void CarpenterShopSceneCore::Run()
     }
 
     i32 row_count = DrawCatalog();
-    SetScrollPosition(scroll.value, scroll_y);
-    SetScrollBottomLimit(scroll.value, (row_count + 8) * 8);
+    SetScrollPosition(scroll.Get(), scroll_y);
+    SetScrollBottomLimit(scroll.Get(), (row_count + 8) * 8);
     UpdateDescription(catalog[selected_row]);
 
     {
@@ -539,7 +539,7 @@ void CarpenterShopSceneCore::Run()
                         dialog.ShowPortrait(TALK_PORTRAIT_GOTZ_NORMAL);
                         phase = CLOSE_MAIN_MESSAGE;
                     } else {
-                        ClearScrollBuffer(scroll.value);
+                        ClearScrollBuffer(scroll.Get());
                         row_count = DrawRemodelChoices(CARPENTER_REMODEL_WINDOW);
                         RepositionCarpenterCatalog(this, row_count);
                         ResetRemodelRange(&remodel_catalog,
@@ -559,7 +559,7 @@ void CarpenterShopSceneCore::Run()
                         dialog.ShowPortrait(TALK_PORTRAIT_GOTZ_NORMAL);
                         phase = CLOSE_MAIN_MESSAGE;
                     } else {
-                        ClearScrollBuffer(scroll.value);
+                        ClearScrollBuffer(scroll.Get());
                         row_count = DrawRemodelChoices(CARPENTER_REMODEL_DOGHOUSE);
                         RepositionCarpenterCatalog(this, row_count);
                         ResetRemodelRange(&remodel_catalog,
@@ -579,7 +579,7 @@ void CarpenterShopSceneCore::Run()
                         dialog.ShowPortrait(TALK_PORTRAIT_GOTZ_NORMAL);
                         phase = CLOSE_MAIN_MESSAGE;
                     } else {
-                        ClearScrollBuffer(scroll.value);
+                        ClearScrollBuffer(scroll.Get());
                         row_count = DrawRemodelChoices(CARPENTER_REMODEL_MAILBOX);
                         RepositionCarpenterCatalog(this, row_count);
                         ResetRemodelRange(&remodel_catalog,
@@ -684,7 +684,7 @@ void CarpenterShopSceneCore::Run()
                     }
                 }
             } else if (static_cast<u16>(GetHardwarePressedKeys(&state) & B_BUTTON)) {
-                ClearScrollBuffer(scroll.value);
+                ClearScrollBuffer(scroll.Get());
                 row_count = DrawCatalog();
                 RepositionCarpenterCatalog(this, row_count);
                 phase = SELECT_PRODUCT;
@@ -771,7 +771,7 @@ void CarpenterShopSceneCore::Run()
                 HideUiWindowPortrait(&dialog);
                 phase = SELECT_PRODUCT;
 
-                ClearScrollBuffer(scroll.value);
+                ClearScrollBuffer(scroll.Get());
                 row_count = DrawCatalog();
                 RepositionCarpenterCatalog(this, row_count);
                 selected_row = 0;
@@ -803,7 +803,7 @@ void CarpenterShopSceneCore::Run()
                     DrawShopMoney(this);
                     save->farm.SubtractStoredLumber(entry->lumber_cost);
                     if (lumber_bin_was_full) {
-                        ClearScrollBuffer(scroll.value);
+                        ClearScrollBuffer(scroll.Get());
                         row_count = DrawCatalog();
                         RepositionCarpenterCatalog(this, row_count);
                         selected_row = 0;

@@ -2,15 +2,9 @@
 #define RESOURCE_SPRITE_RENDERER_HH
 
 #include "prelude.h"
+#include "smart_ptr.hh"
 
 #include "resource_sprite_cache.hh"
-
-struct ResourceSpriteRendererStorageOwner {
-    explicit ResourceSpriteRendererStorageOwner(ResourceSpriteRendererStorage * contents)
-        : value(contents) {}
-    ~ResourceSpriteRendererStorageOwner() { delete value; }
-    ResourceSpriteRendererStorage * value;
-};
 
 // Owns the tile/palette cache shared by the farm and town map renderers.
 #pragma interface "resource_sprite_renderer.hh"
@@ -19,10 +13,8 @@ struct ResourceSpriteRenderer
     ResourceSpriteRenderer();
     virtual ~ResourceSpriteRenderer();
 
-    ResourceSpriteRendererStorageOwner storage;
+    SmartPtr<ResourceSpriteRendererStorage> storage;
 };
-
-
 
 EXTERN_C
 
