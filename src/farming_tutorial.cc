@@ -827,7 +827,7 @@ SceneTransitionOwner FarmingTutorialScene::Run()
         }
         {
             HardwareDisplayState * display = GetHardwareDisplayState(&state);
-            static_cast<volatile u16 &>(control.value) = BLDCNT_TGT1_ALL;
+            control.value = BLDCNT_TGT1_ALL;
             *&display->registers.blend_control = BLDCNT_TGT1_ALL;
         }
 

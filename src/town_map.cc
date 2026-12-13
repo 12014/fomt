@@ -567,7 +567,7 @@ TownMapUiScene::TownMapUiScene(GameStateSaveImage * image, SceneTransitionOwner 
     }
 
     // Keep the sentinel reloads around member initialization.
-    TownMapMarkerCounts volatile * tree = &core->marker_counts;
+    TownMapMarkerCounts * tree = &core->marker_counts;
     tree->header = nullptr;
     void * node = malloc(sizeof(TownMapMarkerNode));
     if (node == nullptr)
@@ -587,15 +587,15 @@ TownMapUiScene::TownMapUiScene(GameStateSaveImage * image, SceneTransitionOwner 
     u16 * marker_ids;
     char * label;
     IndexedResourceResult * returned;
-    volatile IndexedResourceResult * snapshot;
-    volatile IndexedResourceResult * entries;
+    IndexedResourceResult * snapshot;
+    IndexedResourceResult * entries;
     IndexedResourceArchive * marker_archive;
     char * description = &core->farm_description[0];
     label = &core->farm_label[0];
     marker_archive = &core->marker_archive;
     marker_ids = state.cursor.marker_ids;
     returned = reinterpret_cast<IndexedResourceResult *>(state.returned_entries);
-    snapshot = reinterpret_cast<volatile IndexedResourceResult *>(state.resolved_entries);
+    snapshot = reinterpret_cast<IndexedResourceResult *>(state.resolved_entries);
 
     // Re-form each address from its stack slot for the original Thumb calls.
     while (cursor < cursor_count) {
@@ -626,10 +626,10 @@ TownMapUiScene::TownMapUiScene(GameStateSaveImage * image, SceneTransitionOwner 
         u32 count;
         {
             IndexedResourceEntry * data =
-                reinterpret_cast<volatile IndexedResourceResult &>(state.resolved_entries).entries;
+                reinterpret_cast<IndexedResourceResult &>(state.resolved_entries).entries;
             u32 present = 0;
             if (data != nullptr)
-                present = const_cast<IndexedResourceResult *>(snapshot)->entry_count;
+                present = snapshot->entry_count;
             count = present;
         }
         // Retain the bounds value across the outer counter increment.

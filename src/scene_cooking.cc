@@ -1876,9 +1876,9 @@ extern "C" void UpdateCookingDialogue(CookingSceneCore * core)
 }
 
 // Stage the halfword separately before copying it to the display shadow.
-static inline volatile u16 & StageDisplayValue(u8 (&storage)[2])
+static inline u16 & StageDisplayValue(u8 (&storage)[2])
 {
-    return *reinterpret_cast<volatile u16 *>(storage);
+    return *reinterpret_cast<u16 *>(storage);
 }
 
 extern "C" void InitializeCookingRecipeBookDisplay(CookingSceneCore * core)
@@ -1900,7 +1900,7 @@ extern "C" void InitializeCookingRecipeBookDisplay(CookingSceneCore * core)
     FillHardwareDma3(~0u, BG_SCREEN_BLOCKS[30], BG_SCREEN_SIZE);
     HardwareDisplayState * display = GetHardwareDisplayState(&core->state);
     // Keep the control mask in r3, stage its copy in r2 and retain zero in r5 for the border.
-    volatile u16 & output = StageDisplayValue(scratch);
+    u16 & output = StageDisplayValue(scratch);
     register u32 control asm("r3") = DISPCNT_BG1_ON | DISPCNT_BG2_ON | DISPCNT_BG3_ON
         | DISPCNT_OBJ_ON | DISPCNT_OBJ_1D_MAP;
     register u32 flags asm("r2");

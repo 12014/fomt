@@ -70,7 +70,7 @@ void SpecialMerchantShopSceneCore::DrawCatalog()
     // Keep the original range-clearing cursors and the count load independent.
     u32 * count_address = &rows.count;
     register ShopScreenRow * first asm("r12") = rows.Begin();
-    ShopScreenRow * const last = &rows[static_cast<u32 const volatile &>(rows.count)];
+    ShopScreenRow * const last = &rows[rows.count];
     register ShopScreenRow const * finish asm("r2") = last;
     ShopScreenRow * current = first;
     asm ("" : "+r"(first), "+r"(count_address));

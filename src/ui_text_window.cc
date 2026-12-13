@@ -166,7 +166,7 @@ extern "C" UiTextWindow * ConstructUiTextWindow(UiTextWindow * window, i32 x, i3
 }
 
 
-static inline void StoreUiTextWindowHalfword(volatile u16 * destination, u32 value)
+static inline void StoreUiTextWindowHalfword(u16 * destination, u32 value)
 {
     *destination = value;
 }
@@ -180,14 +180,14 @@ static inline void StoreUiTextWindowBackgroundRegister(HardwareDisplayState * di
 
 // The original also writes the halfword to its local staging slot.
 #define STAGE_UI_WINDOW_BG(staging, display, layer, reg, value) ({ \
-    volatile u16 * slot = (staging); \
+    u16 * slot = (staging); \
     u32 flags = (value); \
     StoreUiTextWindowHalfword(slot, flags); \
     StoreUiTextWindowBackgroundRegister(display, layer, reg, flags); \
     0; \
 })
 #define STAGE_UI_WINDOW_REG(staging, destination, value) ({ \
-    volatile u16 * slot = (staging); \
+    u16 * slot = (staging); \
     u32 flags = (value); \
     StoreUiTextWindowHalfword(slot, flags); \
     (destination) = flags; \
@@ -301,7 +301,7 @@ u32 UiTextWindow::Update(HardwareDisplayState * display, HardwareLinkedList * up
         }
 
         {
-            volatile u16 * value = &staging.value.value;
+            u16 * value = &staging.value.value;
             StoreUiTextWindowHalfword(value, WindowAllLayers);
             window_inside = &display->registers.window_inside;
             *window_inside = WindowAllLayers;

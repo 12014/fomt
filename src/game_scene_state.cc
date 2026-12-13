@@ -272,10 +272,10 @@ SceneTransitionOwner RunGameSceneState(GameSceneState * state)
         u16 * target = &value.value;
         u16 * staged = SceneHalfword(value.value);
         *target = VisibleDisplayFlags;
-        state->display.registers.control.dispcnt = *static_cast<volatile u16 *>(staged);
+        state->display.registers.control.dispcnt = *staged;
         *target = BLDCNT_TGT1_ALL;
         u16 & blend = state->display.registers.blend_control;
-        blend = *static_cast<volatile u16 *>(staged);
+        blend = *staged;
     }
 
     {
@@ -886,10 +886,10 @@ SceneTransitionOwner RunGameSceneState(GameSceneState * state)
                 *target = BLDCNT_TGT1_ALL;
                 u16 * staged = SceneHalfword(value.value);
                 u16 & control = state->display.registers.blend_control;
-                control = *static_cast<volatile u16 *>(staged);
+                control = *staged;
                 *target = 0;
                 u16 & alpha = state->display.registers.blend_alpha;
-                alpha = *static_cast<volatile u16 *>(staged);
+                alpha = *staged;
                 state->script_state = 2;
             } else {
                 {
@@ -904,7 +904,7 @@ SceneTransitionOwner RunGameSceneState(GameSceneState * state)
                 HardwareDisplayRegisterValue value;
                 value.value = 0x1000 + state->screen_flash_strength;
                 u16 & alpha = state->display.registers.blend_alpha;
-                alpha = *static_cast<volatile u16 *>(SceneHalfword(value.value));
+                alpha = *SceneHalfword(value.value);
                 ++state->screen_flash_frame;
             }
             break;

@@ -115,7 +115,7 @@ void FarmingTutorialWorld::Draw(GameObjectDrawContext const & input)
 
     BeginWorldPalettes(&data.palette_cache);
     // Fetch the sprite buffer again after the map and auxiliary sprites have drawn.
-    u32 capacity = 124 - static_cast<HardwareSpriteBufferState * const volatile &>(input.sprites)->sprite_count;
+    u32 capacity = 124 - input.sprites->sprite_count;
     if (capacity <= 128) {
         WorldSpriteDrawBuffer buffer;
         EntityDrawContext draw;

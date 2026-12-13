@@ -145,17 +145,10 @@ struct FestivalBlendSlot {
     HardwareBlendObject * object;
     u8 aggregate_storage[0];
 };
-#if defined(REGION_JP)
 struct FestivalTransitionSlot {
     void * value;
     u8 aggregate_storage[0];
 };
-#elif defined(REGION_US) || defined(REGION_EU) || defined(REGION_DE)
-struct FestivalTransitionSlot {
-    void * volatile value;
-    u8 aggregate_storage[0];
-};
-#endif
 
 #if defined(REGION_JP)
 
@@ -416,16 +409,11 @@ static inline void DrawFestivalRow(FestivalAnimalSelectionCore * core, Livestock
 static inline void ReleaseFestivalSelection(
     SceneTransitionOwner * out, FestivalAnimalSelectionCore * core, FestivalTransitionSlot * handoff)
 {
-#if defined(REGION_JP)
     SceneTransition * next = static_cast<SceneTransition *>(core->continuation.value);
-#elif defined(REGION_US) || defined(REGION_EU) || defined(REGION_DE)
-    SceneTransition * next = static_cast<SceneTransition *>(
-        static_cast<SceneTransitionOwner volatile &>(core->continuation).value);
-#endif
     core->continuation.value = nullptr;
     handoff->value = next;
     // Release clears the transferred slot before the final owner check.
-    SceneTransitionOwnerTransfer transfer(const_cast<void *&>(handoff->value), next);
+    SceneTransitionOwnerTransfer transfer(handoff->value, next);
     out->value = transfer.release();
 }
 
@@ -786,7 +774,7 @@ SceneTransitionOwner RunFestivalAnimalSelectionCore(FestivalAnimalSelectionCore 
         switch (core->phase) {
         case FESTIVAL_SELECTION_BROWSE: {
             // Read the scroll timer before updating the cursor.
-            volatile i32 * frames = &core->cursor.scroll_frames;
+            i32 * frames = &core->cursor.scroll_frames;
             i32 motion = *frames;
             if (motion) {
                 if (motion > 0) {

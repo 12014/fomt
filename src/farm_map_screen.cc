@@ -213,10 +213,8 @@ void FarmMapScreenCore::LoadGraphics()
         for (; column < Farm::FIELD_WIDTH; ++column)
         {
             u32 map_x = column + PlotOriginX;
-            // The original display path reads soil and crop state as separate words.
-            u32 const volatile * packed_plot =
-                reinterpret_cast<u32 const volatile *>(&plots[row * Farm::FIELD_WIDTH + column]);
-            switch (static_cast<i32>((*packed_plot << 30) >> 30))
+            FieldPlot const & plot = plots[row * Farm::FIELD_WIDTH + column];
+            switch (plot.GetSoilState())
             {
                 case 0:
                     break;
@@ -228,13 +226,12 @@ void FarmMapScreenCore::LoadGraphics()
                     *GetFarmMapOverlayTile(SoilScreen, map_x, map_y, screen_mask) = WateredGround;
                     break;
             }
-            u32 crop_fields = *packed_plot;
-            u32 stage = (crop_fields << 20) >> 28;
+            u32 stage = plot.GetContentsStage();
             switch (static_cast<i32>(stage))
             {
                 case FirstCropStage ... LastCropStage:
                 {
-                    u32 crop = (crop_fields << 24) >> 26;
+                    u32 crop = plot.GetContentsType();
                     if (crop <= LastCropTile)
                         *GetFarmMapOverlayTile(CropScreen, map_x, map_y, screen_mask) = gFarmMapScreenTileLookup[crop];
                 }

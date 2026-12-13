@@ -1229,8 +1229,7 @@ static inline void GrowFlashDmaQueue(HardwareDmaQueue * queue, DmaTransferDescri
     DmaTransferDescriptor * replacement = AllocateDmaDescriptors(capacity);
     DmaTransferDescriptor * finish = replacement;
     // Reload the queue start after allocation before copying the old entries.
-    finish = CopyDmaDescriptors(
-        static_cast<HardwareDmaQueue volatile *>(queue)->first, position, finish);
+    finish = CopyDmaDescriptors(queue->first, position, finish);
 
     if (count == 1) {
         if (finish != nullptr)
@@ -1315,10 +1314,8 @@ void GameScene::FlashScreenColor(u32 color)
         shadow.value = BGCNT_CHARBASE(3) | BGCNT_SCREENBASE(31);
         current->display.registers.background_control[0] = shadow.value;
         // The two offset writes each pass through the halfword scratch slot.
-        static_cast<volatile u16 &>(shadow.value) = 0;
-        registers->background_scroll[0][0] = 0;
-        static_cast<volatile u16 &>(shadow.value) = 0;
-        current->display.registers.background_scroll[0][1] = 0;
+        registers->background_scroll[0][0] = shadow.value = 0;
+        current->display.registers.background_scroll[0][1] = shadow.value = 0;
         QueueFlashDmaFill(&current->dma_queue, &palette, current->screen_flash_color,
             BG_PLTT + sizeof(u16), sizeof(u16));
     }

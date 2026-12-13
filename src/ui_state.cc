@@ -743,7 +743,7 @@ i32 UiStatePayload::Update(HardwareInputState * keys, HardwareSpriteBufferState 
                         if (count < ARRAY_COUNT(sprites->sprites)) {
                             HardwareSpriteOamWords & slot = sprites->sprites[count].words;
                             slot.position_and_mode = sprite.words.position_and_mode;
-                            slot.tile_palette = static_cast<volatile u16 const &>(sprite.words.tile_palette);
+                            slot.tile_palette = sprite.words.tile_palette;
                             sprites->sprite_count = count + 1;
                         }
                         attributes->x += 32;

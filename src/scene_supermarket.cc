@@ -499,7 +499,7 @@ void SupermarketPurchaseSceneCore::Run()
         HardwareDisplayRegisterValue control;
         u16 flags = BLDCNT_TGT1_ALL;
         // Stage the halfword before updating the display shadow.
-        static_cast<volatile u16 &>(control.value) = flags;
+        control.value = flags;
         display->registers.blend_control = flags;
     }
 

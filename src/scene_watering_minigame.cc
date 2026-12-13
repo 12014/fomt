@@ -2008,8 +2008,7 @@ extern "C" void RunWateringMinigameTimeUp(HarvestSpriteWateringCore * core)
     core->sprite_5F0_handle.value->scroll_delta = frame;
     core->sprite_5A0_handle.value->scroll_delta = frame;
     core->sprite_728_handle.value->scroll_delta = PlaybackDelta;
-    IndexedResourceHandle * volatile & animation = core->sprite_728_handle.value;
-    ResolveIndexedResourceHandle(animation, 6);
+    ResolveIndexedResourceHandle(core->sprite_728_handle.value, 6);
     core->show_cell_effect = 0;
     core->motion_state = 3;
     core->direction_changed = 1;
