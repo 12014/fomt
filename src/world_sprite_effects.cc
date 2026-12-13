@@ -24,7 +24,7 @@ static inline WorldSpriteEffectFrames *InitializeEffectFrames(WorldSpriteEffectF
 {
     i32 remaining_groups;
     i32 remaining_tiles;
-    IndexedResourceGroupResult *group;
+    IndexedResourceGroupResult * group;
     ObjTileCollectionEntry *tile;
     u32 empty_handle;
 
@@ -63,35 +63,35 @@ static inline WorldSpriteEffectFrames *InitializeEffectFrames(WorldSpriteEffectF
 WorldSpriteEffects::WorldSpriteEffects(GameObjectBase *world, i32 map_data)
 {
     WorldEffectFrameLoad load;
-    WorldSpriteEffectFrames *destination;
-    WorldEffectFrameLoad *loading;
-    IndexedResourceGroupResult *group;
+    WorldSpriteEffectFrames * destination;
+    WorldSpriteEffectFrames * loading;
+    IndexedResourceGroupResult * group;
     u16 range_bytes;
     u32 resource_index;
     bool use_snow_resources;
     void (**archive_vtable)();
-    WorldSpriteEffectsState *effects;
-    IndexedResourceArchive *archive;
+    WorldSpriteEffectsState * effects;
+    IndexedResourceArchive * archive;
     u32 frame_index;
     u32 group_index;
     u32 icon_index;
 
     u32 const frame_count = ARRAY_COUNT(effects->frames);
     i32 const last_frame = frame_count - 1;
-    i32 const last_instance = ARRAY_COUNT(effects->instances) - 1;
-    u32 const group_count = ARRAY_COUNT(reinterpret_cast<WorldSpriteEffectFrames const *>(load.frame_words)->groups);
+    u32 const instance_count = ARRAY_COUNT(effects->instances);
+    i32 const last_instance = instance_count - 1;
+    u32 const group_count = ARRAY_COUNT(effects->frames[0].groups);
     u32 const palette_capacity = ARRAY_COUNT(effects->palettes.resource_indices);
-    u32 const palette_indices_offset = offsetof(GameScenePaletteIndices, resource_indices);
     u32 const group_size = sizeof(load.group_words);
     i32 const scene_palette_kind = 3;
-    u32 palette_count_offset;
+    u32 palettes_offset;
     u32 instances_offset;
     u32 palette_index;
-    u8 *palette_slot;
+    u8 * palette_slot;
 
     effects = static_cast<WorldSpriteEffectsState *>(::operator new(sizeof(*effects)));
     effects->world = world;
-    palette_count_offset = offsetof(WorldSpriteEffectsState, palettes) + offsetof(GameScenePaletteIndices, count);
+    palettes_offset = offsetof(WorldSpriteEffectsState, palettes);
     instances_offset = offsetof(WorldSpriteEffectsState, instances);
 
     switch (map_data) {
@@ -108,7 +108,7 @@ WorldSpriteEffects::WorldSpriteEffects(GameObjectBase *world, i32 map_data)
     effects->tiles_upload_pending = 0;
     effects->palette_upload_pending = 0;
 
-    WorldSpriteEffectFrames *frame_cursor = effects->frames;
+    WorldSpriteEffectFrames * frame_cursor = effects->frames;
     // Keep the bounds available before entering the frame initialization loop.
     u32 const entry_stride = sizeof(IndexedResourceEntry);
     u32 const group_result_offset = offsetof(WorldEffectFrameLoad, group_words);
@@ -117,15 +117,19 @@ WorldSpriteEffects::WorldSpriteEffects(GameObjectBase *world, i32 map_data)
     u32 const empty_range = 0;
     u32 const missing_icon = 0;
     for (i32 remaining = last_frame; remaining != -1; remaining--) {
-        WorldSpriteEffectFrames *frame = frame_cursor;
+        WorldSpriteEffectFrames * frame = frame_cursor;
         InitializeEffectFrames(frame);
         frame_cursor++;
     }
 
-    (*reinterpret_cast<u32 *>(reinterpret_cast<u8 *>(effects) + palette_count_offset)) = 0;
+    // Take the palette address independently on each side of the archive calls.
+    GameScenePaletteIndices * initial_palettes =
+        reinterpret_cast<GameScenePaletteIndices *>(reinterpret_cast<u8 *>(effects) + palettes_offset);
+    initial_palettes->count = 0;
     {
         i32 remaining;
-        WorldSpriteEffectInstance *instance = reinterpret_cast<WorldSpriteEffectInstance *>(reinterpret_cast<u8 *>(effects) + instances_offset);
+        WorldSpriteEffectInstance * instance =
+            reinterpret_cast<WorldSpriteEffectInstance *>(reinterpret_cast<u8 *>(effects) + instances_offset);
         remaining = last_instance;
         for (; remaining != -1; remaining--) {
             instance->active = 0;
@@ -136,7 +140,7 @@ WorldSpriteEffects::WorldSpriteEffects(GameObjectBase *world, i32 map_data)
 
     for (frame_index = starting_frame; frame_index < frame_count; frame_index++) {
         destination = &effects->frames[frame_index];
-        loading = &load;
+        loading = reinterpret_cast<WorldSpriteEffectFrames *>(load.frame_words);
         if (effects->use_snow_resources) {
             switch (frame_index) {
             case WORLD_SPRITE_EFFECT_CUT_VEGETATION:
@@ -212,12 +216,12 @@ WorldSpriteEffects::WorldSpriteEffects(GameObjectBase *world, i32 map_data)
         }
 
         {
-            WorldSpriteEffectFrames *frame = reinterpret_cast<WorldSpriteEffectFrames *>(loading->frame_words);
+            WorldSpriteEffectFrames * frame = loading;
             icon_index = resource_index;
-            loading = reinterpret_cast<WorldEffectFrameLoad *>(InitializeEffectFrames(frame));
+            loading = InitializeEffectFrames(frame);
         }
 
-        for (group_index = starting_group, group = reinterpret_cast<WorldSpriteEffectFrames *>(loading->frame_words)->groups;
+        for (group_index = starting_group, group = loading->groups;
              group_index < group_count; group++, group_index++) {
             archive_vtable = *reinterpret_cast<void (***)()>(archive);
             {
@@ -235,8 +239,12 @@ WorldSpriteEffects::WorldSpriteEffects(GameObjectBase *world, i32 map_data)
                     archive, icon_index);
             }
             {
-                u32 index = (reinterpret_cast<IndexedResourceEntry *>(reinterpret_cast<u8 *>(reinterpret_cast<IndexedResourceResult const *>(
-                    load.entry_words)->entries) - -(group_index * entry_stride)))->group_index;
+                // Scale the index before loading the entry base from the archive result.
+                IndexedResourceResult const * result =
+                    reinterpret_cast<IndexedResourceResult const *>(load.entry_words);
+                u32 offset = group_index * entry_stride;
+                u8 const * entries = reinterpret_cast<u8 const *>(result->entries);
+                u32 index = reinterpret_cast<IndexedResourceEntry const *>(entries + offset)->group_index;
 
                 reinterpret_cast<ResolveEffectGroup>(archive_vtable[4])(reinterpret_cast<IndexedResourceGroupResult *>(reinterpret_cast<u8 *>(&load)
                     + WORLD_EFFECT_ZERO_OFFSET(index) + group_result_offset),
@@ -252,14 +260,14 @@ WorldSpriteEffects::WorldSpriteEffects(GameObjectBase *world, i32 map_data)
             }
             *group = *reinterpret_cast<IndexedResourceGroupResult const *>(load.group_words);
 
-            if (group->tiles.data != 0)
+            if (group->tiles.GetData() != 0)
                 range_bytes = group->tiles.byte_count;
             else
                 range_bytes = 0;
             if (range_bytes == empty_range)
                 break;
 
-            if (group->palettes.data != 0)
+            if (group->palettes.GetData() != 0)
                 range_bytes = group->palettes.byte_count;
             else
                 range_bytes = 0;
@@ -267,17 +275,20 @@ WorldSpriteEffects::WorldSpriteEffects(GameObjectBase *world, i32 map_data)
                 break;
         }
 
-        *destination = *reinterpret_cast<WorldSpriteEffectFrames *>(load.frame_words);
-        reinterpret_cast<WorldSpriteEffectFrames *>(load.frame_words)->~WorldSpriteEffectFrames();
+        // Recover the frame base separately for assignment and destruction.
+        WorldSpriteEffectFrames * loaded = reinterpret_cast<WorldSpriteEffectFrames *>(load.frame_words);
+        *destination = *loaded;
+        loaded->~WorldSpriteEffectFrames();
     }
 
     palette_index = world->ClaimSpritePaletteResource(scene_palette_kind);
-    if ((*reinterpret_cast<u32 *>(reinterpret_cast<u8 *>(effects) + palette_count_offset)) < palette_capacity) {
-        palette_slot = reinterpret_cast<u8 *>(reinterpret_cast<uptr>(&(*reinterpret_cast<u32 *>(reinterpret_cast<u8 *>(effects) + palette_count_offset)))
-            + palette_indices_offset + (*reinterpret_cast<u32 *>(reinterpret_cast<u8 *>(effects) + palette_count_offset)));
+    GameScenePaletteIndices * palettes =
+        reinterpret_cast<GameScenePaletteIndices *>(reinterpret_cast<u8 *>(effects) + palettes_offset);
+    if (palettes->count < palette_capacity) {
+        palette_slot = palettes->End();
         if (palette_slot)
             *palette_slot = palette_index;
-        (*reinterpret_cast<u32 *>(reinterpret_cast<u8 *>(effects) + palette_count_offset))++;
+        palettes->count++;
     }
     state = effects;
 }
