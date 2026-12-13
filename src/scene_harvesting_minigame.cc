@@ -1,4 +1,5 @@
 #include "prelude.h"
+#include "new.hh"
 #include "hardware_input.hh"
 struct HarvestSpriteHarvestingCore;
 extern "C" void DrawHarvestingMinigameFrame(HarvestSpriteHarvestingCore *);
@@ -1114,7 +1115,7 @@ static inline void CreateResultsDialog(HarvestSpriteHarvestingCore * core)
 {
     void * memory = ::operator new(sizeof(UiStateOwner));
     ResultWindowResources resources;
-    core->ui_state = ConstructUiStateOwner(memory, 0, 24, 0, 0, resources.tiles, resources.palettes);
+    core->ui_state = new (InPlace, memory) UiStateOwner(0, 24, 0, 0, resources.tiles, resources.palettes);
 }
 
 // Keep the score snapshots as out-of-line copies.

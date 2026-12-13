@@ -8,16 +8,11 @@
 // the global owner count rather than reading fields from the receiver.
 struct ObjPalettePoolOwner
 {
-    ObjPalettePoolOwner() asm("ConstructObjPalettePoolOwner");
+    ObjPalettePoolOwner();
     ObjPalettePoolOwner(ObjPalettePoolOwner const &);
     ~ObjPalettePoolOwner();
     void Reserve(unsigned int from, unsigned int count);
 };
-
-
-EXTERN_C
-void * ConstructObjPalettePoolOwner(void * self);
-EXTERN_C_END
 
 #include "obj_palette_pool_storage.hh"
 
@@ -45,7 +40,6 @@ union ObjPaletteHandle
     u32 Index() const { return fields.index; }
 };
 
-
 EXTERN_C
 
 // These entries use the shared allocator, not the receiver passed in r0.
@@ -65,7 +59,6 @@ u16 GetAllocatedObjPaletteCount(void);
 u32 GetObjPaletteCapacity(void);
 
 EXTERN_C_END
-
 
 struct ObjPaletteCollectionEntry {
     ObjPalettePoolOwner owner;

@@ -1,4 +1,5 @@
 #include "new_game_name_input.hh"
+#include "new.hh"
 #include "obj_palette_collection.hh"
 
 #include "hardware_context.hh"
@@ -40,7 +41,7 @@ NewGameNameInputCore::NewGameNameInputCore(char const * prompt,
     {
         ObjTileCollection shared;
         ObjPaletteCollection resources;
-        UiStateOwner * ui = ConstructUiStateOwner(ui_storage, 0, 15, 4, 0, shared, resources);
+        UiStateOwner * ui = new (InPlace, ui_storage) UiStateOwner(0, 15, 4, 0, shared, resources);
         core->ui_state = ui;
     }
     core->prompt = prompt;

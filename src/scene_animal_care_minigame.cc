@@ -1,4 +1,5 @@
 #include "prelude.h"
+#include "new.hh"
 #include "thumb_register_scope.h"
 #include "hardware_input.hh"
 struct HarvestSpriteAnimalCareCore;
@@ -1714,7 +1715,7 @@ static inline void CreateResultsDialog(HarvestSpriteAnimalCareCore * core)
 {
     void * memory = ::operator new(sizeof(UiStateOwner));
     ResultWindowResources resources;
-    core->ui_state = ConstructUiStateOwner(memory, 0, 24, 0, 0, resources.tiles, resources.palettes);
+    core->ui_state = new (InPlace, memory) UiStateOwner(0, 24, 0, 0, resources.tiles, resources.palettes);
 }
 
 // Empty barriers around setup and submission preserve the Thumb spill order across the nine DMA copies.

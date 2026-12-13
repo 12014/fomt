@@ -132,9 +132,6 @@ extern struct HardwareSpriteBufferCommandVTable const __vt_27HardwareSpriteBuffe
 extern struct HardwareDmaQueueCommandVTable const __vt_23HardwareDmaQueueCommand;
 #endif
 
-// Intro and town map setup construct the base in existing storage.
-struct HardwareContext * ConstructHardwareContext(struct HardwareContext * owner) asm("__15HardwareContext");
-
 // Update the shadow's forced-blank bit and enqueue its VBlank upload.
 void EnableHardwareForcedBlank(struct HardwareContext * owner);
 void DisableHardwareForcedBlank(struct HardwareContext * owner);
@@ -264,7 +261,6 @@ struct HardwareCoreState {
           sprite_buffer(buffer.byte1, buffer.byte3), manager(), links() {}
 #endif
 };
-
 
 EXTERN_C
 

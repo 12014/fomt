@@ -1,5 +1,6 @@
 #pragma implementation "world_sprite_effects.hh"
 #include "world_sprite_effects.hh"
+#include "new.hh"
 #include "gbaio.h"
 #include "scene_sprite.hh"
 #include "hardware_dma_queue.hh"
@@ -46,7 +47,7 @@ static inline WorldSpriteEffectFrames *InitializeEffectFrames(WorldSpriteEffectF
     remaining_tiles = ARRAY_COUNT(frame->tiles) - 1;
     empty_handle = 0;
     for (; remaining_tiles != -1; remaining_tiles--) {
-        ::InitializeObjTilePoolOwner(&tile->owner);
+        new (InPlace, &tile->owner) ObjTilePoolOwner();
         tile->handle = empty_handle;
         tile++;
     }

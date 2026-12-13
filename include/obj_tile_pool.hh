@@ -17,7 +17,7 @@
 struct ObjTilePoolOwner {
     u32 unk_00;
 #ifdef __cplusplus
-    ObjTilePoolOwner() asm("InitializeObjTilePoolOwner");
+    ObjTilePoolOwner();
     ObjTilePoolOwner(ObjTilePoolOwner const &);
     ~ObjTilePoolOwner();
     // Replaces one global reserved range, invalidating whole overlapping
@@ -68,18 +68,12 @@ typedef struct ObjTilePoolState {
 #endif
 } ObjTilePoolState;
 
-
-
 EXTERN_C
 
 u16 GetAllocatedObjTileHandleCount(void);
 u32 GetObjTileHandleCapacity(void);
 
 extern ObjTilePoolState * gObjTilePool;
-
-// Raw-storage initialization
-// sites use the same entry without invoking an enclosing C++ constructor.
-void * InitializeObjTilePoolOwner(void * owner);
 
 // Allocate a 2^size_shift tile range and a generation-checked slot handle.
 // A failed slot allocation returns the tile range and yields the zero handle.
@@ -89,8 +83,6 @@ u32 AllocateObjTileHandle(void * owner, u32 size_shift);
 u32 RetainObjTileHandle(void * owner, u32 handle);
 // The last reference frees the tile range and returns the slot to its free list.
 void ReleaseObjTileHandle(void * owner, u32 handle);
-
-
 
 // The receiver is unused; each query validates a handle in the shared pool.
 u32 GetObjTileIndex(void const * owner, u32 handle);

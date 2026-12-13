@@ -1,5 +1,6 @@
 #pragma implementation "farming_tutorial_scene_base.hh"
 #include "farming_tutorial.hh"
+#include "new.hh"
 #include "farming_tutorial_player.hh"
 #include "hardware_dma_queue_storage.hh"
 
@@ -40,7 +41,7 @@ static inline void MakeTutorialWindow(GameSceneTalkWindowOwner & window)
     ObjPaletteCollection palettes;
     // Materialize the palette argument separately from its constructor call.
     ObjPaletteCollection * colors = &palettes;
-    AdoptTutorialWindow(window, ConstructUiStateOwner(storage, 0, 31, 0, mode, tiles, *colors));
+    AdoptTutorialWindow(window, new (InPlace, storage) UiStateOwner(0, 31, 0, mode, tiles, *colors));
 }
 
 static inline char const * TutorialString(AScriptEngine const & script, u32 index)

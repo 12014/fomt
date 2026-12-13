@@ -97,8 +97,8 @@ struct GameSceneTalkWindowOwner {
     }
 };
 
-// Direct constructor ABI for native initializers that already own the
-// storage. This is the existing C++ entry, with no allocation wrapper.
+// Keep the constructor return in the talk window initializer. Placement new
+// changes register reuse later in the horse race scene constructor.
 extern "C" UiStateOwner * ConstructUiStateOwner(void * storage,
     u32 background, u32 screen, u32 palette, u32 mode,
     ObjTileCollection const & tiles, ObjPaletteCollection const & palettes)

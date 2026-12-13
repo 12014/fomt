@@ -47,7 +47,6 @@ struct IndexedResourceSpriteParameters
     }
 };
 
-
 struct IndexedResourceHandle
 {
     IndexedResourceHandle(IndexedResourceProvider * resource, u32 index, i32 scroll_delta);
@@ -66,7 +65,6 @@ struct IndexedResourceHandle
     i16 scroll_delta;
     u8 initialized;
 };
-
 
 EXTERN_C
 
@@ -93,19 +91,12 @@ union IndexedResourceUpdateResult
     } flags;
 };
 
-
 IndexedResourceUpdateResult UpdateIndexedResourceHandle(IndexedResourceHandle *);
 
 // Non-affine sprites are clipped to the screen; affine records use the
 // selected OAM matrix. Copy attributes only, preserving matrix coefficients.
 void DrawIndexedResourceSprites(HardwareSpriteBufferState *, HardwareSpriteOamRecord const *,
     u32 count, IndexedResourceSpriteParameters const *);
-
-// Direct declarations of the existing lifecycle ABI, for owners whose
-// remaining lifecycle is still supplied by the original assembly routines.
-// These reference real C++ lifecycle entries, not wrapper functions or aliases.
-IndexedResourceHandle * ConstructIndexedResourceHandle(IndexedResourceHandle *, IndexedResourceProvider *, u32, i32)
-    asm("__21IndexedResourceHandleP23IndexedResourceProviderUii");
 
 void InitializeIndexedResourceHandle(IndexedResourceHandle *, IndexedResourceProvider *, u32);
 void ResolveIndexedResourceHandle(IndexedResourceHandle *, u32);

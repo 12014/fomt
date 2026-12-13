@@ -1,4 +1,5 @@
 #include "scene_minigames.hh"
+#include "new.hh"
 #include "obj_palette_collection.hh"
 #include "prelude.h"
 #include "scene_watering_minigame.hh"
@@ -2110,8 +2111,8 @@ extern "C" void RunWateringMinigameTimeUp(HarvestSpriteWateringCore * core)
                     register WateringMinigameArchiveOwner * archive asm("r1");
                     asm ("add %0, %1, %2"
                         : "=l"(archive) : "l"(core), "l"(archive_offset) : "cc");
-                    IndexedResourceHandle * handle = ConstructIndexedResourceHandle(
-                        static_cast<IndexedResourceHandle *>(storage), archive->value, 0, PlaybackDelta);
+                    IndexedResourceHandle * handle =
+        new (InPlace, storage) IndexedResourceHandle(archive->value, 0, PlaybackDelta);
                     IndexedResourceHandle ** slot = &core->sprite_550_handle.value;
                     if (handle != *slot)
                         ::operator delete(*slot);
@@ -2472,20 +2473,18 @@ extern "C" void ShowWateringMinigameResults(HarvestSpriteWateringCore * const co
         void * storage = ::operator new(sizeof(UiStateOwner));
         ObjTileCollection tiles;
         ObjPaletteCollection palettes;
-        core->ui_state = ConstructUiStateOwner(storage, 0, 24, 0, 0, tiles, palettes);
+        core->ui_state = new (InPlace, storage) UiStateOwner(0, 24, 0, 0, tiles, palettes);
     }
     WATERING_RESULTS_WINDOW_STEP(core);
 
     // Declare the shared row index before banner setup to preserve spill order.
     i32 row;
     if (!core->succeeded)
-        ReplaceWateringResultAnimation(core->result_banner_handle, ConstructIndexedResourceHandle(
-            static_cast<IndexedResourceHandle *>(::operator new(sizeof(IndexedResourceHandle))),
-            core->miss_banner_archive.value, 0, PlaybackDelta));
+        ReplaceWateringResultAnimation(core->result_banner_handle,
+            new IndexedResourceHandle(core->miss_banner_archive.value, 0, PlaybackDelta));
     else
-        ReplaceWateringResultAnimation(core->result_banner_handle, ConstructIndexedResourceHandle(
-            static_cast<IndexedResourceHandle *>(::operator new(sizeof(IndexedResourceHandle))),
-            core->clear_banner_archive.value, 0, PlaybackDelta));
+        ReplaceWateringResultAnimation(core->result_banner_handle,
+            new IndexedResourceHandle(core->clear_banner_archive.value, 0, PlaybackDelta));
 
     ReplaceWateringResultSprite(core->result_banner_parameters,
         InitializeWateringResultsSprite(::operator new(sizeof(IndexedResourceSpriteParameters))));
@@ -2519,9 +2518,8 @@ extern "C" void ShowWateringMinigameResults(HarvestSpriteWateringCore * const co
         }
     }
 
-    ReplaceWateringResultAnimation(core->sprite_798_handle, ConstructIndexedResourceHandle(
-        static_cast<IndexedResourceHandle *>(::operator new(sizeof(IndexedResourceHandle))),
-        core->actor_archive.value, 0, PlaybackDelta));
+    ReplaceWateringResultAnimation(core->sprite_798_handle,
+        new IndexedResourceHandle(core->actor_archive.value, 0, PlaybackDelta));
     ReplaceWateringResultSprite(core->sprite_798_parameters,
         InitializeWateringResultsSprite(::operator new(sizeof(IndexedResourceSpriteParameters))));
     ResolveIndexedResourceHandle(core->sprite_798_handle.value,
@@ -2540,9 +2538,8 @@ extern "C" void ShowWateringMinigameResults(HarvestSpriteWateringCore * const co
     UPLOAD_WATERING_RESULTS_GROUP(core->sprite_798_group.tiles, &core->tiles.result_actor,
         core->sprite_798_group.palettes, OBJ_PLTT + ActorPalette * sizeof(OBJ_PLTT_BANKS[0]))
 
-    ReplaceWateringResultAnimation(core->sprite_7C0_handle, ConstructIndexedResourceHandle(
-        static_cast<IndexedResourceHandle *>(::operator new(sizeof(IndexedResourceHandle))),
-        core->seedling_archive.value, 0, PlaybackDelta));
+    ReplaceWateringResultAnimation(core->sprite_7C0_handle,
+        new IndexedResourceHandle(core->seedling_archive.value, 0, PlaybackDelta));
     {
         IndexedResourceSpriteParameters * seedlings =
             InitializeWateringResultsSprite(::operator new(sizeof(IndexedResourceSpriteParameters)));

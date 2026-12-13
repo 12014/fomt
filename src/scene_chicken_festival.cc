@@ -1,4 +1,5 @@
 #include "obj_palette_collection.hh"
+#include "new.hh"
 #include "game_scene.hh"
 #include <new>
 #include "hardware_context.hh"
@@ -181,7 +182,7 @@ void ChickenFestivalMinigameCore::UpdateRoundIntroduction()
         void * storage = ::operator new(sizeof(UiStateOwner));
         ObjTileCollection tiles;
         ObjPaletteCollection palettes;
-        ui_state = ConstructUiStateOwner(storage, 0, 15, 0, 0, tiles, palettes);
+        ui_state = new (InPlace, storage) UiStateOwner(0, 15, 0, 0, tiles, palettes);
     }
     ui_state.Get()->ShowPortrait(0);
 
@@ -1312,7 +1313,7 @@ void ChickenFestivalMinigameCore::UpdateRoundResult()
         void * storage = ::operator new(sizeof(UiStateOwner));
         ObjTileCollection tiles;
         ObjPaletteCollection palettes;
-        ui_state = ConstructUiStateOwner(storage, 0, 15, 0, 0, tiles, palettes);
+        ui_state = new (InPlace, storage) UiStateOwner(0, 15, 0, 0, tiles, palettes);
     }
     ui_state.Get()->ShowPortrait(0);
 

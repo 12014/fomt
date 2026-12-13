@@ -1,4 +1,5 @@
 #include "hardware_blend_owner.hh"
+#include "new.hh"
 #include "intro_scene.hh"
 
 // Define the startup table before the implementation dependencies below.
@@ -44,8 +45,7 @@ inline void IntroSceneUnpackedResources::Initialize(u8 const * source)
 static inline void InitializeIntroSceneResourceState(
     IntroSceneResourceState * state, IndexedResourceArchive * archive, u32 index)
 {
-    ConstructIndexedResourceHandle(&state->handle,
-        archive, index, 0x100);
+    new (InPlace, &state->handle) IndexedResourceHandle(archive, index, 0x100);
     state->x = 0;
     state->y = 0;
 }
@@ -53,20 +53,20 @@ static inline void InitializeIntroSceneResourceState(
 static inline void InitializeIntroSceneHardwareStateHandle(
     IntroSceneHardwareStateHandle * owner, u32 group_index)
 {
-    InitializeObjTilePoolOwner(owner);
+    new (InPlace, owner) IntroSceneHardwareStateHandle;
     owner->handle = AllocateObjTileHandle(owner, group_index);
 }
 
 static inline void InitializeIntroSceneHardwarePoolHandle(IntroSceneHardwarePoolHandle * owner)
 {
-    ConstructObjPalettePoolOwner(owner);
+    new (InPlace, owner) IntroSceneHardwarePoolHandle;
     owner->handle = AllocateObjPaletteHandle(owner);
 }
 
 static inline void InitializeIntroSceneHardwareStateReservation(
     ObjTilePoolOwner * owner, u32 first, u32 count)
 {
-    InitializeObjTilePoolOwner(owner);
+    new (InPlace, owner) ObjTilePoolOwner();
     owner->Reserve(first, count);
 }
 
@@ -77,17 +77,17 @@ extern int (*__vt_14IntroSceneCore[])(...);
 IntroSceneCore * ConstructIntroSceneCore(void * object)
 {
     IntroSceneCore * core = static_cast<IntroSceneCore *>(object);
-    ConstructHardwareContext(core);
+    new (InPlace, core) HardwareContext();
     InstallHardwareContextNativeVTable(core, __vt_14IntroSceneCore);
-    ConstructHardwareMusicPlayerSlot(&core->music_players[0], 0);
-    ConstructHardwareMusicPlayerSlot(&core->music_players[1], 1);
+    new (InPlace, &core->music_players[0]) HardwareMusicPlayerSlot(0);
+    new (InPlace, &core->music_players[1]) HardwareMusicPlayerSlot(1);
     core->unpacked_resources.Initialize(gIntroSceneIndexedArchiveCompressed);
     IndexedResourceArchive * intro = &core->intro_archive;
-    ConstructIndexedResourceArchive(intro, core->unpacked_resources.bytes);
+    new (InPlace, intro) IndexedResourceArchive(core->unpacked_resources.bytes);
     IndexedResourceArchive * small = &core->small_archive;
-    ConstructIndexedResourceArchive(small, gIntroSceneSmallIndexedArchive);
+    new (InPlace, small) IndexedResourceArchive(gIntroSceneSmallIndexedArchive);
     IndexedResourceArchive * actors = &core->actor_archive;
-    ConstructIndexedResourceArchive(actors, gActorIndexedResourceArchive);
+    new (InPlace, actors) IndexedResourceArchive(gActorIndexedResourceArchive);
     InitializeIntroSceneResourceState(&core->resources[0], actors, 0x160);
     InitializeIntroSceneResourceState(&core->resources[1], actors, 0x342);
     InitializeIntroSceneResourceState(&core->resources[2], actors, 0x788);
@@ -110,7 +110,7 @@ IntroSceneCore * ConstructIntroSceneCore(void * object)
 #endif
     InitializeIntroSceneResourceState(&core->resources[13], small, 0);
     InitializeIntroSceneHardwareStateReservation(&core->state_reservation, 0, 0x300);
-    ConstructObjPalettePoolOwner(&core->pool_reservation);
+    new (InPlace, &core->pool_reservation) ObjPalettePoolOwner();
     core->pool_reservation.Reserve(9, 7);
     InitializeIntroSceneHardwareStateHandle(&core->state_handle_6C78, 4);
     InitializeIntroSceneHardwarePoolHandle(&core->pool_handle_6C80);

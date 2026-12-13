@@ -542,7 +542,7 @@ extern "C" TownMapUiScene * ConstructTownMapScene(TownMapUiScene * scene,
 
     ObjTileCollection * tile_slot = reinterpret_cast<ObjTileCollection *>(state.window_tiles);
     core = allocated;
-    ConstructHardwareContext(core);
+    new (InPlace, core) HardwareContext();
     InstallHardwareContextNativeVTable(core, TownMapUiCoreVTable);
     core->save = image;
 
@@ -559,7 +559,7 @@ extern "C" TownMapUiScene * ConstructTownMapScene(TownMapUiScene * scene,
         new (InPlace, reinterpret_cast<u8 *>(&state) + offset) ObjPaletteCollection();
     }
     u8 * palette_slot = state.window_palette;
-    ConstructUiStateOwner(&core->ui, 0, 31, 15, 0,
+    new (InPlace, &core->ui) UiStateOwner(0, 31, 15, 0,
         *tile_slot,
         *reinterpret_cast<ObjPaletteCollection *>(palette_slot));
     reinterpret_cast<ObjPaletteCollection *>(palette_slot)->~ObjPaletteCollection();
@@ -568,10 +568,10 @@ extern "C" TownMapUiScene * ConstructTownMapScene(TownMapUiScene * scene,
     new (InPlace, &core->clock) MapClockStatusHudContent();
     new (InPlace, &core->renderer) ResourceSpriteRenderer();
     IndexedResourceArchive * cursor_archive = &core->cursor_archive;
-    ConstructIndexedResourceArchive(cursor_archive, gUiHandCursorArchive);
+    new (InPlace, cursor_archive) IndexedResourceArchive(gUiHandCursorArchive);
     ReadTownMapArchiveGroup(&core->cursor_group, cursor_archive, 0);
     // The legacy Thumb compiler lays out the provider, entry and rate in order.
-    ConstructIndexedResourceHandle(&core->cursor,
+    new (InPlace, &core->cursor) IndexedResourceHandle(
         reinterpret_cast<IndexedResourceArchive *>(reinterpret_cast<u8 *>(cursor_archive)
             + TOWN_MAP_BYTE_DEPENDENCY(core)),
         TOWN_MAP_HALFWORD_DEPENDENCY(cursor_archive), TOWN_MAP_BYTE_DEPENDENCY(cursor_archive) + 256);
@@ -583,7 +583,7 @@ extern "C" TownMapUiScene * ConstructTownMapScene(TownMapUiScene * scene,
     core->farm_label[0] = 0;
     core->description_text = nullptr;
     IndexedResourceArchive * archive = &core->marker_archive;
-    ConstructIndexedResourceArchive(archive, gFarmStatusMapIndexedResourceArchive);
+    new (InPlace, archive) IndexedResourceArchive(gFarmStatusMapIndexedResourceArchive);
     {
         TownMapMarkers * markers = &core->markers;
         markers->first = nullptr;
@@ -884,7 +884,7 @@ extern "C" SceneTransitionOwner * RunTownMapScene(SceneTransitionOwner * result,
                     static_cast<i32>(gTownMapHotspots[core->current_hotspot].map_id) <= MAP_LAKE_MINE_FLOOR_255) {
                     StartHardwareSong(AUDIO_SFX_FIREWORK_LAUNCH);
                     HardwareMusicPlayerSlot * audio = reinterpret_cast<HardwareMusicPlayerSlot *>(state.audio_storage);
-                    ConstructHardwareMusicPlayerSlot(audio, 0);
+                    new (InPlace, audio) HardwareMusicPlayerSlot(0);
                     audio->FadeOut(2);
 
                     TownMapHotspot const * hotspot = &gTownMapHotspots[core->current_hotspot];

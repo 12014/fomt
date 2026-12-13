@@ -132,15 +132,6 @@ inline u16 IndexedResourceArchive::GetEntryDescriptorCount() const
     return entry_descriptor_count;
 }
 
-
-EXTERN_C
-
-// Direct declaration of the existing constructor ABI for assembly-owned lifecycles.
-IndexedResourceArchive * ConstructIndexedResourceArchive(IndexedResourceArchive *, u8 const *)
-    asm("__22IndexedResourceArchivePCUc");
-
-EXTERN_C_END
-
 #include "resource_archive_lifetimes.hh"
 
 #endif // RESOURCE_ARCHIVE_HH

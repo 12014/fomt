@@ -34,7 +34,6 @@ struct HardwareSoundMainCommand
 #endif
 };
 
-
 #ifdef __cplusplus
 // This slot borrows an m4a player; it does not own or destroy the player.
 struct HardwareMusicPlayerSlot {
@@ -68,11 +67,6 @@ struct HardwareMusicPlayerSlot {
 #ifdef __cplusplus
 // The native four-byte value return is the borrowed slot itself.
 HardwareMusicPlayerSlot GetHardwareSongPlayerSlot(u16 song_id);
-// Direct ABI declaration for native owners whose full constructor is still
-// represented as a procedural initializer. This names the real constructor;
-// it does not add a wrapper or a second symbol.
-extern "C" HardwareMusicPlayerSlot * ConstructHardwareMusicPlayerSlot(
-    HardwareMusicPlayerSlot * slot, u8 index) asm("__23HardwareMusicPlayerSlotUc");
 #endif
 
 EXTERN_C
