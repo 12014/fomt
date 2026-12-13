@@ -75,9 +75,7 @@ static inline void BeginWorldPalettes(GameScenePaletteCache * cache)
         if (!(static_cast<u8>(cache->slot_pool.entries[i].resource_index) >> 7)) {
             GameScenePaletteResource * resource = resources;
             resource += cache->slot_pool.entries[i].resource_index;
-            // Clear the whole slot byte. The zero term keeps the sentinel inside the Thumb loop.
-            reinterpret_cast<u8 *>(resource)[offsetof(GameScenePaletteResource, claimed) - 1]
-                = 0xFF + (static_cast<u32>(static_cast<u16>(reinterpret_cast<uptr>(resource))) >> 16);
+            resource->palette_slot = -1;
         }
     }
     cache->used_slots = 0;

@@ -26,7 +26,7 @@ struct GameScenePaletteResource {
     IndexedResourcePaletteBank base_palette;
     IndexedResourcePaletteBank transition_palettes[2];
     IndexedResourcePaletteBank blended_palette;
-    i8 palette_slot : 8;
+    i8 palette_slot;
     u8 claimed; // Dynamic resource ID ownership, independent of hardware banks.
     bool palette_dirty;
     u8 apply_environment_tint;

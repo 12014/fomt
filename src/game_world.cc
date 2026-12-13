@@ -573,20 +573,16 @@ static inline GameScenePaletteResource & WorldPalette(GameScenePaletteResource *
     return resources[index];
 }
 
-static inline void ExpireWorldPalette(GameScenePaletteResource & palette, u32 index)
-{
-    // Clear the entire slot byte. The zero term keeps the sentinel inside the Thumb loop.
-    reinterpret_cast<u8 *>(&palette)[offsetof(GameScenePaletteResource, claimed) - 1]
-        = 0xFF + (static_cast<u32>(static_cast<u16>(index)) >> 16);
-}
-
 static inline void BeginWorldPalettes(GameScenePaletteCache & cache)
 {
     cache.previous_slots = cache.used_slots;
     for (u32 i = 0; i < cache.previous_slots; ++i) {
         GameScenePaletteSlot & slot = cache.slot_pool.entries[i];
-        if (!(static_cast<u8>(slot.resource_index) >> 7))
-            ExpireWorldPalette(WorldPalette(cache.resources, slot.resource_index), i);
+        if (!(static_cast<u8>(slot.resource_index) >> 7)) {
+            i8 & palette_slot = WorldPalette(cache.resources, slot.resource_index).palette_slot;
+            // The zero term keeps the -1 sentinel inside the slot loop.
+            palette_slot = -1 + (static_cast<u32>(static_cast<u16>(i)) >> 16);
+        }
     }
     cache.used_slots = 0;
 }
