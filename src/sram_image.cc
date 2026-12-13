@@ -12,17 +12,17 @@ u8 IsValidSramImage(SramAccess *source)
     u8 result;
 
     source->Read(header, 0, sizeof(header));
-    if (gSramAccessStatus != 0)
+    if (SramAccess::GetStatus() != 0)
         return 0;
 
     flags = 0;
     source->Read(&flags, offsetof(SramImageHeader, present_slots), sizeof(flags));
-    if (gSramAccessStatus != 0)
+    if (SramAccess::GetStatus() != 0)
         return 0;
 
     state = 0;
     source->Read(&state, offsetof(SramImageHeader, last_slot), sizeof(state));
-    if (gSramAccessStatus != 0)
+    if (SramAccess::GetStatus() != 0)
         return 0;
 
     result = 0;
@@ -43,12 +43,12 @@ void InitializeSramImageHeader(SramAccess *destination)
     u32 zero;
 
     destination->Write(0, gSramImageSignature, sizeof(gSramImageSignature));
-    if (gSramAccessStatus != 0)
+    if (SramAccess::GetStatus() != 0)
         return;
 
     zero = 0;
     destination->Write(offsetof(SramImageHeader, present_slots), &zero, sizeof(zero));
-    if (gSramAccessStatus != 0)
+    if (SramAccess::GetStatus() != 0)
         return;
 
     destination->Write(offsetof(SramImageHeader, last_slot), &zero, sizeof(zero));
@@ -63,7 +63,7 @@ u32 GetSramSaveSlotMask(SramAccess *source)
 
     value = 0;
     source->Read(&value, offsetof(SramImageHeader, present_slots), sizeof(value));
-    if (gSramAccessStatus != 0)
+    if (SramAccess::GetStatus() != 0)
         return 0;
 
     return value;
@@ -80,7 +80,7 @@ void MarkSramSaveSlotPresent(SramAccess *source, u32 index)
     u32 value = 0;
 
     source->Read(&value, offsetof(SramImageHeader, present_slots), sizeof(value));
-    if (gSramAccessStatus == 0)
+    if (SramAccess::GetStatus() == 0)
     {
         value |= 1 << index;
         source->Write(offsetof(SramImageHeader, present_slots), &value, sizeof(value));
@@ -92,7 +92,7 @@ void ClearSramSaveSlotPresent(SramAccess *source, u32 index)
     u32 value = 0;
 
     source->Read(&value, offsetof(SramImageHeader, present_slots), sizeof(value));
-    if (gSramAccessStatus == 0)
+    if (SramAccess::GetStatus() == 0)
     {
         value &= ~(1 << index);
         source->Write(offsetof(SramImageHeader, present_slots), &value, sizeof(value));
@@ -113,7 +113,7 @@ u32 GetLastUsedSramSaveSlot(SramAccess *source)
 
     value = 0;
     source->Read(&value, offsetof(SramImageHeader, last_slot), sizeof(value));
-    if (gSramAccessStatus != 0)
+    if (SramAccess::GetStatus() != 0)
         return 0;
 
     return value;

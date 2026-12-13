@@ -431,29 +431,25 @@ u32 WriteGameStateSaveImage(GameStateSaveImage const * image, SramAccess * acces
     u32 const size = sizeof(*image);
     u32 error;
     u32 stage;
-    u32 checksum;
 
     if (!access->Write(offset, &size, sizeof(size))) {
-        error = gSramAccessStatus;
+        error = SramAccess::GetStatus();
         stage = GAME_STATE_SAVE_WRITE_SIZE_ERROR;
-        goto failed;
+    } else {
+        offset += offsetof(SramSaveRecord, image);
+        if (!access->Write(offset, image, size)) {
+            error = SramAccess::GetStatus();
+            stage = GAME_STATE_SAVE_WRITE_IMAGE_ERROR;
+        } else {
+            offset = record_offset + offsetof(SramSaveRecord, checksum);
+            u32 const checksum = CalculateSaveImageChecksum(image, size);
+            if (access->Write(offset, &checksum, sizeof(checksum)))
+                return 0;
+
+            error = SramAccess::GetStatus();
+            stage = GAME_STATE_SAVE_WRITE_CHECKSUM_ERROR;
+        }
     }
-
-    offset += offsetof(SramSaveRecord, image);
-    if (!access->Write(offset, image, size)) {
-        error = gSramAccessStatus;
-        stage = GAME_STATE_SAVE_WRITE_IMAGE_ERROR;
-        goto failed;
-    }
-
-    offset = record_offset + offsetof(SramSaveRecord, checksum);
-    checksum = CalculateSaveImageChecksum(image, size);
-    if (access->Write(offset, &checksum, sizeof(checksum)))
-        return 0;
-
-    error = gSramAccessStatus;
-    stage = GAME_STATE_SAVE_WRITE_CHECKSUM_ERROR;
-failed:
     return error | stage;
 }
 
