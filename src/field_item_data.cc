@@ -102,11 +102,6 @@ FieldItemInstance FieldItemState::GetRecord(u32 index) const
     return result;
 }
 
-static inline bool BoxesOverlap(Box const & a, Box const & b)
-{
-    return ((a.x1 - b.x2) & (b.x1 - a.x2) & (a.y1 - b.y2) & (b.y1 - a.y2)) < 0;
-}
-
 int FieldItemState::Find(u32 map, Box const & area, int season) const
 {
     int index = FIELD_ITEM_RECORD_SPRING_BEGIN;
@@ -125,7 +120,7 @@ int FieldItemState::Find(u32 map, Box const & area, int season) const
             Box box(gFieldItemRecords[index].x, gFieldItemRecords[index].y);
             box.x2 += 16;
             box.y2 += 16;
-            if (BoxesOverlap(box, area))
+            if (box.Overlaps(area))
                 break;
         }
     }
@@ -148,7 +143,7 @@ int FieldItemState::Find(u32 map, Box const & area, int season) const
                 Box box(gFieldItemRecords[index].x, gFieldItemRecords[index].y);
                 box.x2 += width;
                 box.y2 += height;
-                if (BoxesOverlap(box, area))
+                if (box.Overlaps(area))
                     break;
             }
         }

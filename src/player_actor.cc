@@ -2250,18 +2250,6 @@ extern "C" Box GetActorInteractionBounds(AActorEntity const & actor, i32 facing)
     }
 }
 
-static inline bool BoxesOverlap(Box const & a, Box const & b)
-{
-    return ((a.x1 - b.x2) & (b.x1 - a.x2) & (a.y1 - b.y2) & (b.y1 - a.y2)) < 0;
-}
-
-static inline i32 SquaredPixelDistance(AEntity const & entity, i32 x, i32 y)
-{
-    i32 dx = (entity.GetQ16X() >> 16) - x;
-    i32 dy = (entity.GetQ16Y() >> 16) - y;
-    return dx * dx + dy * dy;
-}
-
 void PlayerActor::SelectNearestAnimal(AnimalInteractionPredicate predicate)
 {
     GameObjectBase * world = game_object;
@@ -2276,7 +2264,7 @@ void PlayerActor::SelectNearestAnimal(AnimalInteractionPredicate predicate)
         u32 candidate_id = id;
         AnimalActor * animal = static_cast<AnimalActor *>(world->GetEntity(id));
         if (animal != nullptr && animal->location_map == map
-            && BoxesOverlap(bounds, animal->GetBox())
+            && bounds.Overlaps(animal->GetBox())
             && (predicate == nullptr || (animal->*predicate)())) {
             i32 distance = SquaredPixelDistance(*animal, x, y);
             if (nearest == NO_SELECTED_ANIMAL || nearest_distance > distance) {
@@ -3356,8 +3344,8 @@ extern "C" void UpdatePlayerMovementAndCollision(PlayerActor * player)
             if (nearby[0] && nearby[0]->location_map == map_id) {
                 entity_bounds = nearby[0]->GetBox();
                 Box * obstacle = &entity_bounds;
-                u32 already_overlaps = BoxesOverlap(*obstacle, *bounds);
-                if (!already_overlaps && BoxesOverlap(*obstacle, *next_bounds)) {
+                u32 already_overlaps = obstacle->Overlaps(*bounds);
+                if (!already_overlaps && obstacle->Overlaps(*next_bounds)) {
                     player->x_speed_q16 = 0;
                     player->y_speed_q16 = 0;
                     if (can_push && IsAnimalEntitySlot(slot)) {

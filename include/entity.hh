@@ -25,6 +25,16 @@ struct HardwareDmaQueue;
 struct HardwareDisplayState;
 struct WorldSpriteDrawBuffer;
 struct EntityDrawContext {
+    void Set(HardwareDmaQueue * queue, HardwareDisplayState * display,
+        WorldSpriteDrawBuffer * buffer, i32 camera_x, i32 camera_y)
+    {
+        this->queue = queue;
+        this->display = display;
+        this->buffer = buffer;
+        this->camera_x = camera_x;
+        this->camera_y = camera_y;
+    }
+
     HardwareDmaQueue * queue;
     HardwareDisplayState * display;
     WorldSpriteDrawBuffer * buffer;
@@ -74,6 +84,12 @@ struct AEntity
     /* +14 */ // vtable
 };
 
+static inline i32 SquaredPixelDistance(AEntity const & entity, i32 x, i32 y)
+{
+    i32 dx = (entity.GetQ16X() >> 16) - x;
+    i32 dy = (entity.GetQ16Y() >> 16) - y;
+    return dx * dx + dy * dy;
+}
 
 // Persistent actors can use the additional world operations.
 static inline GameObject * GetGameWorld(AEntity const & entity)

@@ -109,6 +109,8 @@ struct WorldItemLandingGraphic {
         return 0;
     }
 
+    bool HasSprite() const { return sprite.Get() != nullptr; }
+
     SmartPtr<GameSceneIndexedSprite> sprite;
     Vec2 position;
     bool timed;

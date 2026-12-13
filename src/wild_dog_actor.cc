@@ -16,13 +16,6 @@ extern "C" u16 const gWildDogMotionAnimations[] = {
 // Slot 45 owns this visiting dog. The imported ENTITY_FRISBEE name
 // conflicts with the factory, livestock targeting and dog animation frames.
 
-static inline i32 SquaredPixelDistance(AEntity const & entity, i32 x, i32 y)
-{
-    i32 dx = (entity.GetQ16X() >> 16) - x;
-    i32 dy = (entity.GetQ16Y() >> 16) - y;
-    return dx * dx + dy * dy;
-}
-
 u32 FindNearestWildDogTarget(GameObject * world, u32 map, i32 x, i32 y)
 {
     u32 nearest = 100;

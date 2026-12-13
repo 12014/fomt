@@ -62,11 +62,6 @@ static inline void ClearWorldPaletteBanks(u8 * bank, i32 count, i32 const & valu
         *bank = value;
 }
 
-static inline bool HasWorldLandingSprite(WorldItemLandingGraphic const & item)
-{
-    return item.sprite.Get() != nullptr;
-}
-
 static inline void BeginWorldPalettes(GameScenePaletteCache * cache)
 {
     cache->previous_slots = cache->used_slots;
@@ -91,16 +86,6 @@ static inline void ReleaseWorldPalettes(GameScenePaletteCache * cache)
     }
 }
 
-static inline void SetWorldDrawContext(EntityDrawContext * context, HardwareDmaQueue * queue,
-    HardwareDisplayState * display, WorldSpriteDrawBuffer * buffer, i32 camera_x, i32 camera_y)
-{
-    context->queue = queue;
-    context->display = display;
-    context->buffer = buffer;
-    context->camera_x = camera_x;
-    context->camera_y = camera_y;
-}
-
 void FarmingTutorialWorld::Draw(GameObjectDrawContext const & input)
 {
     ClearWorldPaletteBanks(data.palette_cache.encoded_palette_banks, 32, 0);
@@ -121,7 +106,7 @@ void FarmingTutorialWorld::Draw(GameObjectDrawContext const & input)
         EntityDrawContext draw;
         i32 x = GetCameraX();
         i32 y = GetCameraY();
-        SetWorldDrawContext(&draw, input.queue, input.display, &buffer, x, y);
+        draw.Set(input.queue, input.display, &buffer, x, y);
 
         // Keep the entity base in a register for the later circular scan.
         AEntity ** entities;
@@ -140,13 +125,13 @@ void FarmingTutorialWorld::Draw(GameObjectDrawContext const & input)
         WorldItemLandingGraphic & landing = data.item_landing_graphic;
         // Leave r4 free for the local draw context across the camera calls.
         asm ("" : : : "r4");
-        if (HasWorldLandingSprite(landing)) {
+        if (landing.HasSprite()) {
             GameSceneSpriteDrawContext sprites(draw.queue, draw.buffer);
             // Materialize the context before the virtual camera reads.
             asm ("" : : "m"(sprites));
             i32 camera_x = GetCameraX();
             i32 camera_y = GetCameraY();
-            if (HasWorldLandingSprite(landing)) {
+            if (landing.HasSprite()) {
                 // Separate context borrows preserve the spill order on the two draw paths.
                 if (landing.timed) {
                     if (landing.flicker_phase > 2) {

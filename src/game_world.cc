@@ -510,16 +510,6 @@ static inline u32 WorldSpritePriorities(u32 layer)
         | WorldSpritePriority(layer, 2) | WorldSpritePriority(layer, 3);
 }
 
-static inline void SetWorldDrawContext(EntityDrawContext * context, HardwareDmaQueue * queue,
-    HardwareDisplayState * display, WorldSpriteDrawBuffer * buffer, i32 camera_x, i32 camera_y)
-{
-    context->queue = queue;
-    context->display = display;
-    context->buffer = buffer;
-    context->camera_x = camera_x;
-    context->camera_y = camera_y;
-}
-
 static inline AEntity ** WorldEntityEnd(GameSceneWorld * world)
 {
     return world->data.entities + ARRAY_COUNT(world->data.entities);
@@ -597,15 +587,10 @@ static inline void ReleaseWorldPalettes(GameScenePaletteCache & cache)
     }
 }
 
-static inline bool HasWorldLandingSprite(WorldItemLandingGraphic const & item)
-{
-    return item.sprite.Get() != nullptr;
-}
-
 static inline void DrawWorldLandingSprite(WorldItemLandingGraphic & item,
     GameSceneSpriteDrawContext const & sprites, i32 x, i32 y)
 {
-    if (HasWorldLandingSprite(item)) {
+    if (item.HasSprite()) {
         if (item.timed) {
             if (item.flicker_phase > 2)
                 item.sprite->Draw(sprites, item.position.x - x, item.position.y - y,
@@ -645,7 +630,7 @@ void GameSceneWorld::Draw(GameObjectDrawContext const & context)
     if (capacity <= 128) {
         WorldSpriteDrawBuffer batch;
         EntityDrawContext draw;
-        SetWorldDrawContext(&draw, context.queue, context.display, &batch, GetCameraX(), GetCameraY());
+        draw.Set(context.queue, context.display, &batch, GetCameraX(), GetCameraY());
         AEntity ** head = data.entities;
         AEntity ** entities = head;
         if (*entities)
@@ -760,7 +745,7 @@ void GameSceneWorld::Draw(GameObjectDrawContext const & context)
             }
         }
 
-        if (HasWorldLandingSprite(data.item_landing_graphic)) {
+        if (data.item_landing_graphic.HasSprite()) {
             WorldItemLandingGraphic & item = data.item_landing_graphic;
             if (item.timed) {
                 if (--item.remaining_frames == 0)

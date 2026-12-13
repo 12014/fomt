@@ -43,6 +43,11 @@ struct Box
     {
     }
 
+    bool Overlaps(Box const & other) const
+    {
+        return ((x1 - other.x2) & (other.x1 - x2) & (y1 - other.y2) & (other.y1 - y2)) < 0;
+    }
+
     Box Moved(i32 x, i32 y) const { return Box(x1, y1, x2, y2, x, y); }
 };
 
