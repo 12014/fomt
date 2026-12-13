@@ -271,14 +271,6 @@ static inline void ShowOwnedQuantity(CarpenterShopSceneCore * shop, FixedStr<99>
     SetShopDescriptionText(shop, shop->quantity_description);
 }
 
-// The constructor takes the stack address directly. The queue reuses the returned pointer.
-static inline DmaTransferDescriptor * PrepareCarpenterLabelTransfer(DmaTransferDescriptor * upload,
-    void const * data, void * destination, u32 size)
-{
-    upload->SetCopy(data, destination, size);
-    return upload;
-}
-
 struct CarpenterShopSelection {
     HardwareBlendOwner fade;
     CarpenterCatalogEntry entry;
@@ -359,9 +351,8 @@ void CarpenterShopSceneCore::Run()
         HardwareDmaQueue * dma = GetHardwareDmaQueue(&state);
         u32 const * data = GetCarpenterLabel(this, index, offset)->tiles;
         HardwareDmaQueue * queue = dma;
-        DmaTransferDescriptor const * descriptor = PrepareCarpenterLabelTransfer(&upload,
-            data, BG_VRAM_TILES[tile], sizeof(label_tiles[0].tiles));
-        queue->PushBack(*descriptor);
+        queue->PushBack(MakeShopTransfer(upload, data, BG_VRAM_TILES[tile],
+            sizeof(label_tiles[0].tiles)));
     }
 
     i32 row_count = DrawCatalog();

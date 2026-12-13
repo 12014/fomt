@@ -122,13 +122,6 @@ inline ShopScreenRow * SaleRowBegin<0>(ShopScreenRow * first)
     return first;
 }
 
-static inline DmaTransferDescriptor const & SetupSaleDma(DmaTransferDescriptor & dma, void const * source,
-    void * destination, u32 size)
-{
-    dma.SetCopy(source, destination, size);
-    return dma;
-}
-
 u32 PoultryFarmShopSceneCore::DrawChickenSaleList()
 {
     enum {
@@ -186,7 +179,7 @@ u32 PoultryFarmShopSceneCore::DrawChickenSaleList()
         u32 const * tiles = name_tiles[index].TileData();
         HardwareDmaQueue * queue = available;
         // The name transfer retains the old queue base across descriptor destruction.
-        queue->Append<true>(SetupSaleDma(transfer, tiles, BG_VRAM_TILES[label_tile],
+        queue->Append<true>(MakeShopTransfer(transfer, tiles, BG_VRAM_TILES[label_tile],
             sizeof(name_tiles[index].tiles)));
 
         Fill2DGfxTilemapRect(&scroll.value->rows.first[tile_row].tiles[6],
@@ -194,11 +187,11 @@ u32 PoultryFarmShopSceneCore::DrawChickenSaleList()
 
         u32 icon = AFFECTION_HEART_TILE;
         queue = GetHardwareDmaQueue(&state);
-        queue->PushBack(SetupSaleDma(transfer, gAnimalAffectionHeartIconTiles,
+        queue->PushBack(MakeShopTransfer(transfer, gAnimalAffectionHeartIconTiles,
             BG_VRAM_TILES[icon], 4 * TILE_SIZE_4BPP));
 
         queue = GetHardwareDmaQueue(&state);
-        queue->PushBack(SetupSaleDma(transfer, gAnimalAffectionHeartIconPalette,
+        queue->PushBack(MakeShopTransfer(transfer, gAnimalAffectionHeartIconPalette,
             BG_PLTT_BANKS[AFFECTION_HEART_PALETTE_BANK], sizeof(BG_PLTT_BANKS[AFFECTION_HEART_PALETTE_BANK])));
 
         for (u32 heart = 0; heart < GetChickenAffectionHearts(chicken); ++heart) {

@@ -77,13 +77,6 @@ u32 YodelRanchShopSceneCore::DrawCatalog()
     return tile_row;
 }
 
-static inline DmaTransferDescriptor const & SetupSaleDma(DmaTransferDescriptor & dma, void const * source,
-    void * destination, u32 size)
-{
-    dma.SetCopy(source, destination, size);
-    return dma;
-}
-
 u32 YodelRanchShopSceneCore::DrawAnimalSaleList(u32 animal_icon)
 {
     u32 row_index = 4;
@@ -176,7 +169,7 @@ u32 YodelRanchShopSceneCore::DrawAnimalSaleList(u32 animal_icon)
         HardwareDmaQueue * dma = GetHardwareDmaQueue(&state);
         u32 const * data = name_tiles[index].tiles;
         HardwareDmaQueue * queue = dma;
-        queue->Append<true>(SetupSaleDma(upload, data, BG_VRAM_TILES[first_tile],
+        queue->Append<true>(MakeShopTransfer(upload, data, BG_VRAM_TILES[first_tile],
             sizeof(name_tiles[index].tiles)));
         Fill2DGfxTilemapRect(&scroll.value->rows[row_index][NAME_COLUMN],
             static_cast<u16>(first_tile), LABEL_WIDTH, LABEL_HEIGHT, 0, 32);
@@ -184,10 +177,10 @@ u32 YodelRanchShopSceneCore::DrawAnimalSaleList(u32 animal_icon)
         // Keep the same tile index live for the transfer and both heart loops.
         u32 heart_tile = HEART_TILE;
         queue = GetHardwareDmaQueue(&state);
-        queue->PushBack(SetupSaleDma(upload, gAnimalAffectionHeartIconTiles,
+        queue->PushBack(MakeShopTransfer(upload, gAnimalAffectionHeartIconTiles,
             BG_VRAM_TILES[heart_tile], 4 * TILE_SIZE_4BPP));
         queue = GetHardwareDmaQueue(&state);
-        queue->PushBack(SetupSaleDma(upload, gAnimalAffectionHeartIconPalette,
+        queue->PushBack(MakeShopTransfer(upload, gAnimalAffectionHeartIconPalette,
             BG_PLTT_BANKS[HEART_PALETTE], PLTT_SIZE_4BPP));
 
         if (animal_icon == COW_ICON) {
@@ -474,7 +467,8 @@ i32 YodelRanchShopSceneCore::Run()
         // Bind the queue after taking the address of the source tiles.
         HardwareDmaQueue * queue = dma;
         DmaTransferDescriptor transfer;
-        queue->PushBack(SetupSaleDma(transfer, tiles, BG_VRAM_TILES[tile], sizeof(name_tiles[i].tiles)));
+        queue->PushBack(MakeShopTransfer(transfer, tiles, BG_VRAM_TILES[tile],
+            sizeof(name_tiles[i].tiles)));
     }
 
     // Share one cleared flag across all sixteen cached descriptions.

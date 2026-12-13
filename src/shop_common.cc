@@ -79,14 +79,6 @@ void DrawShopMoney(ShopScreenCore * shop)
 #endif
 }
 
-static inline DmaTransferDescriptor const & MakeShopTransfer(DmaTransferDescriptor & transfer,
-    void const * source, void * destination, u32 size)
-{
-    // Queue the descriptor itself, independently of the constructor return register.
-    transfer.SetCopy(source, destination, size);
-    return transfer;
-}
-
 static inline void InitializeShopWindow(HardwareDisplayState * display, u16 input)
 {
     u16 flags = ReadHardwareDisplayHalfword(input);

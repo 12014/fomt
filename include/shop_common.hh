@@ -2,6 +2,7 @@
 #define SHOP_COMMON_HH
 
 #include "hardware_context.hh"
+#include "hardware_dma.hh"
 #include "hardware_sound.hh"
 #include "scroll_state.hh"
 #include "ui_state.hh"
@@ -13,6 +14,14 @@
 #include "new_game_ui.hh"
 
 struct GameStateSaveImage;
+
+static inline DmaTransferDescriptor const & MakeShopTransfer(DmaTransferDescriptor & transfer,
+    void const * source, void * destination, u32 size)
+{
+    // Pass the address of the local descriptor independently of the SetCopy return register.
+    transfer.SetCopy(source, destination, size);
+    return transfer;
+}
 
 // Shop rows and catalog indices are plain records. Unused slots are left
 // uninitialized, and insertion and erasure operate on the counted range.
