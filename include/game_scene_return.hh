@@ -9,6 +9,7 @@ struct GameStateSaveImage;
 
 struct ReturnToGameScene : SceneTransition {
     ReturnToGameScene(GameStateSaveImage * image, GameSceneResumeRequest value);
+    ReturnToGameScene(GameStateSaveImage * image, GameSceneResumeRequest const * value);
     virtual SceneOwner CreateScene();
 
     GameStateSaveImage * save;
@@ -20,5 +21,8 @@ struct ReturnToGameScene : SceneTransition {
 
 inline ReturnToGameScene::ReturnToGameScene(GameStateSaveImage * image, GameSceneResumeRequest value)
     : save(image), request(value) {}
+
+inline ReturnToGameScene::ReturnToGameScene(GameStateSaveImage * image, GameSceneResumeRequest const * value)
+    : save(image), request(*value) {}
 
 #endif // GAME_SCENE_RETURN_HH

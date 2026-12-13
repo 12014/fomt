@@ -373,7 +373,8 @@ struct GameSceneWorldInstanceOwner {
     ~GameSceneWorldInstanceOwner() { delete value; }
     operator GameSceneWorldOwnerTransfer()
     {
-        return GameSceneWorldOwnerTransfer(value, value);
+        GameSceneWorld * world = value;
+        return GameSceneWorldOwnerTransfer(value, world);
     }
 };
 

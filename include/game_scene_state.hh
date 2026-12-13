@@ -115,7 +115,8 @@ struct GameSceneSongPlayerPool {
             AllocateBytes(count * sizeof(HardwareMusicPlayerSlot *))) : nullptr;
     }
 
-    static inline HardwareMusicPlayerSlot ** CopySlots(HardwareMusicPlayerSlot ** first,
+    template<bool SeparateCursor>
+    inline HardwareMusicPlayerSlot ** CopySlots(HardwareMusicPlayerSlot ** first,
         HardwareMusicPlayerSlot ** last, HardwareMusicPlayerSlot ** result)
     {
         HardwareMusicPlayerSlot ** next;
@@ -124,19 +125,26 @@ struct GameSceneSongPlayerPool {
             // Advance by the copied byte span without rounding it through a slot count.
             next = reinterpret_cast<HardwareMusicPlayerSlot **>(
                 static_cast<u8 *>(memmove(result, first, bytes)) + bytes);
+            // The field loop consumes the copied span directly. The tutorial merges both paths.
+            if (SeparateCursor)
+                return next;
         } else {
             next = result;
         }
         return next;
     }
 
+    template<bool SeparateCursor>
     void Grow(HardwareMusicPlayerSlot ** old_end,
         u32 count, HardwareMusicPlayerSlot * const & player)
     {
         u32 size = old_end - begin;
         u32 capacity = size + max_ref_inl(size, count);
         HardwareMusicPlayerSlot ** slots = AllocateSlots(capacity);
-        HardwareMusicPlayerSlot ** next = CopySlots(begin, old_end, slots);
+        HardwareMusicPlayerSlot ** next = CopySlots<SeparateCursor>(begin, old_end, slots);
+        // The narrowed shift is zero. It keeps the insertion cursor distinct from the copy result.
+        if (SeparateCursor)
+            next += static_cast<u16>(reinterpret_cast<uptr>(next)) >> 16;
         for (u32 left = count; left != 0; --left)
             *next++ = player;
         if (begin)
@@ -150,14 +158,20 @@ struct GameSceneSongPlayerPool {
         allocation.end = limit;
     }
 
-    void PushBack(HardwareMusicPlayerSlot * const & player)
+    template<bool SeparateCursor>
+    void Append(HardwareMusicPlayerSlot * const & player)
     {
         if (end != allocation.end) {
             new (end) HardwareMusicPlayerSlot *(player);
             ++end;
         } else {
-            Grow(end, 1, player);
+            Grow<SeparateCursor>(end, 1, player);
         }
+    }
+
+    void PushBack(HardwareMusicPlayerSlot * const & player)
+    {
+        Append<false>(player);
     }
 };
 

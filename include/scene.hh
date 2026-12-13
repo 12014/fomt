@@ -7,6 +7,11 @@ struct AScene;
 struct SceneTransition;
 struct SceneOwner;
 struct SceneTransitionOwner;
+struct GameSceneState;
+
+EXTERN_C
+SceneTransitionOwner RunGameSceneState(GameSceneState * state);
+EXTERN_C_END
 
 // The two-word conversion record holds a reference to the erased pointer slot
 // and a cached typed value. Clearing the source does not discard that value.
@@ -76,6 +81,14 @@ struct SceneOwner
 
 struct SceneTransitionOwner
 {
+private:
+    friend SceneTransitionOwner RunGameSceneState(GameSceneState *);
+    // Only the menu handoff may reserve a slot before copying the return request.
+    // It installs the pointer before any operation that can leave the scope.
+    enum Construction { Pending };
+    explicit SceneTransitionOwner(Construction) {}
+
+public:
     void * value;
 
     // As with SceneOwner, define the release helper before the transfer-copy
