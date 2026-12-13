@@ -2251,14 +2251,6 @@ static inline bool BoxesOverlap(Box const & a, Box const & b)
     return ((a.x1 - b.x2) & (b.x1 - a.x2) & (a.y1 - b.y2) & (b.y1 - a.y2)) < 0;
 }
 
-static inline bool IsAnimalInteractionCandidate(AnimalActor const * animal, u32 map,
-    Box const & bounds, AnimalInteractionPredicate predicate)
-{
-    return animal != nullptr && animal->location_map == map
-        && BoxesOverlap(bounds, animal->GetBox())
-        && (predicate == nullptr || (animal->*predicate)());
-}
-
 static inline i32 SquaredPixelDistance(AEntity const & entity, i32 x, i32 y)
 {
     i32 dx = (entity.GetQ16X() >> 16) - x;
@@ -2279,7 +2271,9 @@ void PlayerActor::SelectNearestAnimal(AnimalInteractionPredicate predicate)
     for (u32 id = ENTITY_FARM_DOG; id <= ENTITY_BARN_ANIMAL_SLOT_16; ++id) {
         u32 candidate_id = id;
         AnimalActor * animal = static_cast<AnimalActor *>(world->GetEntity(id));
-        if (IsAnimalInteractionCandidate(animal, map, bounds, predicate)) {
+        if (animal != nullptr && animal->location_map == map
+            && BoxesOverlap(bounds, animal->GetBox())
+            && (predicate == nullptr || (animal->*predicate)())) {
             i32 distance = SquaredPixelDistance(*animal, x, y);
             if (nearest == NO_SELECTED_ANIMAL || nearest_distance > distance) {
                 nearest = candidate_id;
@@ -4797,27 +4791,6 @@ static inline void AdvancePlayerJumpMotion(PlayerActor * self)
     }
 }
 
-static inline void GetItemDropCoordinates(PlayerActor const * self, i32 distance, i32 & x, i32 & y)
-{
-    x = (self->x_q16 >> 16);
-    y = (self->y_q16 >> 16);
-    u8 dir = self->facing;
-    switch (dir) {
-    case FACING_DOWN:
-        y += distance;
-        break;
-    case FACING_UP:
-        y -= distance;
-        break;
-    case FACING_LEFT:
-        x -= distance;
-        break;
-    case FACING_RIGHT:
-        x += distance;
-        break;
-    }
-}
-
 static inline bool IsMiningMap(PlayerActor const * self)
 {
     bool r = false;
@@ -5149,8 +5122,24 @@ void PlayerActor::UpdateAction(HardwareInputState * input, bool minute_advanced)
         if (this->presented_item_kind == 1 && this->presented_item_id == 0x35)
             this->farmer->ClearDogBallOwnership();
         this->HideHeldGraphic();
-        i32 front_x, front_y;
-        GetItemDropCoordinates(this, 20, front_x, front_y);
+        enum { DROP_DISTANCE = 20 };
+        i32 front_x = x_q16 >> 16;
+        i32 front_y = y_q16 >> 16;
+        u8 dir = facing;
+        switch (dir) {
+        case FACING_DOWN:
+            front_y += DROP_DISTANCE;
+            break;
+        case FACING_UP:
+            front_y -= DROP_DISTANCE;
+            break;
+        case FACING_LEFT:
+            front_x -= DROP_DISTANCE;
+            break;
+        case FACING_RIGHT:
+            front_x += DROP_DISTANCE;
+            break;
+        }
         Location target(this->location_map, front_x, front_y);
         GameObject * world = GetGameWorld(*this);
         this->item_landing_input_delay
@@ -5234,7 +5223,7 @@ void PlayerActor::UpdateAction(HardwareInputState * input, bool minute_advanced)
         bool in_mine;
         if (!this->IsAnimationCountdownZero())
             goto advance_cast_graphic;
-        reinterpret_cast<u8 &>(this->action_had_effect) = 0;
+        this->action_had_effect = false;
         in_mine = IsMiningMap(this);
         switch (this->tool_action_kind) {
         case 0 ... 1:
@@ -5281,44 +5270,43 @@ void PlayerActor::UpdateAction(HardwareInputState * input, bool minute_advanced)
         }
         switch (this->tool_action_kind) {
         case PLAYER_TOOL_ACTION_SICKLE: {
-            // Byte references on the charge paths preserve the stack slots shared by tool actions.
             this->tool_target.spiral.ranks = ::gPlayerToolSpiralRanks[0];
-            reinterpret_cast<u8 &>(this->tool_target.spiral.swing_step) = 1;
+            this->tool_target.spiral.swing_step = 1;
             switch (this->tool_charge_level) {
             case 0:
-                reinterpret_cast<u8 &>(this->tool_target.spiral.rank) = 3;
-                reinterpret_cast<u8 &>(this->tool_target.spiral.last_rank) = 3;
-                reinterpret_cast<u8 &>(this->tool_target.spiral.swing_limit) = 1;
+                this->tool_target.spiral.rank = 3;
+                this->tool_target.spiral.last_rank = 3;
+                this->tool_target.spiral.swing_limit = 1;
                 break;
             case 1:
-                reinterpret_cast<u8 &>(this->tool_target.spiral.rank) = 2;
-                reinterpret_cast<u8 &>(this->tool_target.spiral.last_rank) = 4;
-                reinterpret_cast<u8 &>(this->tool_target.spiral.swing_limit) = 1;
+                this->tool_target.spiral.rank = 2;
+                this->tool_target.spiral.last_rank = 4;
+                this->tool_target.spiral.swing_limit = 1;
                 break;
             case 2:
-                reinterpret_cast<u8 &>(this->tool_target.spiral.rank) = 0;
-                reinterpret_cast<u8 &>(this->tool_target.spiral.last_rank) = 5;
-                reinterpret_cast<u8 &>(this->tool_target.spiral.swing_limit) = 1;
+                this->tool_target.spiral.rank = 0;
+                this->tool_target.spiral.last_rank = 5;
+                this->tool_target.spiral.swing_limit = 1;
                 break;
             case 3:
-                reinterpret_cast<u8 &>(this->tool_target.spiral.rank) = 0;
-                reinterpret_cast<u8 &>(this->tool_target.spiral.last_rank) = 8;
-                reinterpret_cast<u8 &>(this->tool_target.spiral.swing_limit) = 1;
+                this->tool_target.spiral.rank = 0;
+                this->tool_target.spiral.last_rank = 8;
+                this->tool_target.spiral.swing_limit = 1;
                 break;
             case 4:
-                reinterpret_cast<u8 &>(this->tool_target.spiral.rank) = 0;
-                reinterpret_cast<u8 &>(this->tool_target.spiral.last_rank) = 0x18;
-                reinterpret_cast<u8 &>(this->tool_target.spiral.swing_limit) = 2;
+                this->tool_target.spiral.rank = 0;
+                this->tool_target.spiral.last_rank = 0x18;
+                this->tool_target.spiral.swing_limit = 2;
                 break;
             case 5:
-                reinterpret_cast<u8 &>(this->tool_target.spiral.rank) = 0;
-                reinterpret_cast<u8 &>(this->tool_target.spiral.last_rank) = 0x50;
-                reinterpret_cast<u8 &>(this->tool_target.spiral.swing_limit) = 3;
+                this->tool_target.spiral.rank = 0;
+                this->tool_target.spiral.last_rank = 0x50;
+                this->tool_target.spiral.swing_limit = 3;
                 break;
             case 6:
-                reinterpret_cast<u8 &>(this->tool_target.spiral.rank) = 0;
-                reinterpret_cast<u8 &>(this->tool_target.spiral.last_rank) = 0xe0;
-                reinterpret_cast<u8 &>(this->tool_target.spiral.swing_limit) = 4;
+                this->tool_target.spiral.rank = 0;
+                this->tool_target.spiral.last_rank = 0xe0;
+                this->tool_target.spiral.swing_limit = 4;
                 break;
             }
             this->action_state = 0x1c;
@@ -5326,20 +5314,19 @@ void PlayerActor::UpdateAction(HardwareInputState * input, bool minute_advanced)
         }
         case PLAYER_TOOL_ACTION_AXE: {
             if (this->tool_charge_level > 4)
-                reinterpret_cast<u8 &>(this->action_had_effect)
-                    = GetGameWorld(*this)->vfunc_F0(this->location_map, this->tool_charge_level);
+                this->action_had_effect = GetGameWorld(*this)->vfunc_F0(this->location_map, this->tool_charge_level);
             else {
                 i32 front_x, front_y;
                 GetToolTargetCoordinates(this, 16, front_x, front_y);
-                reinterpret_cast<u8 &>(this->action_had_effect)
-                    = GetGameWorld(*this)->UseAxeAtLocation(
-                        Location(this->location_map, front_x, front_y), this->tool_charge_level);
+                this->action_had_effect = GetGameWorld(*this)->UseAxeAtLocation(
+                    Location(this->location_map, front_x, front_y), this->tool_charge_level);
             }
             AwardPlayerToolExperience(*this, 2);
             this->action_state = 0;
             return;
         }
         case PLAYER_TOOL_ACTION_WATERING_CAN: {
+            // Byte stores to the watering rectangle preserve the tool action spill slots.
             this->tool_target.rectangle.column = 0;
             this->tool_target.rectangle.row = 0;
             switch (this->tool_charge_level) {
@@ -5393,57 +5380,48 @@ void PlayerActor::UpdateAction(HardwareInputState * input, bool minute_advanced)
         }
         // Keep separate constant paths so agbcp preserves the action frame layout.
         case PLAYER_TOOL_ACTION_HOE: {
-            const bool break_rock = false;
+            bool const use_hoe = true;
             if (in_mine) {
                 i32 front_x, front_y;
                 GetToolTargetCoordinates(this, 16, front_x, front_y);
                 u32 mined_item;
-                if (break_rock)
-                    reinterpret_cast<u8 &>(this->action_had_effect)
-                        = GetGameWorld(*this)->BreakMineRock(
-                            Location(this->location_map, front_x, front_y), mined_item);
-                else
-                    reinterpret_cast<u8 &>(this->action_had_effect)
-                        = GetGameWorld(*this)->DigMineSoil(
-                            Location(this->location_map, front_x, front_y), mined_item);
-                AwardPlayerToolExperience(*this, break_rock ? 3 : 0);
+                this->action_had_effect = GetGameWorld(*this)->DigMineSoil(
+                    Location(this->location_map, front_x, front_y), mined_item);
+                AwardPlayerToolExperience(*this, 0);
                 ::GivePlayerMineItem(this, mined_item);
                 return;
             }
-            if (!break_rock) {
-                reinterpret_cast<u8 &>(this->tool_target.hoe.column) = 0;
-                reinterpret_cast<u16 &>(this->hoe_coins) = 0;
-                reinterpret_cast<u8 &>(this->hoe_power_berry) = 0;
+            // Keep the original constant branch. Dropping its unused hammer path shifts spill slots.
+            if (use_hoe) {
+                this->tool_target.hoe.column = 0;
+                this->hoe_coins = 0;
+                this->hoe_power_berry = false;
                 GetGameWorld(*this)->vfunc_F4();
-                {
-                    u8 reach = ::gPlayerToolEffectReachByChargeLevel[this->tool_charge_level];
-                    reinterpret_cast<u8 &>(this->tool_target.hoe.end_column) = reach;
-                }
+                this->tool_target.hoe.end_column = ::gPlayerToolEffectReachByChargeLevel[this->tool_charge_level];
                 if (this->tool_charge_level <= 4) {
-                    reinterpret_cast<u8 &>(this->tool_target.hoe.active_rows[0]) = 0;
-                    reinterpret_cast<u8 &>(this->tool_target.hoe.active_rows[1]) = 0;
-                    reinterpret_cast<u8 &>(this->tool_target.hoe.active_rows[2]) = 1;
-                    reinterpret_cast<u8 &>(this->tool_target.hoe.active_rows[3]) = 0;
-                    reinterpret_cast<u8 &>(this->tool_target.hoe.active_rows[4]) = 0;
+                    this->tool_target.hoe.active_rows[0] = 0;
+                    this->tool_target.hoe.active_rows[1] = 0;
+                    this->tool_target.hoe.active_rows[2] = 1;
+                    this->tool_target.hoe.active_rows[3] = 0;
+                    this->tool_target.hoe.active_rows[4] = 0;
                 } else if (this->tool_charge_level <= 5) {
-                    reinterpret_cast<u8 &>(this->tool_target.hoe.active_rows[0]) = 0;
-                    reinterpret_cast<u8 &>(this->tool_target.hoe.active_rows[1]) = 1;
-                    reinterpret_cast<u8 &>(this->tool_target.hoe.active_rows[2]) = 1;
-                    reinterpret_cast<u8 &>(this->tool_target.hoe.active_rows[3]) = 1;
-                    reinterpret_cast<u8 &>(this->tool_target.hoe.active_rows[4]) = 0;
+                    this->tool_target.hoe.active_rows[0] = 0;
+                    this->tool_target.hoe.active_rows[1] = 1;
+                    this->tool_target.hoe.active_rows[2] = 1;
+                    this->tool_target.hoe.active_rows[3] = 1;
+                    this->tool_target.hoe.active_rows[4] = 0;
                 } else if (this->tool_charge_level <= 6) {
-                    reinterpret_cast<u8 &>(this->tool_target.hoe.active_rows[0]) = 1;
-                    reinterpret_cast<u8 &>(this->tool_target.hoe.active_rows[1]) = 1;
-                    reinterpret_cast<u8 &>(this->tool_target.hoe.active_rows[2]) = 1;
-                    reinterpret_cast<u8 &>(this->tool_target.hoe.active_rows[3]) = 1;
-                    reinterpret_cast<u8 &>(this->tool_target.hoe.active_rows[4]) = 1;
+                    this->tool_target.hoe.active_rows[0] = 1;
+                    this->tool_target.hoe.active_rows[1] = 1;
+                    this->tool_target.hoe.active_rows[2] = 1;
+                    this->tool_target.hoe.active_rows[3] = 1;
+                    this->tool_target.hoe.active_rows[4] = 1;
                 }
                 this->action_state = 0x19;
                 return;
             }
             if (this->tool_charge_level == 6)
-                reinterpret_cast<u8 &>(this->action_had_effect)
-                    = GetGameWorld(*this)->vfunc_EC(this->location_map, this->tool_charge_level);
+                this->action_had_effect = GetGameWorld(*this)->vfunc_EC(this->location_map, this->tool_charge_level);
             else if (this->tool_charge_level == 5) {
                 for (i32 row = 0; row <= 8; row++)
                     for (i32 column = 0; column <= 8; column++) {
@@ -5451,7 +5429,7 @@ void PlayerActor::UpdateAction(HardwareInputState * input, bool minute_advanced)
                         target_offset.x = column + 1;
                         target_offset.y = row - 4;
                         OrientToolOffset(target_offset, this->facing);
-                        reinterpret_cast<bool &>(this->action_had_effect)
+                        this->action_had_effect
                             = (this->action_had_effect != 0)
                             | (GetGameWorld(*this)->UseHammerAtLocation(
                                    Location(this->location_map,
@@ -5463,66 +5441,26 @@ void PlayerActor::UpdateAction(HardwareInputState * input, bool minute_advanced)
             } else {
                 i32 front_x, front_y;
                 GetToolTargetCoordinates(this, 16, front_x, front_y);
-                reinterpret_cast<u8 &>(this->action_had_effect)
-                    = GetGameWorld(*this)->UseHammerAtLocation(
-                        Location(this->location_map, front_x, front_y), this->tool_charge_level);
+                this->action_had_effect = GetGameWorld(*this)->UseHammerAtLocation(
+                    Location(this->location_map, front_x, front_y), this->tool_charge_level);
             }
             AwardPlayerToolExperience(*this, 3);
             this->action_state = 0;
             return;
         }
         case PLAYER_TOOL_ACTION_HAMMER: {
-            const bool break_rock = true;
             if (in_mine) {
                 i32 front_x, front_y;
                 GetToolTargetCoordinates(this, 16, front_x, front_y);
                 u32 mined_item;
-                if (break_rock)
-                    reinterpret_cast<u8 &>(this->action_had_effect)
-                        = GetGameWorld(*this)->BreakMineRock(
-                            Location(this->location_map, front_x, front_y), mined_item);
-                else
-                    reinterpret_cast<u8 &>(this->action_had_effect)
-                        = GetGameWorld(*this)->DigMineSoil(
-                            Location(this->location_map, front_x, front_y), mined_item);
-                AwardPlayerToolExperience(*this, break_rock ? 3 : 0);
+                this->action_had_effect = GetGameWorld(*this)->BreakMineRock(
+                    Location(this->location_map, front_x, front_y), mined_item);
+                AwardPlayerToolExperience(*this, 3);
                 ::GivePlayerMineItem(this, mined_item);
                 return;
             }
-            if (!break_rock) {
-                reinterpret_cast<u8 &>(this->tool_target.hoe.column) = 0;
-                reinterpret_cast<u16 &>(this->hoe_coins) = 0;
-                reinterpret_cast<u8 &>(this->hoe_power_berry) = 0;
-                GetGameWorld(*this)->vfunc_F4();
-                {
-                    u8 reach = ::gPlayerToolEffectReachByChargeLevel[this->tool_charge_level];
-                    reinterpret_cast<u8 &>(this->tool_target.hoe.end_column) = reach;
-                }
-                if (this->tool_charge_level <= 4) {
-                    reinterpret_cast<u8 &>(this->tool_target.hoe.active_rows[0]) = 0;
-                    reinterpret_cast<u8 &>(this->tool_target.hoe.active_rows[1]) = 0;
-                    reinterpret_cast<u8 &>(this->tool_target.hoe.active_rows[2]) = 1;
-                    reinterpret_cast<u8 &>(this->tool_target.hoe.active_rows[3]) = 0;
-                    reinterpret_cast<u8 &>(this->tool_target.hoe.active_rows[4]) = 0;
-                } else if (this->tool_charge_level <= 5) {
-                    reinterpret_cast<u8 &>(this->tool_target.hoe.active_rows[0]) = 0;
-                    reinterpret_cast<u8 &>(this->tool_target.hoe.active_rows[1]) = 1;
-                    reinterpret_cast<u8 &>(this->tool_target.hoe.active_rows[2]) = 1;
-                    reinterpret_cast<u8 &>(this->tool_target.hoe.active_rows[3]) = 1;
-                    reinterpret_cast<u8 &>(this->tool_target.hoe.active_rows[4]) = 0;
-                } else if (this->tool_charge_level <= 6) {
-                    reinterpret_cast<u8 &>(this->tool_target.hoe.active_rows[0]) = 1;
-                    reinterpret_cast<u8 &>(this->tool_target.hoe.active_rows[1]) = 1;
-                    reinterpret_cast<u8 &>(this->tool_target.hoe.active_rows[2]) = 1;
-                    reinterpret_cast<u8 &>(this->tool_target.hoe.active_rows[3]) = 1;
-                    reinterpret_cast<u8 &>(this->tool_target.hoe.active_rows[4]) = 1;
-                }
-                this->action_state = 0x19;
-                return;
-            }
             if (this->tool_charge_level == 6)
-                reinterpret_cast<u8 &>(this->action_had_effect)
-                    = GetGameWorld(*this)->vfunc_EC(this->location_map, this->tool_charge_level);
+                this->action_had_effect = GetGameWorld(*this)->vfunc_EC(this->location_map, this->tool_charge_level);
             else if (this->tool_charge_level == 5) {
                 for (i32 row = 0; row <= 8; row++)
                     for (i32 column = 0; column <= 8; column++) {
@@ -5530,7 +5468,7 @@ void PlayerActor::UpdateAction(HardwareInputState * input, bool minute_advanced)
                         target_offset.x = column + 1;
                         target_offset.y = row - 4;
                         OrientToolOffset(target_offset, this->facing);
-                        reinterpret_cast<bool &>(this->action_had_effect)
+                        this->action_had_effect
                             = (this->action_had_effect != 0)
                             | (GetGameWorld(*this)->UseHammerAtLocation(
                                    Location(this->location_map,
@@ -5542,9 +5480,8 @@ void PlayerActor::UpdateAction(HardwareInputState * input, bool minute_advanced)
             } else {
                 i32 front_x, front_y;
                 GetToolTargetCoordinates(this, 16, front_x, front_y);
-                reinterpret_cast<u8 &>(this->action_had_effect)
-                    = GetGameWorld(*this)->UseHammerAtLocation(
-                        Location(this->location_map, front_x, front_y), this->tool_charge_level);
+                this->action_had_effect = GetGameWorld(*this)->UseHammerAtLocation(
+                    Location(this->location_map, front_x, front_y), this->tool_charge_level);
             }
             AwardPlayerToolExperience(*this, 3);
             this->action_state = 0;
@@ -5801,7 +5738,7 @@ void PlayerActor::UpdateAction(HardwareInputState * input, bool minute_advanced)
         this->action_state = 31;
         this->SetHeldGraphic(0xa1, 0);
         ::StartActorSpriteEffect(*this, 2, 0);
-        reinterpret_cast<u8 &>(this->action_had_effect) = 1;
+        this->action_had_effect = true;
         break;
     }
     case 31: {
@@ -5933,7 +5870,7 @@ void PlayerActor::UpdateAction(HardwareInputState * input, bool minute_advanced)
                 }
                 case 4:
                     this->save_image->farm.method_08009F80();
-                    reinterpret_cast<u8 &>(this->hoe_power_berry) = 1;
+                    this->hoe_power_berry = true;
                     break;
                 }
                 this->action_had_effect |= (dig_result != 0);
@@ -5969,7 +5906,7 @@ void PlayerActor::UpdateAction(HardwareInputState * input, bool minute_advanced)
             OrientToolOffset(tile_offset, this->facing);
             Location target(this->location_map, (this->x_q16 >> 16) + tile_offset.x * 16,
                 (this->y_q16 >> 16) + tile_offset.y * 16);
-            reinterpret_cast<bool &>(this->action_had_effect)
+            this->action_had_effect
                 = (this->action_had_effect != 0)
                 | (GetGameWorld(*this)->UseSickleAtLocation(target) != 0);
         }
@@ -6008,7 +5945,7 @@ void PlayerActor::UpdateAction(HardwareInputState * input, bool minute_advanced)
         water_offset.y = this->tool_target.rectangle.first_row
             + this->tool_target.rectangle.row;
         OrientToolOffset(water_offset, this->facing);
-        reinterpret_cast<bool &>(this->action_had_effect)
+        this->action_had_effect
             = (this->action_had_effect != 0)
             | (static_cast<u8>(GetGameWorld(*this)->vfunc_D8(
                    Location(this->location_map, (this->x_q16 >> 16) + water_offset.x * 16,
