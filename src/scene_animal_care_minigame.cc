@@ -1453,21 +1453,18 @@ extern "C" void ShowAnimalCareMinigameTargetScore(HarvestSpriteAnimalCareCore * 
     *reinterpret_cast<volatile PrefixTail *>(message + sizeof(control)) = tail;
     strcat(message, lead);
 #elif defined(REGION_JP)
-    // Copy the Japanese control prefix twice, using two words and a halfword each time.
-    asm volatile("add r1, %1, #0\n"
-        "add r0, %0, #0\n"
-        "ldmia r0!, {r2, r3}\n"
-        "stmia r1!, {r2, r3}\n"
-        "ldrh r0, [r0]\n"
-        "strh r0, [r1]\n"
-        "add r0, %1, #0\n"
-        "ldmia %0!, {r1, r2}\n"
-        "stmia r0!, {r1, r2}\n"
-        "ldrh r1, [%0]\n"
-        "strh r1, [r0]\n"
-        : "+l"(prefix)
-        : "l"(message)
-        : "r0", "r1", "r2", "r3", "cc", "memory");
+    // Both copies start on word boundaries. Keep the first pair in r2/r3
+    // so the later field offsets use the original scratch registers.
+    typedef char AlignedChar ALIGN(4);
+    AlignedChar * const text = message;
+    AlignedChar const * const control = prefix;
+    AlignedChar * out = text;
+    AlignedChar const * in = control;
+    asm volatile("ldmia %1!, {r2, r3}\n"
+        "stmia %0!, {r2, r3}"
+        : "+l"(out), "+l"(in) : : "r2", "r3", "memory");
+    memcpy(out, in, PrefixBytes - 2 * sizeof(u32));
+    memcpy(text, control, PrefixBytes);
 #endif
     strcat(message, prompt.digits);
     strcat(message, suffix);

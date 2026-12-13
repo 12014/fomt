@@ -1459,29 +1459,22 @@ extern "C" void ShowWateringMinigameTargetScore(HarvestSpriteWateringCore * core
         char const * suffix = gText_HarvestSpriteMiniGame_Watering_ScoreResultSuffix;
         asm("" : : "l"(suffix));
         memcpy(suffix_buffer, suffix, SuffixBytes);
-        // Both original copies use word pairs and a trailing halfword in JP.
-        char * destination = message;
-        asm(
-            "add r1, %0, #0\n"
-            "add r0, %1, #0\n"
-            "ldmia r0!, {r2, r3}\n"
-            "stmia r1!, {r2, r3}\n"
+        // Both copies start on word boundaries. Keep the first pair in r2/r3
+        // so the later field offsets use the original scratch registers.
+        typedef char AlignedChar ALIGN(4);
+        AlignedChar * const text = message;
+        AlignedChar const * const control = prefix;
+        AlignedChar * out = text;
+        AlignedChar const * in = control;
+        asm volatile("ldmia %1!, {r2, r3}\n"
+            "stmia %0!, {r2, r3}"
+            : "+l"(out), "+l"(in) : : "r2", "r3", "memory");
 #if defined(REGION_JP)
-            "ldrh r0, [r0]\n"
-            "strh r0, [r1]\n"
+        memcpy(out, in, PrefixBytes - 2 * sizeof(u32));
 #endif
-            "add r0, %0, #0\n"
-            "ldmia %1!, {r1, r2}\n"
-            "stmia r0!, {r1, r2}\n"
-#if defined(REGION_JP)
-            "ldrh r1, [%1]\n"
-            "strh r1, [r0]\n"
-#endif
-            : "+l"(destination), "+l"(prefix)
-            :
-            : "r0", "r1", "r2", "r3", "cc", "memory");
-        strcat(destination, digits);
-        strcat(destination, suffix);
+        memcpy(text, control, PrefixBytes);
+        strcat(message, digits);
+        strcat(message, suffix);
     }
 #elif defined(REGION_US) || defined(REGION_EU)
     // The original copies the six-byte command prefix through the library.
