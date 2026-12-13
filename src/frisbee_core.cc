@@ -869,16 +869,18 @@ static inline void AdvanceFrisbeeAnimation(i32 * flags, void * resource)
 }
 
 typedef void (*FrisbeeRewardGroupEntry)(IndexedResourceGroupResult *, void *, i32);
-extern "C" void ReadFrisbeeRewardGroupViaR3(IndexedResourceGroupResult *, void *, i32, FrisbeeRewardGroupEntry) asm("_call_via_r3");
-static inline void ReadFrisbeeRewardGroup(IndexedResourceGroupResult * out, void * provider, i32 index, FrisbeeRewardGroupEntry const * target)
+
+static inline void ReadFrisbeeRewardGroup(IndexedResourceGroupResult * out, void * provider,
+    i32 index, FrisbeeRewardGroupEntry const * target)
 {
-    // Set the return address before reading the virtual method entry.
+    // Keep the output in r0 before loading the virtual target into a low register.
     register IndexedResourceGroupResult * destination asm("r0") = out;
-    register FrisbeeRewardGroupEntry entry asm("r3");
-    asm("ldr %0, %2" : "=l"(entry) : "l"(destination), "m"(*target));
-    ReadFrisbeeRewardGroupViaR3(destination, provider, index, entry);
+    FrisbeeRewardGroupEntry entry = *target;
+    asm("" : "+l"(entry) : "l"(destination));
+    entry(destination, provider, index);
 }
 
+// Placement new here inserts a null check or spills the reward address across the call.
 extern "C" Article * ConstructFrisbeeRewardArticle(Article *, u32) asm("__7ArticleUi");
 extern "C" i32 SelectFrisbeeThrowResult(FrisbeeCore *);
 
@@ -1965,12 +1967,10 @@ extern "C" void InitializeFrisbeeInterfaceResources(FrisbeeCore * core)
     }
 }
 
-extern "C" i32 UpdateFrisbeeDrawResource(void *) asm("UpdateIndexedResourceHandle");
-extern "C" void SetFrisbeeDrawAnimation(void *, i32) asm("ResolveIndexedResourceHandle");
 static void DrawFrisbeePaletteMappedSprites(
     FrisbeeCore *, HardwareSpriteOamRecord const *, u32, IndexedResourceSpriteParameters const *,
     FrisbeePalettePairTiles *);
-extern "C" void DrawFrisbeeDistanceHudAtNativeEntry(void *) asm("DrawFrisbeeDistanceInterface");
+extern "C" void DrawFrisbeeDistanceInterface(FrisbeeCore * core);
 // This ABI entry preserves the copy emitted for the original virtual aggregate return.
 extern "C" void * CopyFrisbeeGroupReturnSlot(void *, void const *, unsigned long) asm("memcpy");
 // The result of a resource lookup is copied out before this slot is reused for DMA.
@@ -2002,14 +2002,14 @@ static inline void QueueFrisbeePaletteHalf(
     queue->PushBack(*SetFrisbeePaletteHalfTransfer(transfer, source + offset, slot_index, base, byte_count));
 }
 typedef void (*FrisbeeGroupEntry)(FrisbeeDrawWorkspace *, void *, u16);
-extern "C" void ReadFrisbeeGroupThroughVTable(FrisbeeDrawWorkspace *, void *, u16, FrisbeeGroupEntry) asm("_call_via_r3");
 // Form the return slot before fetching the virtual entry, preserving the native call sequence.
-static inline void CallFrisbeeGroupEntry(FrisbeeDrawWorkspace * workspace, void * provider, u16 entry_offset, FrisbeeGroupEntry * target)
+static inline void CallFrisbeeGroupEntry(FrisbeeDrawWorkspace * workspace, void * provider,
+    u16 entry_offset, FrisbeeGroupEntry * target)
 {
     register FrisbeeDrawWorkspace * destination asm("r0") = workspace;
     register FrisbeeGroupEntry entry asm("r3");
     asm("ldr %0, %2" : "=l"(entry) : "l"(destination), "m"(*target));
-    ReadFrisbeeGroupThroughVTable(destination, provider, entry_offset, entry);
+    entry(destination, provider, entry_offset);
 }
 static inline void ReadFrisbeeSpriteGroupInto(FrisbeeDrawWorkspace * workspace, u8 * draw_storage, u8 * resource_storage, u32 entry_offset)
 {
@@ -2179,11 +2179,13 @@ extern "C" void DrawFrisbeeRound(FrisbeeCore * core)
         parameters.mosaic = 1;
         DrawFrisbeeSpriteGroup(draw_storage, group, parameters);
     }
-    DrawFrisbeeDistanceHudAtNativeEntry(draw_storage);
+    // Reload the typed view after drawing the banner to keep the original register lifetime.
+    FrisbeeCore * draw = reinterpret_cast<FrisbeeCore *>(draw_storage);
+    DrawFrisbeeDistanceInterface(draw);
     {
-        u32 * animation_status = (u32 *)(draw_storage + (offsetof(FrisbeeCore, sprite_2A8) + offsetof(FrisbeeSpriteState, animation_update)));
-        u8 * resource_storage = draw_storage + offsetof(FrisbeeCore, sprite_2A8);
-        *animation_status = UpdateFrisbeeDrawResource(resource_storage);
+        IndexedResourceUpdateResult * animation_status = &draw->sprite_2A8.animation_update;
+        u8 * resource_storage = reinterpret_cast<u8 *>(&draw->sprite_2A8);
+        *animation_status = UpdateIndexedResourceHandle(&draw->sprite_2A8.resource);
         ReadFrisbeeSpriteGroupInto(
             &workspace, draw_storage, resource_storage, (offsetof(FrisbeeCore, sprite_2A8) + offsetof(IndexedResourceHandle, resolved_resource)));
         CopyFrisbeeGroupReturnSlot(&workspace, &workspace, sizeof(IndexedResourceGroupResult));
@@ -2208,8 +2210,10 @@ extern "C" void DrawFrisbeeRound(FrisbeeCore * core)
             {
                 FrisbeeContestMarker const * marker =
                     reinterpret_cast<FrisbeeContestMarker const *>(draw_storage + offsetof(FrisbeeCore, contest_markers)) + marker_index;
-                SetFrisbeeDrawAnimation(
-                    FrisbeeSpriteStorage(draw_storage, offsetof(FrisbeeCore, sprite_3C0)), gFrisbeeContestantPaletteResourceIds[marker->kind]);
+                ResolveIndexedResourceHandle(
+                    reinterpret_cast<IndexedResourceHandle *>(
+                        FrisbeeSpriteStorage(draw_storage, offsetof(FrisbeeCore, sprite_3C0))),
+                    gFrisbeeContestantPaletteResourceIds[marker->kind]);
                 ReadFrisbeeSpriteGroupInto(
                     &workspace, draw_storage, FrisbeeSpriteStorage(draw_storage, offsetof(FrisbeeCore, sprite_3C0)),
                     (offsetof(FrisbeeCore, sprite_3C0) + offsetof(IndexedResourceHandle, resolved_resource)));
@@ -2228,7 +2232,8 @@ extern "C" void DrawFrisbeeRound(FrisbeeCore * core)
                         (offsetof(FrisbeeCore, sprite_tiles) + offsetof(FrisbeeSpriteTiles, palette)));
                     parameters.mosaic = 1;
                     DrawFrisbeeSpriteGroup(draw_storage, group, parameters);
-                    SetFrisbeeDrawAnimation(draw_storage + offsetof(FrisbeeCore, sprite_2E0), ANIMATION_ID_2331);
+                    ResolveIndexedResourceHandle(
+                        &reinterpret_cast<FrisbeeCore *>(draw_storage)->sprite_2E0.resource, ANIMATION_ID_2331);
                     ReadFrisbeeSpriteGroupInto(
                         &workspace, draw_storage, draw_storage + offsetof(FrisbeeCore, sprite_2E0),
                         (offsetof(FrisbeeCore, sprite_2E0) + offsetof(IndexedResourceHandle, resolved_resource)));
@@ -2484,7 +2489,8 @@ extern "C" void DrawFrisbeeRound(FrisbeeCore * core)
     }
     if ((*reinterpret_cast<u16 *>(draw_storage + offsetof(FrisbeeCore, course_scroll_x))) <= 255)
     {
-        SetFrisbeeDrawAnimation(draw_storage + offsetof(FrisbeeCore, sprite_2E0), ANIMATION_ID_2331);
+        ResolveIndexedResourceHandle(
+            &reinterpret_cast<FrisbeeCore *>(draw_storage)->sprite_2E0.resource, ANIMATION_ID_2331);
         ReadFrisbeeSpriteGroupInto(
             &workspace, draw_storage, draw_storage + offsetof(FrisbeeCore, sprite_2E0),
             (offsetof(FrisbeeCore, sprite_2E0) + offsetof(IndexedResourceHandle, resolved_resource)));
@@ -2499,7 +2505,8 @@ extern "C" void DrawFrisbeeRound(FrisbeeCore * core)
         parameters.mosaic = 1;
         DrawFrisbeeSpriteGroup(draw_storage, group, parameters);
     }
-    SetFrisbeeDrawAnimation(draw_storage + offsetof(FrisbeeCore, sprite_2E0), ANIMATION_ID_2330);
+    ResolveIndexedResourceHandle(
+        &reinterpret_cast<FrisbeeCore *>(draw_storage)->sprite_2E0.resource, ANIMATION_ID_2330);
     {
         // Retain this group's destination across the native return call.
         IndexedResourceGroupResult * group_destination = &group;
@@ -2522,7 +2529,8 @@ extern "C" void DrawFrisbeeRound(FrisbeeCore * core)
         u32 visible = (*(u8 *)(draw_storage + ((offsetof(FrisbeeCore, sprite_318) + offsetof(FrisbeeSpriteState, visible)))));
         if (visible == 1)
         {
-            SetFrisbeeDrawAnimation(draw_storage + offsetof(FrisbeeCore, sprite_2E0), ANIMATION_ID_2330);
+            ResolveIndexedResourceHandle(
+                &reinterpret_cast<FrisbeeCore *>(draw_storage)->sprite_2E0.resource, ANIMATION_ID_2330);
             ReadFrisbeeSpriteGroupInto(
                 &workspace, draw_storage, draw_storage + offsetof(FrisbeeCore, sprite_2E0),
                 (offsetof(FrisbeeCore, sprite_2E0) + offsetof(IndexedResourceHandle, resolved_resource)));
