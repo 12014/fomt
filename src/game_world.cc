@@ -3739,10 +3739,10 @@ void GameSceneWorld::AdvanceClockTo(GameTime const & time)
         u32 slot_index = 0;
         AEntity ** entities = entity_slots;
         u32 const * slots = gWorldSubminuteTickEntitySlots;
-        // Preserve the original operand order for both indexed slot loads.
         for (; slot_index <= 9; ++slots, ++slot_index)
         {
-            AEntity * entity = *reinterpret_cast<AEntity **>(reinterpret_cast<uptr>(entities) + (*slots << 2));
+            AEntity * const * slot = entities + *slots;
+            AEntity * entity = *slot;
             if (entity)
                 AppendClockCatchupEntity(&frame.subminute, entity);
         }
@@ -3752,8 +3752,8 @@ void GameSceneWorld::AdvanceClockTo(GameTime const & time)
     frame.minute.count = 0;
     for (u32 slot_index = 0; slot_index <= 35; ++slot_index)
     {
-        minute_entity = *reinterpret_cast<AEntity **>(reinterpret_cast<uptr>(entity_slots)
-            + (gWorldMinuteTickEntitySlots[slot_index] << 2));
+        AEntity * const * slot = entity_slots + gWorldMinuteTickEntitySlots[slot_index];
+        minute_entity = *slot;
         if (minute_entity)
             AppendClockCatchupEntity(&frame.minute, minute_entity);
     }

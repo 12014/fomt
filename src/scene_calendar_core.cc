@@ -45,9 +45,8 @@ CalendarSceneCore::CalendarSceneCore(GameStateSaveImage * image)
     u32 cycles = value >> 3;
     u32 elapsed = cycles * 7;
     year = (remainder >> 29) + elapsed - 1;
-    // The date rolls over at 06:00. Only the low five bits of the first clock byte hold the hour.
-    if ((static_cast<u32>(*reinterpret_cast<u8 const *>(&this->image->clock.calendar.time))
-            << 27 >> 27) < 6) {
+    // The calendar rolls over at 06:00.
+    if (this->image->clock.calendar.time.clock_hour < 6) {
         GameDate & current = date;
         u32 previous_day = current.GetDay();
         if (previous_day == 0) {

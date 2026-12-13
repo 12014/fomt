@@ -35,7 +35,6 @@
 #include "npc_schedule_may.hh"
 #include "npc_schedule_barley.hh"
 #include "time_of_day.hh"
-#include <string.h>
 
 static inline void PreviousGameDate(GameDate & date)
 {
@@ -84,10 +83,8 @@ GameDayDate::GameDayDate(GameCalendar const & calendar)
     __asm__ volatile ("" : : : "r9", "sl");
     u32 year = calendar.GetYear(200);
 
-    // Read the full calendar word. The hour occupies bits 16 through 20.
-    u32 packed;
-    memcpy(&packed, &calendar, sizeof(packed));
-    if (((packed << 11) >> 27) < 6) {
+    u32 const hour = calendar.time.clock_hour;
+    if (hour < 6) {
         PreviousGameDate(date);
         if (date.GetSeason() == SEASON_WINTER && date.GetDay() == 29)
             --year;
