@@ -295,7 +295,7 @@ void SpecialMerchantShopSceneCore::Run()
             case SPECIAL_MERCHANT_BUY_ONE: {
                 ShopScreenList<u32, 40> & choices = catalog;
                 entry = gSpecialMerchantShopCatalog[choices[selected_row]];
-                save->money_account.Subtract(entry.price);
+                SubtractMoneyFromAccount(&save->money_account, entry.price);
                 DrawShopMoney(this);
                 if (entry.item_id == SPECIAL_MERCHANT_RECORD_PLAYER_SENTINEL) {
                     save->farm.farm_house.AddRecordPlayer();

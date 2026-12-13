@@ -24,11 +24,8 @@ struct MoneyAccountHistory {
     MoneyAccountHistory(MoneyAccountHistory const & other) : count(0)
     {
         u32 active = other.count;
-        MoneyAccountRecord const * start = other.Begin();
-        // Preserve the native copy constructor's operand order.
-        u32 end_address = active * sizeof(MoneyAccountRecord);
-        end_address += reinterpret_cast<u32>(start);
-        MoneyAccountRecord const * last = reinterpret_cast<MoneyAccountRecord const *>(end_address);
+        // Subtract a signed displacement to keep the scaled count first in the Thumb add.
+        MoneyAccountRecord const * last = other.Begin() - (-static_cast<i32>(active));
         MoneyAccountRecord const * first = other.Begin();
         MoneyAccountRecord * destination = Begin();
         while (first != last) {
@@ -148,13 +145,7 @@ struct MoneyAccount {
     MoneyAccountMaximumRecord seasonal_maximum;
 
     u32 GetBalance() const { return balance; }
-    bool HasLessThan(u32 const & amount) const { return amount > GetBalance(); }
-    void Add(u32 const & amount);
-    bool Subtract(u32 const & amount);
 };
-
-
-
 
 EXTERN_C
 
@@ -175,7 +166,5 @@ void StartMoneyAccountSeason(MoneyAccount * account);
 EXTERN_C_END
 
 inline MoneyAccount::MoneyAccount() { InitializeMoneyAccount(this); }
-inline void MoneyAccount::Add(u32 const & amount) { AddMoneyToAccount(this, amount); }
-inline bool MoneyAccount::Subtract(u32 const & amount) { return SubtractMoneyFromAccount(this, amount); }
 
 #endif // MONEY_ACCOUNT_TYPES_HH

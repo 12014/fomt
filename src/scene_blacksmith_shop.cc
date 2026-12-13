@@ -203,6 +203,8 @@ void BlacksmithShopSceneCore::DrawCatalog()
 
 void BlacksmithShopSceneCore::PrepareCraftOrder(u32 ore, u32 price)
 {
+    // The missing-ore branch skips the balance check.
+    bool insufficient_funds;
     bool held_ore = false;
     if (save->farmer.rucksack.GetFirstSlotWithArticle(ore) == u32(-1)) {
         if (!IsHeldItemEmpty(&save->farmer.held_item)
@@ -212,7 +214,8 @@ void BlacksmithShopSceneCore::PrepareCraftOrder(u32 ore, u32 price)
         if (!held_ore)
             goto missing_ore;
     }
-    if (save->money_account.HasLessThan(price)) {
+    insufficient_funds = (price > save->money_account.GetBalance());
+    if (insufficient_funds) {
         if (ore == ITEM_ARTICLE_ADAMANTITE)
             SetShopMessageText(this, gText_Blacksmith_InsufficientGoldAdamantite);
         else
@@ -353,8 +356,9 @@ u32 BlacksmithShopSceneCore::Run()
                         break;
                     case 1:
                     case 2:
-                    case 3:
-                        if (save->money_account.HasLessThan(entry.price)) {
+                    case 3: {
+                        bool const insufficient_funds = (entry.price > save->money_account.GetBalance());
+                        if (insufficient_funds) {
                             SetShopMessageText(this, gText_Blacksmith_InsufficientGold);
                             dialog.ShowPortrait(TALK_PORTRAIT_SAIBARA_NORMAL);
                             phase = BLACKSMITH_RETURN_TO_CATALOG;
@@ -371,6 +375,7 @@ u32 BlacksmithShopSceneCore::Run()
                             }
                         }
                         break;
+                    }
                     case 4:
                     case 5:
                     case 6:
