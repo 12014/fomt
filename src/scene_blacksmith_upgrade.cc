@@ -230,8 +230,6 @@ u32 BlacksmithShopResultSceneCore::GetUpgradeWorkDays(u32 tool_id, u32 ore_id) c
     return result;
 }
 
-extern "C" u32 GetMenuHighlightSlot(GameSceneMenuSpriteData const *);
-
 SceneTransitionOwner BlacksmithShopResultSceneCore::Run()
 {
     EnableHardwareForcedBlank(this);
@@ -390,7 +388,7 @@ SceneTransitionOwner BlacksmithShopResultSceneCore::Run()
                         }
                     } else {
                         i32 const current_selection = cursor.value->selection;
-                        if (current_selection != static_cast<i32>(GetMenuHighlightSlot(sprite.value))) {
+                        if (current_selection != static_cast<i32>(sprite.value->GetHighlightedSlot())) {
                             i32 selection = cursor.value->selection;
                             if (selection <= 8) {
                                 bool occupied = false;
@@ -430,7 +428,7 @@ SceneTransitionOwner BlacksmithShopResultSceneCore::Run()
                                     ore_sprite.value->Hide();
                                     ore_sprite.value->Show(cursor.value->selection, 0);
                                     ore_id = rucksack->GetItemAt(
-                                        GetItemIndex(GetMenuHighlightSlot(ore_sprite.value), 0))
+                                        GetItemIndex(ore_sprite.value->GetHighlightedSlot(), 0))
                                         .GetArticle().GetId();
                                     music.Start(0xC5);
                                     phase = CHECK_EXPERIENCE;
@@ -603,10 +601,10 @@ SceneTransitionOwner BlacksmithShopResultSceneCore::Run()
                         confirm_downgrade = false;
                         phase = DISPLAY_WORK_ORDER;
                     } else {
-                        if (GetMenuHighlightSlot(sprite.value) == 0)
+                        if (sprite.value->GetHighlightedSlot() == 0)
                             held_tool->SubtractAmount(1);
                         else
-                            rucksack->GetToolAt(GetItemIndex(GetMenuHighlightSlot(sprite.value), 0))
+                            rucksack->GetToolAt(GetItemIndex(sprite.value->GetHighlightedSlot(), 0))
                                 .SubtractAmount(1);
                         if (used_base_tool)
                             tool_id = (tool_id >> 3) * 8;

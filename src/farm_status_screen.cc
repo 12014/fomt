@@ -1644,19 +1644,19 @@ SceneTransitionOwner FarmStatusScreenScene::Run()
     return continuation;
 }
 
-extern "C" bool func_08069EB4(FarmStatusScreenCore const * self)
+bool FarmStatusScreenCore::HasSheep() const
 {
-    return self->save->farm.barn.CountSheeps() != 0;
+    return save->farm.barn.CountSheeps() != 0;
 }
 
-extern "C" bool func_08069ED4(FarmStatusScreenCore const * self)
+bool FarmStatusScreenCore::HasCows() const
 {
-    return self->save->farm.barn.CountCows() != 0;
+    return save->farm.barn.CountCows() != 0;
 }
 
-extern "C" bool func_08069EF4(FarmStatusScreenCore const * self)
+bool FarmStatusScreenCore::HasChickens() const
 {
-    return self->save->farm.coop.CountChickens() != 0;
+    return save->farm.coop.CountChickens() != 0;
 }
 
 #include FOMT_TEXT_INCLUDE(farm_status_screen.cc)

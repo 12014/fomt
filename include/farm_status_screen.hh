@@ -88,6 +88,10 @@ struct FarmStatusScreenCore : ScrollMenu {
     virtual void ChangePage(i32 direction);
     void SelectPage(u32 page);
     GameStateSaveImage * GetSave() const;
+    bool HasSheep() const;
+    bool HasCows() const;
+    bool HasChickens() const;
+
     GameStateSaveImage * save;
     FarmStatusEntries<FarmStatusPageEntry, 7> pages;
     u32 selected_page;

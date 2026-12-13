@@ -125,6 +125,8 @@ struct GameSceneMenuSpriteData {
     GameSceneMenuSpriteData(GameSceneMenuCorePrefix *);
     void Show(i32, u32);
     void Hide();
+    u32 GetHighlightedSlot() const;
+    u32 GetHighlightedPage() const;
 };
 #pragma interface "game_menu.hh"
 struct GameSceneMenuCursorDataOwner {

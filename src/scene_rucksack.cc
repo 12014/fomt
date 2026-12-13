@@ -11,8 +11,6 @@
 #include "hardware_blend_owner.hh"
 #include "hardware_input.hh"
 
-extern "C" u32 GetMenuHighlightSlot(GameSceneMenuSpriteData const *);
-
 void * operator new(unsigned long);
 void operator delete(void *);
 
@@ -544,7 +542,7 @@ void RucksackMenuCore::Run()
                     else
                     {
                         i32 selection = cursor.value->selection;
-                        if (selection == static_cast<i32>(GetMenuHighlightSlot(sprite.value)))
+                        if (selection == static_cast<i32>(sprite.value->GetHighlightedSlot()))
                         {
                             if (ExchangeHeldSlot(cursor.value->selection))
                             {
@@ -555,12 +553,12 @@ void RucksackMenuCore::Run()
                             else
                                 music.Start(0xC7);
                         }
-                        else if ((cursor.value->selection <= 8 && static_cast<i32>(GetMenuHighlightSlot(sprite.value)) > 8)
-                            || (cursor.value->selection > 8 && static_cast<i32>(GetMenuHighlightSlot(sprite.value)) <= 8))
+                        else if ((cursor.value->selection <= 8 && static_cast<i32>(sprite.value->GetHighlightedSlot()) > 8)
+                            || (cursor.value->selection > 8 && static_cast<i32>(sprite.value->GetHighlightedSlot()) <= 8))
                             music.Start(0xC7);
                         else
                         {
-                            if (MoveSlot(static_cast<i32>(GetMenuHighlightSlot(sprite.value)), cursor.value->selection))
+                            if (MoveSlot(static_cast<i32>(sprite.value->GetHighlightedSlot()), cursor.value->selection))
                             {
                                 music.Start(0xC5);
                                 UpdateDescription(cursor.value->selection);

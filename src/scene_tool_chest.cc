@@ -5,9 +5,6 @@
 #include "hardware_blend_owner.hh"
 #include "hardware_input.hh"
 
-extern "C" u32 GetMenuHighlightSlot(GameSceneMenuSpriteData const *);
-extern "C" u32 GetMenuHighlightPage(GameSceneMenuSpriteData const *);
-
 ToolChestSceneCore::ToolChestSceneCore(GameStateSaveImage * image)
     : GameSceneMenuSelectionCore(image)
 {
@@ -173,14 +170,14 @@ bool ToolChestSceneCore::ExchangeHeldTool(i32 selection, u32 page)
                         *tool_chest->GetToolStackAt(index) = ToolStack();
                         left_panel->SetHeaderQuantity(held_tool->GetAmount());
                         u32 visible_page = tilemap.value->page_index;
-                        if (visible_page == GetMenuHighlightPage(sprite.value))
+                        if (visible_page == sprite.value->GetHighlightedPage())
                             right_panel->ClearCellIcon(GetItemIndex(selection, 0));
                     } else {
                         held_tool->AddAmount(space);
                         tool_chest->GetToolStackAt(index)->SubtractAmount(space);
                         left_panel->SetHeaderQuantity(held_tool->GetAmount());
                         u32 visible_page = tilemap.value->page_index;
-                        if (visible_page == GetMenuHighlightPage(sprite.value))
+                        if (visible_page == sprite.value->GetHighlightedPage())
                             right_panel->SetCellQuantity(GetItemIndex(selection, 0),
                                 tool_chest->GetToolStackAt(index)->GetAmount());
                     }
@@ -190,7 +187,7 @@ bool ToolChestSceneCore::ExchangeHeldTool(i32 selection, u32 page)
                     u16 icon = save->farmer.GetUpgradedTool(new_tool).GetIconId();
                     left_panel->SetHeaderIcon(gCommonIndexedResourceArchive, icon, target.GetAmount());
                     u32 visible_page = tilemap.value->page_index;
-                    if (visible_page == GetMenuHighlightPage(sprite.value)) {
+                    if (visible_page == sprite.value->GetHighlightedPage()) {
                         u16 old_icon = save->farmer.GetUpgradedTool(old_tool).GetIconId();
                         right_panel->SetCellIcon(GetItemIndex(selection, 0), gCommonIndexedResourceArchive, old_icon, held_tool->GetAmount());
                     }
@@ -201,7 +198,7 @@ bool ToolChestSceneCore::ExchangeHeldTool(i32 selection, u32 page)
                 Tool tool = held_tool->GetTool();
                 left_panel->ClearHeaderIcon();
                 u32 visible_page = tilemap.value->page_index;
-                if (visible_page == GetMenuHighlightPage(sprite.value)) {
+                if (visible_page == sprite.value->GetHighlightedPage()) {
                     u16 icon = save->farmer.GetUpgradedTool(tool).GetIconId();
                     right_panel->SetCellIcon(GetItemIndex(selection, 0), gCommonIndexedResourceArchive, icon, held_tool->GetAmount());
                 }
@@ -217,7 +214,7 @@ bool ToolChestSceneCore::MoveTool(i32 source, i32 destination)
 {
     bool success = true;
     if (destination == 0) {
-        success = ExchangeHeldTool(source, GetMenuHighlightPage(sprite.value));
+        success = ExchangeHeldTool(source, sprite.value->GetHighlightedPage());
     } else if (source == 0) {
         if (destination <= 8) {
             success = ExchangeHeldTool(destination, 0);
@@ -353,7 +350,7 @@ bool ToolChestSceneCore::MoveTool(i32 source, i32 destination)
             }
         }
     } else {
-        u32 index = GetItemIndex(source, GetMenuHighlightPage(sprite.value));
+        u32 index = GetItemIndex(source, sprite.value->GetHighlightedPage());
         if (destination <= 8) {
             ToolStack item = *tool_chest->GetToolStackAt(index);
             ToolStack target = rucksack->GetToolAt(GetItemIndex(destination, 0));
@@ -364,7 +361,7 @@ bool ToolChestSceneCore::MoveTool(i32 source, i32 destination)
                 Tool tool = target.GetTool();
                 left_panel->ClearCellIcon(GetItemIndex(destination, 0));
                 u32 visible_page = tilemap.value->page_index;
-                if (visible_page == GetMenuHighlightPage(sprite.value)) {
+                if (visible_page == sprite.value->GetHighlightedPage()) {
                     u16 icon = save->farmer.GetUpgradedTool(tool).GetIconId();
                     right_panel->SetCellIcon(GetItemIndex(source, 0), gCommonIndexedResourceArchive, icon, target.GetAmount());
                 }
@@ -375,7 +372,7 @@ bool ToolChestSceneCore::MoveTool(i32 source, i32 destination)
                 u16 icon = save->farmer.GetUpgradedTool(tool).GetIconId();
                 left_panel->SetCellIcon(GetItemIndex(destination, 0), gCommonIndexedResourceArchive, icon, item.GetAmount());
                 u32 visible_page = tilemap.value->page_index;
-                if (visible_page == GetMenuHighlightPage(sprite.value))
+                if (visible_page == sprite.value->GetHighlightedPage())
                     right_panel->ClearCellIcon(GetItemIndex(source, 0));
             } else if (item.GetTool().GetId() == target.GetTool().GetId()) {
                 u32 space = ToolStack::MAX_AMOUNT - target.GetAmount();
@@ -385,7 +382,7 @@ bool ToolChestSceneCore::MoveTool(i32 source, i32 destination)
                     left_panel->SetCellQuantity(GetItemIndex(destination, 0),
                         rucksack->GetToolAt(GetItemIndex(destination, 0)).GetAmount());
                     u32 visible_page = tilemap.value->page_index;
-                    if (visible_page == GetMenuHighlightPage(sprite.value))
+                    if (visible_page == sprite.value->GetHighlightedPage())
                         right_panel->ClearCellIcon(GetItemIndex(source, 0));
                 } else {
                     rucksack->GetToolAt(GetItemIndex(destination, 0)).AddAmount(space);
@@ -393,7 +390,7 @@ bool ToolChestSceneCore::MoveTool(i32 source, i32 destination)
                     left_panel->SetCellQuantity(GetItemIndex(destination, 0),
                         rucksack->GetToolAt(GetItemIndex(destination, 0)).GetAmount());
                     u32 visible_page = tilemap.value->page_index;
-                    if (visible_page == GetMenuHighlightPage(sprite.value))
+                    if (visible_page == sprite.value->GetHighlightedPage())
                         right_panel->SetCellQuantity(GetItemIndex(source, 0),
                             tool_chest->GetToolStackAt(index)->GetAmount());
                 }
@@ -405,7 +402,7 @@ bool ToolChestSceneCore::MoveTool(i32 source, i32 destination)
                 u16 icon = save->farmer.GetUpgradedTool(new_tool).GetIconId();
                 left_panel->SetCellIcon(GetItemIndex(destination, 0), gCommonIndexedResourceArchive, icon, item.GetAmount());
                 u32 visible_page = tilemap.value->page_index;
-                if (visible_page == GetMenuHighlightPage(sprite.value)) {
+                if (visible_page == sprite.value->GetHighlightedPage()) {
                     u16 old_icon = save->farmer.GetUpgradedTool(old_tool).GetIconId();
                     right_panel->SetCellIcon(GetItemIndex(source, 0), gCommonIndexedResourceArchive, old_icon, target.GetAmount());
                 }
@@ -421,7 +418,7 @@ bool ToolChestSceneCore::MoveTool(i32 source, i32 destination)
                 Tool tool = target.GetTool();
                 right_panel->ClearCellIcon(GetItemIndex(destination, 0));
                 u32 visible_page = tilemap.value->page_index;
-                if (visible_page == GetMenuHighlightPage(sprite.value)) {
+                if (visible_page == sprite.value->GetHighlightedPage()) {
                     u16 icon = save->farmer.GetUpgradedTool(tool).GetIconId();
                     right_panel->SetCellIcon(GetItemIndex(source, 0), gCommonIndexedResourceArchive, icon, target.GetAmount());
                 }
@@ -432,7 +429,7 @@ bool ToolChestSceneCore::MoveTool(i32 source, i32 destination)
                 u16 icon = save->farmer.GetUpgradedTool(tool).GetIconId();
                 right_panel->SetCellIcon(GetItemIndex(destination, 0), gCommonIndexedResourceArchive, icon, item.GetAmount());
                 u32 visible_page = tilemap.value->page_index;
-                if (visible_page == GetMenuHighlightPage(sprite.value))
+                if (visible_page == sprite.value->GetHighlightedPage())
                     right_panel->ClearCellIcon(GetItemIndex(source, 0));
             } else if (item.GetTool().GetId() == target.GetTool().GetId()) {
                 u32 space = ToolStack::MAX_AMOUNT - target.GetAmount();
@@ -442,7 +439,7 @@ bool ToolChestSceneCore::MoveTool(i32 source, i32 destination)
                     right_panel->SetCellQuantity(GetItemIndex(destination, 0),
                         tool_chest->GetToolStackAt(destination_index)->GetAmount());
                     u32 visible_page = tilemap.value->page_index;
-                    if (visible_page == GetMenuHighlightPage(sprite.value))
+                    if (visible_page == sprite.value->GetHighlightedPage())
                         right_panel->ClearCellIcon(GetItemIndex(source, 0));
                 } else {
                     tool_chest->GetToolStackAt(destination_index)->AddAmount(space);
@@ -450,7 +447,7 @@ bool ToolChestSceneCore::MoveTool(i32 source, i32 destination)
                     right_panel->SetCellQuantity(GetItemIndex(destination, 0),
                         tool_chest->GetToolStackAt(destination_index)->GetAmount());
                     u32 visible_page = tilemap.value->page_index;
-                    if (visible_page == GetMenuHighlightPage(sprite.value))
+                    if (visible_page == sprite.value->GetHighlightedPage())
                         right_panel->SetCellQuantity(GetItemIndex(source, 0),
                             tool_chest->GetToolStackAt(index)->GetAmount());
                 }
@@ -462,7 +459,7 @@ bool ToolChestSceneCore::MoveTool(i32 source, i32 destination)
                 u16 icon = save->farmer.GetUpgradedTool(new_tool).GetIconId();
                 right_panel->SetCellIcon(GetItemIndex(destination, 0), gCommonIndexedResourceArchive, icon, item.GetAmount());
                 u32 visible_page = tilemap.value->page_index;
-                if (visible_page == GetMenuHighlightPage(sprite.value)) {
+                if (visible_page == sprite.value->GetHighlightedPage()) {
                     u16 old_icon = save->farmer.GetUpgradedTool(old_tool).GetIconId();
                     right_panel->SetCellIcon(GetItemIndex(source, 0), gCommonIndexedResourceArchive, old_icon, target.GetAmount());
                 }
@@ -582,14 +579,14 @@ void ToolChestSceneCore::Run()
                     else
                     {
                         i32 selection = cursor.value->selection;
-                        if (selection == static_cast<i32>(GetMenuHighlightSlot(sprite.value)))
+                        if (selection == static_cast<i32>(sprite.value->GetHighlightedSlot()))
                         {
-                            if (static_cast<i32>(GetMenuHighlightSlot(sprite.value)) > 9)
+                            if (static_cast<i32>(sprite.value->GetHighlightedSlot()) > 9)
                             {
                                 u32 page = tilemap.value->page_index;
-                                if (page != GetMenuHighlightPage(sprite.value))
+                                if (page != sprite.value->GetHighlightedPage())
                                 {
-                                    if (MoveTool(static_cast<i32>(GetMenuHighlightSlot(sprite.value)), cursor.value->selection))
+                                    if (MoveTool(static_cast<i32>(sprite.value->GetHighlightedSlot()), cursor.value->selection))
                                     {
                                         UpdateDescription(cursor.value->selection);
                                         music.Start(0xC5);
@@ -600,8 +597,8 @@ void ToolChestSceneCore::Run()
                                     goto update_selection;
                                 }
                             }
-                            i32 source = static_cast<i32>(GetMenuHighlightSlot(sprite.value));
-                            if (ExchangeHeldTool(source, GetMenuHighlightPage(sprite.value)))
+                            i32 source = static_cast<i32>(sprite.value->GetHighlightedSlot());
+                            if (ExchangeHeldTool(source, sprite.value->GetHighlightedPage()))
                             {
                                 UpdateDescription(cursor.value->selection);
                                 music.Start(0xC5);
@@ -610,7 +607,7 @@ void ToolChestSceneCore::Run()
                             else
                                 music.Start(0xC7);
                         }
-                        else if (MoveTool(static_cast<i32>(GetMenuHighlightSlot(sprite.value)), cursor.value->selection))
+                        else if (MoveTool(static_cast<i32>(sprite.value->GetHighlightedSlot()), cursor.value->selection))
                         {
                             UpdateDescription(cursor.value->selection);
                             music.Start(0xC5);

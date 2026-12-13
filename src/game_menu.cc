@@ -698,14 +698,14 @@ extern "C" void UpdateMenuSpriteRendering(GameSceneMenuSpriteData * data)
         group.palettes.GetByteCount());
 }
 
-extern "C" u32 GetMenuHighlightSlot(GameSceneMenuSpriteData const * self)
+u32 GameSceneMenuSpriteData::GetHighlightedSlot() const
 {
-    return self->highlighted_slot;
+    return highlighted_slot;
 }
 
-extern "C" u32 GetMenuHighlightPage(GameSceneMenuSpriteData const * self)
+u32 GameSceneMenuSpriteData::GetHighlightedPage() const
 {
-    return self->highlighted_page;
+    return highlighted_page;
 }
 
 static inline FixedStr<99> & AppendToolDescription(FixedStr<99> & output,
