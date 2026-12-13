@@ -3,8 +3,6 @@
 
 #include "obj_tile_collection_storage.hh"
 
-#ifndef __ASSEMBLER__
-
 struct ObjTileCollection {
     struct ObjTileCollectionStorage * storage;
 #ifdef __cplusplus
@@ -23,8 +21,5 @@ private:
     ObjTileCollection & operator=(ObjTileCollection const &);
 #endif
 };
-
-
-#endif // !__ASSEMBLER__
 
 #endif // OBJ_TILE_COLLECTION_HH

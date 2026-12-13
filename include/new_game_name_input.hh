@@ -21,24 +21,6 @@
 #define NEW_GAME_NAME_INPUT_PROMPT_WIDTH 9
 #endif
 
-// 4bpp tiles contain 32 bytes. Each buffer has a u32 prefix and the core
-// starts with an eight-byte bootstrap. Checks below bind these expressions
-// to the real C++ types; DMA uploads exclude the buffer prefix.
-#define NEW_GAME_NAME_INPUT_TILE_BYTES (NEW_GAME_NAME_INPUT_TILE_WIDTH * NEW_GAME_NAME_INPUT_TILE_HEIGHT * 32)
-#define NEW_GAME_NAME_INPUT_PROMPT_TILE_BYTES (NEW_GAME_NAME_INPUT_PROMPT_WIDTH * NEW_GAME_NAME_INPUT_TILE_HEIGHT * 32)
-#define NEW_GAME_NAME_INPUT_BUFFER_BYTES (4 + NEW_GAME_NAME_INPUT_TILE_BYTES)
-#define NEW_GAME_NAME_INPUT_PROMPT_BUFFER_BYTES (4 + NEW_GAME_NAME_INPUT_PROMPT_TILE_BYTES)
-#define NEW_GAME_NAME_INPUT_CORE_TILES_OFFSET (8 + 4)
-#define NEW_GAME_NAME_INPUT_CORE_PROMPT_TILES_OFFSET (8 + (NEW_GAME_NAME_INPUT_KEYBOARD_BUFFER_COUNT + 1) * NEW_GAME_NAME_INPUT_BUFFER_BYTES + 4)
-#define NEW_GAME_NAME_INPUT_CORE_MUSIC_OFFSET (8 + (NEW_GAME_NAME_INPUT_KEYBOARD_BUFFER_COUNT + 1) * NEW_GAME_NAME_INPUT_BUFFER_BYTES + NEW_GAME_NAME_INPUT_PROMPT_BUFFER_BYTES)
-#define NEW_GAME_NAME_INPUT_CORE_UI_OFFSET (NEW_GAME_NAME_INPUT_CORE_MUSIC_OFFSET + 8)
-#define NEW_GAME_NAME_INPUT_CORE_PROMPT_OFFSET (NEW_GAME_NAME_INPUT_CORE_UI_OFFSET + 4)
-#define NEW_GAME_NAME_INPUT_CORE_PAGE_OFFSET (NEW_GAME_NAME_INPUT_CORE_PROMPT_OFFSET + 4)
-// Two 12-byte sprite records and two 13-byte name buffers precede finished.
-#define NEW_GAME_NAME_INPUT_CORE_REDRAW_OFFSET (NEW_GAME_NAME_INPUT_CORE_PAGE_OFFSET + 4 + 2 * 12 + 2 * 13 + 1)
-
-#ifndef __ASSEMBLER__
-
 #include "new_game_ui.hh"
 #include "scene.hh"
 #include "hardware_context.hh"
@@ -148,9 +130,6 @@ extern char const gText_NewGameNameEntry_ModeHiragana[];
 extern char const gText_NewGameNameEntry_Confirm[];
 extern char const gText_NewGameNameEntry_Yes[];
 extern char const gText_NewGameNameEntry_No[];
-
-#endif // !__ASSEMBLER__
-
 
 #if defined(REGION_US) || defined(REGION_EU) || defined(REGION_DE)
 extern char const gText_NewGameNameEntry_EndLatin[];

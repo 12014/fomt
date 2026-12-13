@@ -13,8 +13,6 @@
 #define NEW_GAME_NAME_ENTRY_ROW_COUNT (NEW_GAME_NAME_ENTRY_PAGE_COUNT * NEW_GAME_NAME_ENTRY_ROWS_PER_PAGE)
 #define NEW_GAME_NAME_ENTRY_ROW_WIDTH 31
 
-#ifndef __ASSEMBLER__
-
 #include "prelude.h"
 
 // The renderer advances by one three-pointer row and draws its labels at
@@ -36,9 +34,5 @@ union NewGameNameEntryCharacterTable {
     char page_bytes[NEW_GAME_NAME_ENTRY_PAGE_COUNT][NEW_GAME_NAME_ENTRY_ROWS_PER_PAGE * NEW_GAME_NAME_ENTRY_ROW_WIDTH];
     char bytes[NEW_GAME_NAME_ENTRY_ROW_COUNT * NEW_GAME_NAME_ENTRY_ROW_WIDTH];
 } __attribute__((packed));
-
-
-
-#endif // !__ASSEMBLER__
 
 #endif // NEW_GAME_DATA_HH

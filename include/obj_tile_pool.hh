@@ -3,8 +3,6 @@
 
 #include "obj_tile_pool_storage.hh"
 
-#ifndef __ASSEMBLER__
-
 #include "prelude.h"
 #include "gbaio.h"
 #include "obj_tile_bitmap.hh"
@@ -90,7 +88,5 @@ u32 GetObjTileSizeShift(void * owner, u32 handle);
 u32 GetObjTileHandleReferenceCount(void * owner, u32 handle);
 
 EXTERN_C_END
-
-#endif // !__ASSEMBLER__
 
 #endif // OBJ_TILE_POOL_HH

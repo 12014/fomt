@@ -9,19 +9,6 @@
 #define OBJ_TILE_SIZE_SHIFT_BITS 4
 #define OBJ_TILE_SLOT_WORD_SHIFT 5
 #define OBJ_TILE_SLOT_WORD_BITS (1 << OBJ_TILE_SLOT_WORD_SHIFT)
-#define OBJ_TILE_POOL_ENTRY_BYTES 8
-#define OBJ_TILE_ENTRY_GENERATION_OFFSET 4
-
-// Shared with the two native routines below. The type checks bind these
-// field and child-stride expressions to the C++ declarations, not ROM addresses.
-#define OBJ_TILE_TREE_CHILDREN_OFFSET 4
-#define OBJ_TILE_TREE64_BYTES (OBJ_TILE_TREE_CHILDREN_OFFSET + 2 * 4)
-#define OBJ_TILE_TREE128_BYTES (OBJ_TILE_TREE_CHILDREN_OFFSET + 2 * OBJ_TILE_TREE64_BYTES)
-#define OBJ_TILE_TREE256_BYTES (OBJ_TILE_TREE_CHILDREN_OFFSET + 2 * OBJ_TILE_TREE128_BYTES)
-#define OBJ_TILE_TREE512_BYTES (OBJ_TILE_TREE_CHILDREN_OFFSET + 2 * OBJ_TILE_TREE256_BYTES)
-#define OBJ_TILE_TREE1024_BYTES (OBJ_TILE_TREE_CHILDREN_OFFSET + 2 * OBJ_TILE_TREE512_BYTES)
-
-#ifndef __ASSEMBLER__
 
 #include "prelude.h"
 #include "obj_tile_bitmap.hh"
@@ -171,7 +158,5 @@ public:
     bool IsFull() const;
 #endif
 } ObjTileTree1024;
-
-#endif // !__ASSEMBLER__
 
 #endif // OBJ_TILE_POOL_STORAGE_HH

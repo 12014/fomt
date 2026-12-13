@@ -4,9 +4,6 @@
 // Native software size classes (size_shift 0..7), not a hardware maximum.
 #define OBJ_TILE_COLLECTION_GROUP_COUNT 8
 
-
-#ifndef __ASSEMBLER__
-
 #include "prelude.h"
 #include "obj_tile_pool.hh"
 #ifdef __cplusplus
@@ -138,7 +135,5 @@ struct ObjTileCollectionStorage {
     explicit ObjTileCollectionStorage(u8 const * counts);
 #endif
 };
-
-#endif // !__ASSEMBLER__
 
 #endif // OBJ_TILE_COLLECTION_STORAGE_HH
