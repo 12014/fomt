@@ -203,6 +203,8 @@ u32 UiTextWindow::Update(HardwareDisplayState * display, HardwareLinkedList * up
     HardwareLinkedList * commands)
 {
     enum { EnableWindow0 = 1 << 13, WindowAllLayers = 63, WindowBlend = 1 << 5 };
+    // The command list vptr immediately precedes its first node pointer.
+    enum { CommandVTableOffset = offsetof(HardwareLinkedList, first) - sizeof(HardwareLinkedListVTable *) };
     UiTextWindowRegisterStaging staging;
     i32 layer, open_height, open_width, y, x;
     i32 upload_mode, empty;
@@ -327,33 +329,23 @@ u32 UiTextWindow::Update(HardwareDisplayState * display, HardwareLinkedList * up
                 memcpy(&target->registers.blend_control, &blend, sizeof(blend));
             }
         }
-        if (upload_mode == 1) {
-            UiTextWindowTileUploadCommand * tile_upload = &upload;
-            if (!tile_upload->IsLinked()) {
-                HardwareLinkedListVTable const * vtable;
-                // Load the append dispatch table with the original scratch register.
-                asm (
-                    "mov r1, %1\n\t"
-                    "ldr %0, [r1, %2]"
-                    : "=l"(vtable)
-                    : "h"(commands), "I"(offsetof(HardwareLinkedList, first) - sizeof(vtable))
-                    : "r1");
-                vtable->append(commands, tile_upload);
-            }
+        if (upload_mode == 1 && !upload.IsLinked()) {
+            // Only the table load uses r1. The call still receives the original list.
+            register HardwareLinkedList const * source asm("r1") = commands;
+            HardwareLinkedListVTable const * vtable;
+            asm ("ldr %0, [%1, %2]" : "=&l"(vtable)
+                : "l"(source), "I"(CommandVTableOffset) : "memory");
+            vtable->append(commands, &upload);
         }
     } else {
         display->registers.control.dispcnt &= ~(DISPCNT_BG0_ON << background);
-        UiTextWindowTileUploadCommand * tile_upload = &upload;
-        if (tile_upload->IsLinked()) {
+        if (upload.IsLinked()) {
+            // Removal uses r4 for the same table load.
+            register HardwareLinkedList const * source asm("r4") = commands;
             HardwareLinkedListVTable const * vtable;
-            // The hidden path reads the same dispatch table through a different register.
-            asm (
-                "mov r4, %1\n\t"
-                "ldr %0, [r4, %2]"
-                : "=l"(vtable)
-                : "h"(commands), "I"(offsetof(HardwareLinkedList, first) - sizeof(vtable))
-                : "r4");
-            vtable->remove(commands, tile_upload);
+            asm ("ldr %0, [%1, %2]" : "=&l"(vtable)
+                : "l"(source), "I"(CommandVTableOffset) : "memory");
+            vtable->remove(commands, &upload);
         }
     }
     return phase;
