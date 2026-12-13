@@ -208,8 +208,10 @@ void FarmingTutorialWorld::Draw(GameObjectDrawContext const & input)
 
             DmaTransferDescriptor transfer;
             // Keep the destination in a low register during descriptor setup.
-            THUMB_REGISTER_SCOPE(1, transfer.SetCopy(&palette->base_palette,
-                OBJ_PLTT_BANKS[entry->palette_bank], PLTT_SIZE_4BPP););
+            do {
+                transfer.SetCopy(&palette->base_palette,
+                    OBJ_PLTT_BANKS[entry->palette_bank], PLTT_SIZE_4BPP);
+            } while (0);
             queue->PushBack(transfer);
             palette->palette_dirty = false;
             if (!entry->uploaded && !(static_cast<u8>(entry->resource_index) >> 7))

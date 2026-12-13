@@ -498,7 +498,9 @@ void GameSceneWorld::Update(GameObjectUpdateContext const & input)
 static inline u32 WorldSpritePriority(u32 layer, u32 index)
 {
     // Keep the four priority fields separate until agbcp allocates the draw buffer.
-    THUMB_REGISTER_SCOPE(1, layer = (layer & 3) << (index * 2););
+    do {
+        layer = (layer & 3) << (index * 2);
+    } while (0);
     return layer;
 }
 
@@ -1104,7 +1106,9 @@ static inline void FillTransitionTint(u16 * first, u16 * last, u32 const * color
 {
     // Give the second fill its own store scope so its cursor survives the blend.
     for (; first != last; ++first)
-        THUMB_REGISTER_SCOPE(1, *first = *color;);
+        do {
+            *first = *color;
+        } while (0);
 }
 
 static inline void FillEveningTint(u16 * first, u32 const * color)
@@ -1281,8 +1285,10 @@ EC void UpdateWorldTimeOfDayPalettes(GameSceneWorld & world, u32 hour, u32 minut
                 switch (phase) {
                 case TIME_OF_DAY_PERIOD_NIGHT:
                     // Retain the first destination while preparing the second bank.
-                    THUMB_REGISTER_SCOPE(1, TINT_WORLD_BANK(resource->transition_palettes[0].colors,
-                        resource, 10, 20, RGB(9, 9, 9), FillSpritePaletteTint););
+                    do {
+                        TINT_WORLD_BANK(resource->transition_palettes[0].colors,
+                            resource, 10, 20, RGB(9, 9, 9), FillSpritePaletteTint);
+                    } while (0);
                     TINT_WORLD_BANK(NextSpritePaletteBank(resource->transition_palettes)->colors,
                         resource, 10, 20, RGB(18, 17, 26), FillTransitionTint);
                     break;
@@ -1994,9 +2000,10 @@ void GameSceneWorld::SetSpritePaletteColors(u16 const * colors, u32 palette_reso
                     case TIME_OF_DAY_PERIOD_NIGHT:
                         TINT_WORLD_BANK(palette->transition_palettes[0].colors, palette,
                                         10, 20, RGB(9, 9, 9), FillSpritePaletteTint);
-                        THUMB_REGISTER_SCOPE(1,
+                        do {
                             TINT_WORLD_BANK(NextSpritePaletteBank(palette->transition_palettes)->colors, palette,
-                                            9, 21, RGB(10, 29, 6), FillSpritePaletteTint););
+                                9, 21, RGB(10, 29, 6), FillSpritePaletteTint);
+                        } while (0);
                         break;
                     case TIME_OF_DAY_PERIOD_MORNING:
                     {
@@ -2076,9 +2083,10 @@ void GameSceneWorld::SetSpritePaletteColors(u16 const * colors, u32 palette_reso
                                     destination, tint.colors, palette->base_palette.colors, *packed_weights);
                             }
                         }
-                        THUMB_REGISTER_SCOPE(1,
+                        do {
                             TINT_WORLD_BANK(NextSpritePaletteBank(palette->transition_palettes)->colors, palette,
-                                            10, 20, RGB(9, 9, 9), FillSpritePaletteTint););
+                                10, 20, RGB(9, 9, 9), FillSpritePaletteTint);
+                        } while (0);
                         break;
                     }
                 }
@@ -2090,30 +2098,34 @@ void GameSceneWorld::SetSpritePaletteColors(u16 const * colors, u32 palette_reso
                     case TIME_OF_DAY_PERIOD_NIGHT:
                         TINT_WORLD_BANK(palette->transition_palettes[0].colors, palette,
                                         10, 20, RGB(9, 9, 9), FillSpritePaletteTint);
-                        THUMB_REGISTER_SCOPE(1,
+                        do {
                             TINT_WORLD_BANK(NextSpritePaletteBank(palette->transition_palettes)->colors, palette,
-                                            10, 20, RGB(18, 17, 26), FillSpritePaletteTint););
+                                10, 20, RGB(18, 17, 26), FillSpritePaletteTint);
+                        } while (0);
                         break;
                     case TIME_OF_DAY_PERIOD_MORNING:
                         TINT_WORLD_BANK(palette->transition_palettes[0].colors, palette,
                                         10, 20, RGB(18, 17, 26), FillSpritePaletteTint);
-                        THUMB_REGISTER_SCOPE(1,
+                        do {
                             TINT_WORLD_BANK(NextSpritePaletteBank(palette->transition_palettes)->colors, palette,
-                                            10, 20, RGB(18, 17, 26), FillSpritePaletteTint););
+                                10, 20, RGB(18, 17, 26), FillSpritePaletteTint);
+                        } while (0);
                         break;
                     case TIME_OF_DAY_PERIOD_AFTERNOON:
                         TINT_WORLD_BANK(palette->transition_palettes[0].colors, palette,
                                         10, 20, RGB(18, 17, 26), FillSpritePaletteTint);
-                        THUMB_REGISTER_SCOPE(1,
+                        do {
                             TINT_WORLD_BANK(NextSpritePaletteBank(palette->transition_palettes)->colors, palette,
-                                            10, 20, RGB(18, 17, 26), FillSpritePaletteTint););
+                                10, 20, RGB(18, 17, 26), FillSpritePaletteTint);
+                        } while (0);
                         break;
                     case TIME_OF_DAY_PERIOD_EVENING:
                         TINT_WORLD_BANK(palette->transition_palettes[0].colors, palette,
                                         10, 20, RGB(18, 17, 26), FillSpritePaletteTint);
-                        THUMB_REGISTER_SCOPE(1,
+                        do {
                             TINT_WORLD_BANK(NextSpritePaletteBank(palette->transition_palettes)->colors, palette,
-                                            10, 20, RGB(9, 9, 9), FillSpritePaletteTint););
+                                10, 20, RGB(9, 9, 9), FillSpritePaletteTint);
+                        } while (0);
                         break;
                 }
                 break;
@@ -3167,7 +3179,9 @@ bool GameSceneWorld::GrazeNearestMatureGrass(Vec2 const & position)
                     found = true;
                     best_column = column;
                     // Preserve the scan row across the inner loop.
-                    THUMB_REGISTER_SCOPE(1, best_row = row);
+                    do {
+                        best_row = row;
+                    } while (0);
                     best_distance = candidate;
                 }
             }
@@ -3212,7 +3226,9 @@ bool GameSceneWorld::GrazeNearestMatureGrass(Vec2 const & position)
                 index += Farm::FIELD_WIDTH;
                 // Keep the row advance independent of the neighbor calculation.
                 i32 step;
-                THUMB_REGISTER_SCOPE(1, step = 1);
+                do {
+                    step = 1;
+                } while (0);
                 redraw_row += step;
             } while (--remaining >= 0);
         }

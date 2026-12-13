@@ -96,7 +96,9 @@ void BeachCafeShopSceneCore::Run()
                 u32 icon;
                 // Keep the row entry address live through the icon lookup.
                 BeachCafeShopMenuEntry * entry;
-                THUMB_REGISTER_SCOPE(1, entry = &work.menu_entry);
+                do {
+                    entry = &work.menu_entry;
+                } while (0);
                 catalog_entries = &this->catalog;
                 work.row.y = row_index * 8;
                 *entry = gBeachCafeShopMenu[(*catalog_entries)[catalog_index]];

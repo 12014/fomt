@@ -1483,10 +1483,11 @@ extern "C" void DrawChickenFestivalParticipant(ChickenFestivalMinigameCore * cor
     DmaTransferDescriptor copy;
     u32 state;
     // Keep the copied sprite parameters and the state in the same Thumb allocation scope.
-    THUMB_REGISTER_SCOPE(1,
+    do {
         parameters = *core->parameters_7AC[index].Get();
         parameters.x = core->slots[index].y_q8 >> 8;
-        state = core->slots[index].state;);
+        state = core->slots[index].state;
+    } while (0);
     if (state != 5)
         parameters.y = core->slots[index].x_q8 >> 8;
     else
@@ -1989,7 +1990,9 @@ extern "C" void UpdateChickenFestivalAiAction(ChickenFestivalMinigameCore * core
         } else {
             i32 boundary;
             // Keep the boundary result available for the idle-state write.
-            THUMB_REGISTER_SCOPE(1, boundary = core->slots[index].ring_boundary_result;);
+            do {
+                boundary = core->slots[index].ring_boundary_result;
+            } while (0);
             if (boundary == 0
                 && (((static_cast<u32>(rand()) & 0xFFFF) >> 9) < core->slots[index].affection
                     || ((static_cast<u32>(rand()) & 0xFFFF) >> 9) <= 110))

@@ -88,7 +88,9 @@ void WineryShopSceneCore::Run()
             Fill2DGfxTilemapRect(&scroll.value->rows[tile_y][26], 32, 2, 2, 0, 32);
             tile_y += 2;
             // Keep the index in a low register alongside the catalog cursor.
-            THUMB_REGISTER_SCOPE(1, ++i);
+            do {
+                ++i;
+            } while (0);
         } while (i < *count);
     }
 

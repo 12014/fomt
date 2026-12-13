@@ -978,7 +978,9 @@ SceneTransitionOwner RunGameSceneState(GameSceneState * state)
                         SetMapClockStatusHudHour(&hours->content, displayed_hour);
                         u32 old_day;
                         // Read the saved day before advancing the weekday calculation.
-                        THUMB_REGISTER_SCOPE(1, old_day = previous.date.GetDay() + 1);
+                        do {
+                            old_day = previous.date.GetDay() + 1;
+                        } while (0);
                         u32 day = save->clock.calendar.date.GetDay() + 1;
                         if (old_day != day) {
                             clock = state->time_window.value;

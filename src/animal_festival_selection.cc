@@ -617,7 +617,9 @@ SceneTransitionOwner RunFestivalAnimalSelectionCore(FestivalAnimalSelectionCore 
                 {
                     u32 step;
                     // Keep the slot increment separate from the populated row count.
-                    THUMB_REGISTER_SCOPE(1, step = 1);
+                    do {
+                        step = 1;
+                    } while (0);
                     index += step;
                 }
                 // Preserve the counter copy at the loop back edge.
@@ -646,7 +648,9 @@ SceneTransitionOwner RunFestivalAnimalSelectionCore(FestivalAnimalSelectionCore 
                 {
                     u32 step;
                     // Keep the slot increment separate from the populated row count.
-                    THUMB_REGISTER_SCOPE(1, step = 1);
+                    do {
+                        step = 1;
+                    } while (0);
                     index += step;
                 }
                 // Preserve the counter copy at the loop back edge.
@@ -676,7 +680,9 @@ SceneTransitionOwner RunFestivalAnimalSelectionCore(FestivalAnimalSelectionCore 
                 {
                     u32 step;
                     // Keep the slot increment separate from the populated row count.
-                    THUMB_REGISTER_SCOPE(1, step = 1);
+                    do {
+                        step = 1;
+                    } while (0);
                     index += step;
                 }
                 // Preserve the counter copy at the loop back edge.

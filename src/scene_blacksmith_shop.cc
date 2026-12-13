@@ -1,7 +1,6 @@
 #include "font_decimal.hh"
 #include "gbaio.h"
 #include "hardware_blend_owner.hh"
-#include "thumb_register_scope.h"
 #include "money_account.hh"
 #include "rucksack.hh"
 #include "prelude.h"
@@ -153,8 +152,10 @@ void BlacksmithShopSceneCore::DrawCatalog()
             HardwareDmaQueue * queue = dma;
             DmaTransferDescriptor upload;
             // Keep the source live through setup and pass the stack descriptor to both queue paths.
-            THUMB_REGISTER_SCOPE(1, upload.SetCopy(data, BG_VRAM_TILES[first_tile],
-                sizeof(label_tiles[0].tiles)));
+            do {
+                upload.SetCopy(data, BG_VRAM_TILES[first_tile],
+                    sizeof(label_tiles[0].tiles));
+            } while (0);
             DmaTransferDescriptor const * descriptor = &upload;
             queue->PushBack(*descriptor);
 

@@ -13,7 +13,6 @@
 #include "farm_house.hh"
 #include "font.hh"
 #include "ui_text_window_border.hh"
-#include "thumb_register_scope.h"
 #include <new>
 
 extern "C" {
@@ -1570,7 +1569,9 @@ extern "C" i16 RecordCookingResult(CookingSceneCore * core, CookingRecipeEvaluat
     for (i32 index = 0; index < 8; ++index) {
         u32 ingredient;
         // Keep the empty-slot scan and ingredient comparison on distinct cursors.
-        THUMB_REGISTER_SCOPE(1, ingredient = core->prepared_recipe.ingredients[index]);
+        do {
+            ingredient = core->prepared_recipe.ingredients[index];
+        } while (0);
         if (ingredient != 0) {
             i32 stored_index = 0;
             for (; stored_index < 8; ++stored_index) {
@@ -1599,7 +1600,9 @@ extern "C" i16 RecordCookingResult(CookingSceneCore * core, CookingRecipeEvaluat
     EvaluateCookingRecipeWithFallback(core, core->stored_recipe, stored_result);
     i32 stamina_difference;
     // Keep the two bonus differences in separate Thumb registers.
-    THUMB_REGISTER_SCOPE(1, stamina_difference = evaluation.stamina_bonus - stored_result.stamina_bonus);
+    do {
+        stamina_difference = evaluation.stamina_bonus - stored_result.stamina_bonus;
+    } while (0);
     i32 fatigue_difference = evaluation.fatigue_bonus - stored_result.fatigue_bonus;
     u8 stamina_description;
     // Both high halves are zero. The folded branch weights the two live deltas

@@ -712,7 +712,9 @@ static inline void ClearWateringInstructionCells(HarvestSpriteWateringCore * cor
         cell->watered = clear;
         cell->sparkling = clear;
         ++cell;
-        THUMB_REGISTER_SCOPE(1, --remaining);
+        do {
+            --remaining;
+        } while (0);
     } while (remaining >= 0);
 }
 
@@ -980,7 +982,9 @@ extern "C" void RunWateringMinigameInstructions(HarvestSpriteWateringCore * core
             } else {
                 // Keep the fallback tick in its own register scope until a motion branch advances the frame.
                 i32 step;
-                THUMB_REGISTER_SCOPE(1, step = 1);
+                do {
+                    step = 1;
+                } while (0);
                 next_frame = frame + step;
                 if (frame > 60) {
                     switch (core->motion_state) {
@@ -1105,7 +1109,9 @@ extern "C" void RunWateringMinigameInstructions(HarvestSpriteWateringCore * core
             } else {
                 // Keep the fallback tick in its own register scope until a motion branch advances the frame.
                 i32 step;
-                THUMB_REGISTER_SCOPE(1, step = 1);
+                do {
+                    step = 1;
+                } while (0);
                 next_frame = frame + step;
                 if (frame > 60) {
                     switch (core->motion_state) {
@@ -1254,7 +1260,9 @@ extern "C" void RunWateringMinigameInstructions(HarvestSpriteWateringCore * core
             } else {
                 // Keep the fallback tick in its own register scope until a motion branch advances the frame.
                 i32 step;
-                THUMB_REGISTER_SCOPE(1, step = 1);
+                do {
+                    step = 1;
+                } while (0);
                 next_frame = frame + step;
                 if (frame > 90) {
                     switch (core->motion_state) {
@@ -2281,7 +2289,9 @@ static inline void DrawWateringResultsNumber(HarvestSpriteWateringCore * const c
         u32 tiles_offset = offsetof(HarvestSpriteWateringCore, tiles.result_score);
         u8 * slot;
         // Retain the tile handle address in its own register allocation scope.
-        THUMB_REGISTER_SCOPE(1, slot = reinterpret_cast<u8 *>(core) + tiles_offset);
+        do {
+            slot = reinterpret_cast<u8 *>(core) + tiles_offset;
+        } while (0);
         u32 tile = row * 8 + reinterpret_cast<ObjTileCollectionEntry const *>(slot)->GetTileIndex();
         u32 bytes = sizeof(core->result_tiles[row].tiles);
         QueueWateringResultsTiles(queue, pixels, tile, bytes, OBJ_VRAM0);

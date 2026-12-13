@@ -128,7 +128,10 @@ extern "C" UiTextWindow * ConstructUiTextWindow(UiTextWindow * window, i32 x, i3
     u32 character_block = (character_configuration << 23) >> 30;
     // Keep the upload tile index separate from the packed window configuration.
     u32 first_tile;
-    THUMB_REGISTER_SCOPE(1, tile_state <<= 13; first_tile = tile_state >> 22);
+    do {
+        tile_state <<= 13;
+        first_tile = tile_state >> 22;
+    } while (0);
     u32 tile_index = (character_block << 9) + first_tile;
     // Reuse the tile temporary for the shared graphics transfer count.
     tile_state = gUiSharedTileByteCount >> 5;

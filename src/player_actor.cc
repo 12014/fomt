@@ -545,7 +545,9 @@ void PlayerActor::Update(EntityUpdateContext const & context)
         {
             u32 map_id = location_map;
             // Keep the world address separate from the terrain result slot.
-            THUMB_REGISTER_SCOPE(1, world = GetGameWorld(*this));
+            do {
+                world = GetGameWorld(*this);
+            } while (0);
             new (&frame.terrain_result) MapTerrainView(world->GetMapTerrain(map_id));
         }
 
@@ -2120,7 +2122,9 @@ extern "C" HeldItemPlacement CheckHeldItemPlacement(PlayerActor * player)
     map_id = player->location_map;
     MapTerrainView * terrain;
     // Preserve the original address of the returned terrain view.
-    THUMB_REGISTER_SCOPE(1, terrain = new (terrain_result) MapTerrainView(world->GetMapTerrain(map_id)));
+    do {
+        terrain = new (terrain_result) MapTerrainView(world->GetMapTerrain(map_id));
+    } while (0);
 
     Box * bounds;
     switch (held_item->GetKind()) {
@@ -2133,7 +2137,9 @@ extern "C" HeldItemPlacement CheckHeldItemPlacement(PlayerActor * player)
             Article value = held_item->GetArticle();
             Article * article;
             // Materialize the returned article in the original one-byte slot.
-            THUMB_REGISTER_SCOPE(1, article = new (frame.article_storage) Article(value));
+            do {
+                article = new (frame.article_storage) Article(value);
+            } while (0);
             bool can_discard = article->CanBeDiscarded();
             // Preserve the article slot address allocation in agbcp.
             article = nullptr;
@@ -3517,7 +3523,9 @@ extern "C" void UpdateMountedPlayerInput(PlayerActor * player, HardwareInputStat
 
     u8 dx;
     // The single scope retains the horizontal step in the original register.
-    THUMB_REGISTER_SCOPE(1, dx = 0);
+    do {
+        dx = 0;
+    } while (0);
     u8 dy = 0;
     u8 direction = player->facing;
     if (player->condition_action || (pressed & (A_BUTTON | B_BUTTON))) {
@@ -3535,22 +3543,34 @@ extern "C" void UpdateMountedPlayerInput(PlayerActor * player, HardwareInputStat
         HardwareKeySnapshot * held = &frame.held;
         // Keep the selected facing in the same register across the movement switch.
         if (held->buttons.left)
-            THUMB_REGISTER_SCOPE(1, direction = FACING_LEFT);
+            do {
+                direction = FACING_LEFT;
+            } while (0);
         else if (held->buttons.right)
-            THUMB_REGISTER_SCOPE(1, direction = FACING_RIGHT);
+            do {
+                direction = FACING_RIGHT;
+            } while (0);
         else if (held->buttons.up)
-            THUMB_REGISTER_SCOPE(1, direction = FACING_UP);
+            do {
+                direction = FACING_UP;
+            } while (0);
         else if (held->buttons.down)
-            THUMB_REGISTER_SCOPE(1, direction = FACING_DOWN);
+            do {
+                direction = FACING_DOWN;
+            } while (0);
 
         switch (direction) {
         case FACING_LEFT:
             // Keep the horizontal step in the same register in both directions.
-            THUMB_REGISTER_SCOPE(1, dx = static_cast<u8>(-2));
+            do {
+                dx = static_cast<u8>(-2);
+            } while (0);
             break;
         case FACING_RIGHT:
             // Keep the horizontal step in the same register in both directions.
-            THUMB_REGISTER_SCOPE(1, dx = 2);
+            do {
+                dx = 2;
+            } while (0);
             break;
         case FACING_UP:
             dy = static_cast<u8>(-2);
@@ -3569,14 +3589,18 @@ extern "C" void UpdateMountedPlayerInput(PlayerActor * player, HardwareInputStat
                 } else {
                     player->movement_mode = 2;
                     // Preserve the horizontal step across the scale operation.
-                    THUMB_REGISTER_SCOPE(1, dx *= 2);
+                    do {
+                        dx *= 2;
+                    } while (0);
                     dy *= 2;
                 }
             } else {
                 if ((held->bytes[1] & (R_BUTTON >> 8)) == 0) {
                     player->movement_mode = 2;
                     // Preserve the horizontal step across the scale operation.
-                    THUMB_REGISTER_SCOPE(1, dx *= 2);
+                    do {
+                        dx *= 2;
+                    } while (0);
                     dy *= 2;
                 } else {
                     player->movement_mode = 1;
@@ -3586,7 +3610,9 @@ extern "C" void UpdateMountedPlayerInput(PlayerActor * player, HardwareInputStat
     }
 
     // Preserve the original register when writing the horizontal speed.
-    THUMB_REGISTER_SCOPE(1, player->x_speed_q16 = static_cast<i8>(dx) * 0x10000);
+    do {
+        player->x_speed_q16 = static_cast<i8>(dx) * 0x10000;
+    } while (0);
     player->y_speed_q16 = static_cast<i8>(dy) * 0x10000;
     if (player->facing != direction)
         player->SetAnimFacing(direction);
@@ -4000,13 +4026,17 @@ extern "C" void UpdatePlayerPrimaryActionInput(PlayerActor * player, HardwareInp
     new (&frame.position) Location(player->AEntity::GetLocation());
     // Borrow the same return slot through the later tile query.
     Location const * location;
-    THUMB_REGISTER_SCOPE(1, location = &frame.position);
+    do {
+        location = &frame.position;
+    } while (0);
     u32 facing = player->facing;
     new (&frame.front) Box(GetActorInteractionBounds(*player, facing));
     frame.front_query = frame.front;
     // Prepare the bounds argument before resolving the virtual call.
     Box const * front_query;
-    THUMB_REGISTER_SCOPE(1, front_query = &frame.front_query);
+    do {
+        front_query = &frame.front_query;
+    } while (0);
     u32 slot = world->FindNearestOverlappingEntitySlot(frame.position, *front_query);
     i32 script_id = EventScript_None;
     i32 handled = 0;
@@ -4389,9 +4419,13 @@ tile_ready:
         current_world->vfunc_E0(*({
             // Read the map before taking the destination address and reuse it for the packed writes.
             u32 map_id;
-            THUMB_REGISTER_SCOPE(1, map_id = player->location_map);
+            do {
+                map_id = player->location_map;
+            } while (0);
             Location * position;
-            THUMB_REGISTER_SCOPE(1, position = &pickup->location);
+            do {
+                position = &pickup->location;
+            } while (0);
             new (position) Location(map_id, x, y);
         }), pickup->item);
         if (!pickup->item.IsEmpty())
@@ -4431,7 +4465,9 @@ extern "C" void UpdateIdlePlayerInput(PlayerActor * player, HardwareInputState *
     }
 
     // Keep the held-item address in the original Thumb register.
-    THUMB_REGISTER_SCOPE(1, held_item = &player->farmer->held_item);
+    do {
+        held_item = &player->farmer->held_item;
+    } while (0);
     if (!static_cast<u8>(IsHeldItemEmpty(held_item)) &&
         held_item->GetKind() == HeldItem::KIND_ACTOR_GRAPHIC) {
         i32 graphic_index = GetHeldActorGraphicIndex(held_item);
@@ -6098,7 +6134,9 @@ void PlayerActor::UpdateAction(HardwareInputState * input, bool minute_advanced)
                 PlayerHeldGraphic * held = &this->held_graphic;
                 bool holding_graphic;
                 // Keep the landing state in a separate register from the height.
-                THUMB_REGISTER_SCOPE(1, holding_graphic = false;);
+                do {
+                    holding_graphic = false;
+                } while (0);
                 if (held->state == 1)
                     holding_graphic = true;
                 if (holding_graphic) {

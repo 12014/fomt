@@ -10,7 +10,6 @@
 #include "font_draw.hh"
 #include "font_decimal.hh"
 #include "sprite_oam.h"
-#include "thumb_register_scope.h"
 
 static inline MenuGridPosition GetSpriteMenuTilePosition(MenuGridPosition const & source)
 {
@@ -506,7 +505,9 @@ void GameMenuSpritePanel::DrawItemIcons(HardwareSpriteBufferState * out)
     // Keep the mask as a local value so agbcp uses the original temporary register.
     u32 y_mask = ~0xffu;
 
-    THUMB_REGISTER_SCOPE(1, GameMenuPanel::PruneCompletedCommands());
+    do {
+        GameMenuPanel::PruneCompletedCommands();
+    } while (0);
 
     u32 index = 0;
     if (index < this->icons.count)

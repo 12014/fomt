@@ -8,7 +8,6 @@
 #include "scene_inn_shop.hh"
 #include "shop_ui.hh"
 #include "item.hh"
-#include "thumb_register_scope.h"
 
 InnShopSceneCore::InnShopSceneCore(GameStateSaveImage * image)
     : ShopScreenCore(image), phase(0), has_ordered(false), order()
@@ -115,7 +114,9 @@ void InnShopSceneCore::Run()
             selected = &offer;
             u32 override_icon;
             // Keep the override load on the menu copy before resolving the icon.
-            THUMB_REGISTER_SCOPE(1, override_icon = destination->uses_description_override);
+            do {
+                override_icon = destination->uses_description_override;
+            } while (0);
             u32 icon_id;
             if (override_icon == 0) {
                 new (InPlace, preview_storage) Food(offer.food_ui_id);
@@ -144,7 +145,9 @@ void InnShopSceneCore::Run()
             Fill2DGfxTilemapRect(&scroll.value->rows[tile_row][26], 32, 2, 2, 0, 32);
             tile_row += 2;
             // Retain the catalog cursor across the tilemap calls.
-            THUMB_REGISTER_SCOPE(1, ++i);
+            do {
+                ++i;
+            } while (0);
         } while (i < *menu_size);
     }
 

@@ -313,7 +313,9 @@ static inline UiDmaTransferQueue * SetUiTransfer(UiDmaTransferQueue * queue,
         DmaTransferDescriptor const * copy = &transfer; \
         if (count < ARRAY_COUNT(queue->storage)) { \
             DmaTransferDescriptor * slot; \
-            THUMB_REGISTER_SCOPE(1, slot = queue->storage + count;); \
+            do { \
+                slot = queue->storage + count; \
+            } while (0); \
             if (slot) \
                 *slot = *copy; \
             ++this->records.count; \
@@ -620,7 +622,9 @@ i32 UiStatePayload::Update(HardwareInputState * keys, HardwareSpriteBufferState 
                         }
                         row = next_row;
                         // Preserve the row position's register across the inner loop.
-                        THUMB_REGISTER_SCOPE(1, screen_y = next_y;);
+                        do {
+                            screen_y = next_y;
+                        } while (0);
                         sprite_y = 0;
                     } while (row <= 2);
                 }

@@ -447,7 +447,9 @@ void Rucksack::Upgrade()
     new (&slot) RucksackItem;
     // Preserve the shared slot's register across the item resize.
     RucksackItem const * const empty_item = reinterpret_cast<RucksackItem const *>(&slot);
-    THUMB_REGISTER_SCOPE(1, items.ResizeForUpgrade(new_size, *empty_item));
+    do {
+        items.ResizeForUpgrade(new_size, *empty_item);
+    } while (0);
     new (&slot) ToolStack;
     tools.ResizeForUpgrade(new_size, *empty_tool);
 }

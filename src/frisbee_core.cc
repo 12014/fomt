@@ -732,14 +732,18 @@ static inline void GrowFrisbeeDmaQueue(HardwareDmaQueue * queue, DmaTransferDesc
     else
     {
         // Preserve the fill cursor when the grow operation inserts several entries.
-        THUMB_REGISTER_SCOPE(1, replacement_end = FillDmaDescriptors(replacement_end, count, *transfer));
+        do {
+            replacement_end = FillDmaDescriptors(replacement_end, count, *transfer);
+        } while (0);
     }
     std::destroy(queue->first, queue->last);
     if (queue->first != nullptr)
         free(queue->first);
     DmaTransferDescriptor * capacity_end;
     // Keep the capacity calculation in its own register before updating the queue.
-    THUMB_REGISTER_SCOPE(1, capacity_end = replacement + new_size);
+    do {
+        capacity_end = replacement + new_size;
+    } while (0);
     queue->first = replacement;
     queue->last = replacement_end;
     queue->allocation.end = capacity_end;
@@ -1686,7 +1690,9 @@ extern "C" void InitializeFrisbeeInterfaceResources(FrisbeeCore * core)
                 OBJ_VRAM_TILES[core->interface_sprite_tiles.GetTileIndex() + tile_offset],
                 group.tiles.GetByteCount());
             // Weight the running tile offset so agbcp keeps it in a low register.
-            THUMB_REGISTER_SCOPE(1, tile_offset += group.tiles.GetByteCount() / TILE_SIZE_4BPP);
+            do {
+                tile_offset += group.tiles.GetByteCount() / TILE_SIZE_4BPP;
+            } while (0);
         }
     }
 
@@ -1702,7 +1708,9 @@ extern "C" void InitializeFrisbeeInterfaceResources(FrisbeeCore * core)
                 group.tiles.GetByteCount());
             u32 const tile_count = group.tiles.GetByteCount() / TILE_SIZE_4BPP;
             // Keep the arrow tile offset in a low register across the group load.
-            THUMB_REGISTER_SCOPE(1, tile_offset += tile_count);
+            do {
+                tile_offset += tile_count;
+            } while (0);
         }
     }
 

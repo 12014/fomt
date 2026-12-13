@@ -1,4 +1,3 @@
-#include "thumb_register_scope.h"
 #include "config.h"
 #include "game_state.hh"
 #include "money_account.hh"
@@ -99,9 +98,13 @@ u32 YodelRanchShopSceneCore::DrawAnimalSaleList(u32 animal_icon)
 
     // The count and save pointer stay live across the destruction loop.
     u32 size;
-    THUMB_REGISTER_SCOPE(1, size = *count);
+    do {
+        size = *count;
+    } while (0);
     GameStateSaveImage * game;
-    THUMB_REGISTER_SCOPE(1, game = save);
+    do {
+        game = save;
+    } while (0);
 
     std::destroy(current, stop);
     u32 removed = 0;
