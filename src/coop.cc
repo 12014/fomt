@@ -268,25 +268,16 @@ void Coop::DayUpdate()
         if (chicken == nullptr)
             continue;
 
-        if ((has_contest_animal && i == contest_animal_index))
-        {
-            goto l_chicken_set_fed;
-        }
+        if (has_contest_animal && i == contest_animal_index)
+            chicken->SetFed();
         else if (!chicken->HasBeenFed())
         {
             if (chicken->GetGrowthStage() == Chicken::STAGE_0)
-            {
-            l_chicken_set_fed:
                 chicken->SetFed();
-            }
-            else if (feed_count != 0)
+            else if (feed_count != 0 && chicken->GetLocation().GetMap() == MAP_CHICKEN_COOP)
             {
-                // TODO: what's up with that?
-                if (chicken->GetLocation().GetMap() == 0x11)
-                {
-                    feed_count--;
-                    chicken->SetFed();
-                }
+                --feed_count;
+                chicken->SetFed();
             }
         }
 
@@ -333,7 +324,7 @@ int Coop::AttemptHatch(u32 incubator_idx)
         Vec2 vec;
         vec = method_0800C748(incubator_idx);
 
-        ActorLocation actor_location(Location(0x11, vec.x, vec.y), 3);
+        ActorLocation actor_location(Location(MAP_CHICKEN_COOP, vec.x, vec.y), 3);
 
         Chicken new_chicken(actor_location, 0, 0);
         new_chicken.AddAffection(rand() % 10);

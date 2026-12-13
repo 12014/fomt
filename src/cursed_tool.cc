@@ -59,35 +59,23 @@ u8 CursedToolState::IsBlessed(u32 tool_id) const
 
 bool CursedToolState::HaveFoundAllTools() const
 {
-    u32 result = 0;
-    i32 value = blessed[ITEM_TOOL_KIND_HOE];
-    value = -value;
-    if ((-cursed[ITEM_TOOL_KIND_HOE] | value) >= 0) goto end;
-    value = blessed[ITEM_TOOL_KIND_SICKLE]; value = -value;
-    if ((-cursed[ITEM_TOOL_KIND_SICKLE] | value) >= 0) goto end;
-    value = blessed[ITEM_TOOL_KIND_AXE]; value = -value;
-    if ((-cursed[ITEM_TOOL_KIND_AXE] | value) >= 0) goto end;
-    value = blessed[ITEM_TOOL_KIND_HAMMER]; value = -value;
-    if ((-cursed[ITEM_TOOL_KIND_HAMMER] | value) >= 0) goto end;
-    value = blessed[ITEM_TOOL_KIND_WATERING_CAN]; value = -value;
-    if ((-cursed[ITEM_TOOL_KIND_WATERING_CAN] | value) >= 0) goto end;
-    value = blessed[ITEM_TOOL_KIND_FISHING_ROD]; value = -value;
-    result = (u32)(-cursed[ITEM_TOOL_KIND_FISHING_ROD] | value) >> 31;
-end:
-    return result;
+    // Test both saved flags for each tool before checking the next one.
+    return ((blessed[ITEM_TOOL_KIND_HOE] != 0) | (cursed[ITEM_TOOL_KIND_HOE] != 0))
+        && ((blessed[ITEM_TOOL_KIND_SICKLE] != 0) | (cursed[ITEM_TOOL_KIND_SICKLE] != 0))
+        && ((blessed[ITEM_TOOL_KIND_AXE] != 0) | (cursed[ITEM_TOOL_KIND_AXE] != 0))
+        && ((blessed[ITEM_TOOL_KIND_HAMMER] != 0) | (cursed[ITEM_TOOL_KIND_HAMMER] != 0))
+        && ((blessed[ITEM_TOOL_KIND_WATERING_CAN] != 0) | (cursed[ITEM_TOOL_KIND_WATERING_CAN] != 0))
+        && ((blessed[ITEM_TOOL_KIND_FISHING_ROD] != 0) | (cursed[ITEM_TOOL_KIND_FISHING_ROD] != 0));
 }
 
 bool CursedToolState::HaveBlessedAllTools() const
 {
-    u32 result = 0;
-    if (blessed[ITEM_TOOL_KIND_HOE] == 0) goto end;
-    if (blessed[ITEM_TOOL_KIND_SICKLE] == 0) goto end;
-    if (blessed[ITEM_TOOL_KIND_AXE] == 0) goto end;
-    if (blessed[ITEM_TOOL_KIND_HAMMER] == 0) goto end;
-    if (blessed[ITEM_TOOL_KIND_WATERING_CAN] == 0) goto end;
-    result = (u32)-blessed[ITEM_TOOL_KIND_FISHING_ROD] >> 31;
-end:
-    return result;
+    return blessed[ITEM_TOOL_KIND_HOE] != 0
+        && blessed[ITEM_TOOL_KIND_SICKLE] != 0
+        && blessed[ITEM_TOOL_KIND_AXE] != 0
+        && blessed[ITEM_TOOL_KIND_HAMMER] != 0
+        && blessed[ITEM_TOOL_KIND_WATERING_CAN] != 0
+        && blessed[ITEM_TOOL_KIND_FISHING_ROD] != 0;
 }
 
 void CursedToolState::StartCurse(u32 tool_id)
