@@ -5,6 +5,7 @@
 #include "hardware_dma_queue.hh"
 
 #include <new>
+#include <string.h>
 
 namespace {
 
@@ -14,15 +15,9 @@ struct WorldEffectFrameLoad {
     u32 entry_words[sizeof(IndexedResourceResult) / sizeof(u32)];
 };
 
-// The Thumb trampoline branches to the method in r3. Aggregate results use
-// the address in r0, followed by the archive and entry index in r1 and r2.
-extern "C" {
-void ResolveEffectEntries(IndexedResourceResult *, IndexedResourceArchive *, u32, void *)
-    asm("_call_via_r3");
-void ResolveEffectGroup(IndexedResourceGroupResult *, IndexedResourceArchive *, u32, void *)
-    asm("_call_via_r3");
-void CopyWorldEffectGroup(void *, void const *, u32) asm("memcpy");
-}
+// The legacy virtual calls take the result storage before the archive receiver.
+typedef void (*ResolveEffectEntries)(IndexedResourceResult *, IndexedResourceArchive const *, u32);
+typedef void (*ResolveEffectGroup)(IndexedResourceGroupResult *, IndexedResourceArchive const *, u32);
 
 static inline WorldSpriteEffectFrames *InitializeEffectFrames(WorldSpriteEffectFrames *frame)
 {
@@ -73,7 +68,7 @@ WorldSpriteEffects::WorldSpriteEffects(GameObjectBase *world, i32 map_data)
     u16 range_bytes;
     u32 resource_index;
     bool use_snow_resources;
-    void **archive_vtable;
+    void (**archive_vtable)();
     WorldSpriteEffectsState *effects;
     IndexedResourceArchive *archive;
     u32 frame_index;
@@ -223,12 +218,12 @@ WorldSpriteEffects::WorldSpriteEffects(GameObjectBase *world, i32 map_data)
 
         for (group_index = starting_group, group = reinterpret_cast<WorldSpriteEffectFrames *>(loading->frame_words)->groups;
              group_index < group_count; group++, group_index++) {
-            archive_vtable = *reinterpret_cast<void ***>(archive);
+            archive_vtable = *reinterpret_cast<void (***)()>(archive);
             {
                 u8 *entries = reinterpret_cast<u8 *>(load.entry_words);
                 // The old compiler allocates different saved addresses if these
                 // zero offsets are folded before the resource calls.
-                ResolveEffectEntries(reinterpret_cast<IndexedResourceResult *>(
+                reinterpret_cast<ResolveEffectEntries>(archive_vtable[3])(reinterpret_cast<IndexedResourceResult *>(
                     entries
                     + WORLD_EFFECT_ZERO_OFFSET(group)
                     + WORLD_EFFECT_ZERO_OFFSET((u32)group + group_index)
@@ -236,22 +231,22 @@ WorldSpriteEffects::WorldSpriteEffects(GameObjectBase *world, i32 map_data)
                     + WORLD_EFFECT_ZERO_OFFSET((u32)group - group_index)
                     + WORLD_EFFECT_ZERO_OFFSET((u32)group & group_index)
                     + WORLD_EFFECT_ZERO_OFFSET((u32)group | group_index)),
-                    archive, icon_index, archive_vtable[3]);
+                    archive, icon_index);
             }
             {
                 u32 index = (reinterpret_cast<IndexedResourceEntry *>(reinterpret_cast<u8 *>(reinterpret_cast<IndexedResourceResult const *>(
                     load.entry_words)->entries) - -(group_index * entry_stride)))->group_index;
 
-                ResolveEffectGroup(reinterpret_cast<IndexedResourceGroupResult *>(reinterpret_cast<u8 *>(&load)
+                reinterpret_cast<ResolveEffectGroup>(archive_vtable[4])(reinterpret_cast<IndexedResourceGroupResult *>(reinterpret_cast<u8 *>(&load)
                     + WORLD_EFFECT_ZERO_OFFSET(index) + group_result_offset),
-                    archive, index, archive_vtable[4]);
+                    archive, index);
             }
             {
                 // The archive virtual return uses this buffer for both sides
                 // of the copy emitted by the original compiler.
                 u32 group_offset = WORLD_EFFECT_ZERO_OFFSET(group_index);
                 u32 source_offset = group_offset + group_result_offset;
-                CopyWorldEffectGroup(reinterpret_cast<u8 *>(&load) + group_offset + group_result_offset,
+                memcpy(reinterpret_cast<u8 *>(&load) + group_offset + group_result_offset,
                     reinterpret_cast<u8 *>(&load) + source_offset, group_size);
             }
             *group = *reinterpret_cast<IndexedResourceGroupResult const *>(load.group_words);

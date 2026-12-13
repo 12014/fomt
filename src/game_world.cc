@@ -1141,7 +1141,8 @@ static inline u8 * NextSpritePaletteBank(u8 * bank)
     return bank + sizeof(IndexedResourcePaletteBank);
 }
 
-extern "C" void CopySpritePaletteBank(void *, void const *, u32) asm("memcpy");
+// Keep library calls for fixed-size palettes and six-byte locations instead of inline copies.
+extern "C" void * CopyWorldBytes(void *, void const *, size_t) asm("memcpy");
 
 static inline void FillSpritePaletteTint(u16 * first, u16 * last, u32 const * value)
 {
@@ -1322,11 +1323,11 @@ EC void UpdateWorldTimeOfDayPalettes(GameSceneWorld & world, u32 hour, u32 minut
                         // Preserve the bank address through the morning mixer call.
                         THUMB_REGISTER_SCOPE(8, THUMB_REGISTER_SCOPE(8,
                             next = NextSpritePaletteBank(resource->transition_palettes)->colors;););
-                        CopySpritePaletteBank(next, resource->base_palette.colors, sizeof(IndexedResourcePaletteBank));
+                        CopyWorldBytes(next, resource->base_palette.colors, sizeof(IndexedResourcePaletteBank));
                     }
                     break;
                 case TIME_OF_DAY_PERIOD_AFTERNOON:
-                    CopySpritePaletteBank(resource->transition_palettes[0].colors,
+                    CopyWorldBytes(resource->transition_palettes[0].colors,
                         resource->base_palette.colors, sizeof(IndexedResourcePaletteBank));
                     TINT_WORLD_BANK(NextSpritePaletteBank(resource->transition_palettes)->colors,
                         resource, 3, 27, EVENING_TINT_COLOR, FillSpritePaletteTint);
@@ -2035,7 +2036,7 @@ void GameSceneWorld::SetSpritePaletteColors(u16 const * colors, u32 palette_reso
     {
         u8 * resource = reinterpret_cast<u8 *>(&data.palette_cache.resources);
         resource = resource + palette_resource * sizeof(GameScenePaletteResource);
-        CopySpritePaletteBank(resource, colors, sizeof(IndexedResourcePaletteBank));
+        CopyWorldBytes(resource, colors, sizeof(IndexedResourcePaletteBank));
         resource[offsetof(GameScenePaletteResource, palette_dirty)] = 1;
         // Keep the tint flag in its argument register through the copy.
         THUMB_REGISTER_SCOPE(2, resource[offsetof(GameScenePaletteResource, apply_environment_tint)] = apply_environment_tint;);
@@ -2075,7 +2076,7 @@ void GameSceneWorld::SetSpritePaletteColors(u16 const * colors, u32 palette_reso
     {
         u8 * resource = reinterpret_cast<u8 *>(&data.palette_cache.resources);
         resource = resource + palette_resource * sizeof(GameScenePaletteResource);
-        CopySpritePaletteBank(resource, colors, sizeof(IndexedResourcePaletteBank));
+        CopyWorldBytes(resource, colors, sizeof(IndexedResourcePaletteBank));
         {
             u8 * dirty_flag = resource + offsetof(GameScenePaletteResource, palette_dirty);
             dirty = 1;
@@ -2131,7 +2132,7 @@ void GameSceneWorld::SetSpritePaletteColors(u16 const * colors, u32 palette_reso
                         FillSpritePaletteTint(tint_colors, tint_colors + sizeof(IndexedResourcePaletteBank) / sizeof(u16), &color);
                         BlendRgb5PaletteBank(reinterpret_cast<u16 *>(destination), tint_colors, reinterpret_cast<u16 const *>(resource_bytes), *packed_weights);
                     }
-                    CopySpritePaletteBank(
+                    CopyWorldBytes(
                         NextSpritePaletteBank(resource_bytes + sizeof(IndexedResourcePaletteBank)), resource_bytes, sizeof(IndexedResourcePaletteBank));
                     break;
                 }
@@ -2140,7 +2141,7 @@ void GameSceneWorld::SetSpritePaletteColors(u16 const * colors, u32 palette_reso
                     Rgb5BlendWeights weights;
                     u32 color;
                     u8 * destination;
-                    CopySpritePaletteBank(resource_bytes + sizeof(IndexedResourcePaletteBank), resource_bytes, sizeof(IndexedResourcePaletteBank));
+                    CopyWorldBytes(resource_bytes + sizeof(IndexedResourcePaletteBank), resource_bytes, sizeof(IndexedResourcePaletteBank));
                     {
                         Rgb5BlendWeights * fields = &weights;
                         {
@@ -3379,9 +3380,6 @@ bool GameSceneWorld::GrazeNearestMatureGrass(Vec2 const & position)
 
 extern "C" void ClearWeedsUnderFarmEntities(GameSceneWorld & world);
 
-// Use the library copy for the six-byte location prefix of an actor location.
-extern "C" void CopyRecoveryLocationBytes(void *, void const *, size_t) asm("memcpy");
-
 // The packed location starts with the map ID, followed by two signed coordinates.
 struct RecoveryLocationBits
 {
@@ -3394,15 +3392,13 @@ struct RecoveryLocationBits
 };
 
 typedef void (*RecoveryBoxEntry)(Box *, AEntity const *);
-extern "C" void ReadRecoveryBoxViaR2(Box *, AEntity const *, RecoveryBoxEntry) asm("_call_via_r2");
 
 static inline void GetRecoveryBox(Box * result, u8 * entity, u8 * vtable)
 {
+    // The hidden Box result must be in r0 before loading the virtual method.
     register Box * target asm("r0") = result;
-    register RecoveryBoxEntry method asm("r2");
-    // Load the legacy hidden Box-return entry into its Thumb call register.
-    asm("ldr %0, %2" : "=l"(method) : "l"(target), "m"(*reinterpret_cast<RecoveryBoxEntry *>(vtable + 0x0C)));
-    ReadRecoveryBoxViaR2(target, reinterpret_cast<AEntity const *>(entity), method);
+    RecoveryBoxEntry method = reinterpret_cast<RecoveryBoxEntry *>(vtable)[3];
+    method(target, reinterpret_cast<AEntity const *>(entity));
 }
 
 // This call passes the return storage before the Farmer receiver.
@@ -3440,7 +3436,7 @@ static inline void InitializeFarmRecoveryTerrain(MapTerrainView * terrain, Field
 static inline void CopyRecoveryActorLocation(ActorLocation * out, RecoveryLocationBits * encoded, u8 flag)
 {
     new (out) ActorLocation;
-    CopyRecoveryLocationBytes(out, encoded, sizeof(Location));
+    CopyWorldBytes(out, encoded, sizeof(Location));
     out->facing = flag;
 }
 
@@ -3496,7 +3492,7 @@ static inline void CopyRecoveryLocationFacingDown(ActorLocation * out, RecoveryL
 {
     u8 facing = 0;
     new (out) ActorLocation;
-    CopyRecoveryLocationBytes(out, encoded, sizeof(Location));
+    CopyWorldBytes(out, encoded, sizeof(Location));
     out->facing = facing;
 }
 
@@ -3917,35 +3913,28 @@ extern "C" void ClearWeedsUnderFarmEntities(GameSceneWorld & world)
     }
 }
 
-extern "C" void * DispatchClockEntityMethod(void *, void *) asm("_call_via_r1");
-extern "C" void DispatchClockEntityUpdate(void *, void *, void *) asm("_call_via_r2");
-extern "C" u8 GetClockBackgroundMusicActive(void *) asm("IsBackgroundMusicActive__9GameScene");
-extern "C" u8 ClockHasActiveEvents(void *) asm("HasRegisteredEvents__C14GameEventState");
 struct WorldClockEntityList
 {
     u32 count;
-    void * entities[100];
+    AEntity * entities[100];
 };
-// The native entity dispatcher takes the input pointer and minute flag by reference.
-struct WorldClockEntityUpdate
-{
-    HardwareInputState * input;
-    bool minute_advanced;
-};
-static inline void AppendClockCatchupEntity(WorldClockEntityList * list, void * entity)
+
+static inline void AppendClockCatchupEntity(WorldClockEntityList * list, AEntity * entity)
 {
     if (list->count < ARRAY_COUNT(list->entities))
     {
-        void ** slot = &list->entities[list->count];
+        AEntity ** slot = &list->entities[list->count];
         if (slot != nullptr)
             *slot = entity;
         ++list->count;
     }
 }
-static inline void ** ClockCatchupEntityEnd(WorldClockEntityList * list)
+
+static inline AEntity ** ClockCatchupEntityEnd(WorldClockEntityList * list)
 {
     return &list->entities[list->count];
 }
+
 static inline u32 IsClockCatchupDay(GameCalendar * calendar, GameDate const * reference)
 {
     return (*reinterpret_cast<u8 *>(&calendar->date) & 127) == (*reinterpret_cast<u8 const *>(reference) & 127);
@@ -4024,138 +4013,102 @@ static inline bool AdvanceCatchupClockTick(WorldCalendarSource * clock)
 
 void GameSceneWorld::AdvanceClockTo(GameTime const & time)
 {
-    u8 * world_storage = reinterpret_cast<u8 *>(this);
     u16 const * target_time = reinterpret_cast<u16 const *>(&time);
     struct
     {
         WorldClockEntityList subminute;
         WorldClockEntityList minute;
-        WorldClockEntityUpdate input;
     } frame;
-    u16 const * saved_time;
-    u32 restore_suspension;
-    void ** begin;
-    void ** end;
-    void ** cursor;
-    void ** subminute_end;
-    void ** minute_end;
-    WorldClockEntityUpdate * context;
-    void ** entity_slots;
-    void * minute_entity;
-    u32 target_time_bits;
-    WorldCalendarSource * clock;
 
-    saved_time = reinterpret_cast<u16 const *>(&save->clock.calendar.time);
-    restore_suspension = updates_suspended;
+    u16 const * saved_time = reinterpret_cast<u16 const *>(&save->clock.calendar.time);
+    u32 restore_suspension = updates_suspended;
     if (restore_suspension)
         ResumeUpdates();
-    begin = reinterpret_cast<void **>(data.entities);
-    end = reinterpret_cast<void **>(data.EntitiesEnd());
-    cursor = begin;
-    minute_entity = nullptr;
-    entity_slots = cursor;
-    target_time_bits = *target_time;
-    context = &frame.input;
 
+    AEntity ** begin = data.entities;
+    AEntity ** end = data.EntitiesEnd();
+    AEntity ** cursor = begin;
+    AEntity * minute_entity = nullptr;
+    AEntity ** entity_slots = cursor;
+
+    u32 const target_time_bits = *target_time;
     for (; cursor != end; ++cursor)
     {
-        void * entity = *cursor;
-        if (entity != nullptr)
+        AEntity * entity = *cursor;
+        if (entity)
         {
-            // The zero displacement keeps the first entity cursor distinct during register allocation.
+            // The zero offset keeps the entity cursor live across the virtual call.
             u32 const address_adjustment = static_cast<u16>(target_time_bits + reinterpret_cast<uptr>(entity)) >> 16;
-            void ** entries = *reinterpret_cast<void ***>(
-                static_cast<u8 *>(entity) + offsetof(AEntity, unk_10) + sizeof(SmartPtr<EntityVisualController>) + address_adjustment);
-            DispatchClockEntityMethod(entity, entries[5]);
+            typedef void (*Prepare)(AEntity *);
+            Prepare * entries = *reinterpret_cast<Prepare **>(reinterpret_cast<uptr>(entity)
+                + offsetof(AEntity, unk_10) + sizeof(SmartPtr<EntityVisualController>) + address_adjustment);
+            entries[5](entity);
         }
     }
 
     frame.subminute.count = 0;
     {
-        u32 slot_index;
-        u32 const * slots;
-        void ** entities;
-        for (slot_index = 0, entities = entity_slots, slots = gWorldSubminuteTickEntitySlots; slot_index <= 9; ++slots, ++slot_index)
+        u32 slot_index = 0;
+        AEntity ** entities = entity_slots;
+        u32 const * slots = gWorldSubminuteTickEntitySlots;
+        // Preserve the original operand order for both indexed slot loads.
+        for (; slot_index <= 9; ++slots, ++slot_index)
         {
-            void * entity = *reinterpret_cast<void **>(reinterpret_cast<uptr>(entities) + (*slots << 2));
+            AEntity * entity = *reinterpret_cast<AEntity **>(reinterpret_cast<uptr>(entities) + (*slots << 2));
             if (entity)
                 AppendClockCatchupEntity(&frame.subminute, entity);
         }
     }
-    subminute_end = ClockCatchupEntityEnd(&frame.subminute);
-    frame.minute.count = 0;
-    {
-        u32 slot_index;
-        for (slot_index = 0; slot_index <= 35; ++slot_index)
-        {
-            minute_entity = *reinterpret_cast<void **>(reinterpret_cast<uptr>(entity_slots) + (gWorldMinuteTickEntitySlots[slot_index] << 2));
-            if (minute_entity)
-                AppendClockCatchupEntity(&frame.minute, minute_entity);
-        }
-    }
-    minute_end = ClockCatchupEntityEnd(&frame.minute);
-    {
-        u32 reset = 0;
-        frame.input.input = nullptr;
-        context->minute_advanced = reset;
-    }
+    AEntity ** subminute_end = ClockCatchupEntityEnd(&frame.subminute);
 
-    clock = reinterpret_cast<WorldCalendarSource *>(world_storage + offsetof(GameSceneWorld, calendar));
+    frame.minute.count = 0;
+    for (u32 slot_index = 0; slot_index <= 35; ++slot_index)
+    {
+        minute_entity = *reinterpret_cast<AEntity **>(reinterpret_cast<uptr>(entity_slots)
+            + (gWorldMinuteTickEntitySlots[slot_index] << 2));
+        if (minute_entity)
+            AppendClockCatchupEntity(&frame.minute, minute_entity);
+    }
+    AEntity ** minute_end = ClockCatchupEntityEnd(&frame.minute);
+
+    EntityUpdateContext input(nullptr, false);
     for (;;)
     {
-        while (!AdvanceCatchupClockTick(clock))
+        while (!AdvanceCatchupClockTick(&calendar))
         {
             for (cursor = frame.subminute.entities; cursor != subminute_end; ++cursor)
-            {
-                void * entity = *cursor;
-                DispatchClockEntityUpdate(
-                    entity, context,
-                    (*reinterpret_cast<void ***>(static_cast<u8 *>(entity) + offsetof(AEntity, unk_10) + sizeof(SmartPtr<EntityVisualController>)))[6]);
-            }
+                (*cursor)->Update(input);
         }
-        context->minute_advanced = true;
+        input.minute_advanced = true;
         for (cursor = frame.minute.entities; cursor != minute_end; ++cursor)
-        {
-            void * entity = *cursor;
-            DispatchClockEntityUpdate(
-                entity, context,
-                (*reinterpret_cast<void ***>(static_cast<u8 *>(entity) + offsetof(AEntity, unk_10) + sizeof(SmartPtr<EntityVisualController>)))[6]);
-        }
+            (*cursor)->Update(input);
         if ((*target_time & 0x07FF) == (*saved_time & 0x07FF))
             break;
-        context->minute_advanced = false;
+        input.minute_advanced = false;
     }
 
     for (cursor = begin; cursor != end; ++cursor)
     {
-        void * entity;
-        entity = *cursor;
+        AEntity * entity = *cursor;
         if (entity)
-            static_cast<AEntity *>(entity)->vfunc_10();
+            entity->vfunc_10();
     }
+
     if (restore_suspension)
-        DispatchClockEntityMethod(world_storage, (*reinterpret_cast<void ***>(world_storage))[0x124 / sizeof(void *)]);
-    if (GetMapData(reinterpret_cast<GameSceneWorld *>(world_storage)->data.map.value->map_data_id)->environment == MAP_ENVIRONMENT_OUTDOOR_RULES)
+        SuspendUpdates();
+    if (GetMapData(data.map.value->map_data_id)->environment == MAP_ENVIRONMENT_OUTDOOR_RULES)
     {
         UpdateWorldTimeOfDayPalettes(
-            *reinterpret_cast<GameSceneWorld *>(world_storage),
-            reinterpret_cast<WorldCalendarSource *>(world_storage + offsetof(GameSceneWorld, calendar))->source->time.clock_hour,
-            reinterpret_cast<WorldCalendarSource *>(world_storage + offsetof(GameSceneWorld, calendar))->source->time.clock_minute, 0);
+            *this,
+            calendar.source->time.clock_hour,
+            calendar.source->time.clock_minute, 0);
     }
-    {
-        void * player = *reinterpret_cast<void **>(world_storage + offsetof(GameSceneWorld, data) + offsetof(GameSceneWorldData, entities));
-        DispatchClockEntityMethod(
-            player,
-            (*reinterpret_cast<void ***>(
-                static_cast<u8 *>(player) + offsetof(AEntity, unk_10) + sizeof(SmartPtr<EntityVisualController>)))[0xA4 / sizeof(void *)]);
-    }
-    if (GetClockBackgroundMusicActive(*reinterpret_cast<void **>(world_storage + offsetof(GameSceneWorld, scene))) &&
-        !ClockHasActiveEvents(*reinterpret_cast<u8 **>(world_storage + offsetof(GameSceneWorld, save)) + offsetof(GameStateSaveImage, event_state)))
-    {
-        UpdateWorldBackgroundAudio(*reinterpret_cast<GameSceneWorld *>(world_storage));
-    }
-    // Keep the initial range comparison on the preserved entity-list cursor.
-    minute_entity = entity_slots;
+    static_cast<PlayerActor *>(data.entities[ENTITY_PLAYER])->vfunc_A4();
+    if (scene->IsBackgroundMusicActive() && !save->event_state.HasRegisteredEvents())
+        UpdateWorldBackgroundAudio(*this);
+
+    // Keep the first loop comparison on the saved cursor.
+    minute_entity = *entity_slots;
 }
 
 u32 GameSceneWorld::ShowItemLanding(Location const & location, RucksackItem const & item)
