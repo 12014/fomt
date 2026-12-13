@@ -652,12 +652,12 @@ extern "C" i16 SelectCookingUtensils(CookingSceneCore * core)
                 if ((core->owned_utensils >> selection) & 1) {
                     if (selection != 7) {
                         char const * description = gText_Cooking_Recipe_SelectionNames[selection + 1];
-                        ClearUiStateLowFlags(core->ui, 4);
+                        ClearUiStateLowFlags(core->ui, UI_SOUND_TEXT);
                         SetUiWindowTextAtSpeedWithVariables(&core->ui,
                             description, 0, nullptr);
                     } else {
                         char const * prompt = gText_Cooking_SeasoningSet;
-                        ClearUiStateLowFlags(core->ui, 4);
+                        ClearUiStateLowFlags(core->ui, UI_SOUND_TEXT);
                         SetUiWindowTextAtSpeedWithVariables(&core->ui,
                             prompt, 0, nullptr);
                     }
@@ -746,7 +746,7 @@ extern "C" i16 SelectCookingUtensils(CookingSceneCore * core)
         }
         case 3: {
             char const * prompt = gText_Cooking_CompleteUtensilSelection;
-            ClearUiStateLowFlags(core->ui, 4);
+            ClearUiStateLowFlags(core->ui, UI_SOUND_TEXT);
             SetUiWindowTextAtSpeedWithVariables(&core->ui,
                 prompt, 0, nullptr);
             state = 4;
@@ -971,7 +971,7 @@ extern "C" i16 SelectCookingIngredients(CookingSceneCore * core)
                     if (text == nullptr)
                         goto clear_description;
 
-                    ClearUiStateLowFlags(core->ui, 4);
+                    ClearUiStateLowFlags(core->ui, UI_SOUND_TEXT);
                     SetUiWindowTextAtSpeedWithVariables(&core->ui, text, 0, nullptr);
                 } else {
 clear_description:
@@ -1801,28 +1801,28 @@ extern "C" void UpdateCookingDialogue(CookingSceneCore * core)
             case 3: {
                 char const * text = gText_Cooking_ResultFailure;
                 UiStateOwner & ui = core->ui;
-                SetUiStateLowFlags(ui, 4);
+                SetUiStateLowFlags(ui, UI_SOUND_TEXT);
                 SetUiWindowTextWithVariables(&core->ui, text, &core->text_variables);
                 break;
             }
             case 4: {
                 char const * text = gText_Cooking_ResultSuccessNewRecipe;
                 UiStateOwner & ui = core->ui;
-                SetUiStateLowFlags(ui, 4);
+                SetUiStateLowFlags(ui, UI_SOUND_TEXT);
                 SetUiWindowTextWithVariables(&core->ui, text, &core->text_variables);
                 break;
             }
             case 5: {
                 char const * text = gText_Cooking_ResultSuccess;
                 UiStateOwner & ui = core->ui;
-                SetUiStateLowFlags(ui, 4);
+                SetUiStateLowFlags(ui, UI_SOUND_TEXT);
                 SetUiWindowTextWithVariables(&core->ui, text, &core->text_variables);
                 break;
             }
             case 6: {
                 char const * text = gText_Cooking_ResultSuccess;
                 UiStateOwner & ui = core->ui;
-                SetUiStateLowFlags(ui, 4);
+                SetUiStateLowFlags(ui, UI_SOUND_TEXT);
                 SetUiWindowTextWithVariables(&core->ui, text, &core->text_variables);
                 core->dialogue_phase = 3;
                 core->dialogue_id = 7;
@@ -1831,7 +1831,7 @@ extern "C" void UpdateCookingDialogue(CookingSceneCore * core)
             case 7: {
                 char const * text = gText_Cooking_ResultComparison;
                 UiStateOwner & ui = core->ui;
-                SetUiStateLowFlags(ui, 4);
+                SetUiStateLowFlags(ui, UI_SOUND_TEXT);
                 SetUiWindowTextWithVariables(&core->ui, text, &core->text_variables);
                 break;
             }
@@ -1854,7 +1854,7 @@ extern "C" void UpdateCookingDialogue(CookingSceneCore * core)
             case 10: {
                 char const * text = gText_Cooking_Recipe_IngredientsRequired;
                 UiStateOwner & ui = core->ui;
-                ClearUiStateLowFlags(ui, 4);
+                ClearUiStateLowFlags(ui, UI_SOUND_TEXT);
                 SetUiWindowTextAtSpeedWithVariables(&core->ui,
                     text, 0, nullptr);
                 break;

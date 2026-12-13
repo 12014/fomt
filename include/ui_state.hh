@@ -32,6 +32,16 @@ EXTERN_C_END
 
 struct UiStateOwner;
 
+enum UiWindowSound
+{
+    UI_SOUND_OPEN = 1 << 0,
+    UI_SOUND_BIT_1 = 1 << 1, // Toggled by menus without a corresponding sound check.
+    UI_SOUND_TEXT = 1 << 2,
+    UI_SOUND_WAIT = 1 << 3,
+    UI_SOUND_MOVE_CHOICE = 1 << 4,
+    UI_SOUND_CONFIRM_CHOICE = 1 << 5,
+};
+
 EXTERN_C
 u32 ClearUiStateLowFlags(UiStateOwner const &, u32 flag_mask);
 u32 SetUiStateLowFlags(UiStateOwner const &, u32 flag_mask);
@@ -233,11 +243,11 @@ struct UiResourceChangeFlags
     u8 unknown : 6;
     UiResourceChangeFlags() : active(0), changed(0) {}
 };
-struct UnkUiPayloadLowFlags
+struct UiWindowSoundFlags
 {
-    unsigned low : 6;
+    unsigned enabled : 6;
     unsigned unknown : 2;
-    UnkUiPayloadLowFlags() : low(0x3F) {}
+    UiWindowSoundFlags() : enabled(0x3F) {}
 };
 // Native member order and ownership are checked against the original complete
 // constructor and destructor. Opening and destruction are recovered in C++.
@@ -295,7 +305,7 @@ struct UiStatePayload
     IndexedResourceArchive heart_indicator_archive;
     IndexedResourceHandle heart_indicator_handle;
     ObjPaletteCollectionEntry heart_indicator_palette;
-    UnkUiPayloadLowFlags low_flags;
+    UiWindowSoundFlags sound_flags;
 };
 
 #endif // UI_STATE_HH

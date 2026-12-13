@@ -474,10 +474,10 @@ void InitializeItemSelectionMenuDisplay(GameSceneMenuCorePrefix * self)
 
     UiStateOwner & ui = self->ui;
 
-    ClearUiStateLowFlags(ui, 1);
-    ClearUiStateLowFlags(ui, 2);
-    ClearUiStateLowFlags(ui, 4);
-    ClearUiStateLowFlags(ui, 8);
+    ClearUiStateLowFlags(ui, UI_SOUND_OPEN);
+    ClearUiStateLowFlags(ui, UI_SOUND_BIT_1);
+    ClearUiStateLowFlags(ui, UI_SOUND_TEXT);
+    ClearUiStateLowFlags(ui, UI_SOUND_WAIT);
 }
 
 void GameSceneMenuSelectionCore::Update()

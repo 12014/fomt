@@ -189,7 +189,7 @@ UiStatePayload::UiStatePayload(u32 background, u32 screen, u32 palette_bank,
       nameplate_tiles(), heart_indicator_visible(0),
       heart_indicator_archive(gUiHeartIndicatorArchive),
       heart_indicator_handle(&heart_indicator_archive, 0, 256),
-      heart_indicator_palette(resources.Get()), low_flags()
+      heart_indicator_palette(resources.Get()), sound_flags()
 {
 }
 
@@ -215,15 +215,6 @@ struct UiSpriteWords {
     u32 priority : 2;
     u32 palette_bank : 4;
     u32 affine_coefficient : 16;
-};
-
-struct UiSpritePositionHalfwords {
-    u16 vertical;
-    u16 x : 9;
-    u16 affine_index_low : 3;
-    u16 horizontal_flip : 1;
-    u16 vertical_flip : 1;
-    u16 size : 2;
 };
 
 struct UiSpriteHalfwords {
@@ -254,31 +245,20 @@ union UiSpriteAttributes {
 // two-byte temporary and the halfword write when agbcp expands the copy.
 #pragma interface "ui_text_commands.hh"
 struct UiDisplayHalfword {
-    u8 bytes[2];
+    u8 bytes[sizeof(u16)];
 
-    UiDisplayHalfword & operator=(UiDisplayHalfword const & other)
+    void WriteTo(u16 & destination) const
     {
-        *reinterpret_cast<u16 *>(this) = *reinterpret_cast<u16 const *>(&other);
-        return *this;
+        destination = *reinterpret_cast<u16 const *>(bytes);
     }
 } __attribute__((packed, aligned(2)));
 #pragma interface "ui_state.cc"
 
-#define UI_DISPLAY_REGISTER(type, offset) \
-    (*reinterpret_cast<type *>(reinterpret_cast<u8 *>(display) + (offset)))
-
-#define WRITE_UI_DISPLAY_REGISTER(offset, value) \
+#define WRITE_UI_DISPLAY_HALFWORD(destination, value) \
     ({ \
         UiDisplayHalfword temporary; \
-        *reinterpret_cast<u16 *>(&temporary) = (value); \
-        UI_DISPLAY_REGISTER(UiDisplayHalfword, offset) = temporary; \
-    })
-
-#define WRITE_UI_DISPLAY_HALFWORD(address, value) \
-    ({ \
-        UiDisplayHalfword temporary; \
-        *reinterpret_cast<u16 *>(&temporary) = (value); \
-        *reinterpret_cast<UiDisplayHalfword *>(address) = temporary; \
+        *reinterpret_cast<u16 *>(temporary.bytes) = (value); \
+        temporary.WriteTo(destination); \
     })
 
 static inline UiDmaTransferQueue * SetUiTransfer(UiDmaTransferQueue * queue,
@@ -325,9 +305,10 @@ static inline i32 ReadUiPhase(UiTextStream const & text)
     return static_cast<i32>(text.phase);
 }
 
-static inline u8 * UiDisplayRegisterAddress(u8 * registers, u32 offset)
+static inline u16 & UiDisplayRegister(HardwareDisplayRegisters & registers, u32 offset)
 {
-    return registers + offset;
+    u8 * bytes = reinterpret_cast<u8 *>(&registers);
+    return *reinterpret_cast<u16 *>(bytes + offset);
 }
 
 static inline bool HasUiHandle(u32 handle)
@@ -354,15 +335,6 @@ enum UiWindowPhase
     UI_WINDOW_CHOICES,
 };
 
-enum UiWindowSound
-{
-    UI_SOUND_OPEN = 1 << 0,
-    UI_SOUND_TEXT = 1 << 2,
-    UI_SOUND_WAIT = 1 << 3,
-    UI_SOUND_MOVE_CHOICE = 1 << 4,
-    UI_SOUND_CONFIRM_CHOICE = 1 << 5,
-};
-
 enum
 {
     UI_WINDOW_ANIMATION_FRAMES = 9,
@@ -374,11 +346,6 @@ enum
     UI_HEART_FIRST_TILE = 120,
     UI_PANEL_TILE_BYTES = 8 * TILE_SIZE_4BPP,
 };
-
-// This ABI returns the packed position in one word. Use its row and column bits
-// directly so the old frontend does not materialize a separate return object.
-extern "C" u32 ReadPackedUiChoiceLayoutPosition(u32 layout, u32 selection)
-    asm("GetUiChoiceLayoutPosition");
 
 i32 UiStatePayload::Update(HardwareInputState * keys, HardwareSpriteBufferState * sprites,
     HardwareDisplayState * display, HardwareLinkedList * queue,
@@ -409,7 +376,7 @@ i32 UiStatePayload::Update(HardwareInputState * keys, HardwareSpriteBufferState 
             }
         } else {
             ++window_animation_frame;
-            if (window.IsLinked() && ({ u32 flags = low_flags.low; flags & UI_SOUND_OPEN; })
+            if (window.IsLinked() && (sound_flags.enabled & UI_SOUND_OPEN)
                 && sound && !sound->IsUnpaused())
                 sound->Start(AUDIO_SFX_KAPPA_SURPRISE);
         }
@@ -438,7 +405,7 @@ i32 UiStatePayload::Update(HardwareInputState * keys, HardwareSpriteBufferState 
             break;
         }
         if (output.page_has_text) {
-            if (({ u32 flags = low_flags.low; flags & UI_SOUND_TEXT; }) && sound)
+            if ((sound_flags.enabled & UI_SOUND_TEXT) && sound)
                 sound->StartIfChangedOrPaused(AUDIO_SEQUENCE_201);
             output.page_has_text = 0;
         }
@@ -451,7 +418,7 @@ i32 UiStatePayload::Update(HardwareInputState * keys, HardwareSpriteBufferState 
         if (!text_output->upload_pending) {
             if (pressed & A_BUTTON) {
                 state = UI_WINDOW_READY;
-                if (({ u32 flags = low_flags.low; flags & UI_SOUND_CONFIRM_CHOICE; }) && sound)
+                if ((sound_flags.enabled & UI_SOUND_CONFIRM_CHOICE) && sound)
                     sound->Start(AUDIO_SFX_MENU_CONFIRM);
             } else {
                 u32 down = (static_cast<u32>(repeated) << 24) >> 31;
@@ -464,7 +431,7 @@ i32 UiStatePayload::Update(HardwareInputState * keys, HardwareSpriteBufferState 
                     u32 new_choice = ::MoveUiChoiceSelection(choice_layout, old_choice, choice_keys);
                     choice_index = new_choice;
                     if (new_choice != old_choice
-                        && ({ u32 flags = low_flags.low; flags & UI_SOUND_MOVE_CHOICE; }) && sound)
+                        && (sound_flags.enabled & UI_SOUND_MOVE_CHOICE) && sound)
                         sound->Start(AUDIO_SFX_MENU_CURSOR);
                 }
             }
@@ -475,7 +442,7 @@ i32 UiStatePayload::Update(HardwareInputState * keys, HardwareSpriteBufferState 
 
     {
         HardwareLinkedList * pending = &commands;
-        u32 empty = pending->first == &pending->sentinel;
+        u32 empty = (pending->first == &pending->sentinel);
         // Keep the sentinel comparison as a separate boolean before the splice.
         asm("" : "+l"(empty));
         if (!empty)
@@ -484,9 +451,8 @@ i32 UiStatePayload::Update(HardwareInputState * keys, HardwareSpriteBufferState 
 
     if (state != UI_WINDOW_HIDDEN) {
         if (state == UI_WINDOW_CHOICES || (state == UI_WINDOW_WAITING && allow_resume)) {
-            IndexedResourceHandle * handle = &choice_handle;
-            IndexedResourceUpdateResult update = ::UpdateIndexedResourceHandle(handle);
-            IndexedResourceGroupResult frame = handle->GetGroupData();
+            IndexedResourceUpdateResult update = ::UpdateIndexedResourceHandle(&choice_handle);
+            IndexedResourceGroupResult frame = choice_handle.GetGroupData();
 
             if (update.flags.group_changed) {
                 void const * pixels = frame.tiles.GetData();
@@ -497,19 +463,16 @@ i32 UiStatePayload::Update(HardwareInputState * keys, HardwareSpriteBufferState 
             UiSpriteAttributes cursor;
             cursor.packed = *reinterpret_cast<u64 const *>(frame.sprites.data);
             if (state == UI_WINDOW_CHOICES) {
-                u32 position = ReadPackedUiChoiceLayoutPosition(choice_layout, choice_index);
+                UiTextLayoutPosition const position = GetUiChoiceLayoutPosition(choice_layout, choice_index);
                 u32 y = cursor.fields.y + 115;
-                cursor.fields.y = y + ((position << 30) >> 30) * 17;
-                {
-                    u32 x = cursor.fields.x + 8;
-                    x += ((position << 25) >> 27) << 3;
-                    cursor.fields.x = x;
-                }
+                cursor.fields.y = y + position.row * 17;
+                u32 x = cursor.fields.x + 8;
+                cursor.fields.x = x + position.column * 8;
             } else {
                 cursor.fields.x = cursor.fields.x + 236;
                 cursor.fields.y = cursor.fields.y + 160;
                 if (!update.flags.entry_advanced && update.flags.group_changed
-                    && ({ u32 flags = low_flags.low; flags & UI_SOUND_WAIT; }) && sound)
+                    && (sound_flags.enabled & UI_SOUND_WAIT) && sound)
                     sound->Start(AUDIO_SEQUENCE_202);
             }
             cursor.fields.palette_bank = static_cast<u16>(palette.GetIndex());
@@ -531,22 +494,20 @@ i32 UiStatePayload::Update(HardwareInputState * keys, HardwareSpriteBufferState 
         u32 layer = background;
         display->registers.control.dispcnt |= (DISPCNT_BG0_ON << layer) | UI_WINDOW_ENABLE_BITS;
         {
-            u32 control_offset = layer * 2;
-            u32 scroll_offset = layer * 4;
-            UiDisplayHalfword * background_control = reinterpret_cast<UiDisplayHalfword *>(
-                UiDisplayRegisterAddress(reinterpret_cast<u8 *>(display),
-                    control_offset + offsetof(HardwareDisplayRegisters, background_control)));
-            WRITE_UI_DISPLAY_HALFWORD(background_control, (({
-                u32 flags = *reinterpret_cast<u16 *>(background_control);
-                flags & 0x73;
-            }) | (BGCNT_SCREENBASE(screen_block) | character_block * 4)));
-            WRITE_UI_DISPLAY_HALFWORD(UiDisplayRegisterAddress(reinterpret_cast<u8 *>(display),
+            u32 control_offset = layer * sizeof(display->registers.background_control[0]);
+            u32 scroll_offset = layer * sizeof(display->registers.background_scroll[0]);
+            u16 & background_control = UiDisplayRegister(display->registers,
+                control_offset + offsetof(HardwareDisplayRegisters, background_control));
+            u32 const flags = background_control;
+            WRITE_UI_DISPLAY_HALFWORD(background_control,
+                (flags & 0x73) | (BGCNT_SCREENBASE(screen_block) | BGCNT_CHARBASE(character_block)));
+            WRITE_UI_DISPLAY_HALFWORD(UiDisplayRegister(display->registers,
                 scroll_offset + offsetof(HardwareDisplayRegisters, background_scroll[0][0])), horizontal_scroll);
-            WRITE_UI_DISPLAY_HALFWORD(UiDisplayRegisterAddress(reinterpret_cast<u8 *>(display),
+            WRITE_UI_DISPLAY_HALFWORD(UiDisplayRegister(display->registers,
                 scroll_offset + offsetof(HardwareDisplayRegisters, background_scroll[0][1])), 0xFFB0);
         }
-        WRITE_UI_DISPLAY_REGISTER(offsetof(HardwareDisplayRegisters, window_inside), UI_WINDOW_ALL_LAYERS);
-        WRITE_UI_DISPLAY_REGISTER(offsetof(HardwareDisplayRegisters, window_outside), UI_WINDOW_ALL_LAYERS & ~(1 << layer));
+        WRITE_UI_DISPLAY_HALFWORD(display->registers.window_inside, UI_WINDOW_ALL_LAYERS);
+        WRITE_UI_DISPLAY_HALFWORD(display->registers.window_outside, UI_WINDOW_ALL_LAYERS & ~(1 << layer));
 
         u32 progress = window_animation_frame;
         if (progress >= UI_WINDOW_ANIMATION_FRAMES) {
@@ -556,36 +517,36 @@ i32 UiStatePayload::Update(HardwareInputState * keys, HardwareSpriteBufferState 
                 i32 palette_bank = ::GetObjPaletteBank(text_palette, text_palette->handle);
                 if (palette_bank >= 0) {
                     UiSpriteAttributes sprite;
-                    i32 row, column, physical_row, x, screen_y, next_row, palette_bits, next_y, sprite_y;
-                    u32 handle;
-                    u32 count, mosaic;
-                    u8 * row_storage, * sprite_bytes;
-                    row = 0;
-                    screen_y = 107;
+                    i32 next_row, palette_bits;
+                    i32 next_y, sprite_y;
+                    u32 mosaic;
+                    i32 row = 0;
+                    i32 screen_y = 107;
                     do {
                         palette_bits = palette_bank << 4;
-                        physical_row = row + text_output->top_row;
+                        i32 physical_row = row + text_output->top_row;
                         if (physical_row > 2)
                             physical_row -= 3;
-                        row_storage = reinterpret_cast<u8 *>(text_output->rows[physical_row].Get());
-                        x = 8;
+                        UiTextRowEntry * entries = text_output->rows[physical_row]->entries;
+                        i32 x = 8;
                         next_row = row + 1;
                         next_y = screen_y + 17;
+                        // The initial Y assignment keeps the row loop spill order.
                         sprite_y = next_y;
-                        sprite_bytes = reinterpret_cast<u8 *>(&sprite);
+                        UiSpriteWords * current = &sprite.fields;
                         {
-                            u8 * tile_allocation = row_storage + offsetof(UiTextRowEntry, state);
-                            UiTextRowEntry * entry = reinterpret_cast<UiTextRowEntry *>(row_storage);
-                            column = 6;
+                            // The tile lookup advances the state address separately from the entry handle.
+                            u8 * tile_allocation = reinterpret_cast<u8 *>(&entries[0].state);
+                            UiTextRowEntry * entry = entries;
+                            i32 column = 6;
                             do {
                                 row_template.packed = 0;
                                 mosaic = 0x1000;
                                 row_template.pair.position_and_mode =
                                     ((((row_template.pair.position_and_mode | mosaic) & 0xFFFF3FFF) | 0x4000)
                                     & 0x3FFFFFFF) | 0x80000000;
-                                handle = entry->state.handle;
-                                if (static_cast<i32>((0u - handle) | handle) < 0) {
-                                    u32 tile = (::GetObjTileIndex(tile_allocation, handle) << 22) >> 22;
+                                if (HasUiHandle(entry->state.handle)) {
+                                    u32 tile = (::GetObjTileIndex(tile_allocation, entry->state.handle) << 22) >> 22;
                                     u32 field_mask = 0xFFFFFC00;
                                     row_template.pair.tile_palette_and_matrix =
                                         (row_template.pair.tile_palette_and_matrix & field_mask) | tile;
@@ -603,9 +564,11 @@ i32 UiStatePayload::Update(HardwareInputState * keys, HardwareSpriteBufferState 
                                     sprite.pair.position_and_mode =
                                         (sprite.pair.position_and_mode & field_mask) | y;
                                 }
-                                reinterpret_cast<UiSpritePositionHalfwords *>(sprite_bytes)->x = x;
-                                sprite_bytes[5] = (sprite_bytes[5] & 15) | palette_bits;
-                                count = sprites->sprite_count;
+                                current->x = x;
+                                // Only the high byte of attribute 2 is updated for the palette.
+                                u8 & palette_byte = reinterpret_cast<u8 *>(current)[5];
+                                palette_byte = (palette_byte & 15) | palette_bits;
+                                u32 count = sprites->sprite_count;
                                 if (count < ARRAY_COUNT(sprites->sprites)) {
                                     HardwareSpriteOamSlot & slot = sprites->sprites[count];
                                     memcpy(&slot, &sprite, offsetof(HardwareSpriteOamRecord, affine_coefficient));
@@ -629,15 +592,14 @@ i32 UiStatePayload::Update(HardwareInputState * keys, HardwareSpriteBufferState 
             }
 
             queue->Append(&output_command);
-            WRITE_UI_DISPLAY_REGISTER(offsetof(HardwareDisplayRegisters, window_horizontal[0]), 0x00F0);
-            WRITE_UI_DISPLAY_REGISTER(offsetof(HardwareDisplayRegisters, window_vertical[0]), 0x68A0);
+            WRITE_UI_DISPLAY_HALFWORD(display->registers.window_horizontal[0], 0x00F0);
+            WRITE_UI_DISPLAY_HALFWORD(display->registers.window_vertical[0], 0x68A0);
 
-            if ((static_cast<u32>(*reinterpret_cast<u8 const *>(&portrait_flags)) << 31)
+            if (portrait_flags.active
                 && HasUiTileAllocation(&choice_state) && HasUiPaletteAllocation(&portrait_palette)) {
                 if (heart_indicator_visible && HasUiPaletteAllocation(&heart_indicator_palette)) {
-                    IndexedResourceHandle * handle = &heart_indicator_handle;
-                    IndexedResourceUpdateResult update = ::UpdateIndexedResourceHandle(handle);
-                    IndexedResourceGroupResult frame = handle->GetGroupData();
+                    IndexedResourceUpdateResult update = ::UpdateIndexedResourceHandle(&heart_indicator_handle);
+                    IndexedResourceGroupResult frame = heart_indicator_handle.GetGroupData();
                     if (update.flags.group_changed) {
                         IndexedResourceTileRange const * tiles = &frame.tiles;
                         void const * pixels = tiles->data;
@@ -666,7 +628,7 @@ i32 UiStatePayload::Update(HardwareInputState * keys, HardwareSpriteBufferState 
                 }
 
                 IndexedResourceGroupResult frame = portrait.Get();
-                if (static_cast<i32>(static_cast<u32>(*reinterpret_cast<u8 const *>(&portrait_flags)) << 30) < 0) {
+                if (portrait_flags.changed) {
                     IndexedResourceTileRange const * tiles = &frame.tiles;
                     void const * pixels = tiles->data;
                     u32 bytes = tiles->GetByteCount();
@@ -693,15 +655,14 @@ i32 UiStatePayload::Update(HardwareInputState * keys, HardwareSpriteBufferState 
                 ::DrawIndexedResourceSprites(sprites, frame.sprites.Data(), frame.sprites.Count(), &placement);
             }
 
-            u32 nameplate_status = *reinterpret_cast<u8 const *>(&nameplate_flags);
-            if ((nameplate_status << 31) && HasUiTileAllocation(&choice_state)) {
-                UI_DISPLAY_REGISTER(u16, offsetof(HardwareDisplayRegisters, window_inside)) |= UI_WINDOW_ALL_LAYERS << 8;
-                UI_DISPLAY_REGISTER(u16, offsetof(HardwareDisplayRegisters, window_outside)) |=
-                    (UI_WINDOW_ALL_LAYERS & ~(1 << background)) << 8;
-                WRITE_UI_DISPLAY_REGISTER(offsetof(HardwareDisplayRegisters, window_horizontal[1]), 0x80F0);
-                WRITE_UI_DISPLAY_REGISTER(offsetof(HardwareDisplayRegisters, window_vertical[1]), 0x5068);
+            if (nameplate_flags.active && HasUiTileAllocation(&choice_state)) {
+                u16 & window_inside = display->registers.window_inside;
+                window_inside |= UI_WINDOW_ALL_LAYERS << 8;
+                display->registers.window_outside |= (UI_WINDOW_ALL_LAYERS & ~(1 << background)) << 8;
+                WRITE_UI_DISPLAY_HALFWORD(display->registers.window_horizontal[1], 0x80F0);
+                WRITE_UI_DISPLAY_HALFWORD(display->registers.window_vertical[1], 0x5068);
 
-                if (static_cast<i32>(nameplate_status << 30) < 0) {
+                if (nameplate_flags.changed) {
                     u32 tile = choice_state.GetTileIndex();
                     u32 index = 0;
                     UiDmaTransferQueue * transfer_queue = &records;
@@ -749,22 +710,23 @@ i32 UiStatePayload::Update(HardwareInputState * keys, HardwareSpriteBufferState 
                     }
                 }
             } else {
-                WRITE_UI_DISPLAY_REGISTER(offsetof(HardwareDisplayRegisters, window_horizontal[1]), 0xF0F0);
-                WRITE_UI_DISPLAY_REGISTER(offsetof(HardwareDisplayRegisters, window_vertical[1]), 0xA0A0);
+                WRITE_UI_DISPLAY_HALFWORD(display->registers.window_horizontal[1], 0xF0F0);
+                WRITE_UI_DISPLAY_HALFWORD(display->registers.window_vertical[1], 0xA0A0);
             }
         } else {
             i32 height = progress * 56 / UI_WINDOW_ANIMATION_FRAMES;
             i32 y = 132 - height / 2;
             i32 width = progress * 240 / UI_WINDOW_ANIMATION_FRAMES;
             i32 x = 120 - width / 2;
-            WRITE_UI_DISPLAY_REGISTER(offsetof(HardwareDisplayRegisters, window_horizontal[0]), (x << 8) | (x + width));
-            WRITE_UI_DISPLAY_REGISTER(offsetof(HardwareDisplayRegisters, window_vertical[0]), (y << 8) | (y + height));
-            WRITE_UI_DISPLAY_REGISTER(offsetof(HardwareDisplayRegisters, window_horizontal[1]), 0xF0F0);
-            WRITE_UI_DISPLAY_REGISTER(offsetof(HardwareDisplayRegisters, window_vertical[1]), 0xA0A0);
+            WRITE_UI_DISPLAY_HALFWORD(display->registers.window_horizontal[0], (x << 8) | (x + width));
+            WRITE_UI_DISPLAY_HALFWORD(display->registers.window_vertical[0], (y << 8) | (y + height));
+            WRITE_UI_DISPLAY_HALFWORD(display->registers.window_horizontal[1], 0xF0F0);
+            WRITE_UI_DISPLAY_HALFWORD(display->registers.window_vertical[1], 0xA0A0);
         }
 
         if (mode == 2) {
-            UI_DISPLAY_REGISTER(u16, offsetof(HardwareDisplayRegisters, window_inside)) |= UI_WINDOW_BLEND_ENABLE;
+            u16 & window_inside = display->registers.window_inside;
+            window_inside |= UI_WINDOW_BLEND_ENABLE;
             u32 blend = (1 << background) | (BLDCNT_TGT1_ALL << 8) | (1 << 6) | (8 << 16) | (8 << 24);
             memcpy(&display->registers.blend_control, &blend, sizeof(blend));
         } else if (mode == 1 && tile_copy.IsLinked() == 0) {
@@ -783,8 +745,6 @@ i32 UiStatePayload::Update(HardwareInputState * keys, HardwareSpriteBufferState 
 #undef APPEND_UI_PALETTE_DMA
 #undef APPEND_UI_TILE_DMA
 #undef WRITE_UI_DISPLAY_HALFWORD
-#undef WRITE_UI_DISPLAY_REGISTER
-#undef UI_DISPLAY_REGISTER
 
 void UiStatePayload::Open()
 {
@@ -1343,16 +1303,16 @@ void UiStateOwner::HideHeartIndicator() const
 EC u32 ClearUiStateLowFlags(UiStateOwner const & object, u32 const flag_mask)
 {
     UiStatePayload * const data = object.value;
-    u32 const old_flags = data->low_flags.low;
-    data->low_flags.low &= ~flag_mask;
+    u32 const old_flags = data->sound_flags.enabled;
+    data->sound_flags.enabled &= ~flag_mask;
     return old_flags;
 }
 
 EC u32 SetUiStateLowFlags(UiStateOwner const & object, u32 const flag_mask)
 {
     UiStatePayload * const data = object.value;
-    u32 const old_flags = data->low_flags.low;
-    data->low_flags.low |= flag_mask;
+    u32 const old_flags = data->sound_flags.enabled;
+    data->sound_flags.enabled |= flag_mask;
     return old_flags;
 }
 

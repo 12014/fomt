@@ -426,7 +426,7 @@ SceneTransitionOwner RunNewGameMenuCore(NewGameMenuCore * core)
     display->SetBackgroundFlags(2, BGCNT_PRIORITY(0) | BGCNT_MOSAIC | BGCNT_SCREENBASE(29));
 
     RenderNewGameMenuLabelTiles(core);
-    ClearUiStateLowFlags(core->ui_state, 0x2C);
+    ClearUiStateLowFlags(core->ui_state, UI_SOUND_TEXT | UI_SOUND_WAIT | UI_SOUND_CONFIRM_CHOICE);
     OpenUiWindowImmediately(&core->ui_state);
     UpdateNewGameMenuUi(core);
     u16 const background0 = display->registers.background_control[0];

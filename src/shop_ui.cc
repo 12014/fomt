@@ -1,29 +1,29 @@
 #include "shop_ui.hh"
+#include "ui_state.hh"
 
 void SetShopMessageText(ShopScreenCore * core, char const * text)
 {
     UiStateOwner & ui = core->dialog;
 
-    SetUiStateLowFlags(ui, 4);
-    SetUiStateLowFlags(ui, 8);
-    SetUiStateLowFlags(ui, 1);
-    SetUiStateLowFlags(ui, 2);
-    SetUiStateLowFlags(ui, 0x10);
-    SetUiStateLowFlags(ui, 0x20);
+    SetUiStateLowFlags(ui, UI_SOUND_TEXT);
+    SetUiStateLowFlags(ui, UI_SOUND_WAIT);
+    SetUiStateLowFlags(ui, UI_SOUND_OPEN);
+    SetUiStateLowFlags(ui, UI_SOUND_BIT_1);
+    SetUiStateLowFlags(ui, UI_SOUND_MOVE_CHOICE);
+    SetUiStateLowFlags(ui, UI_SOUND_CONFIRM_CHOICE);
 
     SetUiWindowText(&ui, text);
 }
 
-#include "ui_state.hh"
 void SetShopDescriptionText(ShopScreenCore * core, char const * text)
 {
     UiStateOwner & ui = core->dialog;
-    ClearUiStateLowFlags(ui, 4);
-    ClearUiStateLowFlags(ui, 8);
-    ClearUiStateLowFlags(ui, 1);
-    ClearUiStateLowFlags(ui, 2);
-    ClearUiStateLowFlags(ui, 0x10);
-    ClearUiStateLowFlags(ui, 0x20);
+    ClearUiStateLowFlags(ui, UI_SOUND_TEXT);
+    ClearUiStateLowFlags(ui, UI_SOUND_WAIT);
+    ClearUiStateLowFlags(ui, UI_SOUND_OPEN);
+    ClearUiStateLowFlags(ui, UI_SOUND_BIT_1);
+    ClearUiStateLowFlags(ui, UI_SOUND_MOVE_CHOICE);
+    ClearUiStateLowFlags(ui, UI_SOUND_CONFIRM_CHOICE);
     SetUiWindowTextAtSpeedWithVariables(&ui,
         text, 0, nullptr);
 }
