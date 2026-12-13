@@ -260,7 +260,7 @@ static inline void DrawFestivalName(FestivalAnimalSelectionCore * core, Livestoc
     {
         u32 rows_offset = offsetof(FestivalAnimalSelectionCore, name_rows);
         FestivalSelectionRecords<FestivalSelectionNameRow, 16> * list;
-        // Keep the list address separate from the tile offset in the Thumb code.
+        // This label keeps the list address separate from the tile offset in Thumb.
 append_name:
         list = reinterpret_cast<FestivalSelectionRecords<FestivalSelectionNameRow, 16> *>(
             reinterpret_cast<u8 *>(core) + rows_offset);
@@ -273,7 +273,7 @@ append_name:
 
 template<int kind>
 static inline void DrawFestivalRow(FestivalAnimalSelectionCore * core, Livestock * animal, i32 row,
-    u32 name_slot, i32 visible_index, u16 * condition_tiles, i32 season_tile, i32 age_tile, i32 day_tile,
+    u32 name_slot, i32 visible_index, u16 const * condition_tiles, i32 season_tile, i32 age_tile, i32 day_tile,
     i32 winner_tile, i32 heart_tile, u32 names_offset)
 {
     FestivalSelectionPortraitRow portrait;
@@ -347,17 +347,15 @@ static inline void DrawFestivalRow(FestivalAnimalSelectionCore * core, Livestock
             core, animal, row, name_slot, visible_index, names_offset, heart);
         {
             u16 * condition_text = &core->scroll.value->rows[row][16];
-            u16 * labels = condition_tiles;
+            u16 const * labels = condition_tiles;
             i32 condition;
             if (animal->IsSick())
                 condition = 2;
             else
                 condition = animal->IsUnhappy() != 0;
-            // The status tile uses a byte offset in a separate register.
-            Fill2DGfxTilemapRect(condition_text,
-                *reinterpret_cast<u16 *>(
-                    reinterpret_cast<uptr>(labels) + (static_cast<u32>(condition) << 1)),
-                CONDITION_WIDTH, 2, 0, 32);
+
+            u16 const * label = labels + condition;
+            Fill2DGfxTilemapRect(condition_text, *label, CONDITION_WIDTH, 2, 0, 32);
         }
 #if defined(REGION_JP)
         DrawDecimalTo2x2Tilemap(
