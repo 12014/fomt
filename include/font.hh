@@ -13,14 +13,13 @@ typedef u32 FontSingleWidthGlyph[3];
 typedef u32 FontDoubleWidthGlyph[6];
 
 // Four 4bpp tiles in upper-left, upper-right, lower-left, lower-right order.
-typedef u32 FontGlyphTiles[4][8];
+enum { FONT_TILE_ROWS = 8 };
+typedef u32 FontGlyphTiles[4 * FONT_TILE_ROWS];
 
 // Converts one Shift-JIS two-byte code to the index used by the font's
 // double-width glyph map. Returns -1 for a code outside that map.
 i32 GetShiftJisGlyphMapIndex(i32 character);
 i32 DrawCharacterGlyph(FontGlyphTiles *destination, i32 character);
-
-// Native runtime literal retained until its original emission is recovered.
 
 // Fourteen uncompressed 4bpp UI numeral/symbol tiles. The native DMA users
 // select their own character-RAM slot and runtime palette.

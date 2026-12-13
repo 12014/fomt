@@ -1,6 +1,7 @@
 #pragma implementation "font_draw.hh"
 #include "font_draw.hh"
 
+#include "gbaio.h"
 #include "gbasvc.h"
 #include "font.hh"
 
@@ -11,9 +12,9 @@ static inline i32 IsFontTileAligned(u32 pixel)
     return (pixel & 7) == 0;
 }
 
-static inline void CopyFontTile(void *destination, u32 const (&source)[8])
+static inline void CopyFontTile(void *destination, u32 const *source)
 {
-    CpuFastSet(source, destination, ARRAY_COUNT(source));
+    CpuFastSet(source, destination, FONT_TILE_ROWS);
 }
 
 i32 DrawCharacterGlyphTo2DGfxBuffer(u32 size, void *buffer, i32 x, i32 y,
@@ -34,17 +35,18 @@ i32 DrawCharacterGlyphTo2DGfxBuffer(u32 size, void *buffer, i32 x, i32 y,
                 bool right = column + 1 < width;
                 bool lower = row + 1 < height;
                 u8 *tiles = static_cast<u8 *>(buffer);
-                // Add the buffer address last to preserve the first tile address calculation.
-                u8 *first = reinterpret_cast<u8 *>((row * width + column) * sizeof(glyph[0])
-                    + reinterpret_cast<uptr>(tiles));
-                CopyFontTile(first, glyph[0]);
+                // A signed displacement keeps the tile offset first in the Thumb add.
+                u8 *first = tiles - (-static_cast<i32>(row * width + column) * TILE_SIZE_4BPP);
+                CopyFontTile(first, glyph);
                 if (lower)
-                    CopyFontTile(tiles + (width * (row + 1) + column) * sizeof(glyph[0]), glyph[2]);
+                    CopyFontTile(tiles + (width * (row + 1) + column) * TILE_SIZE_4BPP,
+                        glyph + 2 * FONT_TILE_ROWS);
                 if (right && glyph_width > 1)
                 {
-                    CopyFontTile(first + sizeof(glyph[0]), glyph[1]);
+                    CopyFontTile(first + TILE_SIZE_4BPP, glyph + FONT_TILE_ROWS);
                     if (lower)
-                        CopyFontTile(tiles + (column + width * (row + 1) + 1) * sizeof(glyph[0]), glyph[3]);
+                        CopyFontTile(tiles + (column + width * (row + 1) + 1) * TILE_SIZE_4BPP,
+                            glyph + 3 * FONT_TILE_ROWS);
                 }
             }
             else
@@ -64,14 +66,14 @@ static inline u32 ExpandFontColor(u32 color)
     return fill;
 }
 
-static inline void RecolorFontTile(uptr base, uptr byte_offset, u32 const (&tile)[8],
+static inline void RecolorFontTile(uptr base, uptr byte_offset, u32 const *tile,
     i32 background, i32 foreground)
 {
     i32 difference = foreground - background;
     u32 fill = ExpandFontColor(background);
     u32 *destination = reinterpret_cast<u32 *>(byte_offset + base);
     u32 const *source = tile;
-    u32 const *end = tile + ARRAY_COUNT(tile);
+    u32 const *end = tile + FONT_TILE_ROWS;
     while (source != end)
     {
         u32 pixels = *source++;
@@ -98,22 +100,24 @@ i32 DrawCharacterGlyphTo2DGfxBufferExt(u32 size, void *buffer, i32 x, i32 y,
             {
                 bool right = column + 1 < width;
                 bool lower = row + 1 < height;
-                RecolorFontTile(reinterpret_cast<uptr>(buffer), (row * width + column) * sizeof(glyph[0]),
-                    glyph[0], background, foreground);
+                RecolorFontTile(reinterpret_cast<uptr>(buffer), (row * width + column) * TILE_SIZE_4BPP,
+                    glyph, background, foreground);
                 if (lower)
-                    RecolorFontTile(reinterpret_cast<uptr>(buffer), (column + width * (row + 1)) * sizeof(glyph[0]),
-                        glyph[2], background, foreground);
+                    RecolorFontTile(reinterpret_cast<uptr>(buffer),
+                        (column + width * (row + 1)) * TILE_SIZE_4BPP, glyph + 2 * FONT_TILE_ROWS,
+                        background, foreground);
                 if (right && glyph_width > 1)
                 {
                     uptr const buffer_address = reinterpret_cast<uptr>(buffer);
                     uptr top_left = width * row + column;
-                    top_left = top_left * sizeof(glyph[0]) + buffer_address;
-                    RecolorFontTile(top_left, sizeof(glyph[0]), glyph[1], background, foreground);
+                    top_left = top_left * TILE_SIZE_4BPP + buffer_address;
+                    RecolorFontTile(top_left, TILE_SIZE_4BPP, glyph + FONT_TILE_ROWS, background, foreground);
                     if (lower)
                     {
                         uptr bottom_left = column + width * (row + 1);
-                        bottom_left = bottom_left * sizeof(glyph[0]) + buffer_address;
-                        RecolorFontTile(bottom_left, sizeof(glyph[0]), glyph[3], background, foreground);
+                        bottom_left = bottom_left * TILE_SIZE_4BPP + buffer_address;
+                        RecolorFontTile(bottom_left, TILE_SIZE_4BPP, glyph + 3 * FONT_TILE_ROWS,
+                            background, foreground);
                     }
                 }
             }
