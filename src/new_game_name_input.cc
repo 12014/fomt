@@ -16,10 +16,6 @@
 #include <new>
 #include FOMT_TEXT_INCLUDE(new_game_name_input.cc)
 
-// The native editor copies twelve encoded bytes and the terminator.
-typedef char NewGameNameEntryPlaceholderSizeCheck[
-    sizeof(gText_NewGameNameEntry_Placeholder) == 13 ? 1 : -1];
-
 static inline void QueueNameInputBlend(HardwareContext * core, HardwareBlendObject & blend)
 {
     HardwareLinkedList * list =

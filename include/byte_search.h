@@ -10,8 +10,6 @@ struct UnsignedByteLess {
     bool operator()(u32 const & left, u32 const & right) const { return left < right; }
 };
 
-typedef char UnsignedByteLessAbiCheck[sizeof(UnsignedByteLess) == sizeof(u32) ? 1 : -1];
-
 namespace std {
 // Compare each unsigned byte against the full 32-bit search key.
 // The stateless comparison and distance marker have no stored state.

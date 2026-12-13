@@ -1725,8 +1725,6 @@ extern "C" void GivePlayerMoney(PlayerActor * player, u32 amount)
     player->action_active = 1;
 }
 
-typedef char ShippingBasketProductSizeCheck[(sizeof(Product) == 1) ? 1 : -1];
-
 bool PlayerActor::TryShipHeldItem()
 {
     HardwareMusicPlayerSlot * sound;

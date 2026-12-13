@@ -1,7 +1,0 @@
-#ifndef NEW_GAME_NAME_ENTRY_UI_DATA_HH
-#define NEW_GAME_NAME_ENTRY_UI_DATA_HH
-
-#include "prelude.h"
-
-
-#endif // NEW_GAME_NAME_ENTRY_UI_DATA_HH
