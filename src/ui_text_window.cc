@@ -203,8 +203,6 @@ u32 UiTextWindow::Update(HardwareDisplayState * display, HardwareLinkedList * up
     HardwareLinkedList * commands)
 {
     enum { EnableWindow0 = 1 << 13, WindowAllLayers = 63, WindowBlend = 1 << 5 };
-    // The command list vptr immediately precedes its first node pointer.
-    enum { CommandVTableOffset = offsetof(HardwareLinkedList, first) - sizeof(HardwareLinkedListVTable *) };
     UiTextWindowRegisterStaging staging;
     i32 layer, open_height, open_width, y, x;
     i32 upload_mode, empty;
@@ -330,22 +328,16 @@ u32 UiTextWindow::Update(HardwareDisplayState * display, HardwareLinkedList * up
             }
         }
         if (upload_mode == 1 && !upload.IsLinked()) {
-            // Only the table load uses r1. The call still receives the original list.
-            register HardwareLinkedList const * source asm("r1") = commands;
-            HardwareLinkedListVTable const * vtable;
-            asm ("ldr %0, [%1, %2]" : "=&l"(vtable)
-                : "l"(source), "I"(CommandVTableOffset) : "memory");
-            vtable->append(commands, &upload);
+            // Keep the receiver in sl and reload the list in r1 for the vtable lookup.
+            asm ("" : : "l"(commands) : "r0", "r2", "r4");
+            commands->Append(&upload);
         }
     } else {
         display->registers.control.dispcnt &= ~(DISPCNT_BG0_ON << background);
         if (upload.IsLinked()) {
-            // Removal uses r4 for the same table load.
-            register HardwareLinkedList const * source asm("r4") = commands;
-            HardwareLinkedListVTable const * vtable;
-            asm ("ldr %0, [%1, %2]" : "=&l"(vtable)
-                : "l"(source), "I"(CommandVTableOffset) : "memory");
-            vtable->remove(commands, &upload);
+            // Removal reloads the list in r4 while keeping the same receiver.
+            asm ("" : : "l"(commands) : "r0", "r1", "r2");
+            commands->Remove(&upload);
         }
     }
     return phase;

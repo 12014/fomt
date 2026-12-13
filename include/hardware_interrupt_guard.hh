@@ -33,12 +33,8 @@ struct HardwareInterruptList : HardwareLinkedList {
 struct HardwareInterruptList {
     struct HardwareLinkedList list;
 };
-#endif
-
-EXTERN_C
 
 void ClearHardwareInterruptList(struct HardwareInterruptList * list);
-
-EXTERN_C_END
+#endif
 
 #endif // HARDWARE_INTERRUPT_GUARD_HH

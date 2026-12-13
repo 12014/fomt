@@ -3,21 +3,6 @@
 
 #include "prelude.h"
 
-struct HardwareLinkedList;
-struct HardwareLinkBase;
-
-// Layout of the hardware command list virtual table in the native ABI.
-struct HardwareLinkedListVTable {
-    void const * metadata[2];
-    u8 (*run)(struct HardwareLinkedList *);
-    void (*destroy)(struct HardwareLinkedList *, u32);
-    void (*append)(struct HardwareLinkedList *, struct HardwareLinkBase *);
-    void (*remove)(struct HardwareLinkedList *, struct HardwareLinkBase *);
-    void (*clear)(struct HardwareLinkedList *);
-    void (*splice)(struct HardwareLinkedList *, struct HardwareLinkedList *);
-    void (*swap)(struct HardwareLinkedList *, struct HardwareLinkedList *);
-};
-
 #ifdef __cplusplus
 // The class owner emits the tables and the implicit HardwareLink destructor.
 #pragma interface "hardware_linked_list_lifetimes.hh"
@@ -75,14 +60,13 @@ struct HardwareLinkedList
 #endif
 };
 
-EXTERN_C
-
-typedef void (*HardwareLinkVirtualFunction)(void);
-
+#ifndef __cplusplus
 // The VBlank cleanup routine calls the destructor from C.
 void DestroyHardwareLinkedList(struct HardwareLinkedList * list, u32 flags);
-u32 IsHardwareLinkedListEmpty(struct HardwareLinkedList * list);
+#endif
 
+EXTERN_C
+u32 IsHardwareLinkedListEmpty(struct HardwareLinkedList * list);
 EXTERN_C_END
 
 #ifdef __cplusplus

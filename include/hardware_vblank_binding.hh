@@ -37,6 +37,8 @@ struct HardwareManagerPreviousBinding : HardwareManagerBindingRestore {
 #pragma interface "hardware_vblank_binding.hh"
 };
 #else
+typedef void (*HardwareLinkVirtualFunction)(void);
+
 struct HardwareManagerPreviousBinding {
     struct HardwareManagerVBlankBinding * previous;
     HardwareLinkVirtualFunction const * vtable;
