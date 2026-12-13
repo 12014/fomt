@@ -52,8 +52,7 @@ struct ResourceSpriteCacheAllocator {
     ResourceSpriteCacheAllocator(ResourceSpriteCacheAllocator<U> const &) {}
 };
 
-struct ResourceSpriteTileIterator;
-struct ResourceSpritePaletteIterator;
+struct ResourceSpriteCacheIterator;
 
 // Each tree owns its sentinel through a stateless node allocator.
 // The final initialized word still has an unknown role.
@@ -66,8 +65,8 @@ struct ResourceSpriteTileCache {
     RedBlackTreeNode * header;
     u32 count;
     u32 unk_0C;
-    ResourceSpriteTileIterator InsertWithHint(ResourceSpriteTileIterator hint,
-        ResourceSpriteTileEntry const & entry) asm("InsertResourceSpriteTileWithHint");
+    ResourceSpriteCacheIterator InsertWithHint(ResourceSpriteCacheIterator hint,
+        ResourceSpriteTileEntry const & entry);
 };
 
 struct ResourceSpritePaletteCache {
@@ -79,67 +78,46 @@ struct ResourceSpritePaletteCache {
     RedBlackTreeNode * header;
     u32 count;
     u32 unk_0C;
-    ResourceSpritePaletteIterator InsertWithHint(ResourceSpritePaletteIterator hint,
-        ResourceSpritePaletteEntry const & entry) asm("InsertResourceSpritePaletteWithHint");
+    ResourceSpriteCacheIterator InsertWithHint(ResourceSpriteCacheIterator hint,
+        ResourceSpritePaletteEntry const & entry);
 };
 
-struct ResourceSpriteTileIterator {
-    inline ResourceSpriteTileIterator & operator++();
-    explicit ResourceSpriteTileIterator(RedBlackTreeNode * value) : node(value) {}
-    ResourceSpriteTileIterator(ResourceSpriteTileIterator const & other) : node(other.node) {}
+struct ResourceSpriteCacheIterator {
+    ResourceSpriteCacheIterator() {}
+    explicit ResourceSpriteCacheIterator(RedBlackTreeNode * value) : node(value) {}
+    ResourceSpriteCacheIterator(ResourceSpriteCacheIterator const & other) : node(other.node) {}
+    inline ResourceSpriteCacheIterator & operator++();
+
     RedBlackTreeNode * node;
 };
-struct ResourceSpritePaletteIterator {
-    inline ResourceSpritePaletteIterator & operator++();
-    explicit ResourceSpritePaletteIterator(RedBlackTreeNode * value) : node(value) {}
-    ResourceSpritePaletteIterator(ResourceSpritePaletteIterator const & other) : node(other.node) {}
-    RedBlackTreeNode * node;
-};
-inline bool operator==(ResourceSpriteTileIterator const & first, ResourceSpriteTileIterator const & second)
+inline bool operator==(ResourceSpriteCacheIterator const & first, ResourceSpriteCacheIterator const & second)
 {
     return first.node == second.node;
 }
-inline bool operator!=(ResourceSpriteTileIterator const & first, ResourceSpriteTileIterator const & second)
+inline bool operator!=(ResourceSpriteCacheIterator const & first, ResourceSpriteCacheIterator const & second)
 {
     return first.node != second.node;
 }
 struct ResourceSpriteTileInsertResult {
-    ResourceSpriteTileInsertResult(ResourceSpriteTileIterator const & position, bool success)
+    ResourceSpriteTileInsertResult(ResourceSpriteCacheIterator const & position, bool success)
         : iterator(position), inserted(success) {}
-    ResourceSpriteTileIterator iterator;
+    ResourceSpriteCacheIterator iterator;
     bool inserted;
 };
-inline bool operator==(ResourceSpritePaletteIterator const & first, ResourceSpritePaletteIterator const & second)
-{
-    return first.node == second.node;
-}
-inline bool operator!=(ResourceSpritePaletteIterator const & first, ResourceSpritePaletteIterator const & second)
-{
-    return first.node != second.node;
-}
 struct ResourceSpritePaletteInsertResult {
-    ResourceSpritePaletteInsertResult(ResourceSpritePaletteIterator const & position, bool success)
+    ResourceSpritePaletteInsertResult(ResourceSpriteCacheIterator const & position, bool success)
         : iterator(position), inserted(success) {}
-    ResourceSpritePaletteIterator iterator;
+    ResourceSpriteCacheIterator iterator;
     bool inserted;
 };
 
 // Read-only lookup results borrow the existing tree nodes.
-struct ResourceSpriteTileConstIterator {
-    explicit ResourceSpriteTileConstIterator(RedBlackTreeNode const * value) : node(value) {}
+struct ResourceSpriteCacheConstIterator {
+    explicit ResourceSpriteCacheConstIterator(RedBlackTreeNode const * value) : node(value) {}
     RedBlackTreeNode const * node;
 };
-inline bool operator!=(ResourceSpriteTileConstIterator const & first,
-    ResourceSpriteTileConstIterator const & second)
-{
-    return first.node != second.node;
-}
-struct ResourceSpritePaletteConstIterator {
-    explicit ResourceSpritePaletteConstIterator(RedBlackTreeNode const * value) : node(value) {}
-    RedBlackTreeNode const * node;
-};
-inline bool operator!=(ResourceSpritePaletteConstIterator const & first,
-    ResourceSpritePaletteConstIterator const & second)
+inline bool operator!=(ResourceSpriteCacheConstIterator const & first,
+    ResourceSpriteCacheConstIterator const & second)
 {
     return first.node != second.node;
 }
@@ -167,14 +145,13 @@ RedBlackTreeNode * EraseRedBlackTreeNode(RedBlackTreeNode * node, RedBlackTreeNo
     RedBlackTreeNode *& first, RedBlackTreeNode *& last);
 
 // Iterator copy construction uses the native hidden return storage in r0.
-// Hinted insertion is declared on its owning cache above.
-ResourceSpriteTileIterator InsertResourceSpriteTileNode(
+ResourceSpriteCacheIterator InsertResourceSpriteTileNode(
     ResourceSpriteTileCache * cache,
     RedBlackTreeNode * position, RedBlackTreeNode * parent,
     ResourceSpriteTileEntry const & entry, RedBlackTreeNode * right_hint);
 ResourceSpriteTileInsertResult InsertResourceSpriteTile(ResourceSpriteTileCache * cache,
     ResourceSpriteTileEntry const * entry);
-ResourceSpritePaletteIterator InsertResourceSpritePaletteNode(
+ResourceSpriteCacheIterator InsertResourceSpritePaletteNode(
     ResourceSpritePaletteCache * cache,
     RedBlackTreeNode * position, RedBlackTreeNode * parent,
     ResourceSpritePaletteEntry const & entry, RedBlackTreeNode * right_hint);
@@ -186,7 +163,6 @@ void DrawCachedResourceSprites(ResourceSpriteRendererStorage * storage, Hardware
     IndexedResourceGroupResult const * group, i32 x, i32 y);
 
 EXTERN_C_END
-
 
 inline ResourceSpriteTileCache::~ResourceSpriteTileCache()
 {
@@ -201,12 +177,11 @@ inline ResourceSpriteTileCache::~ResourceSpriteTileCache()
         free(header);
 }
 
-inline ResourceSpriteTileIterator & ResourceSpriteTileIterator::operator++()
+inline ResourceSpriteCacheIterator & ResourceSpriteCacheIterator::operator++()
 {
     node = NextRedBlackTreeNode(node);
     return *this;
 }
-
 
 inline ResourceSpritePaletteCache::~ResourceSpritePaletteCache()
 {
@@ -221,24 +196,18 @@ inline ResourceSpritePaletteCache::~ResourceSpritePaletteCache()
         free(header);
 }
 
-inline ResourceSpritePaletteIterator & ResourceSpritePaletteIterator::operator++()
-{
-    node = NextRedBlackTreeNode(node);
-    return *this;
-}
-
 inline ResourceSpriteRendererStorage::~ResourceSpriteRendererStorage()
 {
     ResourceSpriteTileCache & tile_tree = tile_cache;
     RedBlackTreeNode * const tile_header = tile_tree.header;
-    ResourceSpriteTileIterator tile(tile_header->left);
-    ResourceSpriteTileIterator tile_end(tile_header);
+    ResourceSpriteCacheIterator tile(tile_header->left);
+    ResourceSpriteCacheIterator tile_end(tile_header);
     for (; tile != tile_end; ++tile)
         ReleaseObjTileHandle(&tiles, static_cast<ResourceSpriteTileNode *>(tile.node)->entry.handle);
     ResourceSpritePaletteCache & palette_tree = palette_cache;
     RedBlackTreeNode * const palette_header = palette_tree.header;
-    ResourceSpritePaletteIterator palette(palette_header->left);
-    ResourceSpritePaletteIterator palette_end(palette_header);
+    ResourceSpriteCacheIterator palette(palette_header->left);
+    ResourceSpriteCacheIterator palette_end(palette_header);
     for (; palette != palette_end; ++palette)
         ReleaseObjPaletteHandle(&palettes, static_cast<ResourceSpritePaletteNode *>(palette.node)->entry.handle);
 }
