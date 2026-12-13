@@ -1,3 +1,5 @@
+#include <string.h>
+
 #include "utility/container_algorithms.hh"
 #include "game_menu_item_icon_ops.hh"
 #include "game_menu_command_queue_ops.hh"
@@ -489,12 +491,9 @@ static inline void AppendMenuIconOam(HardwareSpriteBufferState * buffer, Hardwar
     u32 count = buffer->sprite_count;
     if (count < ARRAY_COUNT(buffer->sprites))
     {
-        // Write the first three OAM attributes through their packed word view.
-        // The fourth halfword holds matrix data.
-        HardwareSpriteOamWords * slot = &buffer->sprites[count].words;
-        HardwareSpriteOamWords const & words = reinterpret_cast<HardwareSpriteOamWords const &>(*entry);
-        slot->position_and_mode = words.position_and_mode;
-        slot->tile_palette = words.tile_palette;
+        // Copy attributes 0-2 and keep the destination matrix coefficient.
+        HardwareSpriteOamSlot & target = buffer->sprites[count];
+        memcpy(&target, entry, offsetof(HardwareSpriteOamEntry, affine_coefficient));
         buffer->sprite_count = count + 1;
     }
 }

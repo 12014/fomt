@@ -1,3 +1,5 @@
+#include <string.h>
+
 #include "prelude.h"
 #include "new.hh"
 #include "hardware_input.hh"
@@ -258,18 +260,6 @@ extern "C" void InitializeHarvestingMinigameDisplay(HarvestSpriteHarvestingCore 
 
 extern "C" u16 SelectHarvestingSpriteAnimation(HarvestSpriteHarvestingCore & core);
 
-static inline void SubmitHarvestingFrameOam(HardwareSpriteBufferState * buffer, HardwareSpriteOamEntry const & sprite)
-{
-    u32 count = buffer->sprite_count;
-    if (count < ARRAY_COUNT(buffer->sprites)) {
-        HardwareSpriteOamWords & target = buffer->sprites[count].words;
-        HardwareSpriteOamWords const & attributes = reinterpret_cast<HardwareSpriteOamWords const &>(sprite);
-        target.position_and_mode = attributes.position_and_mode;
-        target.tile_palette = attributes.tile_palette;
-        buffer->sprite_count = count + 1;
-    }
-}
-
 // Retain the address of the initialized descriptor for the queue's inline insertion.
 static inline DmaTransferDescriptor * SetHarvestingFrameTransfer(DmaTransferDescriptor * transfer,
     void const * source, void * destination, u32 bytes)
@@ -343,7 +333,14 @@ extern "C" void DrawHarvestingMinigameFrame(HarvestSpriteHarvestingCore * core)
         HardwareSpriteOamEntry const * sprite = core->result_sprites;
         i32 remaining = ARRAY_COUNT(core->result_sprites) - 1;
         do {
-            SubmitHarvestingFrameOam(GetHardwareSpriteBuffer(&core->state), *sprite);
+            HardwareSpriteBufferState * buffer = GetHardwareSpriteBuffer(&core->state);
+            u32 count = buffer->sprite_count;
+            if (count < ARRAY_COUNT(buffer->sprites)) {
+                // Copy attributes 0-2 and keep the destination matrix coefficient.
+                HardwareSpriteOamSlot & target = buffer->sprites[count];
+                memcpy(&target, sprite, offsetof(HardwareSpriteOamEntry, affine_coefficient));
+                buffer->sprite_count = count + 1;
+            }
             ++sprite;
             --remaining;
         } while (remaining >= 0);

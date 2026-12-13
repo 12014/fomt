@@ -1,3 +1,5 @@
+#include <string.h>
+
 #include "hardware_blend.hh"
 #include "scroll_menu.hh"
 #include "hardware_dma_queue.hh"
@@ -309,11 +311,9 @@ u32 ScrollMenuPage::Draw()
                 rows->first[index].x, y, tile, palette, 1, ST_OAM_SIZE_1, ST_OAM_SQUARE);
             u32 position = buffer->sprite_count;
             if (position < ARRAY_COUNT(buffer->sprites)) {
-                // Leave the affine coefficient in the destination slot untouched.
-                HardwareSpriteOamWords & destination = buffer->sprites[position].words;
-                HardwareSpriteOamWords const & source = reinterpret_cast<HardwareSpriteOamWords const &>(sprite);
-                destination.position_and_mode = source.position_and_mode;
-                destination.tile_palette = source.tile_palette;
+                // Copy attributes 0-2 and keep the destination matrix coefficient.
+                HardwareSpriteOamSlot & target = buffer->sprites[position];
+                memcpy(&target, &sprite, offsetof(HardwareSpriteOamEntry, affine_coefficient));
                 buffer->sprite_count = position + 1;
             }
         }

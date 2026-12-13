@@ -1,3 +1,5 @@
+#include <string.h>
+
 #include "prelude.h"
 #include "new.hh"
 #include "thumb_register_scope.h"
@@ -391,11 +393,9 @@ extern "C" void DrawAnimalCareMinigameFrame(HarvestSpriteAnimalCareCore * core)
             HardwareSpriteBufferState * buffer = GetHardwareSpriteBuffer(&core->state);
             u32 count = buffer->sprite_count;
             if (count < ARRAY_COUNT(buffer->sprites)) {
-                HardwareSpriteOamWords & target = buffer->sprites[count].words;
-                HardwareSpriteOamWords const & attributes =
-                    reinterpret_cast<HardwareSpriteOamWords const &>(*sprite);
-                target.position_and_mode = attributes.position_and_mode;
-                target.tile_palette = attributes.tile_palette;
+                // Copy attributes 0-2 and keep the destination matrix coefficient.
+                HardwareSpriteOamSlot & target = buffer->sprites[count];
+                memcpy(&target, sprite, offsetof(HardwareSpriteOamEntry, affine_coefficient));
                 buffer->sprite_count = count + 1;
             }
             ++sprite;
