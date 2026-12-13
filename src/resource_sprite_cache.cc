@@ -575,16 +575,13 @@ void EraseResourceSpritePaletteNodes(ResourceSpritePaletteCache * cache, Resourc
 
 extern u8 const gResourceSpritePackedCellSizes[];
 
-static inline ResourceSpriteCacheConstIterator FindResourceTileCacheEntry(
-    ResourceSpriteTileCache const & cache, IndexedResourceTileUnit const * const & source,
-    ResourceSpriteTileCache const * & end_cache)
+static inline i32 ResolveCachedTileIndex(ResourceSpriteRendererStorage & storage, ResourceSpriteTileCache const & cache,
+    IndexedResourceTileUnit const * const & source)
 {
     RedBlackTreeNode const * candidate = cache.header;
     ResourceSpriteTileNode const * node = static_cast<ResourceSpriteTileNode const *>(candidate->parent);
-    // Keep the receiver live for the end-iterator read after traversal.
-    register ResourceSpriteTileCache const * receiver asm("r12") = &cache;
-    asm ("" : "+r"(receiver) : "l"(node), "l"(candidate));
-    end_cache = receiver;
+    // Keep the cache address live for the end iterator after the search.
+    ResourceSpriteTileCache const * end_cache = &cache;
     std::less<IndexedResourceTileUnit const *> less;
     while (node != nullptr) {
         if (!less(node->entry.source, source)) {
@@ -596,18 +593,22 @@ static inline ResourceSpriteCacheConstIterator FindResourceTileCacheEntry(
     }
     if (candidate == cache.header || less(source, static_cast<ResourceSpriteTileNode const *>(candidate)->entry.source))
         candidate = cache.header;
-    return ResourceSpriteCacheConstIterator(candidate);
+
+    ResourceSpriteCacheConstIterator entry(candidate);
+    ResourceSpriteCacheConstIterator end(end_cache->header);
+    return entry != end
+        ? static_cast<i32>(GetObjTileIndex(&storage.tiles,
+            static_cast<ResourceSpriteTileNode const *>(entry.node)->entry.handle))
+        : -1;
 }
 
-static inline ResourceSpriteCacheConstIterator FindResourcePaletteCacheEntry(
-    ResourceSpritePaletteCache const & cache, IndexedResourcePaletteBank const * const & source,
-    ResourceSpritePaletteCache const * & end_cache)
+static inline i32 ResolveCachedPaletteBank(ResourceSpriteRendererStorage & storage, ResourceSpritePaletteCache const & cache,
+    IndexedResourcePaletteBank const * const & source)
 {
     RedBlackTreeNode const * candidate = cache.header;
     ResourceSpritePaletteNode const * node = static_cast<ResourceSpritePaletteNode const *>(candidate->parent);
-    register ResourceSpritePaletteCache const * receiver asm("r12") = &cache;
-    asm ("" : "+r"(receiver) : "l"(node), "l"(candidate));
-    end_cache = receiver;
+    // Keep the cache address live for the end iterator after the search.
+    ResourceSpritePaletteCache const * end_cache = &cache;
     std::less<IndexedResourcePaletteBank const *> less;
     while (node != nullptr) {
         if (!less(node->entry.source, source)) {
@@ -619,29 +620,9 @@ static inline ResourceSpriteCacheConstIterator FindResourcePaletteCacheEntry(
     }
     if (candidate == cache.header || less(source, static_cast<ResourceSpritePaletteNode const *>(candidate)->entry.source))
         candidate = cache.header;
-    return ResourceSpriteCacheConstIterator(candidate);
-}
 
-static inline i32 ResolveCachedTileIndex(ResourceSpriteRendererStorage & storage, ResourceSpriteTileCache const & cache,
-    IndexedResourceTileUnit const * const & source)
-{
-    ResourceSpriteTileCache const * end_cache;
-    ResourceSpriteCacheConstIterator entry = FindResourceTileCacheEntry(cache, source, end_cache);
-    RedBlackTreeNode * const volatile & header = end_cache->header;
-    ResourceSpriteCacheConstIterator end(header);
-    return entry != end
-        ? static_cast<i32>(GetObjTileIndex(&storage.tiles,
-            static_cast<ResourceSpriteTileNode const *>(entry.node)->entry.handle))
-        : -1;
-}
-
-static inline i32 ResolveCachedPaletteBank(ResourceSpriteRendererStorage & storage, ResourceSpritePaletteCache const & cache,
-    IndexedResourcePaletteBank const * const & source)
-{
-    ResourceSpritePaletteCache const * end_cache;
-    ResourceSpriteCacheConstIterator entry = FindResourcePaletteCacheEntry(cache, source, end_cache);
-    RedBlackTreeNode * const volatile & header = end_cache->header;
-    ResourceSpriteCacheConstIterator end(header);
+    ResourceSpriteCacheConstIterator entry(candidate);
+    ResourceSpriteCacheConstIterator end(end_cache->header);
     return entry != end
         ? static_cast<i32>(GetObjPaletteBank(&storage.palettes,
             static_cast<ResourceSpritePaletteNode const *>(entry.node)->entry.handle))
