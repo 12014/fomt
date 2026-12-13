@@ -232,11 +232,4 @@ struct FestivalAnimalSelectionCore : HardwareContext {
     FestivalSelectionPhase phase;
 };
 
-
-
-
-EXTERN_C
-SceneTransitionOwner RunFestivalAnimalSelectionCore(FestivalAnimalSelectionCore * core);
-EXTERN_C_END
-
 #endif // ANIMAL_FESTIVAL_SELECTION_HH

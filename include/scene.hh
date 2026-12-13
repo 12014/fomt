@@ -8,9 +8,11 @@ struct SceneTransition;
 struct SceneOwner;
 struct SceneTransitionOwner;
 struct GameSceneState;
+struct FestivalAnimalSelectionCore;
 
 EXTERN_C
 SceneTransitionOwner RunGameSceneState(GameSceneState * state);
+SceneTransitionOwner RunFestivalAnimalSelectionCore(FestivalAnimalSelectionCore * core);
 EXTERN_C_END
 
 // The two-word conversion record holds a reference to the erased pointer slot
@@ -83,8 +85,9 @@ struct SceneTransitionOwner
 {
 private:
     friend SceneTransitionOwner RunGameSceneState(GameSceneState *);
-    // Only the menu handoff may reserve a slot before copying the return request.
-    // It installs the pointer before any operation that can leave the scope.
+    friend SceneTransitionOwner RunFestivalAnimalSelectionCore(FestivalAnimalSelectionCore *);
+    // These handoffs reserve the return slot before the next scene is known.
+    // Each installs the pointer before returning.
     enum Construction { Pending };
     explicit SceneTransitionOwner(Construction) {}
 
