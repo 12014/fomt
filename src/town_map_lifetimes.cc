@@ -96,7 +96,7 @@ static inline TownMapMarkerPosition const & TownMapMarkerKey(RedBlackTreeNode * 
 }
 
 TownMapMarkerIterator TownMapMarkerCounts::InsertWithHint(
-    TownMapMarkerIterator hint, TownMapMarkerCountEntry const & entry)
+    TownMapMarkerIterator const & hint, TownMapMarkerCountEntry const & entry)
 {
     if (hint.node == header->left) {
         if (node_count == 0)

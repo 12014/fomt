@@ -300,11 +300,6 @@ extern "C" bool TownMapHotspotContains(
     return result;
 }
 
-// The native tree insertion uses caller storage for its nontrivial iterator result.
-extern "C" void InsertTownMapMarkerCountWithHint(TownMapMarkerIterator * result,
-    TownMapMarkerCounts * counts, TownMapMarkerIterator const * hint,
-    TownMapMarkerCountEntry const * value);
-
 struct TownMapMarkerLookup {
     TownMapMarkerIterator position;
     TownMapMarkerIterator end;
@@ -323,24 +318,13 @@ inline void * operator new(size_t, void * storage, TownMapStackPlacement)
     return storage;
 }
 
-static inline bool TownMapPositionLess(TownMapMarkerPosition const * lhs, TownMapMarkerPosition const * rhs)
-{
-    return *lhs < *rhs;
-}
-
-static inline bool TownMapIteratorsEqual(RedBlackTreeNode ** lhs, RedBlackTreeNode ** rhs)
-{
-    return *lhs == *rhs;
-}
-
 static inline void FindTownMapPositionLowerBound(RedBlackTreeNode ** result, TownMapMarkerCounts * counts,
     TownMapMarkerPosition const * position)
 {
     RedBlackTreeNode * lower_bound = counts->header;
     RedBlackTreeNode * node = lower_bound->parent;
     while (node != nullptr) {
-        i32 less = TownMapPositionLess(&static_cast<TownMapMarkerNode *>(node)->entry.position, position);
-        if (!less) {
+        if (!(static_cast<TownMapMarkerNode *>(node)->entry.position < *position)) {
             lower_bound = node;
             node = lower_bound->left;
         } else {
@@ -350,6 +334,11 @@ static inline void FindTownMapPositionLowerBound(RedBlackTreeNode ** result, Tow
     *result = lower_bound;
 }
 
+struct TownMapMarkerStorage {
+    u8 marker[sizeof(TownMapMarker)] ALIGN(4);
+    TownMapMarkerLookup lookup;
+};
+
 void AddTownMapMarker(TownMapUiCore * core, Location const * location, u32 resource_id)
 {
     enum {
@@ -357,10 +346,7 @@ void AddTownMapMarker(TownMapUiCore * core, Location const * location, u32 resou
         MarkerSpacing = 8,
         MarkerScrollDelta = 256,
     };
-    struct {
-        u8 marker[sizeof(TownMapMarker)] ALIGN(4);
-        u8 lookup[sizeof(TownMapMarkerLookup)] ALIGN(4);
-    } storage;
+    TownMapMarkerStorage storage;
 
     if (resource_id >= core->marker_archive.GetEntryDescriptorCount())
         return;
@@ -393,51 +379,39 @@ void AddTownMapMarker(TownMapUiCore * core, Location const * location, u32 resou
     if (position == nullptr)
         return;
 
-    TownMapMarker * marker = reinterpret_cast<TownMapMarker *>(storage.marker);
+    void * marker = storage.marker;
     TownMapMarkerCounts * counts = &core->marker_counts;
-    // Keep the lookup member accesses relative to the shared stack slot.
-    new (storage.lookup) TownMapMarkerLookup;
-    FindTownMapPositionLowerBound(&reinterpret_cast<TownMapMarkerLookup *>(storage.lookup)->position.node,
-        counts, position);
+    FindTownMapPositionLowerBound(&storage.lookup.position.node, counts, position);
 
     bool needs_insert = false;
-    reinterpret_cast<TownMapMarkerLookup *>(storage.lookup)->end.node = counts->header;
-    if (TownMapIteratorsEqual(&reinterpret_cast<TownMapMarkerLookup *>(storage.lookup)->position.node,
-            &reinterpret_cast<TownMapMarkerLookup *>(storage.lookup)->end.node)
-        || TownMapPositionLess(position, &static_cast<TownMapMarkerNode *>(
-            reinterpret_cast<TownMapMarkerLookup *>(storage.lookup)->position.node)->entry.position))
+    storage.lookup.end.node = counts->header;
+    if (storage.lookup.position == storage.lookup.end
+        || *position < static_cast<TownMapMarkerNode *>(storage.lookup.position.node)->entry.position)
         needs_insert = true;
     if (needs_insert) {
-        reinterpret_cast<TownMapMarkerLookup *>(storage.lookup)->previous.node =
-            reinterpret_cast<TownMapMarkerLookup *>(storage.lookup)->position.node;
-        {
-            i32 count = 0;
-            TownMapMarkerCountEntry * entry = &reinterpret_cast<TownMapMarkerLookup *>(storage.lookup)->entry;
-            entry->position = *position;
-            entry->count = count;
-        }
-        {
-            TownMapMarkerIterator * hint = &reinterpret_cast<TownMapMarkerLookup *>(storage.lookup)->hint;
-            reinterpret_cast<TownMapMarkerLookup *>(storage.lookup)->hint =
-                reinterpret_cast<TownMapMarkerLookup *>(storage.lookup)->previous;
-            InsertTownMapMarkerCountWithHint(&reinterpret_cast<TownMapMarkerLookup *>(storage.lookup)->inserted,
-                counts, hint, &reinterpret_cast<TownMapMarkerLookup *>(storage.lookup)->entry);
-        }
-        reinterpret_cast<TownMapMarkerLookup *>(storage.lookup)->position.node =
-            reinterpret_cast<TownMapMarkerLookup *>(storage.lookup)->inserted.node;
+        storage.lookup.previous = storage.lookup.position;
+        i32 count = 0;
+        TownMapMarkerCountEntry & entry = storage.lookup.entry;
+        entry.position = *position;
+        entry.count = count;
+
+        TownMapMarkerIterator & hint = storage.lookup.hint;
+        hint = storage.lookup.previous;
+        new (&storage.lookup.inserted) TownMapMarkerIterator(counts->InsertWithHint(hint, entry));
+        storage.lookup.position = storage.lookup.inserted;
     }
 
-    RedBlackTreeNode * node = reinterpret_cast<TownMapMarkerLookup *>(storage.lookup)->position.node;
+    RedBlackTreeNode * node = storage.lookup.position.node;
     u32 x = position->x;
     u8 count = static_cast<TownMapMarkerNode *>(node)->entry.count++;
     u8 y = position->y;
     u32 stacked_x = static_cast<u8>(count) * MarkerSpacing + x;
 
     // The resource handle reuses the space occupied by the completed lookup.
-    reinterpret_cast<TownMapMarkerLookup *>(storage.lookup)->~TownMapMarkerLookup();
-    new (storage.lookup) IndexedResourceHandle(&core->marker_archive, resource_id, MarkerScrollDelta);
+    storage.lookup.~TownMapMarkerLookup();
+    new (&storage.lookup) IndexedResourceHandle(&core->marker_archive, resource_id, MarkerScrollDelta);
     new (marker, TownMapStackPlacement()) TownMapMarker(
-        stacked_x, y, *reinterpret_cast<IndexedResourceHandle *>(storage.lookup));
+        stacked_x, y, *reinterpret_cast<IndexedResourceHandle *>(&storage.lookup));
 
     core->markers.PushBack(*reinterpret_cast<TownMapMarker *>(storage.marker));
 }

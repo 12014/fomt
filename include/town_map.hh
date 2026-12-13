@@ -190,8 +190,8 @@ struct TownMapMarkerIterator;
 
 struct TownMapMarkerCounts {
     inline ~TownMapMarkerCounts();
-    TownMapMarkerIterator InsertWithHint(TownMapMarkerIterator hint,
-        TownMapMarkerCountEntry const & entry) asm("InsertTownMapMarkerCountWithHint");
+    TownMapMarkerIterator InsertWithHint(TownMapMarkerIterator const & hint,
+        TownMapMarkerCountEntry const & entry);
 
     u32 unk_00;
     RedBlackTreeNode * header;
