@@ -24,6 +24,8 @@ struct Rucksack
         typedef ReverseIterator<const_iterator> const_reverse_iterator;
         typedef ReverseIterator<iterator> reverse_iterator;
 
+        enum { SLOT_COUNT = 8 };
+
         Slots() : m_size(0) {}
         inline Slots(Slots const & other);
         ~Slots()
@@ -46,9 +48,7 @@ struct Rucksack
         reverse_iterator rend() { return reverse_iterator(begin()); }
         const_reverse_iterator rend() const { return const_reverse_iterator(begin()); }
         size_type size() const { return m_size; }
-        size_type max_size() const { return 8; }
-        size_type capacity() const { return 8; }
-        bool empty() const { return m_size == 0; }
+        size_type max_size() const { return SLOT_COUNT; }
         reference operator[](size_type idx) { return reinterpret_cast<T *>(m_data)[idx]; }
         const_reference operator[](size_type idx) const { return reinterpret_cast<T const *>(m_data)[idx]; }
         T push_back(T value);
@@ -57,10 +57,9 @@ struct Rucksack
     private:
         friend struct Rucksack;
         inline void ResizeForUpgrade(u32 desired, T const & value);
-        static inline void ConstructRange(const_iterator first, const_iterator last, iterator destination);
 
         u32 m_size;
-        u32 m_data[(sizeof(T) * 8 + sizeof(u32) - 1) / sizeof(u32)];
+        u32 m_data[(sizeof(T) * SLOT_COUNT + sizeof(u32) - 1) / sizeof(u32)];
     };
 
     enum
