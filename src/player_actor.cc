@@ -26,8 +26,11 @@
 #include "farmer.hh"
 #include "thumb_register_scope.h"
 #include <new>
+#include <algorithm>
 
 #include "data/scripts/fomt_scripts.mary.h"
+
+extern template u8 const * std::find(u8 const *, u8 const *, u8 const &);
 
 inline void PlayerSpriteSlots::Push(PlayerSpriteSlot const & slot)
 {
@@ -4732,9 +4735,7 @@ static inline void OrientToolOffset(PlayerOffset & offset, u8 facing)
 }
 
 extern "C" void * CopyPurifiedToolStack(void *, void const *, u32) asm("memcpy");
-// The linked STL specialization has no runtime iterator-category argument.
-extern "C" u8 const * FindRankInToolSpiral(u8 const *, u8 const *, u8 const &) asm(
-    "find__H2ZPUcZUc_X01T0RCX11G26random_access_iterator_tag_X01");
+
 static inline bool IsFarmAnimalEntitySlot(u32 id)
 {
     return id - ENTITY_FARM_DOG <= ENTITY_BARN_ANIMAL_SLOT_16 - ENTITY_FARM_DOG;
@@ -6005,7 +6006,7 @@ void PlayerActor::UpdateAction(HardwareInputState * input, bool minute_advanced)
         u8 const * ranks = this->tool_target.spiral.ranks;
         u8 const * ranks_end = ranks + 15 * 15;
         u8 const * rank_position
-            = FindRankInToolSpiral(ranks, ranks_end, this->tool_target.spiral.rank);
+            = std::find(ranks, ranks_end, this->tool_target.spiral.rank);
         if (rank_position != ranks_end) {
             u32 index = rank_position - ranks;
             PlayerOffset tile_offset;
