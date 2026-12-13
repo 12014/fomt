@@ -465,9 +465,7 @@ struct PlayerStepCorners {
 
     Vec2 * End()
     {
-        // Preserve the Thumb address arithmetic through the count field.
-        return reinterpret_cast<Vec2 *>(reinterpret_cast<uptr>(this) +
-            offsetof(PlayerStepCorners, storage) + count * sizeof(Vec2));
+        return reinterpret_cast<Vec2 *>(storage + count * sizeof(Vec2));
     }
 
     void Append(Vec2 const & corner)
@@ -482,13 +480,14 @@ struct PlayerStepCorners {
 
 struct PlayerUpdateFrame {
     PlayerStepCorners corners;
-    u8 terrain_result[sizeof(MapTerrainView)] ALIGN(4);
+    MapTerrainView terrain_result;
     Box returned_box;
     Box bounds;
     u8 corner_inputs[8][sizeof(Vec2)] ALIGN(__alignof__(Vec2));
     GameSceneScriptRequest request;
-    u8 goddess_tool[sizeof(Tool)];
-    u8 kappa_tool[sizeof(Tool)];
+
+    explicit PlayerUpdateFrame(PlayerActor const & player)
+        : returned_box(player.GetBox()), bounds(returned_box) {}
 };
 
 static inline Vec2 * ConstructPlayerStepCorner(void * storage, i32 x, i32 y)
@@ -498,7 +497,6 @@ static inline Vec2 * ConstructPlayerStepCorner(void * storage, i32 x, i32 y)
 
 void PlayerActor::Update(EntityUpdateContext const & context)
 {
-    PlayerUpdateFrame frame;
     UpdateAction(context.input, context.minute_advanced);
     UpdatePlayerMovementAndCollision(this);
 
@@ -513,67 +511,52 @@ void PlayerActor::Update(EntityUpdateContext const & context)
         unk_10.Get()->Update();
 
     if ((x_speed_q16 || y_speed_q16) && action_state != 0x35) {
-        {
-            // Keep the GetBox virtual entry after the result address in the call sequence.
-            typedef void (*ReadBounds)(Box *, PlayerActor const *);
-            enum {
-                VTableOffset = sizeof(AEntity) - sizeof(ReadBounds const *),
-                GetBoxSlot = 0x0C / sizeof(ReadBounds),
-            };
-            ReadBounds const * table = *reinterpret_cast<ReadBounds const * const *>(
-                reinterpret_cast<u8 *>(this) + VTableOffset);
-            Box * result = &frame.returned_box;
-            asm ("" : "+l"(result) : "l"(table));
-            table[GetBoxSlot](result, this);
-        }
-
-        frame.bounds = frame.returned_box;
-        Box * bounds = &frame.bounds;
+        PlayerUpdateFrame frame(*this);
+        Box const & bounds = frame.bounds;
         frame.corners.count = 0;
         switch (facing) {
         case FACING_DOWN:
             frame.corners.Append(*ConstructPlayerStepCorner(
-                frame.corner_inputs[0], bounds->x1, bounds->y2 - 1));
+                frame.corner_inputs[0], bounds.x1, bounds.y2 - 1));
             frame.corners.Append(*ConstructPlayerStepCorner(
-                frame.corner_inputs[1], bounds->x2 - 1, bounds->y2 - 1));
+                frame.corner_inputs[1], bounds.x2 - 1, bounds.y2 - 1));
             break;
         case FACING_UP:
             frame.corners.Append(*ConstructPlayerStepCorner(
-                frame.corner_inputs[2], bounds->x1, bounds->y1));
+                frame.corner_inputs[2], bounds.x1, bounds.y1));
             frame.corners.Append(*ConstructPlayerStepCorner(
-                frame.corner_inputs[3], bounds->x2 - 1, bounds->y1));
+                frame.corner_inputs[3], bounds.x2 - 1, bounds.y1));
             break;
         case FACING_LEFT:
             frame.corners.Append(*ConstructPlayerStepCorner(
-                frame.corner_inputs[4], bounds->x1, bounds->y1));
+                frame.corner_inputs[4], bounds.x1, bounds.y1));
             frame.corners.Append(*ConstructPlayerStepCorner(
-                frame.corner_inputs[5], bounds->x1, bounds->y2 - 1));
+                frame.corner_inputs[5], bounds.x1, bounds.y2 - 1));
             break;
         case FACING_RIGHT:
             frame.corners.Append(*ConstructPlayerStepCorner(
-                frame.corner_inputs[6], bounds->x2 - 1, bounds->y1));
+                frame.corner_inputs[6], bounds.x2 - 1, bounds.y1));
             frame.corners.Append(*ConstructPlayerStepCorner(
-                frame.corner_inputs[7], bounds->x2 - 1, bounds->y2 - 1));
+                frame.corner_inputs[7], bounds.x2 - 1, bounds.y2 - 1));
             break;
         }
 
         GameObject * world;
-        MapTerrainView * returned_terrain;
         {
             u32 map_id = location_map;
             // Keep the world address separate from the terrain result slot.
             THUMB_REGISTER_SCOPE(1, world = GetGameWorld(*this));
-            returned_terrain = new (frame.terrain_result) MapTerrainView(world->GetMapTerrain(map_id));
+            new (&frame.terrain_result) MapTerrainView(world->GetMapTerrain(map_id));
         }
 
-        MapTerrainView * terrain = returned_terrain;
+        MapTerrainView const & terrain = frame.terrain_result;
         u32 corner_index = 0;
         FieldRenderTileAttributes const * attributes;
         u32 width;
         Vec2 * corner;
         if (corner_index < frame.corners.count) {
-            attributes = terrain->attributes;
-            width = terrain->width;
+            attributes = terrain.attributes;
+            width = terrain.width;
             corner = frame.corners.Begin();
         }
         while (corner_index < frame.corners.count) {
@@ -581,8 +564,8 @@ void PlayerActor::Update(EntityUpdateContext const & context)
             i32 y = corner->y >> 3;
             FieldRenderTileAttributes const * tile;
             if (attributes && static_cast<u32>(x) <= width &&
-                static_cast<u32>(y) <= terrain->height) {
-                u8 const * indices = terrain->indices;
+                static_cast<u32>(y) <= terrain.height) {
+                u8 const * indices = terrain.indices;
                 u32 offset = y * width + x;
                 if (indices)
                     offset = indices[offset];
@@ -606,17 +589,15 @@ void PlayerActor::Update(EntityUpdateContext const & context)
     }
 
     if (context.minute_advanced) {
-        ToolStack const * held_tool = &save_image->farmer.held_tool;
-        if (!held_tool->IsEmpty()) {
-            Tool tool = held_tool->GetTool();
-            Tool * goddess = new (frame.goddess_tool) Tool(tool);
-            if (goddess->GetId() == ITEM_TOOL_GEM_GODDESS)
+        ToolStack const & held_tool = save_image->farmer.held_tool;
+        if (!held_tool.IsEmpty()) {
+            Tool const goddess = held_tool.GetTool();
+            if (goddess.GetId() == ITEM_TOOL_GEM_GODDESS)
                 ChangeStaminaAndFatigue(1, 0);
         }
-        if (!held_tool->IsEmpty()) {
-            Tool tool = held_tool->GetTool();
-            Tool * kappa = new (frame.kappa_tool) Tool(tool);
-            if (kappa->GetId() == ITEM_TOOL_GEM_KAPPA && func_0800EE2C(save_image->farmer))
+        if (!held_tool.IsEmpty()) {
+            Tool const kappa = held_tool.GetTool();
+            if (kappa.GetId() == ITEM_TOOL_GEM_KAPPA && func_0800EE2C(save_image->farmer))
                 ChangeStaminaAndFatigue(0, -1);
         }
     }
@@ -4950,11 +4931,10 @@ static inline u32 WoolArticleId(u32 grade)
 
 void PlayerActor::UpdateAction(HardwareInputState * input, bool minute_advanced)
 {
-
     u32 stopped = 0;
     this->x_speed_q16 = stopped;
     this->y_speed_q16 = stopped;
-    // Keep the zero byte offset live across cast and jump cases for agbcp.
+    // Keep the zero offset live across fishing and jump actions for register allocation.
     u32 position_byte_offset = 0;
     if (this->item_landing_input_delay) {
         --this->item_landing_input_delay;
@@ -5317,6 +5297,7 @@ void PlayerActor::UpdateAction(HardwareInputState * input, bool minute_advanced)
         }
         switch (this->tool_action_kind) {
         case PLAYER_TOOL_ACTION_SICKLE: {
+            // Byte references on the charge paths preserve the stack slots shared by tool actions.
             this->tool_target.spiral.ranks = ::gPlayerToolSpiralRanks[0];
             reinterpret_cast<u8 &>(this->tool_target.spiral.swing_step) = 1;
             switch (this->tool_charge_level) {
@@ -5487,7 +5468,7 @@ void PlayerActor::UpdateAction(HardwareInputState * input, bool minute_advanced)
                         target_offset.y = row - 4;
                         OrientToolOffset(target_offset, this->facing);
                         reinterpret_cast<bool &>(this->action_had_effect)
-                            = (reinterpret_cast<u8 &>(this->action_had_effect) != 0)
+                            = (this->action_had_effect != 0)
                             | (GetGameWorld(*this)->UseHammerAtLocation(
                                    Location(this->location_map,
                                        (this->x_q16 >> 16) + target_offset.x * 16,
@@ -5566,7 +5547,7 @@ void PlayerActor::UpdateAction(HardwareInputState * input, bool minute_advanced)
                         target_offset.y = row - 4;
                         OrientToolOffset(target_offset, this->facing);
                         reinterpret_cast<bool &>(this->action_had_effect)
-                            = (reinterpret_cast<u8 &>(this->action_had_effect) != 0)
+                            = (this->action_had_effect != 0)
                             | (GetGameWorld(*this)->UseHammerAtLocation(
                                    Location(this->location_map,
                                        (this->x_q16 >> 16) + target_offset.x * 16,
@@ -5637,7 +5618,7 @@ void PlayerActor::UpdateAction(HardwareInputState * input, bool minute_advanced)
                 if (!this->fishing_attempt.area
                     && !(this->save_image->event_state.kappa_daily_appearance_event_state)) {
                     i32 kappa_roll = (::rand() >> 4) & 255;
-                    if (kappa_roll + (i32)((u32)(u16)position_byte_offset >> 16) <= 1) {
+                    if (kappa_roll + static_cast<i32>(position_byte_offset >> 16 >> 16) <= 1) {
                         {
                             GameSceneScriptRequest request;
                             static_cast<GameObject *>(world)->QueueScript(
@@ -5930,7 +5911,7 @@ void PlayerActor::UpdateAction(HardwareInputState * input, bool minute_advanced)
         for (u32 lane = 0; lane <= 4; lane++) {
             if (this->tool_target.hoe.active_rows[lane]) {
                 PlayerOffset tile_offset;
-                tile_offset.x = reinterpret_cast<u8 &>(this->tool_target.hoe.column) + 1;
+                tile_offset.x = this->tool_target.hoe.column + 1;
                 tile_offset.y = (i32)lane - 2;
                 OrientToolOffset(tile_offset, this->facing);
                 u32 map_id = this->location_map;
@@ -5963,7 +5944,7 @@ void PlayerActor::UpdateAction(HardwareInputState * input, bool minute_advanced)
                     break;
                 case 2: {
                     i32 random_value = ::rand();
-                    reinterpret_cast<u16 &>(this->hoe_coins) += random_value % 16 + 5;
+                    this->hoe_coins += random_value % 16 + 5;
                     break;
                 }
                 case 4:
@@ -5975,25 +5956,23 @@ void PlayerActor::UpdateAction(HardwareInputState * input, bool minute_advanced)
             }
         next_row:;
         }
-        ++reinterpret_cast<u8 &>(this->tool_target.hoe.column);
-        if (reinterpret_cast<u8 &>(this->tool_target.hoe.column)
-            != reinterpret_cast<u8 &>(this->tool_target.hoe.end_column))
+        ++this->tool_target.hoe.column;
+        if (this->tool_target.hoe.column != this->tool_target.hoe.end_column)
             return;
         AwardPlayerToolExperience(*this, 0);
-        if (reinterpret_cast<u8 &>(this->hoe_power_berry))
+        if (this->hoe_power_berry)
             this->ObtainPowerBerry();
-        else if (reinterpret_cast<u16 &>(this->hoe_coins))
-            ::GivePlayerMoney(this, reinterpret_cast<u16 &>(this->hoe_coins));
+        else if (this->hoe_coins)
+            ::GivePlayerMoney(this, this->hoe_coins);
         else
             this->action_state = 0;
         static_cast<GameObject *>(world)->SpawnPendingFarmMoles();
         return;
     }
     case 28: {
-        if (reinterpret_cast<u8 &>(this->tool_target.spiral.swing_step)
-                != reinterpret_cast<u8 &>(this->tool_target.spiral.swing_limit)
+        if (this->tool_target.spiral.swing_step != this->tool_target.spiral.swing_limit
             && this->IsAnimationCountdownZero())
-            ++reinterpret_cast<u8 &>(this->tool_target.spiral.swing_step);
+            ++this->tool_target.spiral.swing_step;
         u8 const * ranks = this->tool_target.spiral.ranks;
         u8 const * ranks_end = ranks + 15 * 15;
         u8 const * rank_position
@@ -6007,18 +5986,17 @@ void PlayerActor::UpdateAction(HardwareInputState * input, bool minute_advanced)
             Location target(this->location_map, (this->x_q16 >> 16) + tile_offset.x * 16,
                 (this->y_q16 >> 16) + tile_offset.y * 16);
             reinterpret_cast<bool &>(this->action_had_effect)
-                = (reinterpret_cast<u8 &>(this->action_had_effect) != 0)
+                = (this->action_had_effect != 0)
                 | (GetGameWorld(*this)->UseSickleAtLocation(target) != 0);
         }
-        if (reinterpret_cast<u8 &>(this->tool_target.spiral.last_rank)
-            <= reinterpret_cast<u8 &>(this->tool_target.spiral.rank)) {
+        if (this->tool_target.spiral.last_rank <= this->tool_target.spiral.rank) {
             AwardPlayerToolExperience(*this, 1);
             if (this->IsAnimationCountdownZero())
                 this->action_state = 0;
             else
                 this->action_state = 0x1d;
         } else
-            ++reinterpret_cast<u8 &>(this->tool_target.spiral.rank);
+            ++this->tool_target.spiral.rank;
         return;
     }
     case 29:
@@ -6041,24 +6019,22 @@ void PlayerActor::UpdateAction(HardwareInputState * input, bool minute_advanced)
             return;
         }
         PlayerOffset water_offset;
-        water_offset.x = (i8) reinterpret_cast<u8 &>(this->tool_target.rectangle.first_column)
+        water_offset.x = this->tool_target.rectangle.first_column
             + this->tool_target.rectangle.column;
-        water_offset.y = (i8) reinterpret_cast<u8 &>(this->tool_target.rectangle.first_row)
+        water_offset.y = this->tool_target.rectangle.first_row
             + this->tool_target.rectangle.row;
         OrientToolOffset(water_offset, this->facing);
         reinterpret_cast<bool &>(this->action_had_effect)
-            = (reinterpret_cast<u8 &>(this->action_had_effect) != 0)
+            = (this->action_had_effect != 0)
             | (static_cast<u8>(GetGameWorld(*this)->vfunc_D8(
                    Location(this->location_map, (this->x_q16 >> 16) + water_offset.x * 16,
                        (this->y_q16 >> 16) + water_offset.y * 16)))
                 != 0);
 
         ::func_0800ED54(*this->farmer, 1);
-        if (++this->tool_target.rectangle.row
-            != reinterpret_cast<u8 &>(this->tool_target.rectangle.rows))
+        if (++this->tool_target.rectangle.row != this->tool_target.rectangle.rows)
             return;
-        if (++this->tool_target.rectangle.column
-            == reinterpret_cast<u8 &>(this->tool_target.rectangle.columns)) {
+        if (++this->tool_target.rectangle.column == this->tool_target.rectangle.columns) {
             AwardPlayerToolExperience(*this, 4);
             this->action_state = 0;
         } else
@@ -6198,40 +6174,38 @@ void PlayerActor::UpdateAction(HardwareInputState * input, bool minute_advanced)
             this->movement_mode = 0;
             FinishPlayerJumpMotion(this);
             {
-                PlayerHeldGraphic * m = &this->held_graphic;
+                PlayerHeldGraphic * held = &this->held_graphic;
                 bool holding_graphic;
-                do {
-                    holding_graphic = false;
-                } while (0);
-                if (m->state == 1)
+                // Keep the landing state in a separate register from the height.
+                THUMB_REGISTER_SCOPE(1, holding_graphic = false;);
+                if (held->state == 1)
                     holding_graphic = true;
                 if (holding_graphic) {
                     next = 0x150000;
-                    m->height = next;
+                    held->height = next;
                 }
             }
             ::UpdatePlayerPedometer(*this);
             break;
         }
-        u32 time = (u16)this->animation_countdown;
+        u32 const time = static_cast<u16>(this->animation_countdown);
         if (time <= 16)
             AdvancePlayerJumpMotion(this);
         {
-            PlayerHeldGraphic * const graphic = &this->held_graphic;
-            u8 * p = reinterpret_cast<u8 *>(graphic);
-            PlayerHeldGraphic * m;
+            // Keep the state read separate from the cursor used to write the jump height.
+            PlayerHeldGraphic & graphic = this->held_graphic;
+            PlayerHeldGraphic * held;
             next = 0;
             {
-                u8 k = *p;
-                m = reinterpret_cast<PlayerHeldGraphic *>(
-                    position_byte_offset + reinterpret_cast<u32>(p));
-                if (k == 1)
-                    next = 1;
+                u8 state = graphic.state;
+                held = reinterpret_cast<PlayerHeldGraphic *>(
+                    position_byte_offset + reinterpret_cast<uptr>(&graphic));
+                next = (state == 1);
             }
             if (next) {
                 // Preserve the separate height and cursor registers in this animation.
-                next = m->height + ((u32)(u16)(u32) reinterpret_cast<u8 *>(this) >> 16);
-                i32 old = next;
+                next = held->height + (reinterpret_cast<uptr>(this) >> 16 >> 16);
+                i32 const old = next;
                 switch (time) {
                 case 16:
                 case 4:
@@ -6242,7 +6216,7 @@ void PlayerActor::UpdateAction(HardwareInputState * input, bool minute_advanced)
                     break;
                 }
                 if (next != old)
-                    m->height = next;
+                    held->height = next;
             }
         }
         break;
