@@ -3,6 +3,7 @@
 #include "prelude.h"
 #include "scene_special_merchant_shop.hh"
 #include "item.hh"
+#include "thumb_register_scope.h"
 #include "font_decimal.hh"
 #include "font_draw.hh"
 
@@ -32,26 +33,12 @@ static inline SpecialMerchantShopCatalogEntry GetSpecialMerchantShopCatalogEntry
     return gSpecialMerchantShopCatalog[selection];
 }
 
-typedef void (*BuildCatalogIconGroup)(IndexedResourceGroupResult *, IndexedResourceProvider const *, u32);
-
-// Preserve the copy emitted for the old compiler's group return slot.
-extern "C" void CopyCatalogIconGroup(void *, void const *, u32) asm("memcpy");
-
-static inline void ReadCatalogIconGroup(IndexedResourceHandle const & handle, ShopScreenRow & row)
+static inline void AssignArticleIcon(IndexedResourceGroupResult & group, IndexedResourceGroupResult const & icon)
 {
-    // This provider ABI passes an aggregate result in an explicit output slot.
-    IndexedResourceProvider const * provider = handle.resource;
-    BuildCatalogIconGroup const * table = *reinterpret_cast<BuildCatalogIconGroup const * const *>(provider);
-    u32 const group_index = handle.CurrentGroupIndex();
-    // Preserve address formation through the adjacent row and icon work records.
-    uptr const returned_group_offset = sizeof(ShopScreenRow) + sizeof(IndexedResourceArchive)
-        + sizeof(ShopScreenSprite) + sizeof(IndexedResourceGroupResult);
-    IndexedResourceGroupResult * const result = reinterpret_cast<IndexedResourceGroupResult *>(
-        reinterpret_cast<uptr>(&row) + (static_cast<u32>(static_cast<u16>(group_index)) >> 16)
-        + returned_group_offset);
-    enum { BUILD_GROUP_ENTRY = 4 };
-    BuildCatalogIconGroup const build = table[BUILD_GROUP_ENTRY];
-    build(result, provider, group_index);
+    // Keep the article return slot live across the copy so its address is hoisted before the catalog cursor.
+    asm ("" : : "l"(&icon));
+    group = icon;
+    asm ("" : : "l"(&icon));
 }
 
 void SpecialMerchantShopSceneCore::DrawCatalog()
@@ -62,11 +49,9 @@ void SpecialMerchantShopSceneCore::DrawCatalog()
     IndexedResourceArchive article_archive(gCommonIndexedResourceArchive);
     ShopScreenSprite article_sprite(&article_archive);
     IndexedResourceGroupResult current_group;
-    // The virtual group builder fills this aligned stack slot.
-    u32 icon_return_storage[sizeof(IndexedResourceGroupResult) / sizeof(u32)];
 
     ClearScrollBuffer(scroll.Get());
-    // Keep the original range-clearing cursors and the count load independent.
+    // Keep the range endpoints separate from the count reload.
     u32 * count_address = &rows.count;
     register ShopScreenRow * first asm("r12") = rows.Begin();
     ShopScreenRow * const last = &rows[rows.count];
@@ -74,7 +59,6 @@ void SpecialMerchantShopSceneCore::DrawCatalog()
     ShopScreenRow * current = first;
     asm ("" : "+r"(first), "+r"(count_address));
     u32 const previous_count = *count_address;
-    asm ("" : : "r"(current), "r"(finish));
     if (current != finish) {
         do {
             current->~ShopScreenRow();
@@ -88,6 +72,8 @@ void SpecialMerchantShopSceneCore::DrawCatalog()
         u32 const * catalog_count;
         do {
             u32 const * selection = &catalog.entries[index];
+            // Keep the catalog cursor in a high register across both icon lookups.
+            THUMB_REGISTER_SCOPE(3, asm ("" : : "r"(selection)));
             row.y = tile_row * 8;
             SpecialMerchantShopCatalogEntry entry = GetSpecialMerchantShopCatalogEntry(*selection);
             catalog_count = &catalog.count;
@@ -97,24 +83,25 @@ void SpecialMerchantShopSceneCore::DrawCatalog()
                 u16 const icon_id = article.GetIconId();
                 ResolveIndexedResourceHandle(&article_sprite.handle, icon_id);
 
-                IndexedResourceGroupResult * const returned = reinterpret_cast<IndexedResourceGroupResult *>(icon_return_storage);
-                ReadCatalogIconGroup(article_sprite.handle, row);
-                CopyCatalogIconGroup(returned, returned, sizeof(*returned));
-                current_group = *returned;
-                row.tiles = static_cast<IndexedResourceTileUnit * const volatile &>(current_group.tiles.data);
-                row.palette = static_cast<IndexedResourcePaletteBank * const volatile &>(current_group.palettes.data);
+                AssignArticleIcon(current_group, article_sprite.handle.GetGroupData());
+                row.tiles = static_cast<IndexedResourceTileUnit * const volatile &>(
+                    current_group.tiles.data);
+                row.palette = static_cast<IndexedResourcePaletteBank * const volatile &>(
+                    current_group.palettes.data);
                 rows.PushBack(row);
             } else {
-                IndexedResourceArchive player_archive(gSpecialMerchantRecordPlayerArchive);
-                ShopScreenSprite player_sprite(&player_archive);
+                // Retain the zero used by the record player sprite in a low register.
+                THUMB_REGISTER_SCOPE(2, {
+                    IndexedResourceArchive player_archive(gSpecialMerchantRecordPlayerArchive);
+                    ShopScreenSprite player_sprite(&player_archive);
 
-                IndexedResourceGroupResult * const returned = reinterpret_cast<IndexedResourceGroupResult *>(icon_return_storage);
-                ReadCatalogIconGroup(player_sprite.handle, row);
-                CopyCatalogIconGroup(returned, returned, sizeof(*returned));
-                current_group = *returned;
-                row.tiles = static_cast<IndexedResourceTileUnit * const volatile &>(current_group.tiles.data);
-                row.palette = static_cast<IndexedResourcePaletteBank * const volatile &>(current_group.palettes.data);
-                rows.PushBack(row);
+                    current_group = player_sprite.handle.GetGroupData();
+                    row.tiles = static_cast<IndexedResourceTileUnit * const volatile &>(
+                        current_group.tiles.data);
+                    row.palette = static_cast<IndexedResourcePaletteBank * const volatile &>(
+                        current_group.palettes.data);
+                    rows.PushBack(row);
+                });
             }
 
             u16 * const price_tile = &scroll->rows[tile_row][25];
