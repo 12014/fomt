@@ -25,19 +25,6 @@
 
 #include <new>
 
-static inline void SubmitBirthdaySprite(NewGameBirthdayInputCore * core,
-    HardwareSpriteOamRecord const & attributes)
-{
-    HardwareSpriteBufferState * buffer =
-        GetHardwareSpriteBuffer(&core->state);
-    u32 count = buffer->sprite_count;
-    if (count < ARRAY_COUNT(buffer->sprites)) {
-        HardwareSpriteOamSlot & destination = buffer->sprites[count];
-        memcpy(&destination, &attributes, offsetof(HardwareSpriteOamRecord, affine_coefficient));
-        buffer->sprite_count = count + 1;
-    }
-}
-
 NewGameBirthdayInputCore::NewGameBirthdayInputCore(GameDate initial_date)
     : HardwareContext(HardwareInputRepeatParameters(30, 1)), unk_08(0),
       ui_state(new UiStateOwner(0, 31, 15, unk_08,
@@ -618,7 +605,14 @@ void RenderBirthdayInputSprites(NewGameBirthdayInputCore * core)
         attributes.y = core->glyphs[index].y;
         attributes.tile_index = core->glyph_tiles.GetTileIndex()
             + core->glyphs[index].glyph_index * UiSpriteGlyphBuffer::TileCount;
-        SubmitBirthdaySprite(core, attributes);
+
+        HardwareSpriteBufferState * buffer = GetHardwareSpriteBuffer(&core->state);
+        u32 count = buffer->sprite_count;
+        if (count < ARRAY_COUNT(buffer->sprites)) {
+            HardwareSpriteOamSlot & destination = buffer->sprites[count];
+            memcpy(&destination, &attributes, offsetof(HardwareSpriteOamRecord, affine_coefficient));
+            buffer->sprite_count = count + 1;
+        }
     }
     // Copy only the six attribute bytes; the buffer owns affine coefficients.
     if (core->cursor_visible) {

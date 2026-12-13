@@ -114,15 +114,6 @@ static inline void DrawFestivalDigit(u32 dims, void * tiles, u32 glyph, i32 back
     DrawCharacterGlyphTo2DGfxBufferExt(dims, tiles, 0, 0, glyph, background, ink);
 }
 
-template<class T>
-static inline void AppendFestivalRecord(FestivalSelectionRecords<T, 16> & rows, T const & row)
-{
-    if (rows.count <= 15) {
-        new (rows.End()) T(row);
-        ++rows.count;
-    }
-}
-
 static inline void AddFestivalSlot(FestivalSelectionAnimalSlots * list, u32 index)
 {
     if (list->count <= 15) {
@@ -276,11 +267,14 @@ static inline void DrawFestivalName(FestivalAnimalSelectionCore * core, Livestoc
     {
         u32 rows_offset = offsetof(FestivalAnimalSelectionCore, name_rows);
         FestivalSelectionRecords<FestivalSelectionNameRow, 16> * list;
-// Materialize the list address separately from the row offset.
+        // Keep the list address separate from the tile offset in the Thumb code.
 append_name:
         list = reinterpret_cast<FestivalSelectionRecords<FestivalSelectionNameRow, 16> *>(
             reinterpret_cast<u8 *>(core) + rows_offset);
-        AppendFestivalRecord(*list, record);
+        if (list->count <= 15) {
+            new (list->End()) FestivalSelectionNameRow(record);
+            ++list->count;
+        }
     }
 }
 
