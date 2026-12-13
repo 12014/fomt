@@ -30,7 +30,7 @@ bool UiTextWindowBorderCommand::Run()
     return false;
 }
 
-// This is the stack-argument and return convention of the window constructor.
+// Use the constructor entry to initialize the packed fields before the list and both commands.
 extern "C" UiTextWindow * ConstructUiTextWindow(UiTextWindow * window, i32 x, i32 y,
     u32 width, u32 height, u32 background, u32 screen, u32 palette, u32 mode)
     asm("__12UiTextWindowiiUiUiUiUiUiUi");
@@ -50,8 +50,6 @@ extern "C" UiTextWindow * ConstructUiTextWindow(UiTextWindow * window, i32 x, i3
         SharedTileOffset = 20,
         ConfigurationOffset = offsetof(UiTextWindow, height) + sizeof(window->height),
     };
-    u32 character_configuration, tile_state;
-    u32 background_and_screen, palette_configuration;
     UiTextWindow::Phase initial_phase_value = UiTextWindow::HIDDEN;
     // The frame and upload phase share a staged halfword.
     u16 initial_phase[1] = { initial_phase_value };
@@ -61,60 +59,62 @@ extern "C" UiTextWindow * ConstructUiTextWindow(UiTextWindow * window, i32 x, i3
     window->width = width;
     window->height = height;
 
+    // The packed fields overlap across byte, halfword and word updates.
+    // Keep each intermediate value for the upload and border commands.
+    u8 * const config = reinterpret_cast<u8 *>(window) + ConfigurationOffset;
+
+    u32 background_and_screen;
     {
         u32 background_index;
-        u32 clear_background;
-        u8 configuration;
         {
             u32 mask = BackgroundMask;
             background_index = background & mask;
             // Retain the original temporary's register allocation for the packed read.
             mask = 0;
         }
-        configuration = *(reinterpret_cast<u8 *>(window) + ConfigurationOffset);
-        clear_background = ~static_cast<u32>(BackgroundMask);
-        background_and_screen = clear_background;
+        u8 const configuration = config[0];
+        background_and_screen = ~static_cast<u32>(BackgroundMask);
         background_and_screen &= configuration;
         background_and_screen |= background_index;
         {
             u32 screen_index = (screen & ScreenBlockMask) << ScreenBlockAddressShift;
-            background_and_screen &= clear_background
-                - ((ScreenBlockMask << ScreenBlockAddressShift) - BackgroundMask);
+            background_and_screen &= ~(static_cast<u32>(ScreenBlockMask) << ScreenBlockAddressShift);
             background_and_screen |= screen_index;
         }
-        *(reinterpret_cast<u8 *>(window) + ConfigurationOffset) = background_and_screen;
+        config[0] = background_and_screen;
     }
 
+    u32 character_configuration;
     {
         u32 character_bits = ((screen >> 3) & BackgroundMask) << CharacterBlockAddressShift;
-        {
-            u32 configuration = *reinterpret_cast<u16 *>(
-                reinterpret_cast<u8 *>(window) + ConfigurationOffset);
-            character_configuration = ~(static_cast<u32>(BackgroundMask) << CharacterBlockAddressShift);
-            character_configuration &= configuration;
-            character_configuration |= character_bits;
-        }
-        *reinterpret_cast<u16 *>(reinterpret_cast<u8 *>(window) + ConfigurationOffset) = character_configuration;
+        u16 & character_halfword = *reinterpret_cast<u16 *>(config);
+        u32 const configuration = character_halfword;
+        character_configuration = ~(static_cast<u32>(BackgroundMask) << CharacterBlockAddressShift);
+        character_configuration &= configuration;
+        character_configuration |= character_bits;
+        character_halfword = character_configuration;
     }
 
+    u32 tile_state;
     {
         u32 screen_tile = (((screen & 7) * (BG_SCREEN_SIZE / TILE_SIZE_4BPP) + SharedTileOffset)
             & TileIndexMask) << FirstTileShift;
-        tile_state = *reinterpret_cast<u32 *>(
-            reinterpret_cast<u8 *>(window) + ConfigurationOffset)
-            & ~(static_cast<u32>(TileIndexMask) << FirstTileShift);
+        u32 & tile_word = *reinterpret_cast<u32 *>(config);
+        tile_state = tile_word & ~(static_cast<u32>(TileIndexMask) << FirstTileShift);
         tile_state |= screen_tile;
-        *reinterpret_cast<u32 *>(reinterpret_cast<u8 *>(window) + ConfigurationOffset) = tile_state;
+        tile_word = tile_state;
     }
 
+    u32 palette_configuration;
     {
         u32 mask = PaletteMask;
         u32 palette_bits = (palette & mask) << PaletteShift;
-        u8 configuration = *(reinterpret_cast<u8 *>(window) + ConfigurationOffset + sizeof(u16));
+        u8 & palette_byte = config[sizeof(u16)];
+        u8 const configuration = palette_byte;
         palette_configuration = ~(static_cast<u32>(PaletteMask) << PaletteShift);
         palette_configuration &= configuration;
         palette_configuration |= palette_bits;
-        *(reinterpret_cast<u8 *>(window) + ConfigurationOffset + sizeof(u16)) = palette_configuration;
+        palette_byte = palette_configuration;
         // Retain the palette mask's live range through its packed field write.
         mask = 0;
     }
@@ -125,14 +125,14 @@ extern "C" UiTextWindow * ConstructUiTextWindow(UiTextWindow * window, i32 x, i3
 
     new (InPlace, &window->pending_uploads) HardwareLinkedList();
 
-    u32 character_block = (character_configuration << 23) >> 30;
+    u32 const character_block = (character_configuration << 23) >> 30;
     // Keep the upload tile index separate from the packed window configuration.
     u32 first_tile;
     do {
         tile_state <<= 13;
         first_tile = tile_state >> 22;
     } while (0);
-    u32 tile_index = (character_block << 9) + first_tile;
+    u32 const tile_index = (character_block << 9) + first_tile;
     // Reuse the tile temporary for the shared graphics transfer count.
     tile_state = gUiSharedTileByteCount >> 5;
     u8 dither = (mode == 1);
