@@ -770,25 +770,16 @@ static inline SceneTransitionOwner RunFarmMapSession(FarmMapScreenCore * map)
     HardwareDisplayState * display = GetHardwareDisplayState(&map->state);
     HardwareDisplayRegisterValue display_value;
     u16 & staged = display_value.value;
-    u16 const dispcnt = DISPCNT_BG1_ON | DISPCNT_BG2_ON | DISPCNT_BG3_ON
+    // Keep DISPCNT in the same low register for the staged and shadow writes.
+    register u16 dispcnt asm("r1") = DISPCNT_BG1_ON | DISPCNT_BG2_ON | DISPCNT_BG3_ON
         | DISPCNT_OBJ_ON | DISPCNT_OBJ_1D_MAP;
-    staged = dispcnt;
-    asm ("" : : "m"(staged));
-    register u16 value asm("r1") = dispcnt;
-    // Keep the original order of the halfword writes.
-    asm volatile ("strh %1, [%0]"
-        :
-        : "l"(&display->registers.control.dispcnt), "l"(value)
-        : "memory");
-    staged = BGCNT_SIZE(3) | BGCNT_SCREENBASE(28) | BGCNT_MOSAIC;
-    asm ("" : : "m"(staged));
-    display->registers.background_control[3] = staged;
-    staged = BGCNT_SIZE(3) | BGCNT_SCREENBASE(24) | BGCNT_MOSAIC;
-    asm ("" : : "m"(staged));
-    display->registers.background_control[2] = staged;
-    staged = BGCNT_SIZE(3) | BGCNT_SCREENBASE(20) | BGCNT_MOSAIC;
-    asm ("" : : "m"(staged));
-    display->registers.background_control[1] = staged;
+    display->registers.control.dispcnt = staged = dispcnt;
+    display->registers.background_control[3] = staged =
+        BGCNT_SIZE(3) | BGCNT_SCREENBASE(28) | BGCNT_MOSAIC;
+    display->registers.background_control[2] = staged =
+        BGCNT_SIZE(3) | BGCNT_SCREENBASE(24) | BGCNT_MOSAIC;
+    display->registers.background_control[1] = staged =
+        BGCNT_SIZE(3) | BGCNT_SCREENBASE(20) | BGCNT_MOSAIC;
     map->LoadGraphics();
     map->FadeIn();
 
