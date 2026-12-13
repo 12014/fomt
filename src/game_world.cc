@@ -3686,14 +3686,13 @@ static inline bool AdvanceCatchupClockTick(WorldCalendarSource * clock)
 
 void GameSceneWorld::AdvanceClockTo(GameTime const & time)
 {
-    u16 const * target_time = reinterpret_cast<u16 const *>(&time);
     struct
     {
         WorldClockEntityList subminute;
         WorldClockEntityList minute;
     } frame;
 
-    u16 const * saved_time = reinterpret_cast<u16 const *>(&save->clock.calendar.time);
+    GameTime const & current = save->clock.calendar.time;
     u32 restore_suspension = updates_suspended;
     if (restore_suspension)
         ResumeUpdates();
@@ -3704,18 +3703,17 @@ void GameSceneWorld::AdvanceClockTo(GameTime const & time)
     AEntity * minute_entity = nullptr;
     AEntity ** entity_slots = cursor;
 
-    u32 const target_time_bits = *target_time;
+    // Keep the packed time live through entity preparation for Thumb register allocation.
+    u32 const target_time_bits = *reinterpret_cast<u16 const *>(&time);
     for (; cursor != end; ++cursor)
     {
         AEntity * entity = *cursor;
         if (entity)
         {
-            // The zero offset keeps the entity cursor live across the virtual call.
-            u32 const address_adjustment = static_cast<u16>(target_time_bits + reinterpret_cast<uptr>(entity)) >> 16;
-            typedef void (*Prepare)(AEntity *);
-            Prepare * entries = *reinterpret_cast<Prepare **>(reinterpret_cast<uptr>(entity)
-                + offsetof(AEntity, unk_10) + sizeof(SmartPtr<EntityVisualController>) + address_adjustment);
-            entries[5](entity);
+            // This zero step preserves the cursor register across the virtual call.
+            u32 const adjustment = static_cast<u16>(target_time_bits + (end - cursor)) >> 16;
+            entity->vfunc_14();
+            cursor += adjustment;
         }
     }
 
@@ -3755,7 +3753,7 @@ void GameSceneWorld::AdvanceClockTo(GameTime const & time)
         input.minute_advanced = true;
         for (cursor = frame.minute.entities; cursor != minute_end; ++cursor)
             (*cursor)->Update(input);
-        if ((*target_time & 0x07FF) == (*saved_time & 0x07FF))
+        if (time.clock_hour == current.clock_hour && time.clock_minute == current.clock_minute)
             break;
         input.minute_advanced = false;
     }
