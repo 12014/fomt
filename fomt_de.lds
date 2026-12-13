@@ -332,8 +332,8 @@ SECTIONS
         src/world_ambient_behaviors.o(.text);
         src/world_ambient_controller.o(.text);
         src/scene_text_variable_lifetimes.o(.text);
+        src/farming_tutorial_callbacks.o(.text);
         src/farming_tutorial.o(.text);
-        src/farming_tutorial_transition_lifetimes.o(.text);
         src/farming_tutorial_script.o(.text);
         src/ui_text_window_commands.o(.text);
         src/main_menu_data.o(.text);
@@ -432,8 +432,8 @@ SECTIONS
         src/animal_actor_lifetimes.o(.rodata);
         src/world_ambient_behaviors.o(.rodata);
         src/scene_text_variable_lifetimes.o(.rodata);
+        src/farming_tutorial_callbacks.o(.rodata);
         src/farming_tutorial.o(.rodata);
-        src/farming_tutorial_transition_lifetimes.o(.rodata);
         src/ui_text_window.o(.rodata);
         src/ui_text_window_commands.o(.rodata);
         src/main_menu_widget_lifetimes.o(.rodata);

@@ -13,11 +13,9 @@
 
 struct FarmingTutorialScene : FarmingTutorialSceneBase, HardwareContext, AScriptEngine {
     FarmingTutorialScene(SceneTransitionOwner next, MaryFarmingTutorialKind value);
-    virtual ~FarmingTutorialScene();
     virtual SceneTransitionOwner Run();
-    // The member ABI receives the complete scene. Its native virtual entry
-    // in farming_tutorial.cc includes the AScriptEngine subobject adjustment.
     virtual int OnCall(int id);
+    virtual ~FarmingTutorialScene();
     void Push(i32 value);
 
     SceneTransitionOwner continuation;

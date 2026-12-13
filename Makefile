@@ -313,8 +313,8 @@ $(addprefix $(BUILD_DIR)/src/, \
     new_game_birthday_input_lifetimes.o farm_map_screen_lifetimes.o \
     records_screen_lifetimes.o scroll_menu_lifetimes.o staff_credits_lifetimes.o \
     town_map_lifetimes.o scene_reference_page_lifetimes.o script_engine_lifetimes.o \
-    script_jump_table_search.o farming_tutorial.o \
-    farming_tutorial_transition_lifetimes.o scene_gamecube_link_lifetimes.o \
+    script_jump_table_search.o farming_tutorial_callbacks.o \
+    farming_tutorial.o scene_gamecube_link_lifetimes.o \
     gamecube_link_scene_lifetimes.o farming_tutorial_world_lifetimes.o \
     farming_tutorial_map_lifetimes.o farming_tutorial_player_lifetimes.o \
     player_actor_lifetimes.o npc_actor_lifetimes.o scene_cooking_lifetimes.o \
