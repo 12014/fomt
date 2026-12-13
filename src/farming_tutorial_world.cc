@@ -323,10 +323,10 @@ MapTerrainView FarmingTutorialWorld::GetMapTerrain(u32 map_id)
     return MapTerrainView(attributes, indices, width, height);
 }
 
-extern "C" FarmingTutorialWorldOwner CreateFarmingTutorialWorld()
+extern "C" SmartPtr<FarmingTutorialWorldBase> CreateFarmingTutorialWorld()
 {
     GameSceneWorldMap * map = new FarmingTutorialMap;
-    return FarmingTutorialWorldOwner(new FarmingTutorialWorld(GameSceneWorldMapOwner(map)));
+    return SmartPtr<FarmingTutorialWorldBase>(new FarmingTutorialWorld(GameSceneWorldMapOwner(map)));
 }
 
 extern "C" GameSceneWorldMap * func_080AD774(FarmingTutorialWorld * world)

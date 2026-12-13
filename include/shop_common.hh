@@ -24,6 +24,24 @@ static inline DmaTransferDescriptor const & MakeShopTransfer(DmaTransferDescript
     return transfer;
 }
 
+// Overrides provide the icon and description directly. Other entries use a Food id.
+struct ShopMealMenuEntry {
+    u32 food_or_icon_id;
+    u32 price;
+    char const * description_override;
+    u32 uses_description_override;
+    i32 stamina_change;
+    i32 fatigue_change;
+    u32 unk_18;
+};
+
+struct ShopMealOrder {
+    u32 icon_id;
+    u32 unk_04;
+    i32 stamina_change;
+    i32 fatigue_change;
+};
+
 // Shop rows and catalog indices are plain records. Unused slots are left
 // uninitialized, and insertion and erasure operate on the counted range.
 template<class T, u32 Capacity>

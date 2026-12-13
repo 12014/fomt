@@ -7,59 +7,6 @@
 #include "farming_tutorial_map.hh"
 #include "smart_ptr.hh"
 
-struct FarmingTutorialWorldBase;
-
-template <class World>
-struct TutorialWorldOwner
-{
-    struct Transfer
-    {
-        void * & source;
-        World * value;
-
-        Transfer(void * & slot, World * world) : source(slot), value(world) {}
-
-        World * release() const
-        {
-            source = nullptr;
-            return value;
-        }
-    };
-
-    void * value;
-
-    World * release()
-    {
-        World * world = static_cast<World *>(value);
-        value = nullptr;
-        return world;
-    }
-
-    explicit TutorialWorldOwner(World * world = nullptr) : value(world) {}
-    TutorialWorldOwner(TutorialWorldOwner & other) : value(other.release()) {}
-    TutorialWorldOwner(Transfer transfer) : value(transfer.release()) {}
-    ~TutorialWorldOwner() { delete static_cast<World *>(value); }
-
-    TutorialWorldOwner & operator=(World * world)
-    {
-        if (world != value)
-            delete Get();
-        value = world;
-        return *this;
-    }
-
-    TutorialWorldOwner & operator=(TutorialWorldOwner & other)
-    {
-        return operator=(other.release());
-    }
-
-    World * Get() const { return static_cast<World *>(value); }
-    World * operator->() const { return Get(); }
-    operator Transfer() { return Transfer(value, Get()); }
-};
-
-typedef TutorialWorldOwner<FarmingTutorialWorldBase> FarmingTutorialWorldOwner;
-
 #pragma interface "farming_tutorial_world.hh"
 
 // The tutorial shares the first 44 virtual-table words with GameObjectBase,
@@ -175,9 +122,6 @@ struct FarmingTutorialWorld : FarmingTutorialWorldBase {
     GameSceneWorldData data;
 };
 
-
-
-
-extern "C" FarmingTutorialWorldOwner CreateFarmingTutorialWorld();
+extern "C" SmartPtr<FarmingTutorialWorldBase> CreateFarmingTutorialWorld();
 
 #endif // FARMING_TUTORIAL_WORLD_HH

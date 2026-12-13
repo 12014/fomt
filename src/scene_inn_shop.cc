@@ -18,7 +18,7 @@ InnShopSceneCore::~InnShopSceneCore()
 {
 }
 
-InnShopOrderOwner InnShopSceneCore::TakeOrder()
+SmartPtr<ShopMealOrder> InnShopSceneCore::TakeOrder()
 {
     return order;
 }
@@ -28,7 +28,7 @@ void InnShopSceneCore::UpdateDescription(u32 selection)
     if (gInnShopMenu[this->catalog[this->selected_row]]
             .uses_description_override == 0)
     {
-        Food food(gInnShopMenu[this->catalog[selection]].food_ui_id);
+        Food food(gInnShopMenu[this->catalog[selection]].food_or_icon_id);
 
         SetShopDescriptionText(this, food.GetDesc());
     }
@@ -89,8 +89,8 @@ void InnShopSceneCore::Run()
     }
 
     ShopScreenRow row;
-    InnShopMenuEntry offer;
-    InnShopMenuEntry const * selected;
+    ShopMealMenuEntry offer;
+    ShopMealMenuEntry const * selected;
     row.x = 16;
     u32 tile_row = 4;
     IndexedResourceArchive archive(gCommonIndexedResourceArchive);
@@ -104,7 +104,7 @@ void InnShopSceneCore::Run()
     u32 const menu_count = catalog.Size();
     void * const preview_storage = storage;
     if (i < menu_count) {
-        InnShopMenuEntry * destination = &offer;
+        ShopMealMenuEntry * destination = &offer;
         u32 const * menu_size;
         do {
             menu_size = &catalog.count;
@@ -119,11 +119,11 @@ void InnShopSceneCore::Run()
             } while (0);
             u32 icon_id;
             if (override_icon == 0) {
-                new (InPlace, preview_storage) Food(offer.food_ui_id);
+                new (InPlace, preview_storage) Food(offer.food_or_icon_id);
                 Food const * preview = static_cast<Food *>(preview_storage);
                 icon_id = preview->GetIconId();
             } else {
-                icon_id = offer.food_ui_id;
+                icon_id = offer.food_or_icon_id;
             }
 
             // This identity folds away after keeping the group return slot inside the loop.
@@ -168,7 +168,7 @@ void InnShopSceneCore::Run()
     bool closing = false;
     // Keep the slot address live across frame updates, separate from the closing flag.
     BlendPointer * active_slot = owner;
-    InnShopMenuEntry * entry;
+    ShopMealMenuEntry * entry;
     for (;;) {
         UpdateHardwareFrame(this);
         UpdateHardwareInput(&state);
@@ -197,28 +197,21 @@ void InnShopSceneCore::Run()
 
                     if (affordable) {
                         phase = PayForOrder;
-                        InnShopOrder * purchase = new InnShopOrder;
-                        void ** slot = &order.value;
-                        if (purchase != *slot)
-                            delete static_cast<InnShopOrder *>(*slot);
-                        *slot = purchase;
+                        ShopMealOrder * purchase = new ShopMealOrder;
+                        order = purchase;
 
-                        u32 icon_id;
                         if (selected->uses_description_override == 0) {
-                            Food food(offer.food_ui_id);
-                            icon_id = food.GetIconId();
+                            Food food(offer.food_or_icon_id);
+                            purchase->icon_id = food.GetIconId();
                         } else {
-                            icon_id = offer.food_ui_id;
+                            purchase->icon_id = offer.food_or_icon_id;
                         }
-                        purchase->icon_id = icon_id;
-                        InnShopOrder * saved = static_cast<InnShopOrder *>(order.value);
-                        saved->unk_04 = selected->unk_18;
-                        SetHeldActorGraphicIndex(&save->farmer.held_item, static_cast<u16>(saved->icon_id));
+                        order->unk_04 = selected->unk_18;
+                        SetHeldActorGraphicIndex(&save->farmer.held_item, static_cast<u16>(order->icon_id));
                         AdjustFarmerStamina(save->farmer, selected->stamina_change);
                         AdjustFarmerFatigue(save->farmer, selected->fatigue_change);
-                        saved = static_cast<InnShopOrder *>(order.value);
-                        saved->stamina_change = selected->stamina_change;
-                        saved->fatigue_change = selected->fatigue_change;
+                        order->stamina_change = selected->stamina_change;
+                        order->fatigue_change = selected->fatigue_change;
                     } else {
                         SetShopMessageText(this, gText_InnShop_InsufficientGold);
                         dialog.ShowPortrait(TALK_PORTRAIT_DOUG_ANGRY);
@@ -289,23 +282,23 @@ SceneTransitionOwner InnShopScene::Run()
     return continuation;
 }
 
-InnShopOrderOwner InnShopScene::TakeOrder()
+SmartPtr<ShopMealOrder> InnShopScene::TakeOrder()
 {
     return core->TakeOrder();
 }
 
 #include FOMT_TEXT_INCLUDE(scene_inn_shop_1.cc)
 
-InnShopMenuEntry const gInnShopMenu[] = {
-    { 0x1CD, 0  , gText_InnShop_WaterDescription   , 1, 1  , 0  , 1 },
-    { 0x191, 500, gText_InnShop_BoxLunchDescription, 1, 100, -20, 0 },
-    { 0x4C , 300, gText_InnShop_Empty              , 0, 20 , -30, 0 },
-    { 0x73 , 300, gText_InnShop_Empty              , 0, 50 , -3 , 0 },
-    { 0x71 , 250, gText_InnShop_Empty              , 0, 40 , -3 , 0 },
-    { 0x8B , 200, gText_InnShop_Empty              , 0, 20 , -3 , 0 },
-    { 0x4B , 500, gText_InnShop_Empty              , 0, 1  , -40, 0 },
-    { 0x64 , 300, gText_InnShop_Empty              , 0, 3  , -30, 0 },
-    { 0x122, 200, gText_InnShop_MilkDescription    , 1, 3  , -20, 1 },
+ShopMealMenuEntry const gInnShopMenu[] = {
+    { 0x1CD                     ,   0, gText_InnShop_WaterDescription   , 1,   1,   0, 1 },
+    { 0x191                     , 500, gText_InnShop_BoxLunchDescription, 1, 100, -20, 0 },
+    { ITEM_FOOD_SALAD           , 300, gText_InnShop_Empty              , 0,  20, -30, 0 },
+    { ITEM_FOOD_APPLE_PIE       , 300, gText_InnShop_Empty              , 0,  50,  -3, 0 },
+    { ITEM_FOOD_CHEESE_CAKE     , 250, gText_InnShop_Empty              , 0,  40,  -3, 0 },
+    { ITEM_FOOD_COOKIES         , 200, gText_InnShop_Empty              , 0,  20,  -3, 0 },
+    { ITEM_FOOD_WILD_GRAPE_JUICE, 500, gText_InnShop_Empty              , 0,   1, -40, 0 },
+    { ITEM_FOOD_PINEAPPLE_JUICE , 300, gText_InnShop_Empty              , 0,   3, -30, 0 },
+    { 0x122                     , 200, gText_InnShop_MilkDescription    , 1,   3, -20, 1 },
 };
 
 #include FOMT_TEXT_INCLUDE(scene_inn_shop_2.cc)

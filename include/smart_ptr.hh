@@ -3,14 +3,29 @@
 
 #include "prelude.h"
 
-// this is just your traditional std::auto_ptr
-// (std::auto_ptr was removed from modern standards in favor of std::unique_ptr)
-
-// TODO: make sure this is correct
-
+// Copies transfer ownership, as in C++98 auto_ptr.
 template <typename T>
 struct SmartPtr
 {
+private:
+    // A returned temporary cannot bind to SmartPtr &. Cache the pointer
+    // while keeping the original slot available to clear on transfer.
+    struct Transfer
+    {
+        T *& source;
+        T * value;
+
+        Transfer(T *& slot, T * ptr) : source(slot), value(ptr) {}
+
+        T * Move() const
+        {
+            T * result = value;
+            source = nullptr;
+            return result;
+        }
+    };
+
+public:
     typedef T element_type;
 
     explicit SmartPtr(T * ptr = nullptr)
@@ -42,10 +57,18 @@ struct SmartPtr
         return tmp;
     }
 
-public:
     SmartPtr(SmartPtr & other) : inner(other.Move()) {}
 
+    SmartPtr(Transfer other) : inner(other.Move()) {}
+
+    operator Transfer() { return Transfer(inner, inner); }
+
     SmartPtr & operator=(SmartPtr & other)
+    {
+        return operator=(other.Move());
+    }
+
+    SmartPtr & operator=(Transfer other)
     {
         return operator=(other.Move());
     }

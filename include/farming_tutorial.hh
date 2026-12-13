@@ -24,7 +24,7 @@ struct FarmingTutorialScene : FarmingTutorialSceneBase, HardwareContext, AScript
     MaryFarmingTutorialKind kind;
     // Run initializes this state before it is consumed.
     u32 script_state;
-    FarmingTutorialWorldOwner game_object;
+    SmartPtr<FarmingTutorialWorldBase> game_object;
     GameSceneTalkWindowOwner talk_window;
     SmartPtr<HardwareBlendController> screen_blend;
     HardwareMusicPlayerSlot music_player_0;

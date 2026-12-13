@@ -21,7 +21,7 @@ BeachCafeShopSceneCore::~BeachCafeShopSceneCore()
 {
 }
 
-BeachCafeShopOrderOwner BeachCafeShopSceneCore::TakeOrder()
+SmartPtr<ShopMealOrder> BeachCafeShopSceneCore::TakeOrder()
 {
     return order;
 }
@@ -31,7 +31,7 @@ void BeachCafeShopSceneCore::UpdateDescription(u32 selection)
     if (gBeachCafeShopMenu[this->catalog[this->selected_row]]
             .uses_description_override == 0)
     {
-        Food food(gBeachCafeShopMenu[this->catalog[selection]].food_ui_id);
+        Food food(gBeachCafeShopMenu[this->catalog[selection]].food_or_icon_id);
 
         SetShopDescriptionText(this, food.GetDesc());
     }
@@ -59,7 +59,7 @@ void BeachCafeShopSceneCore::Run()
 {
     struct CatalogRowWork {
         ShopScreenRow row;
-        BeachCafeShopMenuEntry menu_entry;
+        ShopMealMenuEntry menu_entry;
     } work;
 
     EnableHardwareForcedBlank(this);
@@ -81,7 +81,7 @@ void BeachCafeShopSceneCore::Run()
         u8 bytes[sizeof(HardwareBlendObject *)];
     } ALIGN(4) storage;
 
-    BeachCafeShopMenuEntry * selected_entry;
+    ShopMealMenuEntry * selected_entry;
     ShopCatalog * catalog_entries;
     void * shared_slot;
     IndexedResourceHandle * icon_handle;
@@ -95,7 +95,7 @@ void BeachCafeShopSceneCore::Run()
             {
                 u32 icon;
                 // Keep the row entry address live through the icon lookup.
-                BeachCafeShopMenuEntry * entry;
+                ShopMealMenuEntry * entry;
                 do {
                     entry = &work.menu_entry;
                 } while (0);
@@ -105,12 +105,12 @@ void BeachCafeShopSceneCore::Run()
                 selected_entry = &work.menu_entry;
                 if (entry->uses_description_override == 0)
                 {
-                    new (InPlace, shared_slot) Food(work.menu_entry.food_ui_id);
+                    new (InPlace, shared_slot) Food(work.menu_entry.food_or_icon_id);
                     icon = static_cast<Food *>(shared_slot)->GetIconId();
                 }
                 else
                 {
-                    icon = work.menu_entry.food_ui_id;
+                    icon = work.menu_entry.food_or_icon_id;
                 }
 
                 // Borrow the handle after choosing the icon so it does not compete with the catalog cursor.
@@ -157,10 +157,10 @@ void BeachCafeShopSceneCore::Run()
         BlendPointer * active_slot = blend_slot;
         ShopCatalog & selection_catalog = this->catalog;
 
-        BeachCafeShopOrder ** order_slot;
+        SmartPtr<ShopMealOrder> * active_order;
         // agbcp weights register references by loop depth, even for these one-pass loops.
         // Keep the order pointer in a register without changing the catalog loop's stack layout.
-        THUMB_REGISTER_SCOPE(11, order_slot = &this->order.value);
+        THUMB_REGISTER_SCOPE(11, active_order = &order);
 
         for (;;)
         {
@@ -189,7 +189,7 @@ void BeachCafeShopSceneCore::Run()
                 if (this->confirm_ready)
                 {
                     // The zero offset keeps the menu slot live across the balance check.
-                    BeachCafeShopMenuEntry * entry = &work.menu_entry
+                    ShopMealMenuEntry * entry = &work.menu_entry
                         + (reinterpret_cast<uptr>(&selection_catalog) >> 16 >> 16);
                     {
                         u32 index = selection_catalog[this->selected_row];
@@ -212,30 +212,25 @@ void BeachCafeShopSceneCore::Run()
                     if (can_afford_order)
                     {
                         this->phase = BEACH_CAFE_CHARGE_ORDER;
-                        BeachCafeShopOrder * new_order = new BeachCafeShopOrder;
-                        {
-                            BeachCafeShopOrder ** previous_order = &this->order.value;
-                            if (new_order != *previous_order)
-                                delete *previous_order;
-                            *previous_order = new_order;
-                        }
+                        ShopMealOrder * purchase = new ShopMealOrder;
+                        order = purchase;
                         if (selected_entry->uses_description_override == 0)
                         {
-                            Food food(work.menu_entry.food_ui_id);
-                            new_order->icon_id = food.GetIconId();
+                            Food food(work.menu_entry.food_or_icon_id);
+                            purchase->icon_id = food.GetIconId();
                         }
                         else
                         {
-                            new_order->icon_id = work.menu_entry.food_ui_id;
+                            purchase->icon_id = work.menu_entry.food_or_icon_id;
                         }
 
-                        (*order_slot)->unk_04 = selected_entry->unk_18;
+                        (*active_order)->unk_04 = selected_entry->unk_18;
                         SetHeldActorGraphicIndex(&this->save->farmer.held_item,
-                            static_cast<u16>((*order_slot)->icon_id));
+                            static_cast<u16>((*active_order)->icon_id));
                         AdjustFarmerStamina(this->save->farmer, selected_entry->stamina_change);
                         AdjustFarmerFatigue(this->save->farmer, selected_entry->fatigue_change);
-                        (*order_slot)->stamina_change = selected_entry->stamina_change;
-                        (*order_slot)->fatigue_change = selected_entry->fatigue_change;
+                        (*active_order)->stamina_change = selected_entry->stamina_change;
+                        (*active_order)->fatigue_change = selected_entry->fatigue_change;
                     }
                     else
                     {
@@ -273,7 +268,7 @@ void BeachCafeShopSceneCore::Run()
 
             case BEACH_CAFE_CHARGE_ORDER:
             {
-                BeachCafeShopMenuEntry * entry = &work.menu_entry;
+                ShopMealMenuEntry * entry = &work.menu_entry;
                 *entry = gBeachCafeShopMenu[selection_catalog[this->selected_row]];
                 // Preserve register allocation at the debit call.
                 THUMB_REGISTER_SCOPE(11, ::SubtractMoneyFromAccount(
@@ -315,19 +310,19 @@ SceneTransitionOwner BeachCafeShopScene::Run()
     return continuation;
 }
 
-BeachCafeShopOrderOwner BeachCafeShopScene::TakeOrder()
+SmartPtr<ShopMealOrder> BeachCafeShopScene::TakeOrder()
 {
     return core->TakeOrder();
 }
 
 #include FOMT_TEXT_INCLUDE(scene_beach_cafe_shop_1.cc)
 
-BeachCafeShopMenuEntry const gBeachCafeShopMenu[] = {
-    { 0x1CD, 0  , gText_BeachCafeShop_WaterDescription    , 1, 1 , 0  , 1 },
-    { 0x63 , 250, gText_BeachCafeShop_EmptyDescription    , 0, 20, -3 , 0 },
-    { 0x1A6, 300, gText_BeachCafeShop_SpaghettiDescription, 1, 40, -5 , 0 },
-    { 0x82 , 200, gText_BeachCafeShop_EmptyDescription    , 0, 30, -3 , 0 },
-    { 0xF7 , 300, gText_BeachCafeShop_SnowConeDescription , 1, 1 , -20, 0 },
+ShopMealMenuEntry const gBeachCafeShopMenu[] = {
+    { 0x1CD               ,   0, gText_BeachCafeShop_WaterDescription    , 1,  1,   0, 1 },
+    { ITEM_FOOD_BAKED_CORN, 250, gText_BeachCafeShop_EmptyDescription    , 0, 20,  -3, 0 },
+    { 0x1A6               , 300, gText_BeachCafeShop_SpaghettiDescription, 1, 40,  -5, 0 },
+    { ITEM_FOOD_PIZZA     , 200, gText_BeachCafeShop_EmptyDescription    , 0, 30,  -3, 0 },
+    { 0xF7                , 300, gText_BeachCafeShop_SnowConeDescription , 1,  1, -20, 0 },
 };
 
 #include FOMT_TEXT_INCLUDE(scene_beach_cafe_shop_2.cc)

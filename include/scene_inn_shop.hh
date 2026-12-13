@@ -4,47 +4,10 @@
 #include "scene.hh"
 #include "smart_ptr.hh"
 #include "fomt_constants.hh"
-
-struct GameStateSaveImage;
 #include "shop_common.hh"
 
-#pragma interface "scene_inn_shop.hh"
+struct GameStateSaveImage;
 
-struct InnShopOrder {
-    u32 icon_id;
-    u32 unk_04;
-    i32 stamina_change;
-    i32 fatigue_change;
-};
-
-// The transfer retains the erased owner slot and its cached typed order.
-
-#pragma interface "src/scene_inn_shop.cc"
-struct InnShopOrderTransfer {
-    void * & source;
-    InnShopOrder * value;
-    InnShopOrderTransfer(void * & input, InnShopOrder * order)
-        : source(input), value(order) {}
-    InnShopOrder * release() const { source = nullptr; return value; }
-};
-
-struct InnShopOrderOwner {
-    void * value;
-    InnShopOrder * release()
-    {
-        InnShopOrder * result = static_cast<InnShopOrder *>(value);
-        value = nullptr;
-        return result;
-    }
-    explicit InnShopOrderOwner(InnShopOrder * input = nullptr) : value(input) {}
-    InnShopOrderOwner(InnShopOrderOwner & other) : value(other.release()) {}
-    InnShopOrderOwner(InnShopOrderTransfer transfer) : value(transfer.release()) {}
-    ~InnShopOrderOwner() { delete static_cast<InnShopOrder *>(value); }
-    operator InnShopOrderTransfer()
-    {
-        return InnShopOrderTransfer(value, static_cast<InnShopOrder *>(value));
-    }
-};
 #pragma interface "scene_inn_shop.hh"
 
 struct InnShopSceneCore;
@@ -53,7 +16,7 @@ struct InnShopScene : AScene {
     InnShopScene(SceneTransitionOwner next, GameStateSaveImage * image);
     virtual ~InnShopScene();
     virtual SceneTransitionOwner Run();
-    InnShopOrderOwner TakeOrder();
+    SmartPtr<ShopMealOrder> TakeOrder();
 
     SmartPtr<InnShopSceneCore> core;
     SceneTransitionOwner continuation;
@@ -62,31 +25,16 @@ struct InnShopScene : AScene {
 struct InnShopSceneCore : ShopScreenCore {
     InnShopSceneCore(GameStateSaveImage * image);
     virtual ~InnShopSceneCore();
-    InnShopOrderOwner TakeOrder();
+    SmartPtr<ShopMealOrder> TakeOrder();
     void UpdateDescription(u32 selection);
     void Run();
 
     i32 phase;
     bool has_ordered;
-    InnShopOrderOwner order;
+    SmartPtr<ShopMealOrder> order;
 };
 
-#pragma interface "scene_inn_shop.hh"
-
-// Run applies the stamina and fatigue changes and copies them to
-// InnShopOrder.
-struct InnShopMenuEntry
-{
-    u32 food_ui_id;
-    u32 price;
-    char const * description_override;
-    u32 uses_description_override;
-    i32 stamina_change;
-    i32 fatigue_change;
-    u32 unk_18;
-};
-
-extern InnShopMenuEntry const gInnShopMenu[];
+extern ShopMealMenuEntry const gInnShopMenu[];
 
 extern char const gText_InnShop_WaterDescription[];
 extern char const gText_InnShop_BoxLunchDescription[];

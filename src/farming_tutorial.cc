@@ -60,13 +60,7 @@ SceneTransitionOwner FarmingTutorialScene::Run()
 
         AScriptEngine::Load(gMaryScriptTable[gFarmingTutorialScriptIds[kind]]);
         script_state = 0;
-        {
-            // Keep the factory temporary alive until the transfer has cleared its source.
-            FarmingTutorialWorldOwner * destination = &game_object;
-            FarmingTutorialWorldOwner const & owner = CreateFarmingTutorialWorld();
-            FarmingTutorialWorldOwner::Transfer transfer = const_cast<FarmingTutorialWorldOwner &>(owner);
-            *destination = transfer.release();
-        }
+        game_object = CreateFarmingTutorialWorld();
     }
     screen_blend = new HardwareBlendController(GetHardwareDisplayState(&state));
 
