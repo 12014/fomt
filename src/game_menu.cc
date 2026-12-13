@@ -12,11 +12,6 @@
 #include "game_menu.hh"
 #include "hardware_dma_queue.hh"
 
-asm_unified(
-    ".include \"asm/macro.inc\"\n"
-    ".include \"asm/gba.inc\"\n"
-);
-
 inline void GameSceneMenuCursorData::RefreshBounds()
 {
     left_limit = core->left_panel.value->item_count;
@@ -30,10 +25,6 @@ GameSceneMenuCorePrefix::GameSceneMenuCorePrefix(GameStateSaveImage * image)
       ui(0, 29, 0, 0, ObjTileCollection(), ObjPaletteCollection())
 {
 }
-
-asm_unified(
-    ".text\n"
-);
 
 extern "C" void InitializeGameMenuDisplay(GameSceneMenuCorePrefix * core)
 {
@@ -71,7 +62,6 @@ extern "C" void InitializeGameMenuDisplay(GameSceneMenuCorePrefix * core)
         BG_PLTT_BANKS[1], highlight.palettes.GetByteCount());
     OpenUiWindow(&core->ui);
 }
-
 
 void GameSceneMenuCorePrefix::Update()
 {
@@ -476,7 +466,6 @@ bool GameSceneMenuSelectionCore::IsCursedTool(Tool tool) const
     }
 }
 
-
 void InitializeItemSelectionMenuDisplay(GameSceneMenuCorePrefix * self)
 {
     InitializeGameMenuDisplay(self);
@@ -603,7 +592,6 @@ extern "C" void UpdateMenuTilemapRendering(GameSceneMenuTilemapData * data)
             OBJ_VRAM_TILES[data->lower_arrow_tiles.GetTileIndex()], group.tiles.GetByteCount());
     }
 }
-
 
 extern "C" void SetStorageMenuPage(GameSceneMenuTilemapData * data, u32 page_index)
 {
@@ -985,7 +973,6 @@ char const * FormatMenuRucksackItemDescription(GameSceneMenuCorePrefix *, FixedS
     }
     return description;
 }
-
 
 // Selection targets in up, down, left, right order.
 MenuGridNavigation const gMenuGridNavigation[18] = {

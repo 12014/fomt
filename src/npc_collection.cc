@@ -113,10 +113,6 @@ NpcCollection::NpcCollection()
     // The remaining state bits, child walking bit and object padding are not cleared.
 }
 
-asm_unified(
-    ".text\n"
-    ".include \"asm/macro.inc\"\n"
-);
 #if defined(REGION_JP)
 
 char const * NpcCollection::GetCharacterName(u32 character_id) const
@@ -133,7 +129,6 @@ char const * NpcCollection::GetCharacterName(u32 character_id) const
     }
 }
 
-
 #elif defined(REGION_US) || defined(REGION_EU) || defined(REGION_DE)
 
 char const * NpcCollection::GetCharacterName(u32 character_id) const
@@ -149,7 +144,6 @@ char const * NpcCollection::GetCharacterName(u32 character_id) const
         return gCharacterNameEntries[character_id].text;
     }
 }
-
 
 #endif
 
@@ -282,9 +276,6 @@ Child const * NpcCollection::GetChild() const
     return has_child ? &child : nullptr;
 }
 
-asm_unified(
-    ".text\n"
-);
 #if defined(REGION_JP)
 
 u32 NpcCollection::GetUnk03_2() const
@@ -358,9 +349,6 @@ bool NpcCollection::IsMarried() const
     return GetSpouseCharacterId() != 0;
 }
 
-asm_unified(
-    ".text\n"
-);
 #if defined(REGION_JP)
 
 bool NpcCollection::HasRequiredFriendshipLevels() const

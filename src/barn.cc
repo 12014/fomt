@@ -517,8 +517,6 @@ void Barn::ClearContestAnimalIndex()
     has_contest_animal = false;
 }
 
-asm(".align 2, 0");
-
 void Barn::MoveToPregnancyStall(u32 pregnancy_stall_idx, u32 ent_idx)
 {
     if (pregnancy_stall_idx < GetPregnancyStallCapacity() && ent_idx < GetCapacity())
@@ -529,8 +527,6 @@ void Barn::MoveToPregnancyStall(u32 pregnancy_stall_idx, u32 ent_idx)
             pregnancy_stall_ent_idx[pregnancy_stall_idx] = ent_idx;
     }
 }
-
-asm(".align 2, 0");
 
 int Barn::AttemptBirth(u32 pregnancy_stall_idx)
 {

@@ -8,12 +8,6 @@
 extern "C" u32 GetMenuHighlightSlot(GameSceneMenuSpriteData const *);
 extern "C" u32 GetMenuHighlightPage(GameSceneMenuSpriteData const *);
 
-asm_unified(
-    ".text\n"
-    ".include \"asm/macro.inc\"\n"
-    ".include \"asm/gba.inc\"\n"
-);
-
 ToolChestSceneCore::ToolChestSceneCore(GameStateSaveImage * image)
     : GameSceneMenuSelectionCore(image)
 {
@@ -218,7 +212,6 @@ bool ToolChestSceneCore::ExchangeHeldTool(i32 selection, u32 page)
     }
     return success;
 }
-
 
 bool ToolChestSceneCore::MoveTool(i32 source, i32 destination)
 {
@@ -478,7 +471,6 @@ bool ToolChestSceneCore::MoveTool(i32 source, i32 destination)
     }
     return success;
 }
-
 
 void ToolChestSceneCore::ShowCannotDiscard(i32 selection)
 {

@@ -112,12 +112,6 @@ void FadeOutTownMap(TownMapUiCore * core)
     }
 }
 
-asm_unified(
-    ".text\n"
-    ".include \"asm/macro.inc\"\n"
-    ".include \"asm/gba.inc\"\n"
-);
-
 extern "C" void UpdateTownMapUi(TownMapUiCore * core)
 {
     HardwareMusicPlayerSlot * music = nullptr;
@@ -447,9 +441,6 @@ void AddTownMapMarker(TownMapUiCore * core, Location const * location, u32 resou
     core->markers.PushBack(*reinterpret_cast<TownMapMarker *>(storage.marker));
 }
 
-asm_unified(
-    ".text\n"
-);
 void DrawTownMap(TownMapUiCore * core)
 {
     UpdateTownMapUi(core);
@@ -800,7 +791,6 @@ TownMapUiScene::~TownMapUiScene()
 {
     delete core;
 }
-
 
 // The display staging halfword and continuation pointer occupy the slot in separate phases.
 union TownMapRunSlot {

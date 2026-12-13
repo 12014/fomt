@@ -147,8 +147,6 @@ void FieldPlot::SetContents(int type, int stage)
     }
 }
 
-asm(".align 2, 0");
-
 u32 FieldPlot::TillSoil(bool sunny)
 {
     u32 result = 0;
@@ -558,8 +556,6 @@ bool FieldPlot::HasLargeObstacle() const
 
     return false;
 }
-
-asm(".align 2, 0");
 
 void FieldPlot::DayUpdate(int weather, GameDate const & date)
 {
@@ -1068,8 +1064,6 @@ u16 const * FieldPlot::GetGroundTiles() const
             return nullptr;
     }
 }
-
-asm(".align 2, 0");
 
 FieldPlotRenderData const * FieldPlot::GetOverlayTiles(FieldPlot const * below, FieldPlot const * above) const
 {

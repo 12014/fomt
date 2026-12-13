@@ -213,9 +213,6 @@ void AnimalActor::RespondToPush(u32 facing, u32 frames)
 {
 }
 
-asm_unified(
-    ".include \"asm/macro.inc\"\n"
-);
 static inline void UpdateAnimalActorVisual(AnimalActor & actor)
 {
     actor.sound_requested = false;
@@ -227,16 +224,6 @@ static inline void UpdateAnimalActorVisual(AnimalActor & actor)
     if (visual != nullptr)
         visual->Update();
 }
-
-#if defined(REGION_JP)
-asm_unified(
-    "    .thumb_func\n"
-    "\n"
-    "    .align 2, 0\n"
-    "\n"
-);
-#elif defined(REGION_US) || defined(REGION_EU) || defined(REGION_DE)
-#endif
 
 DogActor::DogActor(GameObject * world, Dog * saved, Location * ball_location)
     : AnimalActor(world, saved->GetLocation(), ANIMATION_ID_0832),
@@ -254,7 +241,6 @@ DogActor::DogActor(GameObject * world, Dog * saved, Location * ball_location)
     SetBehavior(GetBehavior(), facing);
 }
 
-
 DogActor::~DogActor()
 {
     if (jump_in_progress) {
@@ -263,7 +249,6 @@ DogActor::~DogActor()
     }
     dog->SetLocation(GetLocation());
 }
-
 
 void DogActor::PauseMovement(u32 frames)
 {
@@ -709,7 +694,6 @@ u32 DogActor::GetBehaviorAnimation(u32 behavior) const
     return gDogBehaviorAnimations[dog->GetGrowthStage() == Dog::STAGE_1 ? 1 : 0][behavior];
 }
 
-
 i32 DogActor::GetBehaviorMoveSpeed(u32 behavior) const
 {
     switch (behavior) {
@@ -787,7 +771,6 @@ u32 DogActor::GetBehavior() const
     }
 }
 
-
 void DogActor::DropBall()
 {
     DogBallEntity * ball = static_cast<DogBallEntity *>(game_object->GetEntity(ENTITY_BALL));
@@ -827,12 +810,10 @@ void DogActor::DropBall()
     }
 }
 
-
 bool DogActor::CanBeHit() const
 {
     return !jump_in_progress;
 }
-
 
 void DogActor::ReactToToolHit()
 {
@@ -851,7 +832,6 @@ void DogActor::ReactToToolHit()
     StartActorSpriteEffect(*this, 2, false);
     RequestSound(0xAA);
 }
-
 
 void DogActor::RespondToCall(Location const & origin)
 {
@@ -875,7 +855,6 @@ void DogActor::RespondToCall(Location const & origin)
         }
     }
 }
-
 
 extern "C" void NotifyDogActorBallLanded(DogActor * actor, Location const & origin)
 {
@@ -934,8 +913,6 @@ EntityVisualController * DogActor::CreateVisualController()
     return visual;
 }
 
-
-
 HorseActor::HorseActor(GameObject * world, Horse * saved)
     : AnimalActor(world, saved->GetLocation(), ANIMATION_ID_1922), horse(saved), jump_in_progress(false)
 {
@@ -943,7 +920,6 @@ HorseActor::HorseActor(GameObject * world, Horse * saved)
     rider_mounted = player != 0 && player->IsRidingHorse();
     SetBehavior(GetBehavior(), facing);
 }
-
 
 HorseActor::~HorseActor()
 {
@@ -953,7 +929,6 @@ HorseActor::~HorseActor()
     }
     horse->SetLocation(GetLocation());
 }
-
 
 void HorseActor::PauseMovement(u32 frames)
 {
@@ -1136,7 +1111,6 @@ void HorseActor::Update(EntityUpdateContext const & context)
         visual->Update();
 }
 
-
 void HorseActor::UpdateWhileSuspended(EntityUpdateContext const & context)
 {
     if (rider_mounted != 0 && static_cast<PlayerActor *>(game_object->GetEntity(ENTITY_PLAYER))
@@ -1168,7 +1142,6 @@ void HorseActor::EndRiding()
     horse->SetMovementState(&command);
     SetBehavior(GetBehavior(), facing);
 }
-
 
 u32 HorseActor::GetBehaviorAnimation(u32 behavior) const
 {
@@ -1208,7 +1181,6 @@ i32 HorseActor::GetBehaviorMoveSpeed(u32 behavior) const
     }
 }
 
-
 void HorseActor::SetBehavior(u32 behavior, u32 direction)
 {
     if (behavior != 6 && jump_in_progress)
@@ -1242,7 +1214,6 @@ u32 HorseActor::GetBehavior() const
     }
 }
 
-
 void HorseActor::vfunc_40()
 {
     if (horse->unk_20 == 2) {
@@ -1270,7 +1241,6 @@ void HorseActor::Brush()
     RequestSound(AUDIO_SFX_FOAL_NEIGH);
 }
 
-
 void HorseActor::RespondToPush(u32 direction, u32 frames)
 {
     if (frames >= 60) {
@@ -1282,7 +1252,6 @@ void HorseActor::RespondToPush(u32 direction, u32 frames)
             SetBehavior(GetBehavior(), facing);
     }
 }
-
 
 void HorseActor::RespondToCall(Location const & origin)
 {
@@ -1303,7 +1272,6 @@ void HorseActor::RespondToCall(Location const & origin)
         }
     }
 }
-
 
 extern "C" u32 GetHorseAuxRenderProfile(u32 growth_stage);
 extern "C" u32 GetHorseEffectOffsetKind(u32 growth_stage);
@@ -1360,13 +1328,10 @@ ChickenActor::ChickenActor(GameObject * world, Chicken * saved)
     SetBehavior(GetBehavior(), facing);
 }
 
-
-
 ChickenActor::~ChickenActor()
 {
     livestock->SetLocation(GetLocation());
 }
-
 
 void ChickenActor::PauseMovement(u32 frames)
 {
@@ -1376,7 +1341,6 @@ void ChickenActor::PauseMovement(u32 frames)
     livestock->SetMovementState(&command);
     SetBehavior(GetBehavior(), facing);
 }
-
 
 void ChickenActor::Update(EntityUpdateContext const & context)
 {
@@ -1496,8 +1460,6 @@ void ChickenActor::UpdateBehavior(EntityUpdateContext const & context)
     ApplyMovement(&bounds);
 }
 
-
-
 void ChickenActor::SetBehavior(u32 behavior, u32 direction)
 {
     SetAnimIfChanged(GetBehaviorAnimation(behavior));
@@ -1547,7 +1509,6 @@ i32 ChickenActor::GetBehaviorMoveSpeed(u32 behavior) const
     }
 }
 
-
 bool ChickenActor::CanBeHit() const
 {
     return true;
@@ -1558,10 +1519,6 @@ bool ChickenActor::IsSick() const
     return livestock->IsSick();
 }
 
-asm_unified(
-    ".text\n"
-);
-
 bool ChickenActor::CanBeAttackedByWildDog() const
 {
     bool allowed = false;
@@ -1569,7 +1526,6 @@ bool ChickenActor::CanBeAttackedByWildDog() const
         allowed = true;
     return allowed;
 }
-
 
 void ChickenActor::ReactToToolHit()
 {
@@ -1586,18 +1542,12 @@ void ChickenActor::ReactToToolHit()
     RequestSound(livestock->GetGrowthStage() == Chicken::STAGE_1 ? AUDIO_SEQUENCE_166 : AUDIO_SEQUENCE_165);
 }
 
-
 void ChickenActor::CureSickness()
 {
     livestock->ResetSick();
     if (livestock->IsUnhappy())
         livestock->ResetUnhappy();
 }
-
-asm_unified(
-    ".text\n"
-);
-
 
 void ChickenActor::ReactToDogAttack()
 {
@@ -1636,7 +1586,6 @@ extern "C" u32 GetChickenEffectOffsetKind(u32 growth_stage)
     return 6;
 }
 
-
 EntityVisualController * ChickenActor::CreateVisualController()
 {
     Chicken::GrowthStage growth = livestock->GetGrowthStage();
@@ -1652,8 +1601,6 @@ EntityVisualController * ChickenActor::CreateVisualController()
     return controller;
 }
 
-
-
 CowActor::CowActor(GameObject * world, Cow * saved)
     : AnimalActor(world, saved->GetLocation(), 0x2B0)
 {
@@ -1666,7 +1613,6 @@ CowActor::~CowActor()
 {
     livestock->SetLocation(GetLocation());
 }
-
 
 void CowActor::PauseMovement(u32 frames)
 {
@@ -1852,7 +1798,6 @@ void CowActor::Update(EntityUpdateContext const & context)
     UpdateAnimalActorVisual(*this);
 }
 
-
 void CowActor::SetBehavior(u32 behavior, u32 direction)
 {
     SetAnimIfChanged(GetBehaviorAnimation(behavior));
@@ -1875,7 +1820,6 @@ u32 CowActor::GetBehavior() const
     return GetBarnAnimalBehavior(*livestock);
 }
 
-
 u32 CowActor::GetBehaviorAnimation(u32 behavior) const
 {
     bool pregnant = false;
@@ -1893,7 +1837,6 @@ i32 CowActor::GetBehaviorMoveSpeed(u32 behavior) const
         return 0;
     }
 }
-
 
 void CowActor::RespondToBell(Location const & origin)
 {
@@ -1920,7 +1863,6 @@ void CowActor::RespondToBell(Location const & origin)
         }
     }
 }
-
 
 void CowActor::vfunc_40()
 {
@@ -1953,15 +1895,10 @@ bool CowActor::CanBeMilked() const
     return livestock->CanBeMilked();
 }
 
-
 bool CowActor::IsSick() const
 {
     return livestock->IsSick();
 }
-
-asm_unified(
-    ".text\n"
-);
 
 bool CowActor::CanBeAttackedByWildDog() const
 {
@@ -1970,7 +1907,6 @@ bool CowActor::CanBeAttackedByWildDog() const
         allowed = true;
     return allowed;
 }
-
 
 void CowActor::ReactToToolHit()
 {
@@ -2008,7 +1944,6 @@ void CowActor::Brush()
     }
 }
 
-
 Livestock::ProductRank CowActor::Milk()
 {
     StartActorSpriteEffect(*this, 1, false);
@@ -2016,18 +1951,12 @@ Livestock::ProductRank CowActor::Milk()
     return livestock->ConsumeProduct();
 }
 
-
 void CowActor::CureSickness()
 {
     livestock->ResetSick();
     if (livestock->IsUnhappy())
         livestock->ResetUnhappy();
 }
-
-asm_unified(
-    ".text\n"
-);
-
 
 void CowActor::ReactToDogAttack()
 {
@@ -2045,7 +1974,6 @@ void CowActor::ReactToDogAttack()
     StartActorSpriteEffect(*this, 0, false);
     RequestSound(AUDIO_SEQUENCE_162);
 }
-
 
 void CowActor::RespondToPush(u32 direction, u32 frames)
 {
@@ -2096,7 +2024,6 @@ EntityVisualController * CowActor::CreateVisualController()
     return visual;
 }
 
-
 SheepActor::SheepActor(GameObject * world, Sheep * saved)
     : AnimalActor(world, saved->GetLocation(), 0x921)
 {
@@ -2109,7 +2036,6 @@ SheepActor::~SheepActor()
 {
     livestock->SetLocation(GetLocation());
 }
-
 
 void SheepActor::PauseMovement(u32 frames)
 {
@@ -2295,7 +2221,6 @@ void SheepActor::Update(EntityUpdateContext const & context)
     UpdateAnimalActorVisual(*this);
 }
 
-
 void SheepActor::SetBehavior(u32 behavior, u32 direction)
 {
     SetAnimIfChanged(GetBehaviorAnimation(behavior));
@@ -2318,7 +2243,6 @@ u32 SheepActor::GetBehavior() const
     return GetBarnAnimalBehavior(*livestock);
 }
 
-
 u32 SheepActor::GetBehaviorAnimation(u32 behavior) const
 {
     bool pregnant = false;
@@ -2336,7 +2260,6 @@ i32 SheepActor::GetBehaviorMoveSpeed(u32 behavior) const
         return 0;
     }
 }
-
 
 void SheepActor::RespondToBell(Location const & origin)
 {
@@ -2362,7 +2285,6 @@ void SheepActor::RespondToBell(Location const & origin)
         }
     }
 }
-
 
 void SheepActor::vfunc_40()
 {
@@ -2395,15 +2317,10 @@ bool SheepActor::CanBeSheared() const
     return livestock->CanBeSheared();
 }
 
-
 bool SheepActor::IsSick() const
 {
     return livestock->IsSick();
 }
-
-asm_unified(
-    ".text\n"
-);
 
 bool SheepActor::CanBeAttackedByWildDog() const
 {
@@ -2412,7 +2329,6 @@ bool SheepActor::CanBeAttackedByWildDog() const
         allowed = true;
     return allowed;
 }
-
 
 void SheepActor::ReactToToolHit()
 {
@@ -2450,7 +2366,6 @@ void SheepActor::Brush()
     }
 }
 
-
 Livestock::ProductRank SheepActor::Shear()
 {
     StartActorSpriteEffect(*this, 1, false);
@@ -2460,18 +2375,12 @@ Livestock::ProductRank SheepActor::Shear()
     return rank;
 }
 
-
 void SheepActor::CureSickness()
 {
     livestock->ResetSick();
     if (livestock->IsUnhappy())
         livestock->ResetUnhappy();
 }
-
-asm_unified(
-    ".text\n"
-);
-
 
 void SheepActor::ReactToDogAttack()
 {
@@ -2489,7 +2398,6 @@ void SheepActor::ReactToDogAttack()
     StartActorSpriteEffect(*this, 0, false);
     RequestSound(AUDIO_SEQUENCE_164);
 }
-
 
 void SheepActor::RespondToPush(u32 direction, u32 frames)
 {
@@ -2537,7 +2445,6 @@ EntityVisualController * SheepActor::CreateVisualController()
         StartEntitySpriteEffect(controller, 8, ENTITY_SPRITE_EFFECT_PERSISTENT);
     return visual;
 }
-
 
 extern "C" Box func_08024308(i32 x, i32 y)
 {

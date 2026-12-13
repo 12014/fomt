@@ -94,10 +94,6 @@ void GameSceneWorldMap::Update()
     }
 }
 
-asm_unified(
-    ".include \"asm/macro.inc\"\n"
-);
-
 void GameSceneWorldMap::Draw(HardwareDmaQueue & queue, HardwareDisplayState & display,
     HardwareLinkedList & commands)
 {
@@ -208,7 +204,6 @@ void GameSceneWorldMap::Draw(HardwareDmaQueue & queue, HardwareDisplayState & di
         break;
     }
 }
-
 
 bool MapViewportTilemapCommand::Run()
 {
@@ -801,7 +796,6 @@ EC i32 GetWorldMapViewX(GameSceneWorldMap const * map)
 {
     return map->x.parts.integer;
 }
-
 
 // The three logical map layers use BG3, BG2 and BG1 respectively.
 u32 const gWorldMapViewportScreenBlocks[3] = { 28, 29, 30 };

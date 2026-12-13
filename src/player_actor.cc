@@ -39,8 +39,6 @@ inline void PlayerSpriteSlots::Push(PlayerSpriteSlot const & slot)
 
 #include FOMT_TEXT_INCLUDE(player_actor.cc)
 
-
-
 // This contiguous block immediately precedes the existing Entity-UI data.
 // Native callers establish the widths and offsets below; unresolved fields keep
 // their original gUnk names instead of receiving speculative game meanings.
@@ -285,12 +283,6 @@ u32 AccumulateMaxWateringCanTier(u32 max_tier, Tool const & tool)
     return max_tier;
 }
 
-asm_unified(
-    ".text\n"
-    ".include \"asm/macro.inc\"\n"
-    "    .align 2, 0\n"
-);
-
 extern "C" Vec2 GetTerrainEscapeOffset(MapTerrainView const & map, Box const & box)
 {
     bool probe_result = IsMapTerrainBoxBlocked(map, box);
@@ -322,7 +314,6 @@ extern "C" Vec2 GetTerrainEscapeOffset(MapTerrainView const & map, Box const & b
     // The original-box check or the last escape probe yielded zero.
     return Vec2(probe_result, probe_result);
 }
-
 
 extern "C" void PlayerActorConstructionHook(PlayerActor * self);
 
@@ -444,9 +435,6 @@ bool PlayerActor::IsClockPausedByAction()
     return false;
 }
 
-asm_unified(
-    ".text\n"
-);
 static inline void MoveTerrainProbeBoxX(Box & box, i32 step)
 {
     box.x1 += step;
@@ -1102,7 +1090,6 @@ bool PlayerActor::IsOnOverworld() const
     return false;
 }
 
-
 u32 PlayerActor::GetToolFatiguePenalty() const
 {
     u32 penalty = 0;
@@ -1360,7 +1347,6 @@ void PlayerActor::PickUpRucksackItem(RucksackItem const & item, bool wrapped)
     }
     FindActorSoundPlayer(GetGameWorld(*this)->GetSongPlayerPool())->Start(AUDIO_SFX_PICK_UP_ITEM);
 }
-
 
 Product PlayerActor::GetHeldProduct() const
 {
@@ -1670,11 +1656,6 @@ void PlayerActor::ObtainPowerBerry()
     ShowObtainedBerry(*this, ANIMATION_ID_0351);
 }
 
-asm_unified(
-    ".text\n"
-    "    .align 2, 0\n"
-);
-
 void PlayerActor::BeginHoldingActorGraphic(u16 animation_id)
 {
     action_state = 17;
@@ -1744,11 +1725,6 @@ extern "C" void GivePlayerMoney(PlayerActor * player, u32 amount)
     player->action_active = 1;
 }
 
-asm_unified(
-    ".text\n"
-    "    .align 2, 0\n"
-);
-
 typedef char ShippingBasketProductSizeCheck[(sizeof(Product) == 1) ? 1 : -1];
 
 bool PlayerActor::TryShipHeldItem()
@@ -1792,9 +1768,6 @@ bool PlayerActor::TryShipHeldItem()
     return true;
 }
 
-asm_unified(".text\n.align 2, 0\n");
-
-
 void PlayerActor::ThrowHeldItem()
 {
     if (IsHeldItemEmpty(&save_image->farmer.held_item))
@@ -1821,8 +1794,6 @@ void PlayerActor::ThrowHeldItem()
     SetAnim(static_cast<u16>(SelectPlayerActionAnimation(*this)));
     FindActorSoundPlayer(GetGameWorld(*this)->GetSongPlayerPool())->Start(AUDIO_SFX_THROW_ITEM);
 }
-
-asm_unified(".text\n.align 2, 0\n");
 
 void PlayerActor::UseHeldItem()
 {
@@ -1858,9 +1829,6 @@ void PlayerActor::UseHeldItem()
     SetAnim(static_cast<u16>(SelectPlayerActionAnimation(*this)));
     FindActorSoundPlayer(GetGameWorld(*this)->GetSongPlayerPool())->Start(AUDIO_SFX_THROW_ITEM);
 }
-
-asm_unified(".text\n.align 2, 0\n");
-
 
 void PlayerActor::ClearHeldItem()
 {
@@ -1900,17 +1868,12 @@ bool PlayerActor::GiveBasket()
     return true;
 }
 
-
 extern "C" void PlayerPrepareForScriptedAnimation(PlayerActor * player)
 {
     player->unk_A4 = 0;
     player->held_graphic.state = 0;
     player->SetAnim(0x192);
 }
-
-asm_unified(
-    "    .align 2, 0\n"
-);
 
 void PlayerActor::RestoreAfterScriptedAnimation()
 {
@@ -1940,8 +1903,6 @@ void PlayerActor::RestoreAfterScriptedAnimation()
     action_active = 1;
 }
 
-asm_unified(".text\n.align 2, 0\n");
-
 extern "C" void PlayerShowHoldingTool(PlayerActor & player, MaryItemToolId tool_id)
 {
     player.unk_A4 = 1;
@@ -1960,7 +1921,6 @@ extern "C" void PlayerShowHoldingTool(PlayerActor & player, MaryItemToolId tool_
     player.SetAnim(static_cast<u16>(SelectPlayerActionAnimation(player)));
     player.action_active = 1;
 }
-
 
 void PlayerActor::EatFood(Food const & food)
 {
@@ -2674,10 +2634,6 @@ EntityVisualController * FarmingTutorialPlayer::CreateVisualController()
     return new FarmingTutorialPlayerSpriteController(this);
 }
 
-asm_unified(
-    ".text\n"
-);
-
 void FarmingTutorialPlayer::UpdateWhileSuspended(
     EntityUpdateContext const & context)
 {
@@ -2986,7 +2942,6 @@ extern "C" void PlayerActorConstructionHook(PlayerActor * self)
 {
 }
 
-
 static inline u8 IsAnimalEntitySlot(u32 entity_id)
 {
     return entity_id - ENTITY_FARM_DOG <= ENTITY_BARN_ANIMAL_SLOT_16 - ENTITY_FARM_DOG;
@@ -3139,10 +3094,6 @@ void PlayerActor::AdvanceToolCharge()
         }
     }
 }
-
-asm_unified(
-    "    .align 2, 0\n"
-);
 
 void PlayerActor::InitializeToolCharge()
 {
@@ -3531,7 +3482,6 @@ struct MountedInputFrame {
     HardwareKeySnapshot held;
 };
 
-
 static inline FieldRenderTileAttributes const * FindMountedInteractionTile(
     MapTerrainView const & terrain, u32 x, u32 y)
 {
@@ -3822,7 +3772,6 @@ extern "C" void UpdatePlayerRucksackInput(PlayerActor * player, HardwareInputSta
     }
 }
 
-
 extern "C" void UpdatePlayerItemShortcutInput(PlayerActor * player, HardwareInputState * input)
 {
     HardwareKeySnapshot held = { 0 };
@@ -3894,7 +3843,6 @@ extern "C" void UpdatePlayerItemShortcutInput(PlayerActor * player, HardwareInpu
         player->action_state = 0;
     }
 }
-
 
 extern "C" void UpdatePlayerToolChargeInput(PlayerActor * player, HardwareInputState * input)
 {

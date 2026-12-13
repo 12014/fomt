@@ -289,12 +289,6 @@ $(BUILD_DIR)/%.o: %.c $(BUILD_DIR)/%.d $(TEXT_TOOLS) $(TEXT_CHARMAP) $(CC1)
 $(BUILD_DIR)/%.o: %.cc $(BUILD_DIR)/%.d $(TEXT_TOOLS) $(TEXT_CHARMAP) $(CC1PLUS)
 	$(call FOMT_COMPILE,cc,$(CC1PLUS),$(CXXFLAGS))
 
-# GAS includes inside inline assembly are invisible to the C dependency pass.
-define INLINE_ASM_DEPENDENCY
-$(addprefix $(BUILD_DIR)/,$(addsuffix .o,$(basename $(shell grep -lF '$(1)' $(C_SRCS) $(CXX_SRCS))))): $(1)
-endef
-$(foreach inc,asm/gba.inc asm/macro.inc,$(eval $(call INLINE_ASM_DEPENDENCY,$(inc))))
-
 # This remains the ordinary C++ rule above.  Its explicit authoring marker
 # needs only the selected visible-credit input; field layout is source-derived.
 $(BUILD_DIR)/src/staff_credits.o: FOMT_TEXT_SOURCE_ARGS := $(STAFF_CREDITS_SOURCE)

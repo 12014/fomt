@@ -40,12 +40,6 @@ u16 const gSavedMapFieldItemArchiveSelections[FIELD_ITEM_TOY + 1][2] = {
 #include "map_selection.h"
 #include "hardware_dma.hh"
 
-asm_unified(
-    ".text\n"
-    ".include \"asm/macro.inc\"\n"
-    ".include \"asm/gba.inc\"\n"
-);
-
 u16 GetSavedMapFieldItemArchiveSelection(FieldItemKind kind, u8 use_night_palette)
 {
     return gSavedMapFieldItemArchiveSelections[kind][use_night_palette];
@@ -59,10 +53,6 @@ EC u32 SelectSavedWorldMapData(GameSceneSavedMap * map)
     u32 barn = map->save->farm.barn.GetUpgradeLevel();
     return SelectMapDataId(map->map, season, house, coop, barn);
 }
-
-asm_unified(
-    ".text\n"
-);
 
 #include "hardware_dma.hh"
 void CopyFarmMapTileAttributes(GameSceneWorldMap * map, u32 destination)

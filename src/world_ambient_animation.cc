@@ -1,7 +1,5 @@
 #include "world_ambient_animation.hh"
 
-asm(".include \"asm/macro.inc\"\n");
-
 #include "world_ambient_sprites.hh"
 i16 GetWorldAmbientSpriteAnimationStep(WorldAmbientSprite const * self)
 {

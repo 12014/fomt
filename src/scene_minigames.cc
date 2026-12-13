@@ -34,8 +34,6 @@ SceneTransitionOwner ChickenFestivalContestScene::Run()
     return SceneTransitionOwner(continuation.release());
 }
 
-asm_unified(".text\n.align 2, 0\n");
-
 SceneTransitionOwner HarvestSpriteAnimalCareScene::Run()
 {
     HarvestSpriteAnimalCareSetup setup;
