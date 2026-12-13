@@ -737,68 +737,31 @@ extern "C" bool IsHarvestSpriteWorkTargetAvailable(HarvestSpriteWorkTarget const
                     return false;
                 case RucksackItem::KIND_FOOD:
                 {
-                    u8 food_storage[sizeof(u32)] ALIGN(4);
                     u8 product_storage[sizeof(Product)];
-                    register Product * product asm("r4") = reinterpret_cast<Product *>(product_storage);
-                    // Keep the Product destination live across the hidden Food return.
-                    asm("" : "+l"(product));
-                    ReadPlotFood(reinterpret_cast<Food *>(food_storage), &item);
-                    register u32 id_and_stamina asm("r0");
-                    register u32 id asm("r1");
-                    // Recompute the address after GetFood from the compiler's
-                    // stack operand, then pack the three-byte APCS argument.
-                    asm(
-                        ".macro .Lload_food_slot%= dest, base, displacement=#0]\n\t"
-                        ".ifnc \\base,[sp\n\t"
-                        ".ifnc \\base,[sp]\n\t"
-                        ".error \"Expected a stack slot for the Food return value\"\n\t"
-                        ".endif\n\t"
-                        ".endif\n\t"
-                        ".set .Lfood_offset%=, 0\n\t"
-                        ".set .Lfood_hex%=, 0\n\t"
-                        ".irpc digit, \\displacement\n\t"
-                        ".ifc \\digit,]\n\t"
-                        ".set .Lfood_hex%=, 0\n\t"
-                        ".endif\n\t"
-                        ".ifne .Lfood_hex%=\n\t"
-                        ".set .Lfood_offset%=, (.Lfood_offset%= << 4) + 0x\\digit\n\t"
-                        ".endif\n\t"
-                        ".ifc \\digit,x\n\t"
-                        ".set .Lfood_hex%=, 1\n\t"
-                        ".endif\n\t"
-                        ".endr\n\t"
-                        "add \\dest, sp, #.Lfood_offset%=\n\t"
-                        ".endm\n\t"
-                        ".Lload_food_slot%= %1, %2\n\t"
-                        ".purgem .Lload_food_slot%=\n\t"
-                        "ldrb %0, [%1]\n\t"
-                        "add %1, #1\n\tldrb %1, [%1]\n\t"
-                        "lsl %1, %1, #8\n\torr %1, %0"
-                        : "=&l"(id), "=&l"(id_and_stamina)
-                        : "m"(*reinterpret_cast<u32 const *>(food_storage))
-                        : "cc", "memory");
-                    register u32 packed_food asm("r1") =
-                        reinterpret_cast<u32>(food_storage + offsetof(Food, fatigue_bonus));
-                    asm("ldrb %0, [%0]\n\tlsl %0, %0, #16\n\torr %0, %1"
-                        : "+l"(packed_food) : "l"(id_and_stamina) : "cc");
-                    MakePlotFoodProduct(product, packed_food);
+                    Product * product = reinterpret_cast<Product *>(product_storage);
+                    Food const food = item.GetFood();
+                    // Reload the Food address after the call instead of reusing the frame-relative value.
+                    asm volatile("" : : : "r7");
+
+                    // The packed Food argument occupies the low three bytes of one register.
+                    u32 id = food.id;
+                    i8 const & stamina = food.stamina_bonus;
+                    u32 id_and_stamina = (static_cast<u8>(stamina) << 8) | id;
+                    i8 const & fatigue = food.fatigue_bonus;
+                    MakePlotFoodProduct(product, (static_cast<u8>(fatigue) << 16) | id_and_stamina);
                     u32 price = product->GetPrice();
-                    // Keep the original unsigned nonzero test in this result register.
-                    register bool available asm("r0");
-                    u32 mask;
-                    asm("neg %1, %2\n\torr %1, %2\n\tlsr %0, %1, #31"
-                        : "=l"(available), "=&l"(mask) : "0"(price) : "cc");
-                    return available;
+                    // Keep each arm's nonzero test in r1 so agbcp does not merge the two returns.
+                    register u32 mask asm("r1") = -price | price;
+                    asm("" : "+l"(mask));
+                    return mask >> 31;
                 }
                 case RucksackItem::KIND_ARTICLE:
                 {
                     u32 price = Product(item.GetArticle()).GetPrice();
-                    // Keep the original unsigned nonzero test in this result register.
-                    register bool available asm("r0");
-                    u32 mask;
-                    asm("neg %1, %2\n\torr %1, %2\n\tlsr %0, %1, #31"
-                        : "=l"(available), "=&l"(mask) : "0"(price) : "cc");
-                    return available;
+                    // Keep each arm's nonzero test in r1 so agbcp does not merge the two returns.
+                    register u32 mask asm("r1") = -price | price;
+                    asm("" : "+l"(mask));
+                    return mask >> 31;
                 }
                 }
             }
