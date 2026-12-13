@@ -314,8 +314,6 @@ void RucksackMenuCore::BeginDiscard(i32 selection)
     }
 }
 
-
-
 void RucksackMenuCore::DiscardItem(i32 selection)
 {
     if (selection == 9)
@@ -431,7 +429,6 @@ void RucksackMenuCore::DrawItems(u32 count)
         break;
     }
 }
-
 
 void RucksackMenuCore::UpdateDescription(i32 selection)
 {
@@ -606,18 +603,14 @@ void RucksackMenuCore::Run()
     }
 }
 
-
-
 RucksackMenuScene::RucksackMenuScene(SceneTransitionOwner next, GameStateSaveImage * image)
     : core(new RucksackMenuCore(image)), continuation(next) {}
-
-inline RucksackMenuCoreOwner::~RucksackMenuCoreOwner() { delete value; }
 
 RucksackMenuScene::~RucksackMenuScene() {}
 
 SceneTransitionOwner RucksackMenuScene::Run()
 {
-    core.value->Run();
+    core->Run();
     return continuation;
 }
 

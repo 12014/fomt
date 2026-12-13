@@ -451,14 +451,6 @@ void InitializeIntroStoryGraphics(IntroStorySceneCore * core)
         Unpack(gIntroStoryTilemapSources[i], core->background_tilemaps[i]);
 }
 
-inline IntroStoryCoreOwner::IntroStoryCoreOwner(GameStateSaveImage * saved)
-    : value(new IntroStorySceneCore(saved)) {}
-
-inline IntroStoryCoreOwner::~IntroStoryCoreOwner()
-{
-    delete value;
-}
-
 static inline SceneTransition * TakeIntroStoryContinuation(SceneTransition *& next)
 {
     SceneTransition * result = next;
@@ -467,13 +459,13 @@ static inline SceneTransition * TakeIntroStoryContinuation(SceneTransition *& ne
 }
 
 IntroStoryScene::IntroStoryScene(SceneTransition *& next, GameStateSaveImage * saved)
-    : core(saved), continuation(TakeIntroStoryContinuation(next)) {}
+    : core(new IntroStorySceneCore(saved)), continuation(TakeIntroStoryContinuation(next)) {}
 
 IntroStoryScene::~IntroStoryScene() {}
 
 SceneTransitionOwner IntroStoryScene::Run()
 {
-    RunIntroStorySceneCore(core.value);
+    RunIntroStorySceneCore(core.Get());
     return continuation;
 }
 

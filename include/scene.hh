@@ -28,18 +28,6 @@ struct SceneOwnerTransfer
     AScene * release() const;
 };
 
-// Owns a scene's core object. The native scene destructors destroy their core
-// implicitly, right after the continuation, so the member needs a destructor of
-// its own. Defined here (a header without a #pragma implementation companion) so
-// the inline bodies are not duplicated into a separate implementation object.
-template <class T>
-struct SceneCoreOwner {
-    explicit SceneCoreOwner(T * input = nullptr) : value(input) {}
-    ~SceneCoreOwner() { delete value; }
-    T * value;
-};
-
-
 struct SceneTransitionOwnerTransfer
 {
     void * & source;

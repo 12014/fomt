@@ -2,6 +2,7 @@
 #define SCENE_GIFT_WRAPPING_HH
 
 #include "scene.hh"
+#include "smart_ptr.hh"
 #include "fomt_constants.hh"
 
 #include "game_menu.hh"
@@ -12,19 +13,12 @@ struct Rucksack;
 
 struct GiftWrappingSceneCore;
 
-#pragma interface "src/scene_gift_wrapping.cc"
-struct GiftWrappingSceneCoreOwner {
-    explicit GiftWrappingSceneCoreOwner(GiftWrappingSceneCore * input) : value(input) {}
-    ~GiftWrappingSceneCoreOwner();
-    GiftWrappingSceneCore * value;
-};
-#pragma interface "scene_gift_wrapping.hh"
 struct GiftWrappingScene : AScene {
     GiftWrappingScene(SceneTransitionOwner next, GameStateSaveImage * image);
     virtual ~GiftWrappingScene();
     virtual SceneTransitionOwner Run();
 
-    GiftWrappingSceneCoreOwner core;
+    SmartPtr<GiftWrappingSceneCore> core;
     SceneTransitionOwner continuation;
 };
 

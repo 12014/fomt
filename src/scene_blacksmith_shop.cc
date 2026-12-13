@@ -654,15 +654,13 @@ BlacksmithShopScene::BlacksmithShopScene(SceneTransitionOwner next,
 {
 }
 
-inline BlacksmithShopSceneCoreOwner::~BlacksmithShopSceneCoreOwner() { delete value; }
-
 BlacksmithShopScene::~BlacksmithShopScene()
 {
 }
 
 SceneTransitionOwner BlacksmithShopScene::Run()
 {
-    u32 result = core.value->Run();
+    u32 result = core->Run();
     if (result == 0)
         return continuation;
     if (result == 1)

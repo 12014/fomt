@@ -934,15 +934,13 @@ RefrigeratorScene::RefrigeratorScene(SceneTransitionOwner next, GameStateSaveIma
 {
 }
 
-inline RefrigeratorSceneCoreOwner::~RefrigeratorSceneCoreOwner() { delete value; }
-
 RefrigeratorScene::~RefrigeratorScene()
 {
 }
 
 SceneTransitionOwner RefrigeratorScene::Run()
 {
-    core.value->Run();
+    core->Run();
     return continuation;
 }
 

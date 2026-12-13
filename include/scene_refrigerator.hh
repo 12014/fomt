@@ -2,6 +2,7 @@
 #define SCENE_REFRIGERATOR_HH
 
 #include "scene.hh"
+#include "smart_ptr.hh"
 #include "fomt_constants.hh"
 
 #include "game_menu.hh"
@@ -17,19 +18,12 @@ struct Rucksack;
 
 struct RefrigeratorSceneCore;
 
-#pragma interface "src/scene_refrigerator.cc"
-struct RefrigeratorSceneCoreOwner {
-    explicit RefrigeratorSceneCoreOwner(RefrigeratorSceneCore * input) : value(input) {}
-    ~RefrigeratorSceneCoreOwner();
-    RefrigeratorSceneCore * value;
-};
-#pragma interface "scene_refrigerator.hh"
 struct RefrigeratorScene : AScene {
     RefrigeratorScene(SceneTransitionOwner next, GameStateSaveImage * image);
     virtual ~RefrigeratorScene();
     virtual SceneTransitionOwner Run();
 
-    RefrigeratorSceneCoreOwner core;
+    SmartPtr<RefrigeratorSceneCore> core;
     SceneTransitionOwner continuation;
 };
 

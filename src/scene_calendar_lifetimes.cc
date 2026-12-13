@@ -3,8 +3,6 @@
 #include "scene_calendar_core.hh"
 #include "decimal_text.hh"
 
-inline CalendarSceneCoreOwner::~CalendarSceneCoreOwner() { delete value; }
-
 UiTextSubstitution CalendarTextVariables::Lookup(u32 code)
 {
     switch (static_cast<i32>(code)) {

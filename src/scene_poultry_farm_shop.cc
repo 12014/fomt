@@ -763,15 +763,13 @@ PoultryFarmShopScene::PoultryFarmShopScene(SceneTransitionOwner next, GameStateS
 {
 }
 
-inline PoultryFarmShopSceneCoreOwner::~PoultryFarmShopSceneCoreOwner() { delete value; }
-
 PoultryFarmShopScene::~PoultryFarmShopScene()
 {
 }
 
 SceneTransitionOwner PoultryFarmShopScene::Run()
 {
-    i32 result = core.value->Run();
+    i32 result = core->Run();
     if (result != -1) {
         SceneTransitionOwner next(new PoultryFarmShopTransition(continuation, save, 1));
         return SceneTransitionOwner(new SavedNameEntryTransition(next, save, NAME_ENTRY_CHICKEN, result));

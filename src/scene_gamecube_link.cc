@@ -21,7 +21,6 @@ GameCubeLinkUiCore::~GameCubeLinkUiCore()
 {
 }
 
-
 void GameCubeLinkUiCore::Run()
 {
     EnableHardwareForcedBlank(this);
@@ -207,17 +206,10 @@ void GameCubeLinkUiCore::Run()
     } while (true);
 }
 
-
-
-
-
-
 GameCubeLinkUiScene::GameCubeLinkUiScene(SceneTransitionOwner next, GameStateSaveImage * image)
     : core(new GameCubeLinkUiCore(image)), continuation(next)
 {
 }
-
-inline GameCubeLinkUiCoreOwner::~GameCubeLinkUiCoreOwner() { delete value; }
 
 GameCubeLinkUiScene::~GameCubeLinkUiScene()
 {
@@ -225,12 +217,12 @@ GameCubeLinkUiScene::~GameCubeLinkUiScene()
 
 MaryGameCubeLinkResult GameCubeLinkUiScene::GetResult()
 {
-    return core.value->result;
+    return core->result;
 }
 
 SceneTransitionOwner GameCubeLinkUiScene::Run()
 {
-    core.value->Run();
+    core->Run();
     return continuation;
 }
 
@@ -988,11 +980,6 @@ u32 LinkWordProtocol::GetReceivedSaveId()
     return save_ids->received_partner_save_id;
 }
 
-
-
-
-
-
 // Preserve the physical order of this read-only ROM block: regional dialog,
 // state descriptors, character codes, protocol identifiers, then runtime strings.
 #include FOMT_TEXT_INCLUDE(scene_gamecube_link.cc)
@@ -1126,6 +1113,5 @@ LinkBlockProtocolState const gLinkBlockProtocolRetry = {
     &LinkBlockProtocol::PollRetry,
     &LinkBlockProtocol::ActRetry,
 };
-
 
 }

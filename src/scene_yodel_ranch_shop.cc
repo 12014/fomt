@@ -1065,9 +1065,9 @@ YodelRanchShopScene::~YodelRanchShopScene()
 
 SceneTransitionOwner YodelRanchShopScene::Run()
 {
-    i32 result = core.value->Run();
+    i32 result = core->Run();
     if (result != -1) {
-        u32 selection = core.value->GetAnimalChoice();
+        u32 selection = core->GetAnimalChoice();
         MaryNameEntryKind kind = selection != 0 ? NAME_ENTRY_SHEEP : NAME_ENTRY_COW;
         SceneTransitionOwner next(new YodelRanchShopTransition(continuation, save,
             selection != 0 ? 2 : 1));

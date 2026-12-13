@@ -16,18 +16,11 @@
 struct Rucksack;
 struct BlacksmithShopResultSceneCore;
 
-#pragma interface "src/scene_blacksmith_upgrade.cc"
-struct BlacksmithShopResultSceneCoreOwner {
-    explicit BlacksmithShopResultSceneCoreOwner(BlacksmithShopResultSceneCore * input) : value(input) {}
-    ~BlacksmithShopResultSceneCoreOwner();
-    BlacksmithShopResultSceneCore * value;
-};
-#pragma interface "scene_blacksmith_upgrade.hh"
 struct BlacksmithShopResultScene : AScene {
     BlacksmithShopResultScene(SceneTransitionOwner next, GameStateSaveImage * image, u8 has_purchased);
     virtual ~BlacksmithShopResultScene();
     virtual SceneTransitionOwner Run();
-    BlacksmithShopResultSceneCoreOwner core;
+    SmartPtr<BlacksmithShopResultSceneCore> core;
     SceneTransitionOwner continuation;
 };
 

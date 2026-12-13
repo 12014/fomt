@@ -2,6 +2,7 @@
 #define SCENE_COOKING_HH
 
 #include "scene.hh"
+#include "smart_ptr.hh"
 #include "fomt_constants.hh"
 
 #include "game_menu.hh"
@@ -13,19 +14,13 @@
 #include "new_game_ui.hh"
 struct CookingSceneCore;
 
-struct CookingSceneCoreOwner {
-    explicit CookingSceneCoreOwner(CookingSceneCore * input) : value(input) {}
-    ~CookingSceneCoreOwner();
-    CookingSceneCore * value;
-};
-
 #pragma interface "scene_cooking.hh"
 struct CookingScene : AScene {
     CookingScene(SceneTransitionOwner next, GameStateSaveImage * image, u8 show_recipes);
     virtual ~CookingScene();
     virtual SceneTransitionOwner Run();
 
-    CookingSceneCoreOwner core;
+    SmartPtr<CookingSceneCore> core;
     SceneTransitionOwner continuation;
 };
 

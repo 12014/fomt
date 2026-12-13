@@ -2,6 +2,7 @@
 #define SCENE_INN_SHOP_HH
 
 #include "scene.hh"
+#include "smart_ptr.hh"
 #include "fomt_constants.hh"
 
 struct GameStateSaveImage;
@@ -48,20 +49,13 @@ struct InnShopOrderOwner {
 
 struct InnShopSceneCore;
 
-#pragma interface "src/scene_inn_shop.cc"
-struct InnShopSceneCoreOwner {
-    explicit InnShopSceneCoreOwner(InnShopSceneCore * input) : value(input) {}
-    ~InnShopSceneCoreOwner();
-    InnShopSceneCore * value;
-};
-#pragma interface "scene_inn_shop.hh"
 struct InnShopScene : AScene {
     InnShopScene(SceneTransitionOwner next, GameStateSaveImage * image);
     virtual ~InnShopScene();
     virtual SceneTransitionOwner Run();
     InnShopOrderOwner TakeOrder();
 
-    InnShopSceneCoreOwner core;
+    SmartPtr<InnShopSceneCore> core;
     SceneTransitionOwner continuation;
 };
 

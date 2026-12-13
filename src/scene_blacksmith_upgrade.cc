@@ -108,7 +108,6 @@ void BlacksmithShopResultSceneCore::DrawItems(u32 count)
     }
 }
 
-
 void BlacksmithShopResultSceneCore::UpdateDescription(i32 selection)
 {
     char const * text = nullptr;
@@ -659,15 +658,13 @@ BlacksmithShopResultScene::BlacksmithShopResultScene(SceneTransitionOwner next,
 {
 }
 
-inline BlacksmithShopResultSceneCoreOwner::~BlacksmithShopResultSceneCoreOwner() { delete value; }
-
 BlacksmithShopResultScene::~BlacksmithShopResultScene()
 {
 }
 
 SceneTransitionOwner BlacksmithShopResultScene::Run()
 {
-    return core.value->Run();
+    return core->Run();
 }
 
 // The upgrade UI is a distinct later rodata block in every regional ROM.

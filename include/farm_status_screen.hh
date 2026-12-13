@@ -4,6 +4,7 @@
 #include "prelude.h"
 
 #include "scene.hh"
+#include "smart_ptr.hh"
 
 struct GameStateSaveImage;
 struct Livestock;
@@ -69,7 +70,7 @@ struct FarmStatusScreenScene : AScene
     FarmStatusScreenScene(SceneTransitionOwner next, GameStateSaveImage * image, u8 argument);
     virtual ~FarmStatusScreenScene();
     virtual SceneTransitionOwner Run();
-    SceneCoreOwner<FarmStatusScreenCore> core;
+    SmartPtr<FarmStatusScreenCore> core;
     SceneTransitionOwner continuation;
 };
 

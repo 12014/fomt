@@ -903,7 +903,7 @@ CarpenterShopScene::~CarpenterShopScene()
 
 SceneTransitionOwner CarpenterShopScene::Run()
 {
-    core.value->Run();
+    core->Run();
     return continuation;
 }
 

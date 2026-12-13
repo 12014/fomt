@@ -2,6 +2,7 @@
 #define SCENE_BLACKSMITH_SHOP_HH
 
 #include "scene.hh"
+#include "smart_ptr.hh"
 #include "fomt_constants.hh"
 
 struct GameStateSaveImage;
@@ -22,19 +23,12 @@ struct BlacksmithShopLabelTiles {
 
 struct BlacksmithShopSceneCore;
 
-#pragma interface "src/scene_blacksmith_shop.cc"
-struct BlacksmithShopSceneCoreOwner {
-    explicit BlacksmithShopSceneCoreOwner(BlacksmithShopSceneCore * input) : value(input) {}
-    ~BlacksmithShopSceneCoreOwner();
-    BlacksmithShopSceneCore * value;
-};
-#pragma interface "scene_blacksmith_shop.hh"
 struct BlacksmithShopScene : AScene {
     BlacksmithShopScene(SceneTransitionOwner next, GameStateSaveImage * image,
         u8 input, u32 tool_id, u32 ore_id, u32 order_price, u32 work_days);
     virtual ~BlacksmithShopScene();
     virtual SceneTransitionOwner Run();
-    BlacksmithShopSceneCoreOwner core;
+    SmartPtr<BlacksmithShopSceneCore> core;
     SceneTransitionOwner continuation;
     u32 tool_id;
     u32 ore_id;

@@ -2,6 +2,7 @@
 #define SCENE_BEACH_CAFE_SHOP_HH
 
 #include "scene.hh"
+#include "smart_ptr.hh"
 #include "fomt_constants.hh"
 
 struct GameStateSaveImage;
@@ -52,20 +53,13 @@ struct BeachCafeShopOrderOwner {
 
 struct BeachCafeShopSceneCore;
 
-#pragma interface "src/scene_beach_cafe_shop.cc"
-struct BeachCafeShopSceneCoreOwner {
-    explicit BeachCafeShopSceneCoreOwner(BeachCafeShopSceneCore * input) : value(input) {}
-    ~BeachCafeShopSceneCoreOwner();
-    BeachCafeShopSceneCore * value;
-};
-#pragma interface "scene_beach_cafe_shop.hh"
 struct BeachCafeShopScene : AScene {
     BeachCafeShopScene(SceneTransitionOwner next, GameStateSaveImage * image);
     virtual ~BeachCafeShopScene();
     virtual SceneTransitionOwner Run();
     BeachCafeShopOrderOwner TakeOrder();
 
-    BeachCafeShopSceneCoreOwner core;
+    SmartPtr<BeachCafeShopSceneCore> core;
     SceneTransitionOwner continuation;
 };
 

@@ -106,8 +106,6 @@ static inline IndexedResourceGroupResult HorseRaceResolvedGroup(IndexedResourceP
     return provider->GetGroupData(provider->Resolve(index)[frame].group_index);
 }
 
-inline HorseRaceCoreOwner::~HorseRaceCoreOwner() { delete value; }
-
 extern "C" void PrepareHorseRaceEntries(HorseRaceSaveData * state, bool compete, u32 difficulty)
 {
     state->round_index = 0;
@@ -1981,6 +1979,6 @@ HorseRaceScene::~HorseRaceScene()
 
 SceneTransitionOwner HorseRaceScene::Run()
 {
-    core.value->Run();
+    core->Run();
     return continuation;
 }

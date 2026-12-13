@@ -2655,15 +2655,13 @@ CookingScene::CookingScene(SceneTransitionOwner next, GameStateSaveImage * image
 {
 }
 
-inline CookingSceneCoreOwner::~CookingSceneCoreOwner() { delete value; }
-
 CookingScene::~CookingScene()
 {
 }
 
 SceneTransitionOwner CookingScene::Run()
 {
-    core.value->Run();
+    core->Run();
     return continuation;
 }
 

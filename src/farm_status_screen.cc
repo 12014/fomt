@@ -1640,7 +1640,7 @@ FarmStatusScreenScene::~FarmStatusScreenScene()
 
 SceneTransitionOwner FarmStatusScreenScene::Run()
 {
-    RunScrollMenu(core.value);
+    RunScrollMenu(core.Get());
     return continuation;
 }
 

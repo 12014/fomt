@@ -2,9 +2,9 @@
 #define FRISBEE_SCOREBOARD_HH
 
 #include "scene.hh"
+#include "smart_ptr.hh"
 #include "fomt_constants.hh"
 
-#include "scene.hh"
 #include "hardware_context.hh"
 #include "hardware_sound.hh"
 #include "resource_archive.hh"
@@ -41,24 +41,16 @@ struct FrisbeeScoreboardSpriteState {
 #pragma interface "frisbee_scoreboard.hh"
 struct FrisbeeScoreboardCore;
 
-// The scene destroys its continuation first, then this owned core.
-struct FrisbeeScoreboardCoreOwner {
-    explicit FrisbeeScoreboardCoreOwner(FrisbeeScoreboardCore * core);
-    ~FrisbeeScoreboardCoreOwner();
-    FrisbeeScoreboardCore * operator->() const;
-    FrisbeeScoreboardCore * value;
-private:
-    FrisbeeScoreboardCoreOwner(FrisbeeScoreboardCoreOwner const &);
-    FrisbeeScoreboardCoreOwner & operator=(FrisbeeScoreboardCoreOwner const &);
-};
-
-#pragma interface "frisbee_scoreboard.hh"
 struct FrisbeeScoreboardScene : AScene {
     FrisbeeScoreboardScene(SceneTransitionOwner next, GameStateSaveImage * image);
     virtual ~FrisbeeScoreboardScene();
     virtual SceneTransitionOwner Run();
-    FrisbeeScoreboardCoreOwner core;
+    SmartPtr<FrisbeeScoreboardCore> core;
     SceneTransitionOwner continuation;
+
+private:
+    FrisbeeScoreboardScene(FrisbeeScoreboardScene const &);
+    FrisbeeScoreboardScene & operator=(FrisbeeScoreboardScene const &);
 };
 
 // Unknown bytes below are runtime RAM, not recovered ROM data or padding.

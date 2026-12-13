@@ -935,15 +935,10 @@ bool ReferencePageSceneCore::IsTopLineStarred() const
     return found != last && !(row < *found);
 }
 
-inline ReferencePageSceneCoreOwner::ReferencePageSceneCoreOwner(ReferencePageSceneCore * input) : value(input) {}
-
-
 ReferencePageScene::ReferencePageScene(SceneTransitionOwner next, GameStateSaveImage * image, i32 page)
     : core(new ReferencePageSceneCore(image, page)), continuation(next)
 {
 }
-
-inline ReferencePageSceneCoreOwner::~ReferencePageSceneCoreOwner() { delete value; }
 
 ReferencePageScene::~ReferencePageScene()
 {
@@ -951,6 +946,6 @@ ReferencePageScene::~ReferencePageScene()
 
 SceneTransitionOwner ReferencePageScene::Run()
 {
-    core.value->Run();
+    core->Run();
     return continuation;
 }

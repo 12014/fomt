@@ -2,6 +2,7 @@
 #define SCENE_WINERY_SHOP_HH
 
 #include "scene.hh"
+#include "smart_ptr.hh"
 #include "fomt_constants.hh"
 
 struct GameStateSaveImage;
@@ -12,19 +13,12 @@ struct GameStateSaveImage;
 
 struct WineryShopSceneCore;
 
-#pragma interface "src/scene_winery_shop.cc"
-struct WineryShopSceneCoreOwner {
-    explicit WineryShopSceneCoreOwner(WineryShopSceneCore * input) : value(input) {}
-    ~WineryShopSceneCoreOwner();
-    WineryShopSceneCore * value;
-};
-#pragma interface "scene_winery_shop.hh"
 struct WineryShopScene : AScene {
     WineryShopScene(SceneTransitionOwner next, GameStateSaveImage * image);
     virtual ~WineryShopScene();
     virtual SceneTransitionOwner Run();
 
-    WineryShopSceneCoreOwner core;
+    SmartPtr<WineryShopSceneCore> core;
     SceneTransitionOwner continuation;
 };
 

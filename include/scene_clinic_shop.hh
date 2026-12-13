@@ -2,6 +2,7 @@
 #define SCENE_CLINIC_SHOP_HH
 
 #include "scene.hh"
+#include "smart_ptr.hh"
 #include "fomt_constants.hh"
 
 struct GameStateSaveImage;
@@ -12,19 +13,12 @@ struct GameStateSaveImage;
 
 struct ClinicShopSceneCore;
 
-#pragma interface "src/scene_clinic_shop.cc"
-struct ClinicShopSceneCoreOwner {
-    explicit ClinicShopSceneCoreOwner(ClinicShopSceneCore * input) : value(input) {}
-    ~ClinicShopSceneCoreOwner();
-    ClinicShopSceneCore * value;
-};
-#pragma interface "scene_clinic_shop.hh"
 struct ClinicShopScene : AScene {
     ClinicShopScene(SceneTransitionOwner next, GameStateSaveImage * image);
     virtual ~ClinicShopScene();
     virtual SceneTransitionOwner Run();
 
-    ClinicShopSceneCoreOwner core;
+    SmartPtr<ClinicShopSceneCore> core;
     SceneTransitionOwner continuation;
 };
 

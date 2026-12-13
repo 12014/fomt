@@ -2,6 +2,7 @@
 #define SCENE_REFERENCE_PAGE_HH
 
 #include "scene.hh"
+#include "smart_ptr.hh"
 #include "fomt_constants.hh"
 
 struct GameStateSaveImage;
@@ -67,14 +68,6 @@ struct ReferencePageStarredLines {
 #pragma interface "scene_reference_page.hh"
 struct ReferencePageSceneCore;
 
-// The continuation member must be destroyed before the owned core.
-struct ReferencePageSceneCoreOwner {
-    explicit ReferencePageSceneCoreOwner(ReferencePageSceneCore * input);
-    ~ReferencePageSceneCoreOwner();
-    ReferencePageSceneCore * value;
-};
-
-#pragma interface "scene_reference_page.hh"
 struct ReferencePageScene : AScene {
     enum SpecialPage {
         BOOK_LIST = 0x1000,
@@ -85,7 +78,7 @@ struct ReferencePageScene : AScene {
     virtual ~ReferencePageScene();
     virtual SceneTransitionOwner Run();
 
-    ReferencePageSceneCoreOwner core;
+    SmartPtr<ReferencePageSceneCore> core;
     SceneTransitionOwner continuation;
 };
 

@@ -279,21 +279,19 @@ InnShopScene::InnShopScene(SceneTransitionOwner next, GameStateSaveImage * image
 {
 }
 
-inline InnShopSceneCoreOwner::~InnShopSceneCoreOwner() { delete value; }
-
 InnShopScene::~InnShopScene()
 {
 }
 
 SceneTransitionOwner InnShopScene::Run()
 {
-    core.value->Run();
+    core->Run();
     return continuation;
 }
 
 InnShopOrderOwner InnShopScene::TakeOrder()
 {
-    return core.value->TakeOrder();
+    return core->TakeOrder();
 }
 
 #include FOMT_TEXT_INCLUDE(scene_inn_shop_1.cc)

@@ -942,15 +942,13 @@ ShelfScene::ShelfScene(SceneTransitionOwner next, GameStateSaveImage * image)
 {
 }
 
-inline ShelfSceneCoreOwner::~ShelfSceneCoreOwner() { delete value; }
-
 ShelfScene::~ShelfScene()
 {
 }
 
 SceneTransitionOwner ShelfScene::Run()
 {
-    core.value->Run();
+    core->Run();
     return continuation;
 }
 

@@ -2,6 +2,7 @@
 #define SCENE_GAMECUBE_LINK_HH
 
 #include "scene.hh"
+#include "smart_ptr.hh"
 #include "fomt_constants.hh"
 
 struct GameStateSaveImage;
@@ -10,7 +11,6 @@ struct GameStateSaveImage;
 #include "ui_state.hh"
 #include "hardware_context.hh"
 #include "hardware_input.hh"
-
 
 // Both protocols use the same virtual interface before their state methods.
 // Its data-free base owns the vptr at +0; each protocol's state starts at +4.
@@ -40,12 +40,6 @@ struct LinkProtocol {
 };
 
 struct GameCubeLinkUiCore;
-
-struct GameCubeLinkUiCoreOwner {
-    explicit GameCubeLinkUiCoreOwner(GameCubeLinkUiCore * input) : value(input) {}
-    ~GameCubeLinkUiCoreOwner();
-    GameCubeLinkUiCore * value;
-};
 
 #include "gamecube_link_save.hh"
 
@@ -158,7 +152,6 @@ struct LinkWordProtocol : LinkProtocol {
     u32 incoming_size;
 };
 
-
 struct LinkBlockProtocol;
 
 struct LinkBlockProtocolState {
@@ -256,8 +249,6 @@ struct LinkBlockProtocol : LinkProtocol {
     u32 incoming_size;
 };
 
-
-
 // Native JoyBus transport used by the GameCube link scene. The protocol
 // owns its SDK context; the four mode flags follow that exact context.
 #pragma interface "scene_gamecube_link.hh"
@@ -268,7 +259,7 @@ struct GameCubeLinkUiScene : AScene {
     MaryGameCubeLinkResult GetResult();
     virtual SceneTransitionOwner Run();
 
-    GameCubeLinkUiCoreOwner core;
+    SmartPtr<GameCubeLinkUiCore> core;
     SceneTransitionOwner continuation;
 };
 
@@ -303,11 +294,9 @@ struct JoyBusLinkProtocol : LinkBlockProtocol {
     bool unk_1BB;
 };
 
-
 #pragma interface "scene_gamecube_link.hh"
 
 #include "gamecube_link_save.hh"
-
 
 // HardwareContext is the primary base; the JoyBus interface starts at +8.
 // Its second vtable and adjusting entries come from real multiple inheritance.
@@ -350,20 +339,15 @@ struct GameCubeLinkUiCore : HardwareContext, JoyBusLinkProtocol {
     bool phase_changed;
 };
 
-
 #pragma interface "scene_gamecube_link.hh"
 
 #include "gamecube_link_scene.hh"
 
 #pragma interface "scene_gamecube_link.hh"
 
-
-
 #pragma interface "scene_gamecube_link.hh"
 
-
 extern "C" {
-
 
 extern LinkWordProtocolState const gLinkWordProtocolConnect;
 extern LinkWordProtocolState const gLinkWordProtocolMetadata;
@@ -381,7 +365,6 @@ extern LinkBlockProtocolState const gLinkBlockProtocolDecision;
 extern LinkBlockProtocolState const gLinkBlockProtocolPayload;
 extern LinkBlockProtocolState const gLinkBlockProtocolFinished;
 extern LinkBlockProtocolState const gLinkBlockProtocolRetry;
-
 
 }
 
@@ -407,7 +390,6 @@ extern char const gText_LinkCommunication_No_2[];
 extern char const gText_LinkCommunication_Declined[];
 extern char const gText_LinkCommunication_Complete[];
 
-
 #pragma interface "scene_gamecube_link.hh"
 
 #include "scene_gamecube_link_callbacks.hh"
@@ -418,8 +400,6 @@ inline JoyBusLinkProtocol::~JoyBusLinkProtocol()
 {
     ResetJoyBusLinkRegisters();
 }
-
-
 
 inline void JoyBusLinkProtocol::SetMode(u32 mode)
 {
@@ -544,7 +524,5 @@ inline bool JoyBusLinkProtocol::Unk_5C()
     }
     return GetReceivedWord() == 0;
 }
-
-
 
 #endif // SCENE_GAMECUBE_LINK_HH

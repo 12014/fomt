@@ -24,7 +24,6 @@ SpecialMerchantShopSceneCore::~SpecialMerchantShopSceneCore()
 {
 }
 
-
 extern "C" u8 const gCommonIndexedResourceArchive[];
 extern "C" u8 const gSpecialMerchantRecordPlayerArchive[];
 
@@ -377,15 +376,13 @@ SpecialMerchantShopScene::SpecialMerchantShopScene(SceneTransitionOwner next, Ga
 {
 }
 
-inline SpecialMerchantShopSceneCoreOwner::~SpecialMerchantShopSceneCoreOwner() { delete value; }
-
 SpecialMerchantShopScene::~SpecialMerchantShopScene()
 {
 }
 
 SceneTransitionOwner SpecialMerchantShopScene::Run()
 {
-    core.value->Run();
+    core->Run();
     return continuation;
 }
 

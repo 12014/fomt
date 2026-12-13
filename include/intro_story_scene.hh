@@ -2,39 +2,30 @@
 #define INTRO_STORY_SCENE_HH
 
 #include "scene.hh"
+#include "smart_ptr.hh"
 #include "fomt_constants.hh"
 
 #include "hardware_context.hh"
 #include "hardware_sound.hh"
 #include "ui_state.hh"
-#include "scene.hh"
 
 struct GameStateSaveImage;
 
-
 struct IntroStorySceneCore;
-
-#pragma interface "intro_story_scene.hh"
-// Own the flashback core and release it through its virtual destructor.
-struct IntroStoryCoreOwner
-{
-    IntroStorySceneCore * value;
-    explicit IntroStoryCoreOwner(GameStateSaveImage * saved);
-    ~IntroStoryCoreOwner();
-private:
-    IntroStoryCoreOwner(IntroStoryCoreOwner const &);
-    IntroStoryCoreOwner & operator=(IntroStoryCoreOwner const &);
-};
 
 #pragma interface "intro_story_lifetimes.hh"
 struct IntroStoryScene : AScene
 {
-    IntroStoryCoreOwner core;
+    SmartPtr<IntroStorySceneCore> core;
     SceneTransitionOwner continuation;
 
     IntroStoryScene(SceneTransition *& next, GameStateSaveImage * saved);
     virtual ~IntroStoryScene();
     virtual SceneTransitionOwner Run();
+
+private:
+    IntroStoryScene(IntroStoryScene const &);
+    IntroStoryScene & operator=(IntroStoryScene const &);
 };
 
 // Variable context embedded in the childhood story. Its local selector is
@@ -71,13 +62,11 @@ struct IntroStorySceneCore : HardwareContext
     IntroStoryTextVariables variables;
 };
 
-
 EXTERN_C
 SceneTransitionOwner RunIntroStorySceneCore(IntroStorySceneCore *);
 void UpdateIntroStoryUi(IntroStorySceneCore *);
 void InitializeIntroStoryGraphics(IntroStorySceneCore *);
 EXTERN_C_END
-
 
 // The flashback transition owns its continuation and borrows saved world state.
 

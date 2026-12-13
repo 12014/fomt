@@ -651,15 +651,13 @@ ToolChestScene::ToolChestScene(SceneTransitionOwner next, GameStateSaveImage * i
 {
 }
 
-inline ToolChestSceneCoreOwner::~ToolChestSceneCoreOwner() { delete value; }
-
 ToolChestScene::~ToolChestScene()
 {
 }
 
 SceneTransitionOwner ToolChestScene::Run()
 {
-    core.value->Run();
+    core->Run();
     return continuation;
 }
 

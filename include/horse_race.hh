@@ -2,6 +2,7 @@
 #define HORSE_RACE_HH
 
 #include "scene.hh"
+#include "smart_ptr.hh"
 #include "fomt_constants.hh"
 #include "hardware_context.hh"
 #include "hardware_sound.hh"
@@ -159,7 +160,6 @@ struct HorseRaceRunner {
     i16 ticket_count;
 };
 
-
 struct HorseRaceCore;
 
 // Native helpers share these interfaces in all four regions. Their bodies
@@ -188,23 +188,18 @@ extern "C" i32 AdjustHorseRaceTicketQuantity(HorseRaceCore * core, i32 delta);
 extern "C" void UpdateHorseRaceDialogue(HorseRaceCore * core);
 extern "C" void InitializeHorseRaceRunners(HorseRaceCore * core);
 
-struct HorseRaceCoreOwner {
-    explicit HorseRaceCoreOwner(HorseRaceCore * core) : value(core) {}
-    ~HorseRaceCoreOwner();
-    HorseRaceCore * value;
-private:
-    HorseRaceCoreOwner(HorseRaceCoreOwner const &);
-    HorseRaceCoreOwner & operator=(HorseRaceCoreOwner const &);
-};
-
 #pragma interface "horse_race.hh"
 struct HorseRaceScene : AScene {
     HorseRaceScene(SceneTransitionOwner next, GameStateSaveImage * image, bool compete);
     virtual ~HorseRaceScene();
     virtual SceneTransitionOwner Run();
 
-    HorseRaceCoreOwner core;
+    SmartPtr<HorseRaceCore> core;
     SceneTransitionOwner continuation;
+
+private:
+    HorseRaceScene(HorseRaceScene const &);
+    HorseRaceScene & operator=(HorseRaceScene const &);
 };
 
 #pragma interface "horse_race.hh"
@@ -323,7 +318,6 @@ struct HorseRaceCore : HardwareContext {
 
 #pragma interface "horse_race.hh"
 
-
 #if defined(REGION_JP)
 #elif defined(REGION_US) || defined(REGION_EU) || defined(REGION_DE)
 #endif
@@ -335,7 +329,6 @@ struct HorseRaceCore : HardwareContext {
 #endif
 
 #pragma interface "horse_race.hh"
-
 
 #pragma interface "horse_race.hh"
 

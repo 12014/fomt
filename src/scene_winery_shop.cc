@@ -312,15 +312,13 @@ WineryShopScene::WineryShopScene(SceneTransitionOwner next, GameStateSaveImage *
 {
 }
 
-inline WineryShopSceneCoreOwner::~WineryShopSceneCoreOwner() { delete value; }
-
 WineryShopScene::~WineryShopScene()
 {
 }
 
 SceneTransitionOwner WineryShopScene::Run()
 {
-    core.value->Run();
+    core->Run();
     return continuation;
 }
 

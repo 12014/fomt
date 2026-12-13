@@ -2,6 +2,7 @@
 #define SCENE_SPECIAL_MERCHANT_SHOP_HH
 
 #include "scene.hh"
+#include "smart_ptr.hh"
 #include "fomt_constants.hh"
 
 struct GameStateSaveImage;
@@ -12,19 +13,12 @@ struct GameStateSaveImage;
 
 struct SpecialMerchantShopSceneCore;
 
-#pragma interface "src/scene_special_merchant_shop.cc"
-struct SpecialMerchantShopSceneCoreOwner {
-    explicit SpecialMerchantShopSceneCoreOwner(SpecialMerchantShopSceneCore * input) : value(input) {}
-    ~SpecialMerchantShopSceneCoreOwner();
-    SpecialMerchantShopSceneCore * value;
-};
-#pragma interface "scene_special_merchant_shop.hh"
 struct SpecialMerchantShopScene : AScene {
     SpecialMerchantShopScene(SceneTransitionOwner next, GameStateSaveImage * image);
     virtual ~SpecialMerchantShopScene();
     virtual SceneTransitionOwner Run();
 
-    SpecialMerchantShopSceneCoreOwner core;
+    SmartPtr<SpecialMerchantShopSceneCore> core;
     SceneTransitionOwner continuation;
 };
 

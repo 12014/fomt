@@ -2,9 +2,9 @@
 #define SCENE_WON_SHOP_HH
 
 #include "scene.hh"
+#include "smart_ptr.hh"
 #include "fomt_constants.hh"
 
-#include "scene.hh"
 #include "shop_common.hh"
 #include "utility/fixed_str.hh"
 
@@ -13,27 +13,12 @@
 struct GameStateSaveImage;
 struct WonShopSceneCore;
 
-// Owns the scene core. The native destructor destroys it implicitly, in reverse
-// declaration order together with `continuation`, which is only possible if the
-// member carries a destructor of its own. The bodies are defined below the core
-// class, where the pointee is complete, and stay inline so the scene destructor
-// expands them in place.
-
-#pragma interface "src/scene_won_shop.cc"
-struct WonShopSceneCoreOwner {
-    explicit WonShopSceneCoreOwner(WonShopSceneCore * input = nullptr);
-    ~WonShopSceneCoreOwner();
-    WonShopSceneCore * operator->() const { return value; }
-    WonShopSceneCore * value;
-};
-#pragma interface "scene_won_shop.hh"
-
 struct WonShopScene : AScene {
     WonShopScene(SceneTransitionOwner next, GameStateSaveImage * image);
     virtual ~WonShopScene();
     virtual SceneTransitionOwner Run();
 
-    WonShopSceneCoreOwner core;
+    SmartPtr<WonShopSceneCore> core;
     SceneTransitionOwner continuation;
 };
 
@@ -50,13 +35,6 @@ struct WonShopSceneCore : ShopScreenCore {
     i32 phase;
     bool has_purchased;
 };
-
-#pragma interface "src/scene_won_shop.cc"
-inline WonShopSceneCoreOwner::WonShopSceneCoreOwner(WonShopSceneCore * input)
-    : value(input) {}
-
-inline WonShopSceneCoreOwner::~WonShopSceneCoreOwner() { delete value; }
-#pragma interface "scene_won_shop.hh"
 
 // The original menu determines item kind from position: entries 0-2 are
 // ArticleUi items, while entries 3-9 are ToolUi items.

@@ -2,8 +2,6 @@
 #include "frisbee_core.hh"
 #include <new>
 
-inline FrisbeeCoreOwner::~FrisbeeCoreOwner() { delete value; }
-
 FrisbeeScene::FrisbeeScene(SceneTransitionOwner next, GameStateSaveImage * image, bool contest)
     : core(new FrisbeeCore(image, contest)), continuation(next)
 {

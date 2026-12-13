@@ -2,34 +2,23 @@
 #define FRISBEE_HH
 
 #include "scene.hh"
+#include "smart_ptr.hh"
 
 struct GameStateSaveImage;
 
 struct FrisbeeCore;
-
-// The scene destroys its continuation first, then this owned core.
-struct FrisbeeCoreOwner {
-    explicit FrisbeeCoreOwner(FrisbeeCore * core) : value(core) {}
-    ~FrisbeeCoreOwner();
-    FrisbeeCore * operator->() const { return value; }
-    FrisbeeCore * value;
-private:
-    FrisbeeCoreOwner(FrisbeeCoreOwner const &);
-    FrisbeeCoreOwner & operator=(FrisbeeCoreOwner const &);
-};
 
 #pragma interface "frisbee.hh"
 struct FrisbeeScene : AScene {
     FrisbeeScene(SceneTransitionOwner next, GameStateSaveImage * image, bool contest);
     virtual ~FrisbeeScene();
     virtual SceneTransitionOwner Run();
-    FrisbeeCoreOwner core;
+    SmartPtr<FrisbeeCore> core;
     SceneTransitionOwner continuation;
+
+private:
+    FrisbeeScene(FrisbeeScene const &);
+    FrisbeeScene & operator=(FrisbeeScene const &);
 };
-
-
-#pragma interface "frisbee.hh"
-
-
 
 #endif // FRISBEE_HH

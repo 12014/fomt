@@ -582,8 +582,6 @@ HorseRaceMedalExchangeScene::HorseRaceMedalExchangeScene(SceneTransitionOwner ne
 {
 }
 
-inline HorseRaceMedalExchangeCoreOwner::~HorseRaceMedalExchangeCoreOwner() { delete value; }
-
 HorseRaceMedalExchangeScene::~HorseRaceMedalExchangeScene()
 {
 }

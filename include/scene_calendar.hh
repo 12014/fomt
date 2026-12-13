@@ -2,23 +2,18 @@
 #define SCENE_CALENDAR_HH
 
 #include "scene.hh"
+#include "smart_ptr.hh"
 
 struct GameStateSaveImage;
 
 struct CalendarSceneCore;
-
-struct CalendarSceneCoreOwner {
-    explicit CalendarSceneCoreOwner(CalendarSceneCore * input) : value(input) {}
-    ~CalendarSceneCoreOwner();
-    CalendarSceneCore * value;
-};
 
 #pragma interface "scene_calendar.hh"
 struct CalendarScene : AScene {
     CalendarScene(SceneTransitionOwner next, GameStateSaveImage * image);
     virtual SceneTransitionOwner Run();
 
-    CalendarSceneCoreOwner core;
+    SmartPtr<CalendarSceneCore> core;
     SceneTransitionOwner continuation;
 };
 

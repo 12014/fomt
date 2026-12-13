@@ -2,6 +2,7 @@
 #define SCENE_RUCKSACK_HH
 
 #include "scene.hh"
+#include "smart_ptr.hh"
 #include "fomt_constants.hh"
 #include "game_menu.hh"
 #include "utility/fixed_str.hh"
@@ -12,18 +13,11 @@ struct HeldItem;
 struct ToolStack;
 struct RucksackMenuCore;
 
-#pragma interface "src/scene_rucksack.cc"
-struct RucksackMenuCoreOwner {
-    RucksackMenuCore * value;
-    explicit RucksackMenuCoreOwner(RucksackMenuCore * input) : value(input) {}
-    ~RucksackMenuCoreOwner();
-};
-#pragma interface "scene_rucksack.hh"
 struct RucksackMenuScene : AScene {
     RucksackMenuScene(SceneTransitionOwner next, GameStateSaveImage * image);
     virtual ~RucksackMenuScene();
     virtual SceneTransitionOwner Run();
-    RucksackMenuCoreOwner core;
+    SmartPtr<RucksackMenuCore> core;
     SceneTransitionOwner continuation;
 };
 

@@ -322,15 +322,13 @@ ClinicShopScene::ClinicShopScene(SceneTransitionOwner next, GameStateSaveImage *
 {
 }
 
-inline ClinicShopSceneCoreOwner::~ClinicShopSceneCoreOwner() { delete value; }
-
 ClinicShopScene::~ClinicShopScene()
 {
 }
 
 SceneTransitionOwner ClinicShopScene::Run()
 {
-    core.value->Run();
+    core->Run();
     return continuation;
 }
 

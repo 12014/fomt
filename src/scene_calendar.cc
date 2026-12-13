@@ -9,7 +9,7 @@ CalendarScene::CalendarScene(SceneTransitionOwner next, GameStateSaveImage * ima
 
 SceneTransitionOwner CalendarScene::Run()
 {
-    core.value->Run();
+    core->Run();
     return continuation;
 }
 

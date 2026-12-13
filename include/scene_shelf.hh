@@ -2,6 +2,7 @@
 #define SCENE_SHELF_HH
 
 #include "scene.hh"
+#include "smart_ptr.hh"
 #include "fomt_constants.hh"
 
 #include "game_menu.hh"
@@ -17,19 +18,12 @@ struct Rucksack;
 
 struct ShelfSceneCore;
 
-#pragma interface "src/scene_shelf.cc"
-struct ShelfSceneCoreOwner {
-    explicit ShelfSceneCoreOwner(ShelfSceneCore * input) : value(input) {}
-    ~ShelfSceneCoreOwner();
-    ShelfSceneCore * value;
-};
-#pragma interface "scene_shelf.hh"
 struct ShelfScene : AScene {
     ShelfScene(SceneTransitionOwner next, GameStateSaveImage * image);
     virtual ~ShelfScene();
     virtual SceneTransitionOwner Run();
 
-    ShelfSceneCoreOwner core;
+    SmartPtr<ShelfSceneCore> core;
     SceneTransitionOwner continuation;
 };
 

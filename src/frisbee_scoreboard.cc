@@ -382,19 +382,10 @@ void FrisbeeScoreboardCore::UpdateArrows()
     }
 }
 
-
-
-inline FrisbeeScoreboardCoreOwner::FrisbeeScoreboardCoreOwner(FrisbeeScoreboardCore * core) : value(core) {}
-
-inline FrisbeeScoreboardCore * FrisbeeScoreboardCoreOwner::operator->() const { return value; }
-
-
 FrisbeeScoreboardScene::FrisbeeScoreboardScene(SceneTransitionOwner next, GameStateSaveImage * image)
     : core(new FrisbeeScoreboardCore(image)), continuation(next)
 {
 }
-
-inline FrisbeeScoreboardCoreOwner::~FrisbeeScoreboardCoreOwner() { delete value; }
 
 FrisbeeScoreboardScene::~FrisbeeScoreboardScene()
 {

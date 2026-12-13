@@ -2,6 +2,7 @@
 #define SCENE_TOOL_CHEST_HH
 
 #include "scene.hh"
+#include "smart_ptr.hh"
 #include "fomt_constants.hh"
 
 #include "game_menu.hh"
@@ -16,19 +17,12 @@ struct Rucksack;
 
 struct ToolChestSceneCore;
 
-#pragma interface "src/scene_tool_chest.cc"
-struct ToolChestSceneCoreOwner {
-    explicit ToolChestSceneCoreOwner(ToolChestSceneCore * input) : value(input) {}
-    ~ToolChestSceneCoreOwner();
-    ToolChestSceneCore * value;
-};
-#pragma interface "scene_tool_chest.hh"
 struct ToolChestScene : AScene {
     ToolChestScene(SceneTransitionOwner next, GameStateSaveImage * image);
     virtual ~ToolChestScene();
     virtual SceneTransitionOwner Run();
 
-    ToolChestSceneCoreOwner core;
+    SmartPtr<ToolChestSceneCore> core;
     SceneTransitionOwner continuation;
 };
 

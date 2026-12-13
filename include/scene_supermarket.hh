@@ -2,6 +2,7 @@
 #define SCENE_SUPERMARKET_HH
 
 #include "scene.hh"
+#include "smart_ptr.hh"
 #include "fomt_constants.hh"
 #include "shop_common.hh"
 #include "utility/fixed_str.hh"
@@ -13,36 +14,13 @@ struct GameStateSaveImage;
 struct SupermarketSceneCore;
 struct SupermarketPurchaseSceneCore;
 
-// Owns the scene core. The native scene destructor destroys the core implicitly,
-// in reverse declaration order together with `continuation`, which is only
-// possible if the member carries a destructor of its own. The bodies are defined
-// below the core classes, where the pointee is complete; they stay inline so the
-// scene destructor expands them in place.
-
-#pragma interface "src/scene_supermarket.cc"
-struct SupermarketSceneCoreOwner {
-    explicit SupermarketSceneCoreOwner(SupermarketSceneCore * input = nullptr);
-    ~SupermarketSceneCoreOwner();
-    SupermarketSceneCore * operator->() const { return value; }
-    SupermarketSceneCore * value;
-};
-
-struct SupermarketPurchaseSceneCoreOwner {
-    explicit SupermarketPurchaseSceneCoreOwner(
-        SupermarketPurchaseSceneCore * input = nullptr);
-    ~SupermarketPurchaseSceneCoreOwner();
-    SupermarketPurchaseSceneCore * operator->() const { return value; }
-    SupermarketPurchaseSceneCore * value;
-};
-#pragma interface "scene_supermarket.hh"
-
 // Native scene destructors release the continuation before deleting the core.
 struct SupermarketScene : AScene {
     SupermarketScene(SceneTransitionOwner next, GameStateSaveImage * image);
     virtual ~SupermarketScene();
     virtual SceneTransitionOwner Run();
 
-    SupermarketSceneCoreOwner core;
+    SmartPtr<SupermarketSceneCore> core;
     SceneTransitionOwner continuation;
 };
 
@@ -51,7 +29,7 @@ struct SupermarketPurchaseScene : AScene {
     virtual ~SupermarketPurchaseScene();
     virtual SceneTransitionOwner Run();
 
-    SupermarketPurchaseSceneCoreOwner core;
+    SmartPtr<SupermarketPurchaseSceneCore> core;
     SceneTransitionOwner continuation;
 };
 
@@ -77,21 +55,6 @@ struct SupermarketPurchaseSceneCore : ShopScreenCore {
     FixedStr<99> description;
     i32 phase;
 };
-
-#pragma interface "src/scene_supermarket.cc"
-inline SupermarketSceneCoreOwner::SupermarketSceneCoreOwner(
-    SupermarketSceneCore * input) : value(input) {}
-
-inline SupermarketSceneCoreOwner::~SupermarketSceneCoreOwner() { delete value; }
-
-inline SupermarketPurchaseSceneCoreOwner::SupermarketPurchaseSceneCoreOwner(
-    SupermarketPurchaseSceneCore * input) : value(input) {}
-
-inline SupermarketPurchaseSceneCoreOwner::~SupermarketPurchaseSceneCoreOwner()
-{
-    delete value;
-}
-#pragma interface "scene_supermarket.hh"
 
 // Both catalogs store an item identifier and price. The seed menu uses
 // ToolUi; the separate grocery purchase flow uses FoodUi and MarySupermarketItemId.

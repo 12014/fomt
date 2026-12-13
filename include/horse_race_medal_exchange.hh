@@ -2,6 +2,7 @@
 #define HORSE_RACE_MEDAL_EXCHANGE_HH
 
 #include "scene.hh"
+#include "smart_ptr.hh"
 #include "fomt_constants.hh"
 #include "hardware_context.hh"
 #include "hardware_sound.hh"
@@ -64,23 +65,17 @@ struct HorseRacePrizeSpriteState {
 
 struct HorseRaceMedalExchangeCore;
 
-struct HorseRaceMedalExchangeCoreOwner {
-    explicit HorseRaceMedalExchangeCoreOwner(HorseRaceMedalExchangeCore * core) : value(core) {}
-    ~HorseRaceMedalExchangeCoreOwner();
-    HorseRaceMedalExchangeCore * operator->() const { return value; }
-    HorseRaceMedalExchangeCore * value;
-private:
-    HorseRaceMedalExchangeCoreOwner(HorseRaceMedalExchangeCoreOwner const &);
-    HorseRaceMedalExchangeCoreOwner & operator=(HorseRaceMedalExchangeCoreOwner const &);
-};
-
 #pragma interface "horse_race_medal_exchange.hh"
 struct HorseRaceMedalExchangeScene : AScene {
     HorseRaceMedalExchangeScene(SceneTransitionOwner next, GameStateSaveImage * image);
     virtual ~HorseRaceMedalExchangeScene();
     virtual SceneTransitionOwner Run();
-    HorseRaceMedalExchangeCoreOwner core;
+    SmartPtr<HorseRaceMedalExchangeCore> core;
     SceneTransitionOwner continuation;
+
+private:
+    HorseRaceMedalExchangeScene(HorseRaceMedalExchangeScene const &);
+    HorseRaceMedalExchangeScene & operator=(HorseRaceMedalExchangeScene const &);
 };
 
 #pragma interface "horse_race_medal_exchange.hh"

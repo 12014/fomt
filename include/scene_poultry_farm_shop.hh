@@ -2,6 +2,7 @@
 #define SCENE_POULTRY_FARM_SHOP_HH
 
 #include "scene.hh"
+#include "smart_ptr.hh"
 #include "fomt_constants.hh"
 
 struct GameStateSaveImage;
@@ -21,18 +22,11 @@ typedef NewGameTextTileBuffer<12> PoultryShopNameTiles;
 #pragma interface "scene_poultry_farm_shop.hh"
 struct PoultryFarmShopSceneCore;
 
-#pragma interface "src/scene_poultry_farm_shop.cc"
-struct PoultryFarmShopSceneCoreOwner {
-    explicit PoultryFarmShopSceneCoreOwner(PoultryFarmShopSceneCore * input) : value(input) {}
-    ~PoultryFarmShopSceneCoreOwner();
-    PoultryFarmShopSceneCore * value;
-};
-#pragma interface "scene_poultry_farm_shop.hh"
 struct PoultryFarmShopScene : AScene {
     PoultryFarmShopScene(SceneTransitionOwner next, GameStateSaveImage * image, u32 input);
     virtual ~PoultryFarmShopScene();
     virtual SceneTransitionOwner Run();
-    PoultryFarmShopSceneCoreOwner core;
+    SmartPtr<PoultryFarmShopSceneCore> core;
     SceneTransitionOwner continuation;
     u32 unk_0C;
     GameStateSaveImage * save;

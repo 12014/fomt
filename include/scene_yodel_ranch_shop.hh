@@ -2,6 +2,7 @@
 #define SCENE_YODEL_RANCH_SHOP_HH
 
 #include "scene.hh"
+#include "smart_ptr.hh"
 #include "fomt_constants.hh"
 
 #include "shop_common.hh"
@@ -43,18 +44,12 @@ struct YodelRanchAnimalDescription {
 
 struct YodelRanchShopSceneCore;
 
-#pragma interface "src/scene_yodel_ranch_shop.cc"
-struct YodelRanchShopSceneCoreOwner {
-    explicit YodelRanchShopSceneCoreOwner(YodelRanchShopSceneCore * input) : value(input) {}
-    ~YodelRanchShopSceneCoreOwner();
-    YodelRanchShopSceneCore * value;
-};
 #pragma interface "scene_yodel_ranch_shop.hh"
 struct YodelRanchShopScene : AScene {
     YodelRanchShopScene(SceneTransitionOwner next, GameStateSaveImage * image, u32 input);
     virtual ~YodelRanchShopScene();
     virtual SceneTransitionOwner Run();
-    YodelRanchShopSceneCoreOwner core;
+    SmartPtr<YodelRanchShopSceneCore> core;
     SceneTransitionOwner continuation;
     u32 unk_0C;
     GameStateSaveImage * save;
@@ -84,10 +79,6 @@ struct YodelRanchShopSceneCore : ShopScreenCore {
     u32 naming_animal_kind;
     i32 naming_animal_index;
 };
-
-#pragma interface "src/scene_yodel_ranch_shop.cc"
-inline YodelRanchShopSceneCoreOwner::~YodelRanchShopSceneCoreOwner() { delete value; }
-#pragma interface "scene_yodel_ranch_shop.hh"
 
 // Mode selects Article, animal purchase, Tool, animal sale, or a sale-list
 // description. The code belongs to that mode, not one global item-ID domain.

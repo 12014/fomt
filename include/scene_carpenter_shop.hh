@@ -2,9 +2,9 @@
 #define SCENE_CARPENTER_SHOP_HH
 
 #include "scene.hh"
+#include "smart_ptr.hh"
 #include "fomt_constants.hh"
 
-#include "scene.hh"
 #include "gotz.hh"
 #include "shop_common.hh"
 #include "utility/fixed_str.hh"
@@ -24,19 +24,12 @@ struct CarpenterShopLabelTiles {
 
 struct CarpenterShopSceneCore;
 
-#pragma interface "src/scene_carpenter_shop.cc"
-struct CarpenterShopSceneCoreOwner {
-    explicit CarpenterShopSceneCoreOwner(CarpenterShopSceneCore * input) : value(input) {}
-    ~CarpenterShopSceneCoreOwner();
-    CarpenterShopSceneCore * value;
-};
-#pragma interface "scene_carpenter_shop.hh"
 struct CarpenterShopScene : AScene {
     CarpenterShopScene(SceneTransitionOwner next, GameStateSaveImage * image);
     virtual ~CarpenterShopScene();
     virtual SceneTransitionOwner Run();
 
-    CarpenterShopSceneCoreOwner core;
+    SmartPtr<CarpenterShopSceneCore> core;
     SceneTransitionOwner continuation;
 };
 
@@ -57,10 +50,6 @@ struct CarpenterShopSceneCore : ShopScreenCore {
     FixedStr<127> remodel_description;
     bool lumber_bin_was_full;
 };
-
-#pragma interface "src/scene_carpenter_shop.cc"
-inline CarpenterShopSceneCoreOwner::~CarpenterShopSceneCoreOwner() { delete value; }
-#pragma interface "scene_carpenter_shop.hh"
 
 // The catalog includes stock, construction jobs and remodel menu entries.
 struct CarpenterCatalogEntry

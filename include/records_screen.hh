@@ -5,6 +5,7 @@
 #include "utility/container_algorithms.hh"
 
 #include "scene.hh"
+#include "smart_ptr.hh"
 #include "scroll_menu.hh"
 #include "harvest_sprite.hh"
 #include "utility/fixed_str.hh"
@@ -69,7 +70,7 @@ struct RecordsScreenScene : AScene
     RecordsScreenScene(SceneTransitionOwner next, GameStateSaveImage * image);
     virtual ~RecordsScreenScene();
     virtual SceneTransitionOwner Run();
-    SceneCoreOwner<RecordsScreenCore> core;
+    SmartPtr<RecordsScreenCore> core;
     SceneTransitionOwner continuation;
 };
 

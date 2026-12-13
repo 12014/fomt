@@ -419,13 +419,10 @@ void GiftWrappingSceneCore::Run()
     }
 }
 
-
 GiftWrappingScene::GiftWrappingScene(SceneTransitionOwner next, GameStateSaveImage * image)
     : core(new GiftWrappingSceneCore(image)), continuation(next)
 {
 }
-
-inline GiftWrappingSceneCoreOwner::~GiftWrappingSceneCoreOwner() { delete value; }
 
 GiftWrappingScene::~GiftWrappingScene()
 {
@@ -433,7 +430,7 @@ GiftWrappingScene::~GiftWrappingScene()
 
 SceneTransitionOwner GiftWrappingScene::Run()
 {
-    core.value->Run();
+    core->Run();
     return continuation;
 }
 

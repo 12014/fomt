@@ -305,21 +305,19 @@ BeachCafeShopScene::BeachCafeShopScene(SceneTransitionOwner next, GameStateSaveI
 {
 }
 
-inline BeachCafeShopSceneCoreOwner::~BeachCafeShopSceneCoreOwner() { delete value; }
-
 BeachCafeShopScene::~BeachCafeShopScene()
 {
 }
 
 SceneTransitionOwner BeachCafeShopScene::Run()
 {
-    core.value->Run();
+    core->Run();
     return continuation;
 }
 
 BeachCafeShopOrderOwner BeachCafeShopScene::TakeOrder()
 {
-    return core.value->TakeOrder();
+    return core->TakeOrder();
 }
 
 #include FOMT_TEXT_INCLUDE(scene_beach_cafe_shop_1.cc)
