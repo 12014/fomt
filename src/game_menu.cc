@@ -945,8 +945,10 @@ static inline char const * FormatHeldItemDescriptionBuffer(GameSceneMenuCorePref
 extern "C" char const * FormatMenuHeldItemDescription(GameSceneMenuCorePrefix * core,
     FixedStr<99> & output, HeldItem const * item)
 {
-    // FixedStr stores its characters at the start of the object.
-    return FormatHeldItemDescriptionBuffer(core, reinterpret_cast<char *>(&output), item);
+    // Stage the output address before the item pointer to preserve the Thumb argument order.
+    char * buffer = &output[0];
+    HeldItem const * held = item;
+    return FormatHeldItemDescriptionBuffer(core, buffer, held);
 }
 
 char const * FormatMenuRucksackItemDescription(GameSceneMenuCorePrefix *, FixedStr<99> & output, RucksackItem item)

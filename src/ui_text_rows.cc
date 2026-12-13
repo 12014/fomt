@@ -85,7 +85,10 @@ void UiTextRowOutput::NextPage()
     for (int row = 0; row <= 2; ++row) {
         for (int column = 0; column <= 6; ++column) {
             UiTextRowEntry * entry = &GetUiTextEntry(*this, row, column);
-            ClearUiTextEntry(entry);
+            UiTextTileBuffer4x2 * buffer = entry->pixels.value;
+            UiTextTileDimensions dimensions(4, 2);
+            Clear2DGfxBuffer(dimensions.Pack(), buffer->tiles, 0);
+            entry->changed = HasUiSelectionState(entry->state);
         }
     }
     cursor_row = 0;

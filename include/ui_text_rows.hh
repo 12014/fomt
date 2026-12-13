@@ -272,14 +272,6 @@ static inline u32 DrawUiTextEntry(UiTextRowEntry * entry, u32 code, u32 column)
     return 0;
 }
 
-static inline void ClearUiTextEntry(UiTextRowEntry * entry)
-{
-    UiTextTileBuffer4x2 * buffer = entry->pixels.value;
-    UiTextTileDimensions dimensions(4, 2);
-    Clear2DGfxBuffer(dimensions.Pack(), buffer->tiles, 0);
-    entry->changed = HasUiSelectionState(entry->state);
-}
-
 static inline int GetUiTextPhysicalRow(UiTextRowOutput const * object, int row)
 {
     int result = row + object->top_row;
