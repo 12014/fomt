@@ -3461,16 +3461,6 @@ void GameSceneWorld::RecoverWorldEntitiesForNewDay()
 }
 
 
-static inline void RelocateFarmHouseEntity(AEntity * entity,
-    FarmHouseEntityPosition const * positions, u32 position_count)
-{
-    if (entity != nullptr) {
-        u32 index = static_cast<u32>(rand()) % position_count;
-        FarmHouseEntityPosition const & position = positions[index];
-        entity->SetLocation(MAP_FARMHOUSE, position.x, position.y);
-    }
-}
-
 EC void RepositionBlockedFarmHouseEntities(GameSceneWorld & world)
 {
     FarmHouseEntityPosition const * positions;
@@ -3540,6 +3530,7 @@ EC void RepositionBlockedFarmHouseEntities(GameSceneWorld & world)
         if (!blocked)
             continue;
 
+        // The original jump table checks the entity again in both handlers.
         switch (entity_id) {
         case ENTITY_FARM_DOG:
         case ENTITY_ANIMAL_CHICKEN_SLOT_1:
@@ -3553,7 +3544,11 @@ EC void RepositionBlockedFarmHouseEntities(GameSceneWorld & world)
         case ENTITY_BASKET:
         case ENTITY_BALL:
         default:
-            RelocateFarmHouseEntity(entity, positions, position_count);
+            if (entity != nullptr) {
+                u32 index = static_cast<u32>(rand()) % position_count;
+                FarmHouseEntityPosition const & position = positions[index];
+                entity->SetLocation(MAP_FARMHOUSE, position.x, position.y);
+            }
             break;
         case COOP_EGG_ENTITY_SLOT_1:
         case COOP_EGG_ENTITY_SLOT_2:
@@ -4116,19 +4111,6 @@ AEntity * GameSceneWorld::vfunc_130(u32 id)
     return world->GetEntity(id);
 }
 
-static inline u32 CountEntitiesOnMap(GameSceneWorldData const & data, u32 map)
-{
-    u32 count = 0;
-    AEntity * const * first = data.entities;
-    AEntity * const * last = first + ARRAY_COUNT(data.entities);
-    for (; first != last; ++first) {
-        AEntity const * entity = *first;
-        if (entity != nullptr && entity->GetMap() == map)
-            ++count;
-    }
-    return count;
-}
-
 void SetWorldWeatherEffect(GameSceneWorld & world, GameSceneWeatherEffect::Kind kind)
 {
     IndexedResourceProvider * archive = nullptr;
@@ -4146,7 +4128,16 @@ void SetWorldWeatherEffect(GameSceneWorld & world, GameSceneWeatherEffect::Kind 
         u32 particle_count = 32;
         u32 map = world.data.map.value->map;
         if (map == MAP_FARM) {
-            u32 entities = CountEntitiesOnMap(world.data, map);
+            GameSceneWorldData const & data = world.data;
+            u32 entities = 0;
+            AEntity * const * first = data.entities;
+            AEntity * const * last = first + ARRAY_COUNT(data.entities);
+            for (; first != last; ++first) {
+                AEntity const * entity = *first;
+                if (entity != nullptr && entity->GetMap() == map)
+                    ++entities;
+            }
+
             // Keep at least ten particles as the farm fills with entities.
             if (entities + 10 > 10) {
                 if (entities <= 21)
