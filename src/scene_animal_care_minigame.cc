@@ -542,20 +542,17 @@ extern "C" void DrawAnimalCareMinigameFrame(HarvestSpriteAnimalCareCore * core)
         ResolveIndexedResourceHandle(core->handles_550[i].Get(),
                                      GetAnimalCareFeedResourceIndex(core, i));
         if (UpdateIndexedResourceHandle(core->handles_550[i].Get()).flags.group_changed) {
-            // Keep the tile range live across both calls.
-            register u8 * fields asm("r5") = reinterpret_cast<u8 *>(
-                i * sizeof(IndexedResourceGroupResult) + reinterpret_cast<uptr>(core));
+            // Apply the row stride before the group offset so both calls share the base.
+            uptr const row = i * sizeof(core->groups_578[0]) + reinterpret_cast<uptr>(core);
             IndexedResourceGroupResult * group = reinterpret_cast<IndexedResourceGroupResult *>(
-                fields + offsetof(HarvestSpriteAnimalCareCore, groups_578));
+                row + offsetof(HarvestSpriteAnimalCareCore, groups_578));
             *group = core->handles_550[i]->GetGroupData();
             HardwareDmaQueue * queue = GetHardwareDmaQueue(&core->state);
 
-            fields += offsetof(HarvestSpriteAnimalCareCore, groups_578)
-                      + offsetof(IndexedResourceGroupResult, tiles);
-            IndexedResourceTileRange * range = reinterpret_cast<IndexedResourceTileRange *>(fields);
-            IndexedResourceTileUnit const * data = range->data;
+            IndexedResourceTileRange const & range = group->tiles;
+            IndexedResourceTileUnit const * data = range.data;
             u32 offset = i * 4 + core->tiles.unk_30.GetTileIndex();
-            UploadMinigameTiles(queue, data, offset, range->GetByteCount());
+            UploadMinigameTiles(queue, data, offset, range.GetByteCount());
             {
                 HardwareDmaQueue * queue = GetHardwareDmaQueue(&core->state);
                 IndexedResourcePaletteBank const * source =
@@ -2186,10 +2183,10 @@ extern "C" void UpdateAnimalCareChickenStates(HarvestSpriteAnimalCareCore * core
             i32 interval_range = 180;
             u16 sample = rand();
             i32 scaled_wait = (sample * interval_range) >> 16;
+            // Computing the stride first keeps the index shift ahead of the array load.
             i32 const byte_offset = index * sizeof(core->wait_intervals[0]);
-            u8 * timer_address = reinterpret_cast<u8 *>(&core->wait_intervals);
-            timer_address += byte_offset;
-            u16 & timer = *reinterpret_cast<u16 *>(timer_address);
+            u16 * timers = core->wait_intervals;
+            u16 & timer = timers[index];
             bool request_pending = false;
             timer = scaled_wait + minimum_wait;
             core->needs_wait_interval[index] = request_pending;
