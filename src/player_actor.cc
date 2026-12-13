@@ -4243,13 +4243,10 @@ extern "C" void UpdatePlayerPrimaryActionInput(PlayerActor * player, HardwareInp
         Food * food = reinterpret_cast<Food *>(frame.pickup_storage + sizeof(*item));
         new (food) Food(food_id);
         u32 id = food->id;
-        u8 const * stamina_bonus = &frame.pickup_storage[sizeof(*item) + offsetof(Food, stamina_bonus)];
-        u32 stamina = *stamina_bonus << 8;
-        stamina |= id;
-        u8 const * fatigue_bonus = &frame.pickup_storage[sizeof(*item) + offsetof(Food, fatigue_bonus)];
-        u32 packed_food = *fatigue_bonus << 16;
-        packed_food |= stamina;
-        ConstructPickupRucksackItem(item, packed_food);
+        i8 const & stamina = food->stamina_bonus;
+        u32 id_and_stamina = (static_cast<u8>(stamina) << 8) | id;
+        i8 const & fatigue = food->fatigue_bonus;
+        ConstructPickupRucksackItem(item, (static_cast<u8>(fatigue) << 16) | id_and_stamina);
         player->PickUpRucksackItem(*item, false);
         return;
     }

@@ -464,20 +464,8 @@ extern "C" HarvestSpriteWorkTarget SelectHarvestSpriteAnimalWorkTarget(
 
 namespace {
 
-// The temporary sale probe and reservation reuse the same native storage.
-union HarvestProbeTemporary {
-    struct {
-        u8 item[sizeof(RucksackItem)];
-        u8 food[sizeof(Food)];
-    } produce;
-    u32 candidate_storage[sizeof(HarvestSpriteWorkTarget) / sizeof(u32)];
-};
-// These routines use the native hidden-result and packed-by-value APCS interfaces.
-extern "C" void TakePlotProduct(RucksackItem *, FieldPlot *) asm("PickUpContents__9FieldPlot");
-extern "C" void ReadPlotFood(Food *, RucksackItem const *) asm("GetFood__C12RucksackItem");
+// The availability check passes the three Food bytes in one argument register.
 extern "C" void MakePlotFoodProduct(Product *, u32) asm("__7ProductG4Food");
-extern "C" u32 ReadPlotArticleArgument(RucksackItem const *) asm("GetArticle__C12RucksackItem");
-extern "C" void MakePlotArticleProduct(Product *, u32) asm("__7ProductG7Article");
 
 static inline u32 DistanceSquaredToPlot(u32 col, u32 row, i32 x, i32 y)
 {
@@ -485,53 +473,25 @@ static inline u32 DistanceSquaredToPlot(u32 col, u32 row, i32 x, i32 y)
     i32 dy = (row * 2 + 23) * 8 - y;
     return dx * dx + dy * dy;
 }
-struct HarvestPlotProbe {
-    HarvestProbeTemporary temporary;
-    u8 plot_storage[sizeof(FieldPlot)] ALIGN(4);
-};
-static inline bool CanSellPlotContents(HarvestPlotProbe * probe, FieldPlot const & cell)
+
+static inline bool CanSellPlotContents(FieldPlot const & cell)
 {
-    u8 food_product_storage, article_product_storage;
-    RucksackItem * item;
     if (cell.GetContentsStage() != 5)
         return false;
-    FieldPlot & plot = *reinterpret_cast<FieldPlot *>(probe->plot_storage);
-    plot = cell;
-    // Keep the pickup destination in the native aggregate-return slot.
-    do {
-        TakePlotProduct(reinterpret_cast<RucksackItem *>(probe->temporary.produce.item), &plot);
-    } while (0);
-    item = reinterpret_cast<RucksackItem *>(probe->temporary.produce.item);
-    if (item->IsEmpty())
+
+    // Test the harvested item without changing the field.
+    FieldPlot plot = cell;
+    RucksackItem const & item = plot.PickUpContents();
+    if (item.IsEmpty())
         return false;
-    switch (item->GetKind()) {
+
+    switch (item.GetKind()) {
     default:
         return false;
-    case RucksackItem::KIND_FOOD: {
-        // Preserve the three-byte Food result until the APCS argument is packed.
-        do {
-            ReadPlotFood(reinterpret_cast<Food *>(probe->temporary.produce.food), item);
-        } while (0);
-        u8 * food_product_byte;
-        // Preserve the original Product address register across packing.
-        do {
-            food_product_byte = &food_product_storage;
-        } while (0);
-        u8 const * food_cursor = probe->temporary.produce.food;
-        u32 food_id = *food_cursor++;
-        u32 food_id_and_stamina = (*food_cursor << 8) | food_id;
-        u8 const * fatigue_byte = probe->temporary.produce.food + 2;
-        MakePlotFoodProduct(reinterpret_cast<Product *>(food_product_byte),
-            (*fatigue_byte << 16) | food_id_and_stamina);
-        return reinterpret_cast<Product *>(food_product_byte)->GetPrice() != 0;
-    }
-    case RucksackItem::KIND_ARTICLE: {
-        // Keep the Product destination separate from the item argument in agbcp.
-        u8 * article_product_byte = &article_product_storage + (((u32)(u16)(u32)(item)) >> 16);
-        u32 article = ReadPlotArticleArgument(item);
-        MakePlotArticleProduct(reinterpret_cast<Product *>(article_product_byte), article);
-        return reinterpret_cast<Product *>(article_product_byte)->GetPrice() != 0;
-    }
+    case RucksackItem::KIND_FOOD:
+        return Product(item.GetFood()).GetPrice() != 0;
+    case RucksackItem::KIND_ARTICLE:
+        return Product(item.GetArticle()).GetPrice() != 0;
     }
 }
 }
@@ -544,8 +504,6 @@ extern "C" HarvestSpriteWorkTarget SelectHarvestSpriteWorkTarget(Farm * farm, Ga
     i32 y = origin.y;
     switch (task) {
     case HarvestSprite::TASK_HARVEST: {
-        i32 kind_mask = -16;
-        HarvestPlotProbe probe;
         u32 best_distance = 0;
         u32 row = 0;
         Field<Farm::FIELD_WIDTH, Farm::FIELD_HEIGHT> * grid;
@@ -556,17 +514,12 @@ extern "C" HarvestSpriteWorkTarget SelectHarvestSpriteWorkTarget(Farm * farm, Ga
         do {
             u32 col = 0;
             do {
-                i32 dx = (col * 2 + 35) * 8 - x;
-                i32 dy = (row * 2 + 23) * 8 - y;
-                u32 distance = dx * dx + dy * dy;
+                u32 distance = DistanceSquaredToPlot(col, row, x, y);
                 if (result.kind == HARVEST_SPRITE_TARGET_NONE || distance < best_distance) {
                     FieldPlot const & cell = grid->PlotAt(col, row);
-                    if (CanSellPlotContents(&probe, cell)) {
-                        HarvestSpriteWorkTarget & candidate
-                            = *reinterpret_cast<HarvestSpriteWorkTarget *>(
-                                probe.temporary.candidate_storage);
-                        u8 & kind_byte = reinterpret_cast<u8 &>(candidate);
-                        kind_byte = (kind_byte & kind_mask) | HARVEST_SPRITE_TARGET_HARVEST_PLOT;
+                    if (CanSellPlotContents(cell)) {
+                        HarvestSpriteWorkTarget candidate;
+                        candidate.kind = HARVEST_SPRITE_TARGET_HARVEST_PLOT;
                         candidate.x_or_index = col;
                         candidate.y = row;
                         if (!HasHarvestSpriteWorkTarget(reservations, candidate)) {
@@ -582,11 +535,9 @@ extern "C" HarvestSpriteWorkTarget SelectHarvestSpriteWorkTarget(Farm * farm, Ga
         break;
     }
     case HarvestSprite::TASK_WATER: {
-        HarvestProbeTemporary temporary;
         u32 best_distance = 0;
         u32 row = 0;
         Field<Farm::FIELD_WIDTH, Farm::FIELD_HEIGHT> * grid = &farm->field;
-        i32 kind_mask = -16;
         do {
             u32 col = 0;
             do {
@@ -594,15 +545,13 @@ extern "C" HarvestSpriteWorkTarget SelectHarvestSpriteWorkTarget(Farm * farm, Ga
                 u32 growth_stage = plot.GetContentsStage();
                 u32 can_water = 0;
                 if (plot.GetSoilState() == 1 && growth_stage - 1 <= 3)
-                    can_water = ((u32) - (i32)(plot.GetContentsType() ^ 20)) >> 31;
+                    can_water = static_cast<u32>(
+                        -static_cast<i32>(plot.GetContentsType() ^ SEED_CROP_GRASS)) >> 31;
                 if (can_water) {
                     u32 distance = DistanceSquaredToPlot(col, row, x, y);
                     if (result.kind == HARVEST_SPRITE_TARGET_NONE || distance < best_distance) {
-                        HarvestSpriteWorkTarget & candidate
-                            = *reinterpret_cast<HarvestSpriteWorkTarget *>(
-                                temporary.candidate_storage);
-                        u8 & kind_byte = reinterpret_cast<u8 &>(candidate);
-                        kind_byte = (kind_byte & kind_mask) | HARVEST_SPRITE_TARGET_WATER_PLOT;
+                        HarvestSpriteWorkTarget candidate;
+                        candidate.kind = HARVEST_SPRITE_TARGET_WATER_PLOT;
                         candidate.x_or_index = col;
                         candidate.y = row;
                         if (!HasHarvestSpriteWorkTarget(reservations, candidate)) {
