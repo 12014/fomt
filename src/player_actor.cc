@@ -2460,7 +2460,7 @@ extern "C" void UpdatePlayerFootstepEffect(PlayerSpriteController & controller)
     u32 index = controller.next_footprint;
     PlayerSpriteSlots & footprints = controller.footprints;
     u8 * storage = reinterpret_cast<u8 *>(&footprints);
-    u32 offset = index * sizeof(PlayerSpriteSlot) + sizeof(footprints.count);
+    u32 offset = index * sizeof(PlayerSpriteSlot) + offsetof(PlayerSpriteSlots, storage);
     i32 x = actor.GetQ16X() >> 16;
     i32 y = actor.GetQ16Y() >> 16;
 
@@ -3566,8 +3566,8 @@ extern "C" void UpdateMountedPlayerInput(PlayerActor * player, HardwareInputStat
 
         // Keep the pressed shoulder and speed values in the original Thumb registers.
         THUMB_REGISTER_SCOPE(3, {
-            u8 const control_bits = *reinterpret_cast<u8 const *>(&player->save_image->display_options);
-            if (!(static_cast<u32>(control_bits) << 31)) {
+            u32 const control_scheme = player->save_image->display_options.control_scheme;
+            if (control_scheme == 0) {
                 if ((held->bytes[1] & (R_BUTTON >> 8)) == 0) {
                     player->movement_mode = 1;
                 } else {
@@ -3707,19 +3707,16 @@ extern "C" void UpdatePlayerRucksackInput(PlayerActor * player, HardwareInputSta
                     player->CycleRucksackWhileEmptyHanded(false);
                 return;
             }
-            u8 const * const pressed_bytes = pressed.bytes;
-            if (pressed_bytes[0] & B_BUTTON) {
-                u8 const * const held_bytes = held.bytes;
-                if ((*reinterpret_cast<u16 const *>(held.bytes) & (A_BUTTON | L_BUTTON))
-                    == (A_BUTTON | L_BUTTON)) {
+            if (pressed.buttons.b) {
+                if (held.buttons.a && held.buttons.l) {
                     GetGameWorld(*player)->QueueScript(
                         chord_request.Assign(EventScript_0974_SystemMenu_OpenNameEntryKeyboard, 0), 0);
                     player->action_state = 0;
-                } else if (held_bytes[0] & A_BUTTON) {
+                } else if (held.buttons.a) {
                     GetGameWorld(*player)->QueueScript(
                         keyboard_request.Assign(EventScript_0974_SystemMenu_OpenNameEntryKeyboard, 0), 0);
                     player->action_state = 0;
-                } else if (held_bytes[1] & (L_BUTTON >> 8)) {
+                } else if (held.buttons.l) {
                     if (!IsHeldItemEmpty(&player->farmer->held_item)) {
                         if (!IsHeldItemWrapped(&player->farmer->held_item)
                             && player->farmer->held_item.GetKind() == HeldItem::KIND_FOOD) {
@@ -3743,7 +3740,7 @@ extern "C" void UpdatePlayerRucksackInput(PlayerActor * player, HardwareInputSta
                         player->CycleSelectedTool(false);
                     }
                 }
-            } else if (pressed_bytes[1] & (R_BUTTON >> 8)) {
+            } else if (pressed.buttons.r) {
                 player->action_state = 0;
             }
         }
@@ -4617,8 +4614,8 @@ extern "C" void UpdateIdlePlayerInput(PlayerActor * player, HardwareInputState *
 
         u8 walk_mode;
         u8 shoulder_byte;
-        u8 const control_bits = *reinterpret_cast<u8 const *>(&player->save_image->display_options);
-        if (!(static_cast<u32>(control_bits) << 31)) {
+        u32 const control_scheme = player->save_image->display_options.control_scheme;
+        if (control_scheme == 0) {
             shoulder_byte = held.bytes[1];
             // The zero term keeps the shoulder mask in the original Thumb register.
             walk_mode = (R_BUTTON >> 8) + (static_cast<u32>(shoulder_byte) >> 16);
@@ -4659,14 +4656,7 @@ extern "C" void UpdateIdlePlayerInput(PlayerActor * player, HardwareInputState *
     movement_or_interval = footstep_intervals[player->movement_mode];
     if (movement_or_interval && player->footstep_frames >= movement_or_interval) {
         player->footstep_frames = 0;
-        GameObject * world = GetGameWorld(*player);
-        // Resolve the virtual slot address before requesting the location.
-        typedef bool (*FootprintQuery)(GameObject *, Location const &);
-        enum { CanLeaveFootprintsSlot = 0x120 / sizeof(FootprintQuery) };
-        FootprintQuery const * entry =
-            *reinterpret_cast<FootprintQuery const * const *>(world) + CanLeaveFootprintsSlot;
-        Location position = player->AEntity::GetLocation();
-        if ((*entry)(world, position)) {
+        if (GetGameWorld(*player)->CanLeaveFootprints(player->AEntity::GetLocation())) {
             if (player->unk_10.Get())
                 UpdatePlayerFootstepEffect(*static_cast<PlayerSpriteController *>(player->unk_10.Get()));
 
@@ -5013,14 +5003,8 @@ void PlayerActor::UpdateAction(HardwareInputState * input, bool minute_advanced)
         case 1: {
             Article article = held_item->GetArticle();
             ::ClearHeldItem(&this->farmer->held_item);
-            GameObject * world = GetGameWorld(*this);
-            // Resolve the virtual slot before constructing the plot location.
-            typedef void PlaceArticle(GameObject *, Location const &, Article const &);
-            enum { PLACE_ARTICLE_SLOT = 0xE4 / sizeof(PlaceArticle *) };
-            PlaceArticle * const * const place_article
-                = *reinterpret_cast<PlaceArticle * const * const *>(world) + PLACE_ARTICLE_SLOT;
-            Location target(this->location_map, front_x, front_y);
-            (*place_article)(world, target, article);
+            GetGameWorld(*this)->PlaceFarmPlotArticle(
+                Location(this->location_map, front_x, front_y), article);
             break;
         }
         case 2: {
@@ -5338,61 +5322,57 @@ void PlayerActor::UpdateAction(HardwareInputState * input, bool minute_advanced)
             return;
         }
         case PLAYER_TOOL_ACTION_WATERING_CAN: {
-            // Byte stores to the watering rectangle preserve the tool action spill slots.
             this->tool_target.rectangle.column = 0;
             this->tool_target.rectangle.row = 0;
-            switch (this->tool_charge_level) {
-            case 0: {
-                u32 z;
-                reinterpret_cast<u8 &>(this->tool_target.rectangle.first_column) = (z = 0, 1);
-                reinterpret_cast<u8 &>(this->tool_target.rectangle.first_row) = z;
-                reinterpret_cast<u8 &>(this->tool_target.rectangle.columns) = 1;
-                reinterpret_cast<u8 &>(this->tool_target.rectangle.rows) = 1;
-            } break;
-
+            u8 const charge = this->tool_charge_level;
+            switch (charge) {
+            case 0:
+                this->tool_target.rectangle.first_column = 1;
+                this->tool_target.rectangle.first_row = 0;
+                this->tool_target.rectangle.columns = 1;
+                this->tool_target.rectangle.rows = 1;
+                break;
             case 1:
-                reinterpret_cast<u8 &>(this->tool_target.rectangle.first_column) = 1;
-                reinterpret_cast<u8 &>(this->tool_target.rectangle.first_row) = 0xff;
-                reinterpret_cast<u8 &>(this->tool_target.rectangle.columns) = 1;
-                reinterpret_cast<u8 &>(this->tool_target.rectangle.rows) = 3;
+                this->tool_target.rectangle.first_column = 1;
+                this->tool_target.rectangle.first_row = -1;
+                this->tool_target.rectangle.columns = 1;
+                this->tool_target.rectangle.rows = 3;
                 break;
             case 2:
-                reinterpret_cast<u8 &>(this->tool_target.rectangle.first_column) = 1;
-                reinterpret_cast<u8 &>(this->tool_target.rectangle.first_row) = 0xff;
-                reinterpret_cast<u8 &>(this->tool_target.rectangle.columns) = 2;
-                reinterpret_cast<u8 &>(this->tool_target.rectangle.rows) = 3;
+                this->tool_target.rectangle.first_column = 1;
+                this->tool_target.rectangle.first_row = -1;
+                this->tool_target.rectangle.columns = 2;
+                this->tool_target.rectangle.rows = 3;
                 break;
             case 3:
-                reinterpret_cast<u8 &>(this->tool_target.rectangle.first_column) = 1;
-                reinterpret_cast<u8 &>(this->tool_target.rectangle.first_row) = 0xff;
-                reinterpret_cast<u8 &>(this->tool_target.rectangle.columns) = 3;
-                reinterpret_cast<u8 &>(this->tool_target.rectangle.rows) = 3;
+                this->tool_target.rectangle.first_column = 1;
+                this->tool_target.rectangle.first_row = -1;
+                this->tool_target.rectangle.columns = 3;
+                this->tool_target.rectangle.rows = 3;
                 break;
             case 4:
-                reinterpret_cast<u8 &>(this->tool_target.rectangle.first_column) = 1;
-                reinterpret_cast<u8 &>(this->tool_target.rectangle.first_row) = 0xfe;
-                reinterpret_cast<u8 &>(this->tool_target.rectangle.columns) = 3;
-                reinterpret_cast<u8 &>(this->tool_target.rectangle.rows) = 5;
+                this->tool_target.rectangle.first_column = 1;
+                this->tool_target.rectangle.first_row = -2;
+                this->tool_target.rectangle.columns = 3;
+                this->tool_target.rectangle.rows = 5;
                 break;
             case 5:
-                reinterpret_cast<u8 &>(this->tool_target.rectangle.first_column) = 1;
-                reinterpret_cast<u8 &>(this->tool_target.rectangle.first_row) = 0xfa;
-                reinterpret_cast<u8 &>(this->tool_target.rectangle.columns) = 6;
-                reinterpret_cast<u8 &>(this->tool_target.rectangle.rows) = 13;
+                this->tool_target.rectangle.first_column = 1;
+                this->tool_target.rectangle.first_row = -6;
+                this->tool_target.rectangle.columns = 6;
+                this->tool_target.rectangle.rows = 13;
                 break;
             case 6:
-                reinterpret_cast<u8 &>(this->tool_target.rectangle.first_column) = 1;
-                reinterpret_cast<u8 &>(this->tool_target.rectangle.first_row) = 0xf6;
-                reinterpret_cast<u8 &>(this->tool_target.rectangle.columns) = 12;
-                reinterpret_cast<u8 &>(this->tool_target.rectangle.rows) = 21;
+                this->tool_target.rectangle.first_column = 1;
+                this->tool_target.rectangle.first_row = -10;
+                this->tool_target.rectangle.columns = 12;
+                this->tool_target.rectangle.rows = 21;
                 break;
             }
             this->action_state = 0x1a;
             return;
         }
-        // Keep separate constant paths so agbcp preserves the action frame layout.
         case PLAYER_TOOL_ACTION_HOE: {
-            bool const use_hoe = true;
             if (in_mine) {
                 i32 front_x, front_y;
                 GetToolTargetCoordinates(this, 16, front_x, front_y);
@@ -5403,61 +5383,32 @@ void PlayerActor::UpdateAction(HardwareInputState * input, bool minute_advanced)
                 ::GivePlayerMineItem(this, mined_item);
                 return;
             }
-            // Keep the original constant branch. Dropping its unused hammer path shifts spill slots.
-            if (use_hoe) {
-                this->tool_target.hoe.column = 0;
-                this->hoe_coins = 0;
-                this->hoe_power_berry = false;
-                GetGameWorld(*this)->vfunc_F4();
-                this->tool_target.hoe.end_column = ::gPlayerToolEffectReachByChargeLevel[this->tool_charge_level];
-                if (this->tool_charge_level <= 4) {
-                    this->tool_target.hoe.active_rows[0] = 0;
-                    this->tool_target.hoe.active_rows[1] = 0;
-                    this->tool_target.hoe.active_rows[2] = 1;
-                    this->tool_target.hoe.active_rows[3] = 0;
-                    this->tool_target.hoe.active_rows[4] = 0;
-                } else if (this->tool_charge_level <= 5) {
-                    this->tool_target.hoe.active_rows[0] = 0;
-                    this->tool_target.hoe.active_rows[1] = 1;
-                    this->tool_target.hoe.active_rows[2] = 1;
-                    this->tool_target.hoe.active_rows[3] = 1;
-                    this->tool_target.hoe.active_rows[4] = 0;
-                } else if (this->tool_charge_level <= 6) {
-                    this->tool_target.hoe.active_rows[0] = 1;
-                    this->tool_target.hoe.active_rows[1] = 1;
-                    this->tool_target.hoe.active_rows[2] = 1;
-                    this->tool_target.hoe.active_rows[3] = 1;
-                    this->tool_target.hoe.active_rows[4] = 1;
-                }
-                this->action_state = 0x19;
-                return;
+            this->tool_target.hoe.column = 0;
+            this->hoe_coins = 0;
+            this->hoe_power_berry = false;
+            GetGameWorld(*this)->vfunc_F4();
+            this->tool_target.hoe.end_column =
+                ::gPlayerToolEffectReachByChargeLevel[this->tool_charge_level];
+            if (this->tool_charge_level <= 4) {
+                this->tool_target.hoe.active_rows[0] = 0;
+                this->tool_target.hoe.active_rows[1] = 0;
+                this->tool_target.hoe.active_rows[2] = 1;
+                this->tool_target.hoe.active_rows[3] = 0;
+                this->tool_target.hoe.active_rows[4] = 0;
+            } else if (this->tool_charge_level <= 5) {
+                this->tool_target.hoe.active_rows[0] = 0;
+                this->tool_target.hoe.active_rows[1] = 1;
+                this->tool_target.hoe.active_rows[2] = 1;
+                this->tool_target.hoe.active_rows[3] = 1;
+                this->tool_target.hoe.active_rows[4] = 0;
+            } else if (this->tool_charge_level <= 6) {
+                this->tool_target.hoe.active_rows[0] = 1;
+                this->tool_target.hoe.active_rows[1] = 1;
+                this->tool_target.hoe.active_rows[2] = 1;
+                this->tool_target.hoe.active_rows[3] = 1;
+                this->tool_target.hoe.active_rows[4] = 1;
             }
-            if (this->tool_charge_level == 6)
-                this->action_had_effect = GetGameWorld(*this)->vfunc_EC(this->location_map, this->tool_charge_level);
-            else if (this->tool_charge_level == 5) {
-                for (i32 row = 0; row <= 8; row++)
-                    for (i32 column = 0; column <= 8; column++) {
-                        PlayerOffset target_offset;
-                        target_offset.x = column + 1;
-                        target_offset.y = row - 4;
-                        OrientToolOffset(target_offset, this->facing);
-                        this->action_had_effect
-                            = (this->action_had_effect != 0)
-                            | (GetGameWorld(*this)->UseHammerAtLocation(
-                                   Location(this->location_map,
-                                       (this->x_q16 >> 16) + target_offset.x * 16,
-                                       (this->y_q16 >> 16) + target_offset.y * 16),
-                                   this->tool_charge_level)
-                                != 0);
-                    }
-            } else {
-                i32 front_x, front_y;
-                GetToolTargetCoordinates(this, 16, front_x, front_y);
-                this->action_had_effect = GetGameWorld(*this)->UseHammerAtLocation(
-                    Location(this->location_map, front_x, front_y), this->tool_charge_level);
-            }
-            AwardPlayerToolExperience(*this, 3);
-            this->action_state = 0;
+            this->action_state = 0x19;
             return;
         }
         case PLAYER_TOOL_ACTION_HAMMER: {

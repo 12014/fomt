@@ -4,11 +4,6 @@
 #include "player_actor_lifetimes.hh"
 #include "fishing.hh"
 
-// Verified player actor interface and payload through the update-state byte.
-// Unrecovered action bodies are retained as assembly in player_actor.cc.
-// Native allocation and initialization include the trailing bytes through +0xC5.
-// The untouched +0x30 word still has unknown declaration ownership.
-// The player owns this native catch record; this interface only borrows it.
 struct PlayerOffset {
     i32 x;
     i32 y;
@@ -86,6 +81,7 @@ struct PlayerHeldGraphic
 
 #pragma interface "player_actor.hh"
 
+// The actor owns the bytes through item_landing_input_delay at +0xC5.
 struct PlayerActor : PlayerActorBase {
     PlayerActor(GameObject * world, GameStateSaveImage * save);
     virtual ~PlayerActor();
@@ -149,6 +145,7 @@ struct PlayerActor : PlayerActorBase {
     /* vt+84 */ virtual MaryHeldItemKind GetPresentedItemKind();
     /* vt+88 */ virtual i32 GetPresentedItemId();
     /* vt+8C */ virtual i32 IsPresentedItemGiftWrapped();
+    // The caller borrows the catch stored on the player.
     /* vt+90 */ virtual FishingCatchResult const * GetCaughtFish();
     // Native byte getter at +0xC1; its gameplay role remains unknown.
     /* vt+94 */ virtual u8 vfunc_94() const;
