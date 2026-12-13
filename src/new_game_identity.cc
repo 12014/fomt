@@ -402,8 +402,7 @@ void UpdateNewGameIdentityDialog(NewGameIdentityCore * core)
 NewGameIdentityScene::NewGameIdentityScene(char const * player_name,
     GameDate birthday, char const * farm_name, char const * dog_name)
 {
-    core = InitializeNewGameIdentityCore(static_cast<NewGameIdentityCore *>(
-        ::operator new(sizeof(NewGameIdentityCore))), player_name, birthday, farm_name, dog_name);
+    core = new NewGameIdentityCore(player_name, birthday, farm_name, dog_name);
 }
 
 NewGameIdentityScene::~NewGameIdentityScene()

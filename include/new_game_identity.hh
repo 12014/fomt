@@ -51,9 +51,9 @@ struct NewGameIdentityScene : AScene {
 // resulting C++ layout.
 // The unknown scalar and control-byte names retain their original US offsets.
 struct NewGameIdentityCore : HardwareContext {
+    // Birthday stores the season in bits 0-1 and the zero-based day in bits 2-6.
     NewGameIdentityCore(char const * player_name, GameDate birthday,
-        char const * farm_name, char const * dog_name)
-        asm("InitializeNewGameIdentityCore");
+        char const * farm_name, char const * dog_name);
     virtual ~NewGameIdentityCore();
 #if defined(REGION_JP)
     NewGameIdentityValueBuffer buffers[2 * NEW_GAME_IDENTITY_FIELD_COUNT];
@@ -75,14 +75,6 @@ struct NewGameIdentityCore : HardwareContext {
 
 EXTERN_C
 
-// Both constructors pass the existing packed date by value: season in bits
-// 0..1 and the zero-based day in bits 2..6. Bit 7 is not part of the date.
-// Construct the bootstrap, uninitialized tile buffers and owned UI, then
-// format the four bounded fields. Names and the birthday use at most 15
-// encoded bytes plus NUL; JP appends its month/day suffixes. Only confirmed
-// is reset here: the running screen initializes its other control bytes.
-NewGameIdentityCore * InitializeNewGameIdentityCore(NewGameIdentityCore * core,
-    char const * player_name, GameDate birthday, char const * farm_name, char const * dog_name);
 SceneTransitionOwner RunNewGameIdentityCore(NewGameIdentityCore * core);
 void BlankNewGameIdentityDisplay(NewGameIdentityCore * core);
 void ResetNewGameIdentityControl(NewGameIdentityCore * core);

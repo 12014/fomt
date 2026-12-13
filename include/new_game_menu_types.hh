@@ -54,9 +54,7 @@ struct NewGameMenuScene : AScene {
 
 // Members follow the native initialization and destruction order.
 struct NewGameMenuCore : HardwareContext {
-    NewGameMenuCore(GameStateSaveImage * save, SceneTransitionOwner next)
-        asm("InitializeNewGameMenuCore");
-    // Cleanup unwinds the members and bootstrap in reverse order.
+    NewGameMenuCore(GameStateSaveImage * save, SceneTransitionOwner next);
     // Borrowed active snapshot; null when opening the title-screen load menu.
     GameStateSaveImage * current_save;
     SceneTransitionOwner continuation;
@@ -125,11 +123,6 @@ bool TryLoadNewGameMenuSlot(struct NewGameMenuCore * core);
 void FormatNewGameSaveSlotSummary(struct NewGameMenuCore * core,
     NewGameMenuSaveSlotStatus & output, GameStateSaveImage const * snapshot);
 
-// Initialize the supplied storage and consume the transition pointer word.
-// This explicit pointer-reference view preserves the native ownership ABI;
-// cleanup of the consumed input also belongs to the callee.
-NewGameMenuCore * InitializeNewGameMenuCore(NewGameMenuCore * core, GameStateSaveImage * save,
-    SceneTransition *& continuation);
 SceneTransitionOwner RunNewGameMenuCore(struct NewGameMenuCore * core);
 
 EXTERN_C_END

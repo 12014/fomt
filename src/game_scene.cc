@@ -138,10 +138,10 @@ void UpdateGameSceneHardwareFrame(GameSceneState * state, HardwareSpriteBufferSt
     HardwareDmaQueueCommand dma(&state->dma_queue);
     HardwareLinkedList commands;
 
-    AppendHardwareLink(&commands, &state->links);
-    AppendHardwareLink(&commands, &display);
-    AppendHardwareLink(&commands, &dma);
-    AppendHardwareLink(&commands, &sprite);
+    commands.Append(&state->links);
+    commands.Append(&display);
+    commands.Append(&dma);
+    commands.Append(&sprite);
 
     HardwareManagerOwner * manager = &state->manager;
     GetHardwareManagerFrameCommands(manager)->Append(&commands);

@@ -62,7 +62,4 @@ void DrawStringTo2DGfxBufferExt(u32 size, void *buffer, i32 x, i32 y,
 
 EXTERN_C_END
 
-#ifdef __cplusplus
-#endif
-
 #endif // FONT_DRAW_HH

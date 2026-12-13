@@ -4,5 +4,5 @@
 void ClearVBlankGuardedCommandList(HardwareLinkedList * list)
 {
     InterruptGuard guard(INTR_FLAG_VBLANK);
-    ClearHardwareLinkedList(list);
+    list->HardwareLinkedList::Clear();
 }

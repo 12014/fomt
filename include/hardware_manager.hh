@@ -63,9 +63,6 @@ struct HardwareManagerOwner {
 #endif
 };
 
-#ifndef __cplusplus
-#endif
-
 EXTERN_C
 
 struct HardwareInterruptList * GetHardwareManagerFrameCommands(struct HardwareManagerOwner const * owner);

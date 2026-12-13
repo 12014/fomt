@@ -67,9 +67,9 @@ struct HardwareLinkedList
     HardwareLinkedList();
     virtual bool Run();
     virtual ~HardwareLinkedList() asm("DestroyHardwareLinkedList");
-    virtual void Append(HardwareLinkBase * link) asm("AppendHardwareLink");
+    virtual void Append(HardwareLinkBase * link);
     virtual void Remove(HardwareLinkBase * link);
-    virtual void Clear() asm("ClearHardwareLinkedList");
+    virtual void Clear();
     virtual void Splice(HardwareLinkedList * source);
     virtual void Swap(HardwareLinkedList * other);
 #endif
@@ -79,12 +79,8 @@ EXTERN_C
 
 typedef void (*HardwareLinkVirtualFunction)(void);
 
-// Direct entry points for C code and explicit nonvirtual calls.
+// The VBlank cleanup routine calls the destructor from C.
 void DestroyHardwareLinkedList(struct HardwareLinkedList * list, u32 flags);
-#ifndef __cplusplus
-#endif
-void AppendHardwareLink(struct HardwareLinkedList * list, struct HardwareLinkBase * link);
-void ClearHardwareLinkedList(struct HardwareLinkedList * list);
 u32 IsHardwareLinkedListEmpty(struct HardwareLinkedList * list);
 
 EXTERN_C_END

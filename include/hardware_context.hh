@@ -123,9 +123,6 @@ struct HardwareDmaQueueCommand
 #endif
 };
 
-#ifdef __cplusplus
-#endif
-
 EXTERN_C
 
 #ifndef __cplusplus
@@ -164,10 +161,6 @@ inline HardwareDmaQueueCommand::HardwareDmaQueueCommand(HardwareDmaQueue * state
 {
     queue = state;
 }
-#endif
-
-
-#ifndef __cplusplus
 #endif
 
 #include <stdlib.h>

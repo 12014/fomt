@@ -781,26 +781,14 @@ SceneTransitionOwner RunNewGameMenuCore(NewGameMenuCore * core)
 
 NewGameMenuScene::NewGameMenuScene()
 {
-    SceneTransition * continuation = new MenuIntroTransition;
-    core = InitializeNewGameMenuCore(
-        static_cast<NewGameMenuCore *>(::operator new(sizeof(NewGameMenuCore))),
-        nullptr, continuation);
-}
-
-// Move out of the native input slot before constructing the menu core.
-static inline SceneTransition * TakeMenuContinuation(SceneTransition *& source)
-{
-    SceneTransition * value = source;
-    source = nullptr;
-    return value;
+    core = new NewGameMenuCore(nullptr, SceneTransitionOwner(new MenuIntroTransition));
 }
 
 NewGameMenuScene::NewGameMenuScene(GameStateSaveImage * save, SceneTransition *& continuation)
 {
-    SceneTransition * next = TakeMenuContinuation(continuation);
-    core = InitializeNewGameMenuCore(
-        static_cast<NewGameMenuCore *>(::operator new(sizeof(NewGameMenuCore))),
-        save, next);
+    SceneTransition * next = continuation;
+    continuation = nullptr;
+    core = new NewGameMenuCore(save, SceneTransitionOwner(next));
     delete continuation;
 }
 

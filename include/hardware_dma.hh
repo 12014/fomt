@@ -35,11 +35,8 @@ enum DmaDescriptorMode {
 
 struct DmaTransferDescriptor {
 #ifdef __cplusplus
-    // Retain the original initialization entry points for assembly callers.
-    DmaTransferDescriptor & SetCopy(void const * source, void * destination, u32 byte_count)
-        asm("__21DmaTransferDescriptorPCvPvUi");
-    DmaTransferDescriptor & SetFill(u32 value, void * destination, u32 byte_count)
-        asm("__21DmaTransferDescriptorUiPvUi");
+    DmaTransferDescriptor & SetCopy(void const * source, void * destination, u32 byte_count);
+    DmaTransferDescriptor & SetFill(u32 value, void * destination, u32 byte_count);
 #endif
     u32 mode;
     // The second word holds a source address or a fill value, according to mode.

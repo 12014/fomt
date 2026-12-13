@@ -113,8 +113,7 @@ struct WorldSpriteEffectsState {
 
 struct WorldSpriteEffects {
     WorldSpriteEffectsState * state;
-    WorldSpriteEffects(GameObjectBase * world, i32 map_data)
-        asm("__18WorldSpriteEffectsP10GameObjecti");
+    WorldSpriteEffects(GameObjectBase * world, i32 map_data);
     ~WorldSpriteEffects();
     void Update();
     // Drawing shares the world priority buffer and DMA queue.
