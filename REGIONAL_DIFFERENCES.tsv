@@ -606,7 +606,7 @@
 具名原生函数	src/staff_credits.o::Run__16StaffCreditsCore	JP / US=EU=DE	736	896	896	896
 具名原生函数	src/staff_credits.o::__16StaffCreditsCore	JP / US=EU=DE	168	168	168	168
 具名原生函数	src/town_map.o::LoadTownMapBackground	JP / US=EU=DE	388	388	388	388
-具名原生函数	src/town_map.o::__14TownMapUiSceneP18GameStateSaveImageG20SceneTransitionOwnerb	JP / US=EU=DE	1164	1164	1164	1164
+具名原生函数	src/town_map.o::__14TownMapUiSceneP18GameStateSaveImageG20SceneTransitionOwnerUi	JP / US=EU=DE	1164	1164	1164	1164
 具名原生函数	src/town_map_transition.o::CreateScene__23TownMapReturnTransition	JP / US=EU=DE	180	180	180	180
 具名原生函数	src/ui_quantity_selector.o::Configure__26UiPurchaseQuantitySelectorUiUiUi	JP / US=EU=DE	248	216	216	216
 具名原生函数	src/ui_quantity_selector.o::Hide__26UiPurchaseQuantitySelector	JP / US=EU=DE	172	172	172	172

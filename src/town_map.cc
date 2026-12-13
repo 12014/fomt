@@ -427,7 +427,6 @@ void DrawTownMap(TownMapUiCore * core)
 
 extern "C" {
 extern u8 TownMapUiCoreVTable[] asm("__vt_13TownMapUiCore");
-extern u8 TownMapUiSceneVTable[] asm("__vt_14TownMapUiScene");
 
 // The original field access consumes these packed and legacy return ABIs.
 u8 ReadTownMapArticleId(HeldItem const *) asm("GetArticle__C8HeldItem");
@@ -516,20 +515,13 @@ struct TownMapConstructionState {
     reinterpret_cast<ActorLocation *>(reinterpret_cast<u8 *>(&(state).cursor) \
         + offsetof(IndexedResourceGroupResult, tiles) + (value))
 
-// The native constructor receives the incoming owner slot and a word-sized flag.
-extern "C" TownMapUiScene * ConstructTownMapScene(TownMapUiScene * scene,
-    GameStateSaveImage * image, SceneTransitionOwner * input, i32 can_teleport)
-    asm("__14TownMapUiSceneP18GameStateSaveImageG20SceneTransitionOwnerb");
-
-extern "C" TownMapUiScene * ConstructTownMapScene(TownMapUiScene * scene,
-    GameStateSaveImage * image, SceneTransitionOwner * input, i32 can_teleport)
+TownMapUiScene::TownMapUiScene(GameStateSaveImage * image, SceneTransitionOwner input, u32 can_teleport)
 {
     TownMapConstructionState state;
     TownMapUiCore * core;
 
-    *reinterpret_cast<void **>(scene) = TownMapUiSceneVTable;
     TownMapUiCore * allocated = static_cast<TownMapUiCore *>(::operator new(sizeof(TownMapUiCore)));
-    state.continuation = input->release();
+    state.continuation = input.release();
 
     ObjTileCollection * tile_slot = reinterpret_cast<ObjTileCollection *>(state.window_tiles);
     core = allocated;
@@ -734,9 +726,7 @@ extern "C" TownMapUiScene * ConstructTownMapScene(TownMapUiScene * scene,
     }
 
     delete state.continuation;
-    scene->core = core;
-    delete input->get();
-    return scene;
+    this->core = core;
 }
 
 #undef TOWN_MAP_CONSTRUCT_LOCATION

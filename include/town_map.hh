@@ -268,7 +268,7 @@ struct TownMapUiCore;
 
 // The native UI owns its core and returns the result-bearing continuation.
 struct TownMapUiScene : AScene {
-    TownMapUiScene(GameStateSaveImage * image, SceneTransitionOwner next, bool allow_teleport);
+    TownMapUiScene(GameStateSaveImage * image, SceneTransitionOwner next, u32 allow_teleport);
     virtual ~TownMapUiScene();
     virtual SceneTransitionOwner Run();
     TownMapUiCore * core;
