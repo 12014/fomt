@@ -4731,8 +4731,6 @@ static inline void OrientToolOffset(PlayerOffset & offset, u8 facing)
     }
 }
 
-extern "C" void * CopyPurifiedToolStack(void *, void const *, u32) asm("memcpy");
-
 static inline bool IsFarmAnimalEntitySlot(u32 id)
 {
     return id - ENTITY_FARM_DOG <= ENTITY_BARN_ANIMAL_SLOT_16 - ENTITY_FARM_DOG;
@@ -5291,9 +5289,7 @@ void PlayerActor::UpdateAction(HardwareInputState * input, bool minute_advanced)
                 if (this->save_image->cursed_tools.AdvanceToolUses(ITEM_TOOL_AXE_CURSED)) {
                     Farmer * tool_owner = this->farmer;
                     Tool blessed_tool(ITEM_TOOL_AXE_BLESSED);
-                    ToolStack blessed_stack(blessed_tool, 1);
-                    CopyPurifiedToolStack(
-                        &tool_owner->held_tool, &blessed_stack, sizeof(blessed_stack));
+                    tool_owner->held_tool = ToolStack(blessed_tool, 1);
                     {
                         GameSceneScriptRequest request;
                         GetGameWorld(*this)->QueueScript(
@@ -5307,9 +5303,7 @@ void PlayerActor::UpdateAction(HardwareInputState * input, bool minute_advanced)
                 if (this->save_image->cursed_tools.AdvanceToolUses(ITEM_TOOL_FISHING_ROD_CURSED)) {
                     Farmer * tool_owner = this->farmer;
                     Tool blessed_tool(ITEM_TOOL_FISHING_ROD_BLESSED);
-                    ToolStack blessed_stack(blessed_tool, 1);
-                    CopyPurifiedToolStack(
-                        &tool_owner->held_tool, &blessed_stack, sizeof(blessed_stack));
+                    tool_owner->held_tool = ToolStack(blessed_tool, 1);
                     {
                         GameSceneScriptRequest request;
                         GetGameWorld(*this)->QueueScript(
