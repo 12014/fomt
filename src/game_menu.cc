@@ -14,8 +14,8 @@
 
 inline void GameSceneMenuCursorData::RefreshBounds()
 {
-    left_limit = core->left_panel.value->item_count;
-    right_limit = core->right_panel.value->item_count + 9;
+    left_limit = core->left_panel->item_count;
+    right_limit = core->right_panel->item_count + 9;
 }
 
 GameSceneMenuCorePrefix::GameSceneMenuCorePrefix(GameStateSaveImage * image)
@@ -74,8 +74,8 @@ void GameSceneMenuCorePrefix::Update()
     HardwareInterruptList * manager = GetHardwareInterruptList(hardware_owner);
     HardwareMusicPlayerSlot * music_player = &music;
     ui_update_state = ui.Update(&hardware->input, sprites, display, links, manager, music_player);
-    if (left_panel.value != nullptr)
-        left_panel.value->PruneCompletedCommands();
+    if (left_panel.Get() != nullptr)
+        left_panel->PruneCompletedCommands();
     GameMenuSpritePanel * renderer = right_panel.value;
     if (renderer != nullptr) {
         renderer->DrawItemIcons(GetHardwareSpriteBuffer(hardware_owner));
@@ -141,7 +141,7 @@ i32 GameSceneMenuCursorData::MoveUp()
     if (next <= 8)
     {
         old = selection;
-        if (next == 0 && core->left_panel.value->show_header == 0)
+        if (next == 0 && core->left_panel->show_header == 0)
             next = old + 4;
         while (next > left_limit)
             next = gMenuGridNavigation[next].up;
@@ -149,7 +149,7 @@ i32 GameSceneMenuCursorData::MoveUp()
     else
     {
         old = selection;
-        if (next == 9 && core->right_panel.value->show_header == 0)
+        if (next == 9 && core->right_panel->show_header == 0)
             next = old + 4;
         while (next > right_limit)
             next = gMenuGridNavigation[next].up;
@@ -189,7 +189,7 @@ i32 GameSceneMenuCursorData::MoveDown()
         old = selection;
         if (next == 0)
         {
-            u8 header = core->left_panel.value->show_header;
+            u8 header = core->left_panel->show_header;
             if (header == 0)
                 next = old - 4;
         }
@@ -197,7 +197,7 @@ i32 GameSceneMenuCursorData::MoveDown()
         {
             next = gMenuGridNavigation[next].down;
             if (next == 0) {
-                GameMenuPanel const * panel = core->left_panel.value;
+                GameMenuPanel const * panel = core->left_panel.Get();
                 u8 const * storage = reinterpret_cast<u8 const *>(panel + 1);
                 u8 header = storage[offsetof(GameMenuPanelState, show_header)];
                 next = header ? 0 : old;
@@ -209,7 +209,7 @@ i32 GameSceneMenuCursorData::MoveDown()
         old = selection;
         if (next == 9)
         {
-            u8 header = core->right_panel.value->show_header;
+            u8 header = core->right_panel->show_header;
             if (header == 0)
                 next = old - 4;
         }
@@ -240,7 +240,7 @@ i32 GameSceneMenuCursorData::MoveLeft()
     {
         if (next == 0)
         {
-            u8 header = core->left_panel.value->show_header;
+            u8 header = core->left_panel->show_header;
             if (header == 0)
                 next = selection;
         }
@@ -261,7 +261,7 @@ i32 GameSceneMenuCursorData::MoveLeft()
     {
         if (next == 9)
         {
-            u8 header = core->right_panel.value->show_header;
+            u8 header = core->right_panel->show_header;
             if (header == 0)
                 next = 0;
         }
@@ -298,7 +298,7 @@ i32 GameSceneMenuCursorData::MoveRight()
     {
         if (next == 0)
         {
-            if (core->left_panel.value->show_header == 0)
+            if (core->left_panel->show_header == 0)
                 next = 9;
         }
         else if (next > left_limit)
@@ -323,7 +323,7 @@ i32 GameSceneMenuCursorData::MoveRight()
     {
         if (next == 9)
         {
-            if (core->right_panel.value->show_header == 0)
+            if (core->right_panel->show_header == 0)
                 next = 0;
         }
         else if (next > right_limit)
@@ -364,7 +364,7 @@ i32 GameSceneMenuCursorData::SwitchPanel()
     }
     else
     {
-        GameMenuPanel * destination = core->left_panel.value;
+        GameMenuPanel * destination = core->left_panel.Get();
         next = 1;
         if (destination == nullptr)
             next = selection;
@@ -418,8 +418,8 @@ MenuGridPosition GameSceneMenuCorePrefix::GetCursorPosition(i32 index) const
     MenuGridPosition position;
     switch (index) {
     case 0:
-        if (left_panel.value != nullptr)
-            position = GetMenuGridLeftHeaderPosition(left_panel.value);
+        if (left_panel.Get() != nullptr)
+            position = GetMenuGridLeftHeaderPosition(left_panel.Get());
         break;
     case 9:
         if (right_panel.value != nullptr)
@@ -427,8 +427,8 @@ MenuGridPosition GameSceneMenuCorePrefix::GetCursorPosition(i32 index) const
         break;
     default:
         if (index <= 8) {
-            if (left_panel.value != nullptr)
-                position = GetMenuGridLeftCellPosition(left_panel.value, index - 1);
+            if (left_panel.Get() != nullptr)
+                position = GetMenuGridLeftCellPosition(left_panel.Get(), index - 1);
         } else {
             if (right_panel.value != nullptr)
                 position = GetMenuGridRightCellPosition(right_panel.value, index - 10);
@@ -482,12 +482,12 @@ void InitializeItemSelectionMenuDisplay(GameSceneMenuCorePrefix * self)
 
 void GameSceneMenuSelectionCore::Update()
 {
-    if (cursor.value != nullptr)
-        UpdateMenuCursorRendering(cursor.value);
-    if (sprite.value != nullptr)
-        UpdateMenuSpriteRendering(sprite.value);
-    if (tilemap.value != nullptr) {
-        UpdateMenuTilemapRendering(tilemap.value);
+    if (cursor.Get() != nullptr)
+        UpdateMenuCursorRendering(cursor.Get());
+    if (sprite.Get() != nullptr)
+        UpdateMenuSpriteRendering(sprite.Get());
+    if (tilemap.Get() != nullptr) {
+        UpdateMenuTilemapRendering(tilemap.Get());
     }
     GameSceneMenuCorePrefix::Update();
 }
@@ -661,7 +661,7 @@ void GameSceneMenuSpriteData::Hide()
 extern "C" void UpdateMenuSpriteRendering(GameSceneMenuSpriteData * data)
 {
     if (data->highlight_visible) {
-        GameSceneMenuTilemapData * tilemap = static_cast<GameSceneMenuSelectionCore *>(data->core)->tilemap.value;
+        GameSceneMenuTilemapData * tilemap = static_cast<GameSceneMenuSelectionCore *>(data->core)->tilemap.Get();
         if (tilemap != nullptr) {
             u32 const & highlighted_page = data->highlighted_page;
             u32 const current_page = tilemap->page_index;

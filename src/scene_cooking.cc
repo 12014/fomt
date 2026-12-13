@@ -1312,7 +1312,7 @@ extern "C" void DeselectMatchingCookingIngredients(CookingSceneCore * core, Ruck
                 id = item.GetArticle().GetId();
             if (id == item_id) {
                 core->ingredients[slot] = RucksackItem();
-                core->left_panel.value->ClearCellIcon(slot);
+                core->left_panel->ClearCellIcon(slot);
             }
         }
     }
@@ -2100,10 +2100,10 @@ extern "C" void InitializeCookingRecipePanels(CookingSceneCore * core, CookingRe
         GetHardwareDmaQueue(&core->state),
         GetHardwareCommandList(&core->state),
         8, gText_Cooking_Recipe_Utensils, false);
-    core->left_panel.value->DrawFrame();
+    core->left_panel->DrawFrame();
     for (i32 i = 0; i < 8; ++i) {
         if ((core->owned_utensils >> i) & 1) {
-            core->left_panel.value->SetCellIcon(i,
+            core->left_panel->SetCellIcon(i,
                 gCommonIndexedResourceArchive,
                 gCookingRecipeUtensilIconIds[i], 1);
         }
@@ -2113,7 +2113,7 @@ extern "C" void InitializeCookingRecipePanels(CookingSceneCore * core, CookingRe
         GetHardwareDmaQueue(&core->state),
         GetHardwareCommandList(&core->state),
         8, gText_Cooking_Recipe_Ingredients, false);
-    core->right_panel.value->DrawFrame();
+    core->right_panel->DrawFrame();
     RucksackItem item;
     core->has_missing_ingredients = 0;
     core->available_ingredients_mask = 0;
@@ -2127,7 +2127,7 @@ extern "C" void InitializeCookingRecipePanels(CookingSceneCore * core, CookingRe
                 item = RucksackItem(Article(recipe.ingredients[i] - (ITEM_FOOD_NONE + 1)));
                 icon = Article(recipe.ingredients[i] - (ITEM_FOOD_NONE + 1)).GetIconId();
             }
-            core->right_panel.value->SetCellIcon(i,
+            core->right_panel->SetCellIcon(i,
                 gCommonIndexedResourceArchive,
                 icon, 1);
             core->ingredients[i] = item;
@@ -2154,10 +2154,10 @@ extern "C" void InitializeCookingUtensilSelection(CookingSceneCore * core, Cooki
         GetHardwareDmaQueue(&core->state),
         GetHardwareCommandList(&core->state),
         8, gText_Cooking_Recipe_Utensils, false);
-    core->left_panel.value->DrawFrame();
+    core->left_panel->DrawFrame();
     for (i32 i = 0; i < 8; ++i) {
         if ((core->owned_utensils >> i) & 1) {
-            core->left_panel.value->SetCellIcon(i,
+            core->left_panel->SetCellIcon(i,
                 gCommonIndexedResourceArchive,
                 gCookingRecipeUtensilIconIds[i], 1);
         }

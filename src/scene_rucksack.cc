@@ -39,7 +39,7 @@ bool RucksackMenuCore::ExchangeHeldSlot(i32 selection)
                     *held_tool = selected;
                 }
             } else {
-                GameMenuItemIcon held_icon = *left_panel.value->GetHeaderIcon();
+                GameMenuItemIcon held_icon = *left_panel->GetHeaderIcon();
                 GameMenuItemIcon slot_icon = *left_panel->GetCellIcon(GetItemIndex(selection, 0));
                 ToolStack previous = *held_tool;
                 if (IsCursedTool(previous.GetTool())) {
@@ -89,7 +89,7 @@ bool RucksackMenuCore::ExchangeHeldSlot(i32 selection)
                 case HeldItem::KIND_ARTICLE:
                 {
                     GameMenuItemIcon icon = *right_panel->GetCellIcon(GetItemIndex(selection, 0));
-                    GameMenuItemIcon held_icon = *right_panel.value->GetHeaderIcon();
+                    GameMenuItemIcon held_icon = *right_panel->GetHeaderIcon();
                     if (!IsMenuItemIconEmpty(&icon)) {
                         right_panel->SetHeaderIcon(icon.GetTiles(), icon.GetPalette(), 1);
                         right_panel->SetCellIcon(GetItemIndex(selection, 0), held_icon.GetTiles(), held_icon.GetPalette(), 1);
@@ -136,7 +136,7 @@ bool RucksackMenuCore::MoveSlot(i32 source, i32 destination)
                 *held_tool = taken;
             }
         } else {
-            GameMenuItemIcon header = *left_panel.value->GetHeaderIcon();
+            GameMenuItemIcon header = *left_panel->GetHeaderIcon();
             GameMenuItemIcon icon = *left_panel->GetCellIcon(GetItemIndex(destination, 0));
             ToolStack held = *held_tool;
             if (IsCursedTool(held.GetTool())) {
@@ -253,9 +253,9 @@ void RucksackMenuCore::BeginDiscard(i32 selection)
     if (selection <= 8) {
         GameMenuItemIcon const * icon;
         if (selection == 0)
-            icon = left_panel.value->GetHeaderIcon();
+            icon = left_panel->GetHeaderIcon();
         else
-            icon = left_panel.value->GetCellIcon(GetItemIndex(selection, 0));
+            icon = left_panel->GetCellIcon(GetItemIndex(selection, 0));
         if (!IsMenuItemIconEmpty(icon)) {
             SetUiWindowTextAtSpeedWithVariables(&ui,
                 gItemDiscardCannotDiscardTextRef, 0, nullptr);
@@ -291,7 +291,7 @@ void RucksackMenuCore::BeginDiscard(i32 selection)
             break;
         }
     } else {
-        GameMenuItemIcon const & icon = *right_panel.value->GetCellIcon(GetItemIndex(selection, 0));
+        GameMenuItemIcon const & icon = *right_panel->GetCellIcon(GetItemIndex(selection, 0));
         if (IsMenuItemIconEmpty(&icon))
             return;
         RucksackItem item = rucksack->GetItemAt(GetItemIndex(selection, 0));
@@ -329,7 +329,7 @@ void RucksackMenuCore::DiscardItem(i32 selection)
         }
 
         ClearHeldItem(this->held_item);
-        this->right_panel.value->ClearHeaderIcon();
+        this->right_panel->ClearHeaderIcon();
     }
     else
     {
@@ -344,7 +344,7 @@ void RucksackMenuCore::DiscardItem(i32 selection)
                 this->save->farmer.ClearDogBallOwnership();
         }
 
-        this->right_panel.value->ClearCellIcon(
+        this->right_panel->ClearCellIcon(
             this->GetItemIndex(selection, 0));
     }
 }
@@ -387,7 +387,7 @@ void RucksackMenuCore::DrawItems(u32 count)
             }
             if (item.IsWrapped())
                 icon = GAME_MENU_ICON_WRAPPED_ITEM;
-            right_panel.value->SetCellIcon(slot, gCommonIndexedResourceArchive, icon, 1);
+            right_panel->SetCellIcon(slot, gCommonIndexedResourceArchive, icon, 1);
         }
     }
     if (IsHeldItemEmpty(held_item))
@@ -397,35 +397,35 @@ void RucksackMenuCore::DrawItems(u32 count)
         u16 icon = GetHeldFood(held_item).GetIconId();
         if (MakeRucksackItemFromHeldItem(held_item).IsWrapped())
             icon = GAME_MENU_ICON_WRAPPED_ITEM;
-        right_panel.value->SetHeaderIcon(gCommonIndexedResourceArchive, icon, 1);
+        right_panel->SetHeaderIcon(gCommonIndexedResourceArchive, icon, 1);
         break;
     }
     case HeldItem::KIND_ARTICLE: {
         u16 icon = held_item->GetArticle().GetIconId();
         if (MakeRucksackItemFromHeldItem(held_item).IsWrapped())
             icon = GAME_MENU_ICON_WRAPPED_ITEM;
-        right_panel.value->SetHeaderIcon(gCommonIndexedResourceArchive, icon, 1);
+        right_panel->SetHeaderIcon(gCommonIndexedResourceArchive, icon, 1);
         break;
     }
     case HeldItem::KIND_DOG:
         if (save->dog.GetGrowthStage() == Dog::STAGE_0)
-            right_panel.value->SetHeaderIcon(gActorIndexedResourceArchive, ANIMATION_ID_0986, 1);
+            right_panel->SetHeaderIcon(gActorIndexedResourceArchive, ANIMATION_ID_0986, 1);
         else
-            right_panel.value->SetHeaderIcon(gActorIndexedResourceArchive, ANIMATION_ID_0884, 1);
+            right_panel->SetHeaderIcon(gActorIndexedResourceArchive, ANIMATION_ID_0884, 1);
         break;
     case HeldItem::KIND_CHICKEN: {
         u32 slot = GetHeldChickenSlot(held_item);
         Chicken * chicken = save->farm.coop.GetChicken(slot);
         if (chicken) {
             if (chicken->GetGrowthStage() == Chicken::STAGE_0)
-                right_panel.value->SetHeaderIcon(gActorIndexedResourceArchive, ANIMATION_ID_1853, 1);
+                right_panel->SetHeaderIcon(gActorIndexedResourceArchive, ANIMATION_ID_1853, 1);
             else
-                right_panel.value->SetHeaderIcon(gActorIndexedResourceArchive, ANIMATION_CHICKEN_HELD, 1);
+                right_panel->SetHeaderIcon(gActorIndexedResourceArchive, ANIMATION_CHICKEN_HELD, 1);
         }
         break;
     }
     case HeldItem::KIND_BASKET:
-        right_panel.value->SetHeaderIcon(gCommonIndexedResourceArchive, GAME_MENU_ICON_BASKET, 1);
+        right_panel->SetHeaderIcon(gCommonIndexedResourceArchive, GAME_MENU_ICON_BASKET, 1);
         break;
     case HeldItem::KIND_ACTOR_GRAPHIC:
         break;
@@ -474,17 +474,17 @@ void RucksackMenuCore::Run()
         GetHardwareDmaQueue(&this->state),
         GetHardwareCommandList(&this->state),
         count, gText_HomeStorage_CategoryTools, true);
-    left_panel.value->DrawFrame();
+    left_panel->DrawFrame();
     DrawTools(count);
     right_panel = new GameMenuSpritePanel(
         GetHardwareDmaQueue(&this->state),
         GetHardwareCommandList(&this->state),
         count, gText_HomeStorage_CategoryItems, true);
-    right_panel.value->DrawFrame();
+    right_panel->DrawFrame();
     DrawItems(count);
     cursor = new GameSceneMenuCursorData(this, 1);
     sprite = new GameSceneMenuSpriteData(this);
-    UpdateDescription(cursor.value->selection);
+    UpdateDescription(cursor->selection);
     HardwareDisplayRegisterValue display_value;
     GetHardwareDisplayState(&this->state)->SetBlendControl(display_value = BLDCNT_TGT1_ALL);
     HardwareBlendOwner blend(new HardwareBlendObject(GetHardwareDisplayState(&this->state)));
@@ -500,28 +500,28 @@ void RucksackMenuCore::Run()
             continue;
         if (finished)
             return;
-        i32 previous = cursor.value->selection;
+        i32 previous = cursor->selection;
         switch (static_cast<i32>(phase))
         {
         case 0:
             if (static_cast<u8>(GetHardwareRepeatedKeys(&this->state) & DPAD_UP))
             {
-                cursor.value->MoveUp();
+                cursor->MoveUp();
                 music.Start(0xCB);
             }
             else if (static_cast<u8>(GetHardwareRepeatedKeys(&this->state) & DPAD_DOWN))
             {
-                cursor.value->MoveDown();
+                cursor->MoveDown();
                 music.Start(0xCB);
             }
             else if (static_cast<u8>(GetHardwareRepeatedKeys(&this->state) & DPAD_RIGHT))
             {
-                cursor.value->MoveRight();
+                cursor->MoveRight();
                 music.Start(0xCB);
             }
             else if (static_cast<u8>(GetHardwareRepeatedKeys(&this->state) & DPAD_LEFT))
             {
-                cursor.value->MoveLeft();
+                cursor->MoveLeft();
                 music.Start(0xCB);
             }
             else
@@ -532,37 +532,37 @@ void RucksackMenuCore::Run()
                     switch_panel = true;
                 if (switch_panel)
                 {
-                    cursor.value->SwitchPanel();
+                    cursor->SwitchPanel();
                     music.Start(0xCB);
                 }
                 else if (static_cast<u8>(GetHardwarePressedKeys(&this->state) & A_BUTTON))
                 {
-                    if (!sprite.value->highlight_visible)
-                        sprite.value->Show(cursor.value->selection, 0);
+                    if (!sprite->highlight_visible)
+                        sprite->Show(cursor->selection, 0);
                     else
                     {
-                        i32 selection = cursor.value->selection;
-                        if (selection == static_cast<i32>(sprite.value->GetHighlightedSlot()))
+                        i32 selection = cursor->selection;
+                        if (selection == static_cast<i32>(sprite->GetHighlightedSlot()))
                         {
-                            if (ExchangeHeldSlot(cursor.value->selection))
+                            if (ExchangeHeldSlot(cursor->selection))
                             {
-                                UpdateDescription(cursor.value->selection);
+                                UpdateDescription(cursor->selection);
                                 music.Start(0xC5);
-                                sprite.value->Hide();
+                                sprite->Hide();
                             }
                             else
                                 music.Start(0xC7);
                         }
-                        else if ((cursor.value->selection <= 8 && static_cast<i32>(sprite.value->GetHighlightedSlot()) > 8)
-                            || (cursor.value->selection > 8 && static_cast<i32>(sprite.value->GetHighlightedSlot()) <= 8))
+                        else if ((cursor->selection <= 8 && static_cast<i32>(sprite->GetHighlightedSlot()) > 8)
+                            || (cursor->selection > 8 && static_cast<i32>(sprite->GetHighlightedSlot()) <= 8))
                             music.Start(0xC7);
                         else
                         {
-                            if (MoveSlot(static_cast<i32>(sprite.value->GetHighlightedSlot()), cursor.value->selection))
+                            if (MoveSlot(static_cast<i32>(sprite->GetHighlightedSlot()), cursor->selection))
                             {
                                 music.Start(0xC5);
-                                UpdateDescription(cursor.value->selection);
-                                sprite.value->Hide();
+                                UpdateDescription(cursor->selection);
+                                sprite->Hide();
                             }
                             else
                                 music.Start(0xC7);
@@ -571,8 +571,8 @@ void RucksackMenuCore::Run()
                 }
                 else if (static_cast<u8>(GetHardwarePressedKeys(&this->state) & B_BUTTON))
                 {
-                    if (sprite.value->highlight_visible)
-                        sprite.value->Hide();
+                    if (sprite->highlight_visible)
+                        sprite->Hide();
                     else if (!blend.IsQueued())
                     {
                         finished = true;
@@ -581,17 +581,17 @@ void RucksackMenuCore::Run()
                     }
                 }
                 else if (static_cast<u8>(GetHardwarePressedKeys(&this->state) & START_BUTTON))
-                    BeginDiscard(cursor.value->selection);
+                    BeginDiscard(cursor->selection);
             }
-            if (previous != cursor.value->selection)
-                UpdateDescription(cursor.value->selection);
+            if (previous != cursor->selection)
+                UpdateDescription(cursor->selection);
             break;
         case 1:
             if (ui_update_state == 3)
             {
                 if (ui.GetChoiceResult() == 1)
-                    DiscardItem(cursor.value->selection);
-                UpdateDescription(cursor.value->selection);
+                    DiscardItem(cursor->selection);
+                UpdateDescription(cursor->selection);
                 phase = 0;
             }
             break;

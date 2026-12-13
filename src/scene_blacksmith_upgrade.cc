@@ -42,7 +42,7 @@ void BlacksmithShopResultSceneCore::DrawTools(u32 count)
     if (!held_tool->IsEmpty()) {
         Tool tool = held_tool->GetTool();
         icon = save->farmer.GetUpgradedTool(tool).GetIconId();
-        GameMenuTilemapPanel * panel = left_panel.value;
+        GameMenuTilemapPanel * panel = left_panel.Get();
         panel->SetHeaderIcon(archive, icon, held_tool->GetAmount());
     }
 }
@@ -63,7 +63,7 @@ void BlacksmithShopResultSceneCore::DrawItems(u32 count)
             }
             if (item.IsWrapped())
                 icon = GAME_MENU_ICON_WRAPPED_ITEM;
-            right_panel.value->SetCellIcon(slot, gCommonIndexedResourceArchive, icon, 1);
+            right_panel->SetCellIcon(slot, gCommonIndexedResourceArchive, icon, 1);
         }
     }
     if (IsHeldItemEmpty(held_item))
@@ -73,35 +73,35 @@ void BlacksmithShopResultSceneCore::DrawItems(u32 count)
         u16 icon = GetHeldFood(held_item).GetIconId();
         if (MakeRucksackItemFromHeldItem(held_item).IsWrapped())
             icon = GAME_MENU_ICON_WRAPPED_ITEM;
-        right_panel.value->SetHeaderIcon(gCommonIndexedResourceArchive, icon, 1);
+        right_panel->SetHeaderIcon(gCommonIndexedResourceArchive, icon, 1);
         break;
     }
     case HeldItem::KIND_ARTICLE: {
         u16 icon = held_item->GetArticle().GetIconId();
         if (MakeRucksackItemFromHeldItem(held_item).IsWrapped())
             icon = GAME_MENU_ICON_WRAPPED_ITEM;
-        right_panel.value->SetHeaderIcon(gCommonIndexedResourceArchive, icon, 1);
+        right_panel->SetHeaderIcon(gCommonIndexedResourceArchive, icon, 1);
         break;
     }
     case HeldItem::KIND_DOG:
         if (save->dog.GetGrowthStage() == Dog::STAGE_0)
-            right_panel.value->SetHeaderIcon(gActorIndexedResourceArchive, ANIMATION_ID_0986, 1);
+            right_panel->SetHeaderIcon(gActorIndexedResourceArchive, ANIMATION_ID_0986, 1);
         else
-            right_panel.value->SetHeaderIcon(gActorIndexedResourceArchive, ANIMATION_ID_0884, 1);
+            right_panel->SetHeaderIcon(gActorIndexedResourceArchive, ANIMATION_ID_0884, 1);
         break;
     case HeldItem::KIND_CHICKEN: {
         u32 slot = GetHeldChickenSlot(held_item);
         Chicken * chicken = save->farm.coop.GetChicken(slot);
         if (chicken) {
             if (chicken->GetGrowthStage() == Chicken::STAGE_0)
-                right_panel.value->SetHeaderIcon(gActorIndexedResourceArchive, ANIMATION_ID_1853, 1);
+                right_panel->SetHeaderIcon(gActorIndexedResourceArchive, ANIMATION_ID_1853, 1);
             else
-                right_panel.value->SetHeaderIcon(gActorIndexedResourceArchive, ANIMATION_CHICKEN_HELD, 1);
+                right_panel->SetHeaderIcon(gActorIndexedResourceArchive, ANIMATION_CHICKEN_HELD, 1);
         }
         break;
     }
     case HeldItem::KIND_BASKET:
-        right_panel.value->SetHeaderIcon(gCommonIndexedResourceArchive, GAME_MENU_ICON_BASKET, 1);
+        right_panel->SetHeaderIcon(gCommonIndexedResourceArchive, GAME_MENU_ICON_BASKET, 1);
         break;
     case HeldItem::KIND_ACTOR_GRAPHIC:
         break;
@@ -239,18 +239,18 @@ SceneTransitionOwner BlacksmithShopResultSceneCore::Run()
         GetHardwareDmaQueue(&state),
         GetHardwareCommandList(&state),
         count, gText_BlacksmithUpgrade_Tools, true);
-    left_panel.value->DrawFrame();
+    left_panel->DrawFrame();
     DrawTools(count);
     right_panel = new GameMenuSpritePanel(
         GetHardwareDmaQueue(&state),
         GetHardwareCommandList(&state),
         count, gText_BlacksmithUpgrade_Items, true);
-    right_panel.value->DrawFrame();
+    right_panel->DrawFrame();
     DrawItems(count);
     cursor = new GameSceneMenuCursorData(this, 1);
     sprite = new GameSceneMenuSpriteData(this);
     ore_sprite = new GameSceneMenuSpriteData(this);
-    UpdateDescription(cursor.value->selection);
+    UpdateDescription(cursor->selection);
 
     HardwareDisplayRegisterValue display_value;
     GetHardwareDisplayState(&state)->SetBlendControl(display_value = BLDCNT_TGT1_ALL);
@@ -286,23 +286,23 @@ SceneTransitionOwner BlacksmithShopResultSceneCore::Run()
                 has_purchased));
             return result;
         }
-        i32 previous = cursor.value->selection;
-        if (sprite.value != nullptr)
-            UpdateMenuSpriteRendering(ore_sprite.value);
+        i32 previous = cursor->selection;
+        if (sprite.Get() != nullptr)
+            UpdateMenuSpriteRendering(ore_sprite.Get());
 
         switch (phase) {
         case SELECT_ITEMS: {
             if (static_cast<u8>(GetHardwareRepeatedKeys(&state) & DPAD_UP)) {
-                cursor.value->MoveUp();
+                cursor->MoveUp();
                 music.Start(0xCB);
             } else if (static_cast<u8>(GetHardwareRepeatedKeys(&state) & DPAD_DOWN)) {
-                cursor.value->MoveDown();
+                cursor->MoveDown();
                 music.Start(0xCB);
             } else if (static_cast<u8>(GetHardwareRepeatedKeys(&state) & DPAD_RIGHT)) {
-                cursor.value->MoveRight();
+                cursor->MoveRight();
                 music.Start(0xCB);
             } else if (static_cast<u8>(GetHardwareRepeatedKeys(&state) & DPAD_LEFT)) {
-                cursor.value->MoveLeft();
+                cursor->MoveLeft();
                 music.Start(0xCB);
             } else {
                 bool switch_panel = false;
@@ -310,11 +310,11 @@ SceneTransitionOwner BlacksmithShopResultSceneCore::Run()
                         || HardwareKeySnapshot::ShoulderBits(GetHardwareRepeatedKeys(&state), L_BUTTON))
                     switch_panel = true;
                 if (switch_panel) {
-                    cursor.value->SwitchPanel();
+                    cursor->SwitchPanel();
                     music.Start(0xCB);
                 } else if (static_cast<u8>(GetHardwarePressedKeys(&state) & A_BUTTON)) {
-                    if (!sprite.value->highlight_visible) {
-                        i32 selection = cursor.value->selection;
+                    if (!sprite->highlight_visible) {
+                        i32 selection = cursor->selection;
                         if (selection > 8) {
                             bool empty = true;
                             if (selection == 9)
@@ -336,7 +336,7 @@ SceneTransitionOwner BlacksmithShopResultSceneCore::Run()
                                         music.Start(0xC7);
                                         phase = CLOSE_MESSAGE;
                                     } else {
-                                        sprite.value->Show(cursor.value->selection, 0);
+                                        sprite->Show(cursor->selection, 0);
                                         if ((held_tool->GetTool().GetId() & 7) == 0) {
                                             tool_id = save->farmer.GetUpgradedTool(
                                                 held_tool->GetTool()).GetId();
@@ -357,7 +357,7 @@ SceneTransitionOwner BlacksmithShopResultSceneCore::Run()
                                 }
                             }
                         } else if (!rucksack->GetToolAt(GetItemIndex(selection, 0)).IsEmpty()) {
-                            i32 slot = cursor.value->selection;
+                            i32 slot = cursor->selection;
                             Tool tool = rucksack->GetToolAt(GetItemIndex(slot, 0)).GetTool();
                             if (tool.GetId() <= ITEM_TOOL_FISHING_ROD_MYTHIC) {
                                 if (IsCursedTool(rucksack->GetToolAt(GetItemIndex(slot, 0)).GetTool())) {
@@ -366,7 +366,7 @@ SceneTransitionOwner BlacksmithShopResultSceneCore::Run()
                                     music.Start(0xC7);
                                     phase = CLOSE_MESSAGE;
                                 } else {
-                                    sprite.value->Show(cursor.value->selection, 0);
+                                    sprite->Show(cursor->selection, 0);
                                     if ((rucksack->GetToolAt(GetItemIndex(slot, 0)).GetTool().GetId() & 7) == 0) {
                                         tool_id = save->farmer.GetUpgradedTool(
                                             rucksack->GetToolAt(GetItemIndex(slot, 0)).GetTool()).GetId();
@@ -387,9 +387,9 @@ SceneTransitionOwner BlacksmithShopResultSceneCore::Run()
                             }
                         }
                     } else {
-                        i32 const current_selection = cursor.value->selection;
-                        if (current_selection != static_cast<i32>(sprite.value->GetHighlightedSlot())) {
-                            i32 selection = cursor.value->selection;
+                        i32 const current_selection = cursor->selection;
+                        if (current_selection != static_cast<i32>(sprite->GetHighlightedSlot())) {
+                            i32 selection = cursor->selection;
                             if (selection <= 8) {
                                 bool occupied = false;
                                 if (selection == 0) {
@@ -408,8 +408,8 @@ SceneTransitionOwner BlacksmithShopResultSceneCore::Run()
                                 if (!IsHeldItemEmpty(held_item)) {
                                     if (held_item->GetKind() == HeldItem::KIND_ARTICLE
                                         && IsUpgradeOre(held_item->GetArticle())) {
-                                        ore_sprite.value->Hide();
-                                        ore_sprite.value->Show(cursor.value->selection, 0);
+                                        ore_sprite->Hide();
+                                        ore_sprite->Show(cursor->selection, 0);
                                         ore_id = held_item->GetArticle().GetId();
                                         music.Start(0xC5);
                                         phase = CHECK_EXPERIENCE;
@@ -421,14 +421,14 @@ SceneTransitionOwner BlacksmithShopResultSceneCore::Run()
                                     }
                                 }
                             } else if (!rucksack->GetItemAt(GetItemIndex(selection, 0)).IsEmpty()) {
-                                i32 slot = cursor.value->selection;
+                                i32 slot = cursor->selection;
                                 if (rucksack->GetItemAt(GetItemIndex(slot, 0)).GetKind()
                                         == RucksackItem::KIND_ARTICLE
                                     && IsUpgradeOre(rucksack->GetItemAt(GetItemIndex(slot, 0)).GetArticle())) {
-                                    ore_sprite.value->Hide();
-                                    ore_sprite.value->Show(cursor.value->selection, 0);
+                                    ore_sprite->Hide();
+                                    ore_sprite->Show(cursor->selection, 0);
                                     ore_id = rucksack->GetItemAt(
-                                        GetItemIndex(ore_sprite.value->GetHighlightedSlot(), 0))
+                                        GetItemIndex(ore_sprite->GetHighlightedSlot(), 0))
                                         .GetArticle().GetId();
                                     music.Start(0xC5);
                                     phase = CHECK_EXPERIENCE;
@@ -442,10 +442,10 @@ SceneTransitionOwner BlacksmithShopResultSceneCore::Run()
                         }
                     }
                 } else if (static_cast<u8>(GetHardwarePressedKeys(&state) & B_BUTTON)) {
-                    if (ore_sprite.value->highlight_visible) {
-                        ore_sprite.value->Hide();
-                    } else if (sprite.value->highlight_visible) {
-                        sprite.value->Hide();
+                    if (ore_sprite->highlight_visible) {
+                        ore_sprite->Hide();
+                    } else if (sprite->highlight_visible) {
+                        sprite->Hide();
                         used_base_tool = false;
                     } else {
                         ui.ShowPortrait(TALK_PORTRAIT_SAIBARA_NORMAL);
@@ -454,8 +454,8 @@ SceneTransitionOwner BlacksmithShopResultSceneCore::Run()
                     }
                 }
             }
-            if (previous != cursor.value->selection)
-                UpdateDescription(cursor.value->selection);
+            if (previous != cursor->selection)
+                UpdateDescription(cursor->selection);
             break;
         }
         case CHECK_EXPERIENCE: {
@@ -499,14 +499,14 @@ SceneTransitionOwner BlacksmithShopResultSceneCore::Run()
             if (needed > GetToolUpgradeExperience(GetMutableFarmerToolLevel(save->farmer, experience_slot))) {
                 SetUiWindowText(&ui, gText_BlacksmithUpgrade_InsufficientExperience);
                 ui.ShowPortrait(TALK_PORTRAIT_SAIBARA_NORMAL);
-                ore_sprite.value->Hide();
+                ore_sprite->Hide();
                 phase = CLOSE_MESSAGE;
             } else {
                 switch (CompareUpgradeLevel(tool_id, ore_id)) {
                 case 1:
                     SetUiWindowText(&ui, gText_BlacksmithUpgrade_AlreadyUpgradedWithOre);
                     ui.ShowPortrait(TALK_PORTRAIT_SAIBARA_NORMAL);
-                    ore_sprite.value->Hide();
+                    ore_sprite->Hide();
                     phase = CLOSE_MESSAGE;
                     break;
                 case 2:
@@ -576,7 +576,7 @@ SceneTransitionOwner BlacksmithShopResultSceneCore::Run()
                 // Keep the strlen argument in a low register and preserve the source for memcpy.
                 asm("" : "+l"(length_source));
                 warning.AppendClipped(text, length_source);
-                ore_sprite.value->Hide();
+                ore_sprite->Hide();
                 phase = CLOSE_MESSAGE;
             } else {
                 phase = DISPLAY_CONFIRMATION;
@@ -601,10 +601,10 @@ SceneTransitionOwner BlacksmithShopResultSceneCore::Run()
                         confirm_downgrade = false;
                         phase = DISPLAY_WORK_ORDER;
                     } else {
-                        if (sprite.value->GetHighlightedSlot() == 0)
+                        if (sprite->GetHighlightedSlot() == 0)
                             held_tool->SubtractAmount(1);
                         else
-                            rucksack->GetToolAt(GetItemIndex(sprite.value->GetHighlightedSlot(), 0))
+                            rucksack->GetToolAt(GetItemIndex(sprite->GetHighlightedSlot(), 0))
                                 .SubtractAmount(1);
                         if (used_base_tool)
                             tool_id = (tool_id >> 3) * 8;
@@ -619,7 +619,7 @@ SceneTransitionOwner BlacksmithShopResultSceneCore::Run()
                 case 2:
                     SetUiWindowText(&ui, gText_BlacksmithUpgrade_CannotChangeMind);
                     ui.ShowPortrait(TALK_PORTRAIT_SAIBARA_NORMAL);
-                    ore_sprite.value->Hide();
+                    ore_sprite->Hide();
                     phase = CLOSE_MESSAGE;
                     break;
                 }
@@ -628,7 +628,7 @@ SceneTransitionOwner BlacksmithShopResultSceneCore::Run()
         case CLOSE_MESSAGE:
             if (ui_update_state == 3) {
                 HideUiWindowPortrait(&ui);
-                UpdateDescription(cursor.value->selection);
+                UpdateDescription(cursor->selection);
                 phase = SELECT_ITEMS;
             }
             break;

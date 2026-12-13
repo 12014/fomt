@@ -2,33 +2,21 @@
 #define GAME_MENU_LIFETIMES_HH
 
 #include "prelude.h"
+#include "smart_ptr.hh"
 #include "hardware_context.hh"
 #include "hardware_sound.hh"
 #include "resource_handle.hh"
 #include "ui_state.hh"
 #include "utility/fixed_str.hh"
 #include "game_menu_command_queue.hh"
+#include "game_menu_panels.hh"
 
 struct GameStateSaveImage;
 struct MenuGridPosition;
 
-
-#include "game_menu_panels.hh"
-
 #pragma interface "game_menu.hh"
-struct GameMenuTilemapPanelOwner {
-    GameMenuTilemapPanel * value;
-    GameMenuTilemapPanelOwner() : value(nullptr) {}
-    GameMenuTilemapPanelOwner & operator=(GameMenuTilemapPanel * input)
-    {
-        if (input != value)
-            delete value;
-        value = input;
-        return *this;
-    }
-    GameMenuTilemapPanel * operator->() const { return value; }
-    ~GameMenuTilemapPanelOwner() { delete value; }
-};
+
+// Clearing this panel in the utensil menu uses a distinct Thumb stack layout.
 struct GameMenuSpritePanelOwner {
     GameMenuSpritePanel * value;
     GameMenuSpritePanelOwner() : value(nullptr) {}
@@ -58,7 +46,7 @@ struct GameSceneMenuCorePrefix : HardwareContext {
     HardwareMusicPlayerSlot music;
     IndexedResourceArchive archive;
     GameSceneMenuResourceState resource_state;
-    GameMenuTilemapPanelOwner left_panel;
+    SmartPtr<GameMenuTilemapPanel> left_panel;
     GameMenuSpritePanelOwner right_panel;
     UiStateOwner ui;
     // Written by the native UI update, not initialized by this constructor.
@@ -128,55 +116,10 @@ struct GameSceneMenuSpriteData {
     u32 GetHighlightedSlot() const;
     u32 GetHighlightedPage() const;
 };
-#pragma interface "game_menu.hh"
-struct GameSceneMenuCursorDataOwner {
-    GameSceneMenuCursorData * value;
-    GameSceneMenuCursorDataOwner() : value(nullptr) {}
-    GameSceneMenuCursorDataOwner & operator=(GameSceneMenuCursorData * input)
-    {
-        if (input != value)
-            delete value;
-        value = input;
-        return *this;
-    }
-    ~GameSceneMenuCursorDataOwner() { delete value; }
-};
-struct GameSceneMenuSpriteDataOwner {
-    GameSceneMenuSpriteData * value;
-    GameSceneMenuSpriteDataOwner() : value(nullptr) {}
-    GameSceneMenuSpriteDataOwner & operator=(GameSceneMenuSpriteData * input)
-    {
-        if (input != value)
-            delete value;
-        value = input;
-        return *this;
-    }
-    ~GameSceneMenuSpriteDataOwner() { delete value; }
-};
-struct GameSceneMenuTilemapDataOwner {
-    GameSceneMenuTilemapData * value;
-    GameSceneMenuTilemapDataOwner() : value(nullptr) {}
-    GameSceneMenuTilemapDataOwner & operator=(GameSceneMenuTilemapData * input)
-    {
-        if (input != value)
-            delete value;
-        value = input;
-        return *this;
-    }
-    ~GameSceneMenuTilemapDataOwner() { delete value; }
-};
 
-
-#pragma interface "game_menu_lifetimes.hh"
-#include "game_menu_selection.hh"
-
-#pragma interface "game_menu_lifetimes.hh"
-
-// Keep cleanup visible to actual derived/member callers. agbcp emits the
-// panel entry precedes the implicitly generated core cleanup.
+// Emit the panel destructor before the implicitly generated core cleanup.
 inline GameMenuSpritePanel::~GameMenuSpritePanel()
 {
 }
-
 
 #endif // GAME_MENU_LIFETIMES_HH

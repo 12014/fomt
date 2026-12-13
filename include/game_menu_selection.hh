@@ -2,6 +2,7 @@
 #define GAME_MENU_SELECTION_HH
 
 #include "game_menu_lifetimes.hh"
+#include "smart_ptr.hh"
 
 struct Tool;
 
@@ -9,16 +10,14 @@ struct Tool;
 
 // Concrete scene cores add their own payload after this common 0x98 prefix.
 struct GameSceneMenuSelectionCore : GameSceneMenuCorePrefix {
-    GameSceneMenuCursorDataOwner cursor;
-    GameSceneMenuSpriteDataOwner sprite;
-    GameSceneMenuTilemapDataOwner tilemap;
+    SmartPtr<GameSceneMenuCursorData> cursor;
+    SmartPtr<GameSceneMenuSpriteData> sprite;
+    SmartPtr<GameSceneMenuTilemapData> tilemap;
 protected:
     GameSceneMenuSelectionCore(GameStateSaveImage *);
 public:
     void Update();
     bool IsCursedTool(Tool tool) const;
 };
-
-
 
 #endif // GAME_MENU_SELECTION_HH

@@ -34,7 +34,7 @@ void RefrigeratorSceneCore::DrawRucksackItems(u32 count)
             }
             if (item.IsWrapped())
                 icon = GAME_MENU_ICON_WRAPPED_ITEM;
-            left_panel.value->SetCellIcon(slot, gCommonIndexedResourceArchive, icon, 1);
+            left_panel->SetCellIcon(slot, gCommonIndexedResourceArchive, icon, 1);
         }
     }
     if (IsHeldItemEmpty(held_item))
@@ -45,35 +45,35 @@ void RefrigeratorSceneCore::DrawRucksackItems(u32 count)
         icon = GetHeldFood(held_item).GetIconId();
         if (MakeRucksackItemFromHeldItem(held_item).IsWrapped())
             icon = GAME_MENU_ICON_WRAPPED_ITEM;
-        left_panel.value->SetHeaderIcon(gCommonIndexedResourceArchive, icon, 1);
+        left_panel->SetHeaderIcon(gCommonIndexedResourceArchive, icon, 1);
         break;
     }
     case HeldItem::KIND_ARTICLE: {
         icon = held_item->GetArticle().GetIconId();
         if (MakeRucksackItemFromHeldItem(held_item).IsWrapped())
             icon = GAME_MENU_ICON_WRAPPED_ITEM;
-        left_panel.value->SetHeaderIcon(gCommonIndexedResourceArchive, icon, 1);
+        left_panel->SetHeaderIcon(gCommonIndexedResourceArchive, icon, 1);
         break;
     }
     case HeldItem::KIND_DOG:
         if (save->dog.GetGrowthStage() == Dog::STAGE_0)
-            left_panel.value->SetHeaderIcon(gActorIndexedResourceArchive, ANIMATION_ID_0986, 1);
+            left_panel->SetHeaderIcon(gActorIndexedResourceArchive, ANIMATION_ID_0986, 1);
         else
-            left_panel.value->SetHeaderIcon(gActorIndexedResourceArchive, ANIMATION_ID_0884, 1);
+            left_panel->SetHeaderIcon(gActorIndexedResourceArchive, ANIMATION_ID_0884, 1);
         break;
     case HeldItem::KIND_CHICKEN: {
         u32 slot = GetHeldChickenSlot(held_item);
         Chicken * chicken = save->farm.coop.GetChicken(slot);
         if (chicken) {
             if (chicken->GetGrowthStage() == Chicken::STAGE_0)
-                left_panel.value->SetHeaderIcon(gActorIndexedResourceArchive, ANIMATION_ID_1853, 1);
+                left_panel->SetHeaderIcon(gActorIndexedResourceArchive, ANIMATION_ID_1853, 1);
             else
-                left_panel.value->SetHeaderIcon(gActorIndexedResourceArchive, ANIMATION_CHICKEN_HELD, 1);
+                left_panel->SetHeaderIcon(gActorIndexedResourceArchive, ANIMATION_CHICKEN_HELD, 1);
         }
         break;
     }
     case HeldItem::KIND_BASKET:
-        left_panel.value->SetHeaderIcon(gCommonIndexedResourceArchive, GAME_MENU_ICON_BASKET, 1);
+        left_panel->SetHeaderIcon(gCommonIndexedResourceArchive, GAME_MENU_ICON_BASKET, 1);
         break;
     case HeldItem::KIND_ACTOR_GRAPHIC:
         break;
@@ -86,21 +86,22 @@ void RefrigeratorSceneCore::DrawFridgePage(u32 page)
         FoodStack stack = *fridge->GetFoodStackAt(page * 8 + slot);
         if (!stack.IsEmpty()) {
             u16 icon = stack.GetFood().GetIconId();
-            right_panel.value->SetCellIcon(slot, gCommonIndexedResourceArchive, icon, stack.GetAmount());
+            u32 amount = stack.GetAmount();
+            right_panel->SetCellIcon(slot, gCommonIndexedResourceArchive, icon, amount);
         } else {
-            right_panel.value->ClearCellIcon(slot);
+            right_panel->ClearCellIcon(slot);
         }
     }
 }
 
 void RefrigeratorSceneCore::ShowNextPage()
 {
-    DrawFridgePage(AdvanceStorageMenuPage(tilemap.value));
+    DrawFridgePage(AdvanceStorageMenuPage(tilemap.Get()));
 }
 
 void RefrigeratorSceneCore::ShowPreviousPage()
 {
-    DrawFridgePage(RetreatStorageMenuPage(tilemap.value));
+    DrawFridgePage(RetreatStorageMenuPage(tilemap.Get()));
 }
 
 void RefrigeratorSceneCore::UpdateDescription(i32 selection)
@@ -115,7 +116,7 @@ void RefrigeratorSceneCore::UpdateDescription(i32 selection)
         if (!item.IsEmpty())
             text = FormatMenuRucksackItemDescription(this, item_description, item);
     } else {
-        u32 page = tilemap.value->page_index;
+        u32 page = tilemap->page_index;
         u32 index = page * 8 + GetItemIndex(selection, 0);
         if (!fridge->GetFoodStackAt(index)->IsEmpty()) {
             Food item = fridge->GetFoodStackAt(index)->GetFood();
@@ -146,7 +147,7 @@ bool RefrigeratorSceneCore::ExchangeHeldItem(i32 selection, u32 page)
                 case HeldItem::KIND_FOOD:
                 case HeldItem::KIND_ARTICLE: {
                     GameMenuItemIcon icon = *left_panel->GetCellIcon(GetItemIndex(selection, 0));
-                    GameMenuItemIcon header = *left_panel.value->GetHeaderIcon();
+                    GameMenuItemIcon header = *left_panel->GetHeaderIcon();
                     if (!IsMenuItemIconEmpty(&icon)) {
                         left_panel->SetHeaderIcon(icon.GetTiles(), icon.GetPalette(), 1);
                         left_panel->SetCellIcon(GetItemIndex(selection, 0), header.GetTiles(), header.GetPalette(), 1);
@@ -181,7 +182,7 @@ bool RefrigeratorSceneCore::ExchangeHeldItem(i32 selection, u32 page)
                     SetHeldFood(held_item, stack.GetFood());
                     fridge->GetFoodStackAt(index)->SubtractAmount(1);
                     left_panel->SetHeaderIcon(gCommonIndexedResourceArchive, stack.GetFood().GetIconId(), 1);
-                    if (tilemap.value->page_index == page) {
+                    if (tilemap->page_index == page) {
                         if (fridge->GetFoodStackAt(index)->IsEmpty())
                             right_panel->ClearCellIcon(GetItemIndex(selection, 0));
                         else
@@ -201,7 +202,7 @@ bool RefrigeratorSceneCore::ExchangeHeldItem(i32 selection, u32 page)
                             SetHeldFood(held_item, stack.GetFood());
                             *fridge->GetFoodStackAt(index) = FoodStack(held, 1);
                             left_panel->SetHeaderIcon(gCommonIndexedResourceArchive, stack.GetFood().GetIconId(), 1);
-                            if (tilemap.value->page_index == page) {
+                            if (tilemap->page_index == page) {
                                 right_panel->SetCellIcon(GetItemIndex(selection, 0),
                                     gCommonIndexedResourceArchive, held.GetIconId(), 1);
                             }
@@ -217,7 +218,7 @@ bool RefrigeratorSceneCore::ExchangeHeldItem(i32 selection, u32 page)
                             ClearHeldItem(held_item);
                             *fridge->GetFoodStackAt(index) = FoodStack(held, 1);
                             left_panel->ClearHeaderIcon();
-                            if (tilemap.value->page_index == page) {
+                            if (tilemap->page_index == page) {
                                 right_panel->SetCellIcon(GetItemIndex(selection, 0),
                                     gCommonIndexedResourceArchive, held.GetIconId(), 1);
                             }
@@ -252,18 +253,18 @@ bool RefrigeratorSceneCore::MoveItem(i32 source_selection, i32 destination_selec
     // Slot zero is the held item. Storage slots follow the rucksack.
     // Compare item kinds as integers to retain the direct Thumb branches.
     if (destination_selection == 0) {
-        success = ExchangeHeldItem(source_selection, sprite.value->GetHighlightedPage());
+        success = ExchangeHeldItem(source_selection, sprite->GetHighlightedPage());
     } else if (source_selection == 0) {
         if (destination_selection <= LAST_BAG_SLOT) {
             ExchangeHeldItem(destination_selection, 0);
         } else if (IsHeldItemEmpty(held_item)) {
-            ExchangeHeldItem(destination_selection, tilemap.value->page_index);
+            ExchangeHeldItem(destination_selection, tilemap->page_index);
         } else if (static_cast<i32>(held_item->GetKind()) != HeldItem::KIND_FOOD) {
             success = false;
         } else {
             RucksackItem held = MakeRucksackItemFromHeldItem(held_item);
             Food food = held.GetFood();
-            i32 destination = GetItemIndex(destination_selection, tilemap.value->page_index);
+            i32 destination = GetItemIndex(destination_selection, tilemap->page_index);
             FoodStack stack = *fridge->GetFoodStackAt(destination);
 
             if (stack.IsEmpty()) {
@@ -281,7 +282,7 @@ bool RefrigeratorSceneCore::MoveItem(i32 source_selection, i32 destination_selec
             } else {
                 if (food.GetId() != stack.GetFood().GetId()) {
                     if (stack.GetAmount() == 1) {
-                        success = ExchangeHeldItem(destination_selection, tilemap.value->page_index);
+                        success = ExchangeHeldItem(destination_selection, tilemap->page_index);
                     } else {
                         success = false;
                     }
@@ -331,7 +332,7 @@ bool RefrigeratorSceneCore::MoveItem(i32 source_selection, i32 destination_selec
             }
         } else {
             RucksackItem item = rucksack->GetItemAt(GetItemIndex(source_selection, 0));
-            i32 destination = GetItemIndex(destination_selection, tilemap.value->page_index);
+            i32 destination = GetItemIndex(destination_selection, tilemap->page_index);
             FoodStack stack = *fridge->GetFoodStackAt(destination);
 
             if (item.IsEmpty()) {
@@ -401,7 +402,7 @@ bool RefrigeratorSceneCore::MoveItem(i32 source_selection, i32 destination_selec
         }
     } else {
         // The cursor may have changed pages since the source was selected.
-        i32 source = GetItemIndex(source_selection, sprite.value->GetHighlightedPage());
+        i32 source = GetItemIndex(source_selection, sprite->GetHighlightedPage());
 
         if (destination_selection <= LAST_BAG_SLOT) {
             FoodStack stack = *fridge->GetFoodStackAt(source);
@@ -413,7 +414,7 @@ bool RefrigeratorSceneCore::MoveItem(i32 source_selection, i32 destination_selec
                     fridge->GetFoodStackAt(source)->SubtractAmount(1);
                     left_panel->SetCellIcon(GetItemIndex(destination_selection, 0),
                         gCommonIndexedResourceArchive, stack.GetFood().GetIconId(), 1);
-                    if (sprite.value->GetHighlightedPage() == tilemap.value->page_index) {
+                    if (sprite->GetHighlightedPage() == tilemap->page_index) {
                         if (fridge->GetFoodStackAt(source)->IsEmpty()) {
                             right_panel->ClearCellIcon(GetItemIndex(source_selection, 0));
                         } else {
@@ -432,7 +433,7 @@ bool RefrigeratorSceneCore::MoveItem(i32 source_selection, i32 destination_selec
                             rucksack->GetItemAt(GetItemIndex(destination_selection, 0)) = RucksackItem();
                             *fridge->GetFoodStackAt(source) = FoodStack(item.GetFood(), 1);
                             left_panel->ClearCellIcon(GetItemIndex(destination_selection, 0));
-                            if (sprite.value->GetHighlightedPage() == tilemap.value->page_index) {
+                            if (sprite->GetHighlightedPage() == tilemap->page_index) {
                                 right_panel->SetCellIcon(GetItemIndex(source_selection, 0),
                                     gCommonIndexedResourceArchive, item.GetFood().GetIconId(), 1);
                             }
@@ -460,7 +461,7 @@ bool RefrigeratorSceneCore::MoveItem(i32 source_selection, i32 destination_selec
                                 RucksackItem(stored_food);
                             left_panel->SetCellIcon(GetItemIndex(destination_selection, 0),
                                 gCommonIndexedResourceArchive, stored_food.GetIconId(), 1);
-                            if (sprite.value->GetHighlightedPage() == tilemap.value->page_index) {
+                            if (sprite->GetHighlightedPage() == tilemap->page_index) {
                                 right_panel->SetCellIcon(GetItemIndex(source_selection, 0),
                                     gCommonIndexedResourceArchive, food.GetIconId(), 1);
                             }
@@ -469,7 +470,7 @@ bool RefrigeratorSceneCore::MoveItem(i32 source_selection, i32 destination_selec
                 }
             }
         } else {
-            i32 destination = GetItemIndex(destination_selection, tilemap.value->page_index);
+            i32 destination = GetItemIndex(destination_selection, tilemap->page_index);
             FoodStack source_stack = *fridge->GetFoodStackAt(source);
             FoodStack destination_stack = *fridge->GetFoodStackAt(destination);
 
@@ -478,7 +479,7 @@ bool RefrigeratorSceneCore::MoveItem(i32 source_selection, i32 destination_selec
                     *fridge->GetFoodStackAt(source) = destination_stack;
                     *fridge->GetFoodStackAt(destination) = FoodStack();
                     right_panel->ClearCellIcon(GetItemIndex(destination_selection, 0));
-                    if (sprite.value->GetHighlightedPage() == tilemap.value->page_index) {
+                    if (sprite->GetHighlightedPage() == tilemap->page_index) {
                         right_panel->SetCellIcon(GetItemIndex(source_selection, 0),
                             gCommonIndexedResourceArchive,
                             destination_stack.GetFood().GetIconId(), destination_stack.GetAmount());
@@ -489,7 +490,7 @@ bool RefrigeratorSceneCore::MoveItem(i32 source_selection, i32 destination_selec
                     right_panel->SetCellIcon(GetItemIndex(destination_selection, 0),
                         gCommonIndexedResourceArchive,
                         source_stack.GetFood().GetIconId(), source_stack.GetAmount());
-                    if (sprite.value->GetHighlightedPage() == tilemap.value->page_index) {
+                    if (sprite->GetHighlightedPage() == tilemap->page_index) {
                         right_panel->ClearCellIcon(GetItemIndex(source_selection, 0));
                     }
                 } else {
@@ -501,7 +502,7 @@ bool RefrigeratorSceneCore::MoveItem(i32 source_selection, i32 destination_selec
                             fridge->GetFoodStackAt(destination)->AddAmount(source_stack.GetAmount());
                             right_panel->SetCellQuantity(GetItemIndex(destination_selection, 0),
                                 fridge->GetFoodStackAt(destination)->GetAmount());
-                            if (sprite.value->GetHighlightedPage() == tilemap.value->page_index) {
+                            if (sprite->GetHighlightedPage() == tilemap->page_index) {
                                 right_panel->ClearCellIcon(GetItemIndex(source_selection, 0));
                             }
                         } else {
@@ -511,7 +512,7 @@ bool RefrigeratorSceneCore::MoveItem(i32 source_selection, i32 destination_selec
                                 FoodStack::MAX_AMOUNT - destination_stack.GetAmount());
                             right_panel->SetCellQuantity(GetItemIndex(destination_selection, 0),
                                 fridge->GetFoodStackAt(destination)->GetAmount());
-                            if (sprite.value->GetHighlightedPage() == tilemap.value->page_index) {
+                            if (sprite->GetHighlightedPage() == tilemap->page_index) {
                                 right_panel->SetCellQuantity(GetItemIndex(source_selection, 0),
                                     fridge->GetFoodStackAt(source)->GetAmount());
                             }
@@ -522,7 +523,7 @@ bool RefrigeratorSceneCore::MoveItem(i32 source_selection, i32 destination_selec
                         right_panel->SetCellIcon(GetItemIndex(destination_selection, 0),
                             gCommonIndexedResourceArchive,
                             source_stack.GetFood().GetIconId(), source_stack.GetAmount());
-                        if (sprite.value->GetHighlightedPage() == tilemap.value->page_index) {
+                        if (sprite->GetHighlightedPage() == tilemap->page_index) {
                             right_panel->SetCellIcon(GetItemIndex(source_selection, 0),
                                 gCommonIndexedResourceArchive,
                                 destination_stack.GetFood().GetIconId(), destination_stack.GetAmount());
@@ -540,7 +541,7 @@ void RefrigeratorSceneCore::ConfirmWrappedItemMove(i32 source, i32 destination)
 {
     if (source == 0) {
         Food item = GetHeldFood(held_item);
-        u32 index = GetItemIndex(destination, tilemap.value->page_index);
+        u32 index = GetItemIndex(destination, tilemap->page_index);
         FoodStack stack = *fridge->GetFoodStackAt(index);
         if (!stack.IsEmpty()) {
             Food previous = stack.GetFood();
@@ -568,7 +569,7 @@ void RefrigeratorSceneCore::ConfirmWrappedItemMove(i32 source, i32 destination)
         }
     } else if (source <= 8) {
         Food item = rucksack->GetItemAt(GetItemIndex(source, 0)).GetFood();
-        u32 index = GetItemIndex(destination, tilemap.value->page_index);
+        u32 index = GetItemIndex(destination, tilemap->page_index);
         FoodStack stack = *fridge->GetFoodStackAt(index);
         if (!stack.IsEmpty()) {
             Food previous = stack.GetFood();
@@ -596,7 +597,7 @@ void RefrigeratorSceneCore::ConfirmWrappedItemMove(i32 source, i32 destination)
     } else {
         if (source == destination)
             destination = 0;
-        u32 index = GetItemIndex(source, sprite.value->GetHighlightedPage());
+        u32 index = GetItemIndex(source, sprite->GetHighlightedPage());
         FoodStack stack = *fridge->GetFoodStackAt(index);
         if (destination == 0) {
             Food previous = GetHeldFood(held_item);
@@ -608,8 +609,8 @@ void RefrigeratorSceneCore::ConfirmWrappedItemMove(i32 source, i32 destination)
                     *fridge->GetFoodStackAt(index) = FoodStack(previous, 1);
 
                     left_panel->SetHeaderIcon(gCommonIndexedResourceArchive, item.GetIconId(), 1);
-                    u32 visible_page = tilemap.value->page_index;
-                    if (visible_page == sprite.value->GetHighlightedPage()) {
+                    u32 visible_page = tilemap->page_index;
+                    if (visible_page == sprite->GetHighlightedPage()) {
 
                         right_panel->SetCellIcon(GetItemIndex(source, 0), gCommonIndexedResourceArchive, previous.GetIconId(), 1);
                     }
@@ -618,8 +619,8 @@ void RefrigeratorSceneCore::ConfirmWrappedItemMove(i32 source, i32 destination)
                 *fridge->GetFoodStackAt(index) = FoodStack(previous, 1);
                 ClearHeldItem(held_item);
                 left_panel->ClearHeaderIcon();
-                u32 visible_page = tilemap.value->page_index;
-                if (visible_page == sprite.value->GetHighlightedPage()) {
+                u32 visible_page = tilemap->page_index;
+                if (visible_page == sprite->GetHighlightedPage()) {
 
                     right_panel->SetCellIcon(GetItemIndex(source, 0), gCommonIndexedResourceArchive, previous.GetIconId(), 1);
                 }
@@ -633,8 +634,8 @@ void RefrigeratorSceneCore::ConfirmWrappedItemMove(i32 source, i32 destination)
                     *fridge->GetFoodStackAt(index) = FoodStack(previous, 1);
 
                     left_panel->SetCellIcon(GetItemIndex(destination, 0), gCommonIndexedResourceArchive, item.GetIconId(), 1);
-                    u32 visible_page = tilemap.value->page_index;
-                    if (visible_page == sprite.value->GetHighlightedPage()) {
+                    u32 visible_page = tilemap->page_index;
+                    if (visible_page == sprite->GetHighlightedPage()) {
 
                         right_panel->SetCellIcon(GetItemIndex(source, 0), gCommonIndexedResourceArchive, previous.GetIconId(), 1);
                     }
@@ -643,15 +644,15 @@ void RefrigeratorSceneCore::ConfirmWrappedItemMove(i32 source, i32 destination)
                 *fridge->GetFoodStackAt(index) = FoodStack(previous, 1);
                 rucksack->GetItemAt(GetItemIndex(destination, 0)) = RucksackItem();
                 left_panel->ClearCellIcon(GetItemIndex(destination, 0));
-                u32 visible_page = tilemap.value->page_index;
-                if (visible_page == sprite.value->GetHighlightedPage()) {
+                u32 visible_page = tilemap->page_index;
+                if (visible_page == sprite->GetHighlightedPage()) {
 
                     right_panel->SetCellIcon(GetItemIndex(source, 0), gCommonIndexedResourceArchive, previous.GetIconId(), 1);
                 }
             }
         }
     }
-    sprite.value->Hide();
+    sprite->Hide();
 }
 
 void RefrigeratorSceneCore::BeginDiscard(i32 selection)
@@ -685,7 +686,7 @@ void RefrigeratorSceneCore::BeginDiscard(i32 selection)
             break;
         }
     } else if (selection <= 8) {
-        GameMenuItemIcon const & icon = *left_panel.value->GetCellIcon(GetItemIndex(selection, 0));
+        GameMenuItemIcon const & icon = *left_panel->GetCellIcon(GetItemIndex(selection, 0));
         if (IsMenuItemIconEmpty(&icon))
             return;
         RucksackItem item = rucksack->GetItemAt(GetItemIndex(selection, 0));
@@ -706,7 +707,7 @@ void RefrigeratorSceneCore::BeginDiscard(i32 selection)
             phase = 3;
         }
     } else {
-        GameMenuItemIcon const & icon = *right_panel.value->GetCellIcon(GetItemIndex(selection, 0));
+        GameMenuItemIcon const & icon = *right_panel->GetCellIcon(GetItemIndex(selection, 0));
         if (IsMenuItemIconEmpty(&icon))
             return;
         ShowUiTwoChoicePrompt(&ui, gItemDiscardConfirmTextRef,
@@ -720,21 +721,21 @@ void RefrigeratorSceneCore::DiscardItem(i32 selection)
     if (selection == 0)
     {
         ClearHeldItem(held_item);
-        left_panel.value->ClearHeaderIcon();
+        left_panel->ClearHeaderIcon();
     }
     else if (selection <= 8)
     {
         RucksackItem item =
             rucksack->ExtractItemAt(GetItemIndex(selection, 0));
-        left_panel.value->ClearCellIcon(GetItemIndex(selection, 0));
+        left_panel->ClearCellIcon(GetItemIndex(selection, 0));
     }
     else
     {
-        i32 index = GetItemIndex(selection, tilemap.value->page_index);
+        i32 index = GetItemIndex(selection, tilemap->page_index);
         FoodStack * slot = fridge->GetFoodStackAt(index);
         FoodStack empty;
         *slot = empty;
-        right_panel.value->ClearCellIcon(GetItemIndex(selection, 0));
+        right_panel->ClearCellIcon(GetItemIndex(selection, 0));
     }
 }
 
@@ -747,19 +748,19 @@ void RefrigeratorSceneCore::Run()
         GetHardwareDmaQueue(&this->state),
         GetHardwareCommandList(&this->state),
         count, gText_Fridge_Items, true);
-    left_panel.value->DrawFrame();
+    left_panel->DrawFrame();
     DrawRucksackItems(count);
     right_panel = new GameMenuSpritePanel(
         GetHardwareDmaQueue(&this->state),
         GetHardwareCommandList(&this->state),
         8, gText_Fridge_Title, false);
-    right_panel.value->DrawFrame();
+    right_panel->DrawFrame();
     tilemap = new GameSceneMenuTilemapData(this);
-    DrawFridgePage(tilemap.value->page_index);
-    InitializeStorageMenuPageDisplay(tilemap.value);
+    DrawFridgePage(tilemap->page_index);
+    InitializeStorageMenuPageDisplay(tilemap.Get());
     cursor = new GameSceneMenuCursorData(this, 1);
     sprite = new GameSceneMenuSpriteData(this);
-    UpdateDescription(cursor.value->selection);
+    UpdateDescription(cursor->selection);
     HardwareDisplayRegisterValue display_value;
     GetHardwareDisplayState(&this->state)->SetBlendControl(display_value = BLDCNT_TGT1_ALL);
     HardwareBlendOwner blend(new HardwareBlendObject(GetHardwareDisplayState(&this->state)));
@@ -775,35 +776,35 @@ void RefrigeratorSceneCore::Run()
             continue;
         if (finished)
             return;
-        i32 previous = cursor.value->selection;
+        i32 previous = cursor->selection;
         switch (phase)
         {
         case 0:
             if (static_cast<u8>(GetHardwareRepeatedKeys(&this->state) & DPAD_UP))
             {
-                if (cursor.value->selection > 9)
+                if (cursor->selection > 9)
                 {
-                    if (cursor.value->selection <= 13)
+                    if (cursor->selection <= 13)
                         ShowPreviousPage();
                 }
-                cursor.value->MoveUp();
+                cursor->MoveUp();
                 music.Start(0xCB);
             }
             else if (static_cast<u8>(GetHardwareRepeatedKeys(&this->state) & DPAD_DOWN))
             {
-                if (cursor.value->selection > 13)
+                if (cursor->selection > 13)
                     ShowNextPage();
-                cursor.value->MoveDown();
+                cursor->MoveDown();
                 music.Start(0xCB);
             }
             else if (static_cast<u8>(GetHardwareRepeatedKeys(&this->state) & DPAD_RIGHT))
             {
-                cursor.value->MoveRight();
+                cursor->MoveRight();
                 music.Start(0xCB);
             }
             else if (static_cast<u8>(GetHardwareRepeatedKeys(&this->state) & DPAD_LEFT))
             {
-                cursor.value->MoveLeft();
+                cursor->MoveLeft();
                 music.Start(0xCB);
             }
             else
@@ -814,54 +815,54 @@ void RefrigeratorSceneCore::Run()
                     switch_panel = true;
                 if (switch_panel)
                 {
-                    cursor.value->SwitchPanel();
+                    cursor->SwitchPanel();
                     music.Start(0xCB);
                 }
                 else if (static_cast<u8>(GetHardwarePressedKeys(&this->state) & A_BUTTON))
                 {
-                    if (!sprite.value->highlight_visible)
+                    if (!sprite->highlight_visible)
                     {
-                        if (cursor.value->selection <= 8)
-                            sprite.value->Show(cursor.value->selection, 0);
+                        if (cursor->selection <= 8)
+                            sprite->Show(cursor->selection, 0);
                         else
-                            sprite.value->Show(cursor.value->selection, tilemap.value->page_index);
+                            sprite->Show(cursor->selection, tilemap->page_index);
                     }
                     else
                     {
-                        i32 selection = cursor.value->selection;
-                        if (selection == static_cast<i32>(sprite.value->GetHighlightedSlot()))
+                        i32 selection = cursor->selection;
+                        if (selection == static_cast<i32>(sprite->GetHighlightedSlot()))
                         {
-                            if (static_cast<i32>(sprite.value->GetHighlightedSlot()) > 9)
+                            if (static_cast<i32>(sprite->GetHighlightedSlot()) > 9)
                             {
-                                u32 page = tilemap.value->page_index;
-                                if (page != sprite.value->GetHighlightedPage())
+                                u32 page = tilemap->page_index;
+                                if (page != sprite->GetHighlightedPage())
                                 {
-                                    if (MoveItem(static_cast<i32>(sprite.value->GetHighlightedSlot()), cursor.value->selection))
+                                    if (MoveItem(static_cast<i32>(sprite->GetHighlightedSlot()), cursor->selection))
                                     {
-                                        UpdateDescription(cursor.value->selection);
+                                        UpdateDescription(cursor->selection);
                                         music.Start(0xC5);
-                                        sprite.value->Hide();
+                                        sprite->Hide();
                                     }
                                     else if (phase != 1)
                                         music.Start(0xC7);
                                     goto update_selection;
                                 }
                             }
-                            i32 source = static_cast<i32>(sprite.value->GetHighlightedSlot());
-                            if (ExchangeHeldItem(source, sprite.value->GetHighlightedPage()))
+                            i32 source = static_cast<i32>(sprite->GetHighlightedSlot());
+                            if (ExchangeHeldItem(source, sprite->GetHighlightedPage()))
                             {
-                                UpdateDescription(cursor.value->selection);
+                                UpdateDescription(cursor->selection);
                                 music.Start(0xC5);
-                                sprite.value->Hide();
+                                sprite->Hide();
                             }
                             else if (phase != 1)
                                 music.Start(0xC7);
                         }
-                        else if (MoveItem(static_cast<i32>(sprite.value->GetHighlightedSlot()), cursor.value->selection))
+                        else if (MoveItem(static_cast<i32>(sprite->GetHighlightedSlot()), cursor->selection))
                         {
-                            UpdateDescription(cursor.value->selection);
+                            UpdateDescription(cursor->selection);
                             music.Start(0xC5);
-                            sprite.value->Hide();
+                            sprite->Hide();
                         }
                         else if (phase != 1)
                             music.Start(0xC7);
@@ -869,8 +870,8 @@ void RefrigeratorSceneCore::Run()
                 }
                 else if (static_cast<u8>(GetHardwarePressedKeys(&this->state) & B_BUTTON))
                 {
-                    if (sprite.value->highlight_visible)
-                        sprite.value->Hide();
+                    if (sprite->highlight_visible)
+                        sprite->Hide();
                     else if (!blend.IsQueued())
                     {
                         finished = true;
@@ -879,11 +880,11 @@ void RefrigeratorSceneCore::Run()
                     }
                 }
                 else if (static_cast<u8>(GetHardwarePressedKeys(&this->state) & START_BUTTON))
-                    BeginDiscard(cursor.value->selection);
+                    BeginDiscard(cursor->selection);
             }
         update_selection:
-            if (previous != cursor.value->selection)
-                UpdateDescription(cursor.value->selection);
+            if (previous != cursor->selection)
+                UpdateDescription(cursor->selection);
             break;
         case 1:
             if (ui_update_state == 3)
@@ -898,13 +899,13 @@ void RefrigeratorSceneCore::Run()
                 switch (ui.GetChoiceResult())
                 {
                 case 1:
-                    ConfirmWrappedItemMove(static_cast<i32>(sprite.value->GetHighlightedSlot()), cursor.value->selection);
+                    ConfirmWrappedItemMove(static_cast<i32>(sprite->GetHighlightedSlot()), cursor->selection);
                     break;
                 case 2:
-                    sprite.value->Hide();
+                    sprite->Hide();
                     break;
                 }
-                UpdateDescription(cursor.value->selection);
+                UpdateDescription(cursor->selection);
                 phase = 0;
             }
             break;
@@ -912,15 +913,15 @@ void RefrigeratorSceneCore::Run()
             if (ui_update_state == 3)
             {
                 if (ui.GetChoiceResult() == 1)
-                    DiscardItem(cursor.value->selection);
-                UpdateDescription(cursor.value->selection);
+                    DiscardItem(cursor->selection);
+                UpdateDescription(cursor->selection);
                 phase = 0;
             }
             break;
         case 4:
             if (ui_update_state == 3)
             {
-                UpdateDescription(cursor.value->selection);
+                UpdateDescription(cursor->selection);
                 phase = 0;
             }
             break;

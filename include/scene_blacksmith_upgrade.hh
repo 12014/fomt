@@ -2,9 +2,9 @@
 #define SCENE_BLACKSMITH_UPGRADE_HH
 
 #include "scene.hh"
+#include "smart_ptr.hh"
 #include "game_menu.hh"
 #include "held_item.hh"
-struct Rucksack;
 #include "utility/fixed_str.hh"
 #include "game_state_types.hh"
 #include "farmer_types.hh"
@@ -13,6 +13,7 @@ struct Rucksack;
 
 #pragma interface "scene_blacksmith_upgrade.hh"
 
+struct Rucksack;
 struct BlacksmithShopResultSceneCore;
 
 #pragma interface "src/scene_blacksmith_upgrade.cc"
@@ -48,7 +49,7 @@ struct BlacksmithShopResultSceneCore : GameSceneMenuSelectionCore {
     HeldItem * held_item;
     Rucksack * rucksack;
     u32 phase;
-    GameSceneMenuSpriteDataOwner ore_sprite;
+    SmartPtr<GameSceneMenuSpriteData> ore_sprite;
     SceneTransitionOwner continuation;
     u8 has_purchased;
     // The original append operations cap this RAM buffer at 159 bytes plus NUL.
@@ -56,8 +57,6 @@ struct BlacksmithShopResultSceneCore : GameSceneMenuSelectionCore {
 };
 
 #pragma interface "scene_blacksmith_upgrade.hh"
-
-
 
 extern char const gText_BlacksmithUpgrade_Tools[];
 extern char const gText_BlacksmithUpgrade_Items[];

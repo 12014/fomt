@@ -34,7 +34,8 @@ void GiftWrappingSceneCore::DrawTools(u32 count)
             Tool tool = stack.GetTool();
 #endif
             u16 icon = tool.GetIconId();
-            left_panel.value->SetCellIcon(index, gCommonIndexedResourceArchive, icon, stack.GetAmount());
+            u32 amount = stack.GetAmount();
+            left_panel->SetCellIcon(index, gCommonIndexedResourceArchive, icon, amount);
         }
     }
     if (!held_tool->IsEmpty())
@@ -46,7 +47,7 @@ void GiftWrappingSceneCore::DrawTools(u32 count)
         Tool tool = held_tool->GetTool();
 #endif
         u16 icon = tool.GetIconId();
-        left_panel.value->SetHeaderIcon(gCommonIndexedResourceArchive, icon, held_tool->GetAmount());
+        left_panel->SetHeaderIcon(gCommonIndexedResourceArchive, icon, held_tool->GetAmount());
     }
 }
 
@@ -69,7 +70,7 @@ void GiftWrappingSceneCore::DrawItems(u32 count)
             }
             if (item.IsWrapped())
                 icon = 0x160;
-            right_panel.value->SetCellIcon(index, gCommonIndexedResourceArchive, icon, 1);
+            right_panel->SetCellIcon(index, gCommonIndexedResourceArchive, icon, 1);
         }
     }
     if (!IsHeldItemEmpty(held_item))
@@ -81,7 +82,7 @@ void GiftWrappingSceneCore::DrawItems(u32 count)
             u16 icon = GetHeldFood(held_item).GetIconId();
             if (MakeRucksackItemFromHeldItem(held_item).IsWrapped())
                 icon = 0x160;
-            right_panel.value->SetHeaderIcon(gCommonIndexedResourceArchive, icon, 1);
+            right_panel->SetHeaderIcon(gCommonIndexedResourceArchive, icon, 1);
             break;
         }
         case HeldItem::KIND_ARTICLE:
@@ -89,14 +90,14 @@ void GiftWrappingSceneCore::DrawItems(u32 count)
             u16 icon = held_item->GetArticle().GetIconId();
             if (MakeRucksackItemFromHeldItem(held_item).IsWrapped())
                 icon = 0x160;
-            right_panel.value->SetHeaderIcon(gCommonIndexedResourceArchive, icon, 1);
+            right_panel->SetHeaderIcon(gCommonIndexedResourceArchive, icon, 1);
             break;
         }
         case HeldItem::KIND_DOG:
             if (save->dog.GetGrowthStage() == 0)
-                right_panel.value->SetHeaderIcon(gActorIndexedResourceArchive, 0x3DA, 1);
+                right_panel->SetHeaderIcon(gActorIndexedResourceArchive, 0x3DA, 1);
             else
-                right_panel.value->SetHeaderIcon(gActorIndexedResourceArchive, 0x374, 1);
+                right_panel->SetHeaderIcon(gActorIndexedResourceArchive, 0x374, 1);
             break;
         case HeldItem::KIND_CHICKEN:
         {
@@ -105,14 +106,14 @@ void GiftWrappingSceneCore::DrawItems(u32 count)
             if (chicken != nullptr)
             {
                 if (chicken->GetGrowthStage() == 0)
-                    right_panel.value->SetHeaderIcon(gActorIndexedResourceArchive, 0x73D, 1);
+                    right_panel->SetHeaderIcon(gActorIndexedResourceArchive, 0x73D, 1);
                 else
-                    right_panel.value->SetHeaderIcon(gActorIndexedResourceArchive, 0x734, 1);
+                    right_panel->SetHeaderIcon(gActorIndexedResourceArchive, 0x734, 1);
             }
             break;
         }
         case HeldItem::KIND_BASKET:
-            right_panel.value->SetHeaderIcon(gCommonIndexedResourceArchive, 0x35, 1);
+            right_panel->SetHeaderIcon(gCommonIndexedResourceArchive, 0x35, 1);
             break;
         case HeldItem::KIND_ACTOR_GRAPHIC:
             break;
@@ -281,7 +282,7 @@ void GiftWrappingSceneCore::WrapItem(i32 selection)
     if (selection == 9)
     {
         TryWrapHeldItem(held_item);
-        right_panel.value->SetHeaderIcon(gCommonIndexedResourceArchive, 0x160, 1);
+        right_panel->SetHeaderIcon(gCommonIndexedResourceArchive, 0x160, 1);
     }
     else
     {
@@ -301,16 +302,16 @@ void GiftWrappingSceneCore::Run()
     left_panel = new GameMenuTilemapPanel(
             GetHardwareDmaQueue(&this->state),
             GetHardwareCommandList(&this->state), count, gText_GiftWrap_Tools, true);
-    left_panel.value->DrawFrame();
+    left_panel->DrawFrame();
     DrawTools(count);
     right_panel = new GameMenuSpritePanel(
             GetHardwareDmaQueue(&this->state),
             GetHardwareCommandList(&this->state), count, gText_GiftWrap_Items, true);
-    right_panel.value->DrawFrame();
+    right_panel->DrawFrame();
     DrawItems(count);
     cursor = new GameSceneMenuCursorData(this, 1);
     sprite = new GameSceneMenuSpriteData(this);
-    UpdateDescription(cursor.value->selection);
+    UpdateDescription(cursor->selection);
     HardwareDisplayRegisterValue display_value;
     GetHardwareDisplayState(&this->state)->SetBlendControl(display_value = BLDCNT_TGT1_ALL);
     HardwareBlendOwner blend(new HardwareBlendObject(GetHardwareDisplayState(&this->state)));
@@ -327,28 +328,28 @@ void GiftWrappingSceneCore::Run()
             continue;
         if (finished)
             return;
-        i32 previous = cursor.value->selection;
+        i32 previous = cursor->selection;
         switch (phase)
         {
         case 0:
             if (static_cast<u8>(GetHardwareRepeatedKeys(&this->state) & DPAD_UP))
             {
-                cursor.value->MoveUp();
+                cursor->MoveUp();
                 music.Start(0xCB);
             }
             else if (static_cast<u8>(GetHardwareRepeatedKeys(&this->state) & DPAD_DOWN))
             {
-                cursor.value->MoveDown();
+                cursor->MoveDown();
                 music.Start(0xCB);
             }
             else if (static_cast<u8>(GetHardwareRepeatedKeys(&this->state) & DPAD_RIGHT))
             {
-                cursor.value->MoveRight();
+                cursor->MoveRight();
                 music.Start(0xCB);
             }
             else if (static_cast<u8>(GetHardwareRepeatedKeys(&this->state) & DPAD_LEFT))
             {
-                cursor.value->MoveLeft();
+                cursor->MoveLeft();
                 music.Start(0xCB);
             }
             else
@@ -359,11 +360,11 @@ void GiftWrappingSceneCore::Run()
                     switch_panel = true;
                 if (switch_panel)
                 {
-                    cursor.value->SwitchPanel();
+                    cursor->SwitchPanel();
                     music.Start(0xCB);
                 }
                 else if (static_cast<u8>(GetHardwarePressedKeys(&this->state) & A_BUTTON))
-                    BeginWrap(cursor.value->selection);
+                    BeginWrap(cursor->selection);
                 else if (static_cast<u8>(GetHardwarePressedKeys(&this->state) & B_BUTTON))
                 {
                     SetUiWindowTextAtSpeedWithVariables(&ui, gText_GiftWrap_Recommendation, 0, nullptr);
@@ -372,8 +373,8 @@ void GiftWrappingSceneCore::Run()
                     phase = 2;
                 }
             }
-            if (previous != cursor.value->selection)
-                UpdateDescription(cursor.value->selection);
+            if (previous != cursor->selection)
+                UpdateDescription(cursor->selection);
             break;
         case 1:
             if (ui_update_state == 3)
@@ -383,7 +384,7 @@ void GiftWrappingSceneCore::Run()
                 case 1:
                     SetUiWindowTextAtSpeedWithVariables(&ui, gText_GiftWrap_Complete, 0, nullptr);
                     ui.ShowPortrait(0x43);
-                    WrapItem(cursor.value->selection);
+                    WrapItem(cursor->selection);
                     leave = true;
                     phase = 2;
                     break;
@@ -410,7 +411,7 @@ void GiftWrappingSceneCore::Run()
                     phase = 0;
                 }
                 else
-                    UpdateDescription(cursor.value->selection);
+                    UpdateDescription(cursor->selection);
                 phase = 0;
             }
             break;

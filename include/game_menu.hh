@@ -65,12 +65,12 @@ struct HeldItem;
 struct RucksackItem;
 
 #include "game_menu_lifetimes.hh"
+#include "game_menu_selection.hh"
 
 // Both concrete panels place the same state immediately after their base.
 // These native accessors take that base pointer, not an invented derived view.
 u32 GetMenuPanelItemCount(GameMenuPanel const *);
 u8 GetMenuPanelHeaderEnabled(GameMenuPanel const *);
-
 
 extern "C" {
 extern u8 const gMenuSelectionHighlightArchive[];
@@ -95,6 +95,5 @@ void SetStorageMenuPage(GameSceneMenuTilemapData *, u32 page_index);
 u32 AdvanceStorageMenuPage(GameSceneMenuTilemapData *);
 u32 RetreatStorageMenuPage(GameSceneMenuTilemapData *);
 }
-
 
 #endif // GAME_MENU_HH
