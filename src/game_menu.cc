@@ -289,11 +289,11 @@ i32 GameSceneMenuCursorData::MoveLeft()
 i32 GameSceneMenuCursorData::MoveRight()
 {
     RefreshBounds();
-    char const * right_entries = reinterpret_cast<char const *>(&gMenuGridNavigation);
-    i32 const entry_offset = selection * static_cast<i32>(sizeof(MenuGridNavigation));
-    right_entries += offsetof(MenuGridNavigation, right);
-    char const * const right_rows = right_entries;
-    i32 next = *reinterpret_cast<i32 const *>(right_entries + entry_offset);
+    i32 next = gMenuGridNavigation[selection].right;
+    // Keep the column base across both scans. Jumping to the test avoids duplicating
+    // the comparison or merging the two separate branches that select cell 1.
+    char const * right_column = reinterpret_cast<char const *>(&gMenuGridNavigation)
+        + offsetof(MenuGridNavigation, right);
     if (next <= 8)
     {
         if (next == 0)
@@ -310,7 +310,8 @@ i32 GameSceneMenuCursorData::MoveRight()
                 goto check_left;
                 for (;;)
                 {
-                    next = *reinterpret_cast<i32 const *>(right_rows + next * sizeof(MenuGridNavigation));
+                    next = *reinterpret_cast<i32 const *>(
+                        right_column + next * sizeof(MenuGridNavigation));
                 check_left:
                     if (next > 8)
                         break;
@@ -334,7 +335,8 @@ i32 GameSceneMenuCursorData::MoveRight()
                 goto check_right;
                 for (;;)
                 {
-                    next = *reinterpret_cast<i32 const *>(right_rows + next * sizeof(MenuGridNavigation));
+                    next = *reinterpret_cast<i32 const *>(
+                        right_column + next * sizeof(MenuGridNavigation));
                 check_right:
                     if (next <= 8)
                         break;
