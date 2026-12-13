@@ -1590,10 +1590,9 @@ extern "C" void ShowWateringMinigameTargetScore(HarvestSpriteWateringCore * core
                     {
                         // Retain the same owner slot across both calls using the native scratch register.
                         register u32 owner_offset asm("r3") = offsetof(HarvestSpriteWateringCore, ui_state);
-                        register GameSceneTalkWindowOwner * window_owner asm("r4");
-                        asm("add %0, %1, %2" : "=l"(window_owner) : "l"(core), "l"(owner_offset));
-                        SetUiWindowText(window_owner->Get(), message);
-                        window_owner->Get()->DisableResume();
+                        asm ("" : : "l"(&core->ui_state), "l"(owner_offset));
+                        SetUiWindowText(core->ui_state.Get(), message);
+                        core->ui_state.Get()->DisableResume();
                         pending_score = 0;
                     }
                     // Fall through to the window timeout.
@@ -1607,10 +1606,9 @@ extern "C" void ShowWateringMinigameTargetScore(HarvestSpriteWateringCore * core
                     {
                         // Use the timeout scratch register for the owner slot.
                         register u32 owner_offset asm("r2") = offsetof(HarvestSpriteWateringCore, ui_state);
-                        register GameSceneTalkWindowOwner * window_owner asm("r4");
-                        asm("add %0, %1, %2" : "=l"(window_owner) : "l"(core), "l"(owner_offset));
-                        window_owner->Get()->EnableResume();
-                        CloseUiWindow(window_owner->Get());
+                        asm ("" : : "l"(&core->ui_state), "l"(owner_offset));
+                        core->ui_state.Get()->EnableResume();
+                        CloseUiWindow(core->ui_state.Get());
                     }
                     break;
                 }
@@ -1622,9 +1620,8 @@ draw_frame:
         {
             // Preserve the scratch register used for the phase field load.
             register u32 phase_offset asm("r3") = offsetof(HarvestSpriteWateringCore, phase);
-            register u32 const * phase_address asm("r0");
-            asm("add %0, %1, %2" : "=l"(phase_address) : "l"(core), "l"(phase_offset) : "cc");
-            phase = *phase_address;
+            asm ("" : : "l"(&core->phase), "l"(phase_offset));
+            phase = core->phase;
         }
     } while (phase == 1);
 #elif defined(REGION_US) || defined(REGION_EU)

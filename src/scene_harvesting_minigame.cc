@@ -860,13 +860,12 @@ extern "C" void ShowHarvestingMinigameTargetScore(HarvestSpriteHarvestingCore * 
     }
 
     {
-        // Retain the window owner across the portrait and first window update.
+        // Keep the owner offset in r0 for the portrait and first window update.
         register u32 owner_offset asm("r0") = offsetof(HarvestSpriteHarvestingCore, ui_state);
-        register GameSceneTalkWindowOwner * owner asm("r4");
-        asm("add %0, %1, %2" : "=l"(owner) : "l"(core), "l"(owner_offset));
-        HideUiWindowPortrait(owner->Get());
+        asm ("" : : "l"(&core->ui_state), "l"(owner_offset));
+        HideUiWindowPortrait(core->ui_state.Get());
         // Preserve the callee-saved registers for the first frame arguments.
-        register UiStateOwner * window asm("sl") = owner->Get();
+        register UiStateOwner * window asm("sl") = core->ui_state.Get();
         asm("" : "+r"(window));
         register HardwareCoreState * hardware asm("sb") = GetHardwareCoreState(&core->state);
         asm("" : "+r"(hardware));
@@ -885,9 +884,8 @@ extern "C" void ShowHarvestingMinigameTargetScore(HarvestSpriteHarvestingCore * 
     {
         // Use the original scratch register for the first phase check.
         register u32 phase_offset asm("r3") = offsetof(HarvestSpriteHarvestingCore, phase);
-        register u32 const * observed asm("r0");
-        asm("add %0, %1, %2" : "=l"(observed) : "l"(core), "l"(phase_offset));
-        phase = observed;
+        asm ("" : : "l"(&core->phase), "l"(phase_offset));
+        phase = &core->phase;
     }
     // The first and subsequent frame checks share the same phase load.
     goto check_phase;
@@ -918,12 +916,11 @@ extern "C" void ShowHarvestingMinigameTargetScore(HarvestSpriteHarvestingCore * 
             }
             case 3:
                 if (previous_state == 1) {
-                    // Keep the same slot for the text and resume calls.
+                    // Use r3 for the owner offset before updating the window.
                     register u32 owner_offset asm("r3") = offsetof(HarvestSpriteHarvestingCore, ui_state);
-                    register GameSceneTalkWindowOwner * owner asm("r4");
-                    asm("add %0, %1, %2" : "=l"(owner) : "l"(core), "l"(owner_offset));
-                    SetUiWindowText(owner->Get(), prompt.message);
-                    owner->Get()->DisableResume();
+                    asm ("" : : "l"(&core->ui_state), "l"(owner_offset));
+                    SetUiWindowText(core->ui_state.Get(), prompt.message);
+                    core->ui_state.Get()->DisableResume();
                     // Store the cleared pending flag from the return register.
                     register i32 shown asm("r0") = 0;
                     asm("" : "+l"(shown));
@@ -945,12 +942,11 @@ extern "C" void ShowHarvestingMinigameTargetScore(HarvestSpriteHarvestingCore * 
                 register i32 frame asm("r2") = ++prompt.elapsed_frames;
                 asm("" : "+l"(frame));
                 if (frame > 120) {
-                    // Reload the owner slot for both timeout calls.
+                    // Keep the owner offset separate when reloading the window on timeout.
                     register u32 owner_offset asm("r3") = offsetof(HarvestSpriteHarvestingCore, ui_state);
-                    register GameSceneTalkWindowOwner * owner asm("r4");
-                    asm("add %0, %1, %2" : "=l"(owner) : "l"(core), "l"(owner_offset));
-                    owner->Get()->EnableResume();
-                    CloseUiWindow(owner->Get());
+                    asm ("" : : "l"(&core->ui_state), "l"(owner_offset));
+                    core->ui_state.Get()->EnableResume();
+                    CloseUiWindow(core->ui_state.Get());
                 }
             }
             DrawHarvestingMinigameFrame(core);
