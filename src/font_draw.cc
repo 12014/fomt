@@ -11,11 +11,6 @@ static inline i32 IsFontTileAligned(u32 pixel)
     return (pixel & 7) == 0;
 }
 
-static inline u32 *FontBufferTile(void *buffer, u32 width, u32 const &column, u32 row)
-{
-    return (width * row + column) * 8 + static_cast<u32 *>(buffer);
-}
-
 static inline void CopyFontTile(void *destination, u32 const (&source)[8])
 {
     CpuFastSet(source, destination, ARRAY_COUNT(source));
@@ -38,22 +33,18 @@ i32 DrawCharacterGlyphTo2DGfxBuffer(u32 size, void *buffer, i32 x, i32 y,
             {
                 bool right = column + 1 < width;
                 bool lower = row + 1 < height;
-                uptr const buffer_address = reinterpret_cast<uptr>(buffer);
-                u32 *first = reinterpret_cast<u32 *>((row * width + column) * sizeof(glyph[0])
-                    + buffer_address);
+                u8 *tiles = static_cast<u8 *>(buffer);
+                // Add the buffer address last to preserve the first tile address calculation.
+                u8 *first = reinterpret_cast<u8 *>((row * width + column) * sizeof(glyph[0])
+                    + reinterpret_cast<uptr>(tiles));
                 CopyFontTile(first, glyph[0]);
                 if (lower)
-                    CopyFontTile(FontBufferTile(buffer, width, column, row + 1), glyph[2]);
+                    CopyFontTile(tiles + (width * (row + 1) + column) * sizeof(glyph[0]), glyph[2]);
                 if (right && glyph_width > 1)
                 {
-                    uptr right_tile = reinterpret_cast<uptr>(first + ARRAY_COUNT(glyph[0]));
-                    CopyFontTile(reinterpret_cast<u32 *>(right_tile), glyph[1]);
+                    CopyFontTile(first + sizeof(glyph[0]), glyph[1]);
                     if (lower)
-                    {
-                        right_tile = column + width * (row + 1);
-                        right_tile = right_tile * sizeof(glyph[0]) + buffer_address;
-                        CopyFontTile(reinterpret_cast<u32 *>(right_tile) + ARRAY_COUNT(glyph[0]), glyph[3]);
-                    }
+                        CopyFontTile(tiles + (column + width * (row + 1) + 1) * sizeof(glyph[0]), glyph[3]);
                 }
             }
             else

@@ -3757,10 +3757,6 @@ static inline AEntity ** ClockCatchupEntityEnd(WorldClockEntityList * list)
     return &list->entities[list->count];
 }
 
-static inline u32 IsClockCatchupDay(GameCalendar * calendar, GameDate const * reference)
-{
-    return (*reinterpret_cast<u8 *>(&calendar->date) & 127) == (*reinterpret_cast<u8 const *>(reference) & 127);
-}
 static inline bool AdvanceCatchupClockTick(WorldCalendarSource * clock)
 {
     // Keep the season and year-boundary date in separate native carry slots.
@@ -3809,23 +3805,19 @@ static inline bool AdvanceCatchupClockTick(WorldCalendarSource * clock)
                 }
                 date->day = day;
             }
-            GameDate first_day;
-            first_day.season = SEASON_SPRING;
-            first_day.day = 0;
+            GameDate const first_day(SEASON_SPRING, 0);
+            GameCalendar * calendar = clock->source;
+            if (calendar->date == first_day)
             {
-                GameCalendar * calendar = clock->source;
-                if (IsClockCatchupDay(calendar, &first_day))
+                EncodedGameYear * year = &calendar->year;
+                u32 remainder = year->digits.remainder + 1;
+                if (remainder > 6)
                 {
-                    EncodedGameYear * year = &calendar->year;
-                    u32 remainder = year->digits.remainder + 1;
-                    if (remainder > 6)
-                    {
-                        remainder = 0;
-                        if ((year->encoded >> 3) <= 28)
-                            year->digits.quotient++;
-                    }
-                    year->digits.remainder = remainder;
+                    remainder = 0;
+                    if ((year->encoded >> 3) <= 28)
+                        year->digits.quotient++;
                 }
+                year->digits.remainder = remainder;
             }
         }
     }

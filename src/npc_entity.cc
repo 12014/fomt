@@ -49,12 +49,6 @@ extern template ScheduleEntry const * std::__upper_bound<
 
 #include FOMT_TEXT_INCLUDE(npc_entity.cc)
 
-
-static inline u32 TMP_GetAnim(ANpcEntity & self)
-{
-    return self.anim_id;
-}
-
 EC bool IsChildScheduleOutsideFarmhouse(GameStateSaveImage const * context, GameTime const & time)
 {
     ScheduleInfo const & info = gChildScheduleData.descriptor;
@@ -110,7 +104,7 @@ ANpcEntity::~ANpcEntity()
 
     if (normal_update_suspended)
     {
-        npc->anim_id = TMP_GetAnim(*this);
+        npc->anim_id = GetAnim();
     }
     else
     {

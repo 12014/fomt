@@ -3305,12 +3305,6 @@ void PlayerActor::InitializeToolCharge()
     }
 }
 
-// Keep the unsigned slot-range check inlined into the collision loop.
-static inline u8 IsPushableAnimalSlot(u32 slot)
-{
-    return slot - ENTITY_FARM_DOG <= ENTITY_BARN_ANIMAL_SLOT_16 - ENTITY_FARM_DOG;
-}
-
 extern "C" void UpdatePlayerMovementAndCollision(PlayerActor * player)
 {
     enum { MaxPushFrames = 90, PushTimeout = 8 };
@@ -3368,7 +3362,7 @@ extern "C" void UpdatePlayerMovementAndCollision(PlayerActor * player)
                 if (!already_overlaps && BoxesOverlap(*obstacle, *next_bounds)) {
                     player->x_speed_q16 = 0;
                     player->y_speed_q16 = 0;
-                    if (can_push && IsPushableAnimalSlot(slot)) {
+                    if (can_push && IsAnimalEntitySlot(slot)) {
                         static_cast<AnimalActor *>(nearby[0])->RespondToPush(facing, push_duration);
                         player->animal_push_timeout = PushTimeout;
                     }
@@ -4712,15 +4706,10 @@ static inline void OrientToolOffset(PlayerOffset & offset, u8 facing)
     }
 }
 
-static inline bool IsFarmAnimalEntitySlot(u32 id)
-{
-    return id - ENTITY_FARM_DOG <= ENTITY_BARN_ANIMAL_SLOT_16 - ENTITY_FARM_DOG;
-}
-
 static inline AnimalActor * GetToolTargetAnimal(PlayerActor & player)
 {
     u32 id = player.selected_animal_entity_id;
-    if (IsFarmAnimalEntitySlot(id))
+    if (IsAnimalEntitySlot(id))
         return static_cast<AnimalActor *>(GetGameWorld(player)->GetEntity(id));
     return 0;
 }
@@ -4860,11 +4849,6 @@ static inline void GetToolTargetCoordinates(
         x += distance;
         break;
     }
-}
-
-static inline u32 TileBlocksMovement(FieldRenderTileAttributes t)
-{
-    return t.fields.blocks_movement;
 }
 
 static inline u32 TileIsWater(FieldRenderTileAttributes t) { return t.fields.water; }
@@ -5926,7 +5910,7 @@ void PlayerActor::UpdateAction(HardwareInputState * input, bool minute_advanced)
                     goto next_row;
                 {
                     FieldRenderTileAttributes tile_attributes = *tile;
-                    if (TileBlocksMovement(tile_attributes))
+                    if (tile_attributes.fields.blocks_movement)
                         goto clear_row;
                     if (TileIsWater(tile_attributes)) {
                     clear_row:

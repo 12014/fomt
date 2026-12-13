@@ -415,14 +415,9 @@ static inline void AllocateWorldEffectTiles(WorldSpriteEffectFrames & frame, u32
     frame.tiles_upload_pending = true;
 }
 
-static inline bool AreWorldEffectTilesAllocated(WorldSpriteEffectsState const & state, u32 kind)
-{
-    return (state.frames + kind)->tiles_allocated;
-}
-
 static inline u8 & PrepareWorldEffectPalette(WorldSpriteEffectsState & state, u32 kind)
 {
-    if (!AreWorldEffectTilesAllocated(state, kind)) {
+    if (!(state.frames + kind)->tiles_allocated) {
         AllocateWorldEffectTiles(state.frames[kind], GetWorldEffectTileSizeShift(kind));
         state.tiles_upload_pending = true;
     }
