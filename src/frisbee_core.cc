@@ -788,49 +788,10 @@ static inline void AppendFrisbeeDmaTransfer(HardwareDmaQueue * queue, const DmaT
     }
 }
 
-static inline i32 ReadFrisbeeUpdatePaletteIndex(u8 * storage)
-{
-    return GetObjPaletteBank(reinterpret_cast<ObjPaletteCollectionEntry *>(storage),
-        *reinterpret_cast<u32 *>(storage + offsetof(ObjPaletteCollectionEntry, handle)));
-}
+typedef void (*FrisbeeRewardGroupEntry)(IndexedResourceGroupResult *, IndexedResourceProvider const *, u32);
 
-static inline i32 ReadFrisbeeUpdateTileIndex(u8 * storage)
-{
-    return GetObjTileIndex(reinterpret_cast<ObjTileCollectionEntry *>(storage),
-        *reinterpret_cast<u32 *>(storage + offsetof(ObjTileCollectionEntry, handle)));
-}
-
-static inline void SetFrisbeeAnimationId(i16 * animation_id, i32 value)
-{
-    *animation_id = value;
-}
-
-static inline void SetFrisbeeFlightDistance(i32 * destination, i32 * distance, i32 margin)
-{
-    *destination = *distance + margin;
-}
-
-static inline void SetFrisbeeDogPoseAndSpeed(u8 * state_bytes, i16 * animation_id, i32 speed, i32 pose)
-{
-    *animation_id = pose;
-    *reinterpret_cast<i32 *>(state_bytes + offsetof(FrisbeeCore, dog_speed)) = speed;
-}
-
-static inline void SetFrisbeeDogPoseAndMovement(u8 * state_bytes, i16 * animation_id, u16 flags, i32 pose)
-{
-    *animation_id = pose;
-    *reinterpret_cast<i16 *>(state_bytes + offsetof(FrisbeeCore, dog_movement_flags)) = flags;
-}
-
-static inline void AdvanceFrisbeeAnimation(i32 * flags, void * resource)
-{
-    *flags = UpdateIndexedResourceHandle(reinterpret_cast<IndexedResourceHandle *>(resource)).value;
-}
-
-typedef void (*FrisbeeRewardGroupEntry)(IndexedResourceGroupResult *, void *, i32);
-
-static inline void ReadFrisbeeRewardGroup(IndexedResourceGroupResult * out, void * provider,
-    i32 index, FrisbeeRewardGroupEntry const * target)
+static inline void ReadFrisbeeRewardGroup(IndexedResourceGroupResult * out,
+    IndexedResourceProvider const * provider, u32 index, FrisbeeRewardGroupEntry const * target)
 {
     // Keep the output in r0 before loading the virtual target into a low register.
     register IndexedResourceGroupResult * destination asm("r0") = out;
@@ -839,20 +800,13 @@ static inline void ReadFrisbeeRewardGroup(IndexedResourceGroupResult * out, void
     entry(destination, provider, index);
 }
 
+extern "C" i32 __modsi3(i32, i32);
+extern "C" i32 __divsi3(i32 dividend, i32 divisor);
 extern "C" i32 SelectFrisbeeThrowResult(FrisbeeCore *);
-
-// Loading through byte-based member addresses preserves the legacy compiler's
-// Thumb addressing and access widths. The offsets follow the actual scene layout.
-#define FRISBEE_ROUND_FIELD(type, member) \
-    (*reinterpret_cast<type *>(state_bytes + offsetof(FrisbeeCore, member)))
-
-#define FRISBEE_ROUND_SPRITE_FIELD(type, sprite, member) \
-    (*reinterpret_cast<type *>(state_bytes + offsetof(FrisbeeCore, sprite) + offsetof(FrisbeeSpriteState, member)))
 
 extern "C" i32 UpdateFrisbeeRound(FrisbeeCore * core)
 {
-    u8 * state_bytes = reinterpret_cast<u8 *>(core);
-    // The provider constructs this resource group in the caller-supplied return slot.
+    // Constructing the group here would initialize it before the provider fills its return slot.
     u8 group_return_storage[sizeof(IndexedResourceGroupResult)] ALIGN(4);
     DmaTransferDescriptor transfer;
     u8 article_storage[sizeof(Article)] ALIGN(4);
@@ -861,48 +815,48 @@ extern "C" i32 UpdateFrisbeeRound(FrisbeeCore * core)
     {
         return 0;
     }
-    switch (FRISBEE_ROUND_FIELD(i16, round_action_phase))
+    switch (core->round_action_phase)
     {
         case 0:
-            ResolveIndexedResourceHandle(reinterpret_cast<IndexedResourceHandle *>(state_bytes + offsetof(FrisbeeCore, sprite_200)), 0x8A);
-            FRISBEE_ROUND_FIELD(i16, round_action_phase)++;
+            ResolveIndexedResourceHandle(&core->sprite_200.resource, 0x8A);
+            core->round_action_phase++;
             break;
         case 2:
-            ResolveIndexedResourceHandle(reinterpret_cast<IndexedResourceHandle *>(state_bytes + offsetof(FrisbeeCore, sprite_200)), 0x8A);
+            ResolveIndexedResourceHandle(&core->sprite_200.resource, 0x8A);
             break;
         case 4:
-            FRISBEE_ROUND_FIELD(i32, power_gauge_velocity) = 0x4000;
-            FRISBEE_ROUND_FIELD(i32, power_gauge_acceleration) = 0x1000;
-            FRISBEE_ROUND_FIELD(i16, power_gauge_sweep_count) = 0;
-            ResolveIndexedResourceHandle(reinterpret_cast<IndexedResourceHandle *>(state_bytes + offsetof(FrisbeeCore, sprite_200)), 0x92);
-            FRISBEE_ROUND_FIELD(i16, round_action_phase)++;
+            core->power_gauge_velocity = 0x4000;
+            core->power_gauge_acceleration = 0x1000;
+            core->power_gauge_sweep_count = 0;
+            ResolveIndexedResourceHandle(&core->sprite_200.resource, 0x92);
+            core->round_action_phase++;
             break;
         case 5:
             {
-                i16 cursor_y = FRISBEE_ROUND_FIELD(i16, power_gauge_cursor_y);
-                FRISBEE_ROUND_FIELD(i16, previous_power_gauge_cursor_y) = cursor_y;
+                i16 cursor_y = core->power_gauge_cursor_y;
+                core->previous_power_gauge_cursor_y = cursor_y;
             }
-            FRISBEE_ROUND_FIELD(i32, power_gauge_velocity) +=
-                FRISBEE_ROUND_FIELD(i32, power_gauge_acceleration);
-            if (FRISBEE_ROUND_FIELD(i32, power_gauge_velocity) > 0x30000)
+            core->power_gauge_velocity +=
+                core->power_gauge_acceleration;
+            if (core->power_gauge_velocity > 0x30000)
             {
-                FRISBEE_ROUND_FIELD(i32, power_gauge_velocity) = 0x30000;
+                core->power_gauge_velocity = 0x30000;
             }
-            FRISBEE_ROUND_FIELD(i16, power_gauge_cursor_y) -=
-                (FRISBEE_ROUND_FIELD(i32, power_gauge_velocity) >> 16);
-            if (FRISBEE_ROUND_FIELD(i16, power_gauge_cursor_y) < 48)
+            core->power_gauge_cursor_y -=
+                (core->power_gauge_velocity >> 16);
+            if (core->power_gauge_cursor_y < 48)
             {
-                FRISBEE_ROUND_FIELD(i16, power_gauge_cursor_y) = 143;
-                FRISBEE_ROUND_FIELD(i32, power_gauge_velocity) = 0x4000;
-                FRISBEE_ROUND_FIELD(i32, power_gauge_acceleration) = 0x1000;
-                FRISBEE_ROUND_FIELD(i16, power_gauge_sweep_count)++;
+                core->power_gauge_cursor_y = 143;
+                core->power_gauge_velocity = 0x4000;
+                core->power_gauge_acceleration = 0x1000;
+                core->power_gauge_sweep_count++;
             }
-            if (FRISBEE_ROUND_FIELD(i16, round_phase) == 16)
+            if (core->round_phase == 16)
             {
-                i16 previous_y = FRISBEE_ROUND_FIELD(i16, previous_power_gauge_cursor_y);
-                i16 new_y = FRISBEE_ROUND_FIELD(i16, power_gauge_cursor_y);
+                i16 previous_y = core->previous_power_gauge_cursor_y;
+                i16 new_y = core->power_gauge_cursor_y;
                 i16 sweep_distance;
-                if (previous_y < FRISBEE_ROUND_FIELD(i16, power_gauge_cursor_y))
+                if (previous_y < core->power_gauge_cursor_y)
                 {
                     new_y = 48;
                 }
@@ -915,45 +869,45 @@ extern "C" i32 UpdateFrisbeeRound(FrisbeeCore * core)
                         new_y = 48;
                     }
                 }
-                FRISBEE_ROUND_FIELD(i16, power_gauge_cursor_y) = new_y;
-                FRISBEE_ROUND_FIELD(i16, round_action_phase) = 7;
+                core->power_gauge_cursor_y = new_y;
+                core->round_action_phase = 7;
             }
             break;
         case 7:
-            if ((i8)(FRISBEE_ROUND_SPRITE_FIELD(u8, sprite_200, animation_update) << 5) < 0)
+            if (core->sprite_200.animation_update.flags.wrapped)
             {
-                ResolveIndexedResourceHandle(reinterpret_cast<IndexedResourceHandle *>(state_bytes + offsetof(FrisbeeCore, sprite_200)), 0x96);
-                FRISBEE_ROUND_FIELD(u8, throw_animation_groups) = 0;
-                FRISBEE_ROUND_FIELD(i16, round_action_phase)++;
+                ResolveIndexedResourceHandle(&core->sprite_200.resource, 0x96);
+                core->throw_animation_groups = 0;
+                core->round_action_phase++;
             }
             break;
         case 8:
-            if ((i8)(FRISBEE_ROUND_SPRITE_FIELD(u8, sprite_200, animation_update) << 6) < 0)
+            if (core->sprite_200.animation_update.flags.group_changed)
             {
-                if (++FRISBEE_ROUND_FIELD(u8, throw_animation_groups) == 3)
+                if (++core->throw_animation_groups == 3)
                 {
-                    FRISBEE_ROUND_FIELD(i32, disc_x) = 0x500000;
-                    FRISBEE_ROUND_FIELD(i32, disc_y) = 0x440000;
-                    if (FRISBEE_ROUND_FIELD(i16, power_gauge_cursor_y) == 48)
+                    core->disc_x = 0x500000;
+                    core->disc_y = 0x440000;
+                    if (core->power_gauge_cursor_y == 48)
                     {
-                        FRISBEE_ROUND_FIELD(i32, throw_distance) = 999;
+                        core->throw_distance = 999;
                     }
                     else
                     {
-                        FRISBEE_ROUND_FIELD(i32, throw_distance) =
-                            (143 - FRISBEE_ROUND_FIELD(i16, power_gauge_cursor_y)) * 10 + (rand() >> 8) % 10;
+                        core->throw_distance =
+                            (143 - core->power_gauge_cursor_y) * 10 + (rand() >> 8) % 10;
                     }
-                    FRISBEE_ROUND_FIELD(i16, throw_outcome) = static_cast<i16>(SelectFrisbeeThrowResult(reinterpret_cast<FrisbeeCore *>(state_bytes)));
+                    core->throw_outcome = static_cast<i16>(SelectFrisbeeThrowResult(core));
                     i32 disc_travel_margin;
-                    if (FRISBEE_ROUND_FIELD(i32, throw_distance) == 0)
+                    if (core->throw_distance == 0)
                     {
                         disc_travel_margin = -10;
                     }
-                    else if (FRISBEE_ROUND_FIELD(i32, throw_distance) <= 219)
+                    else if (core->throw_distance <= 219)
                     {
                         disc_travel_margin = 16;
                     }
-                    else if (FRISBEE_ROUND_FIELD(i32, throw_distance) <= 699)
+                    else if (core->throw_distance <= 699)
                     {
                         disc_travel_margin = 32;
                     }
@@ -961,30 +915,28 @@ extern "C" i32 UpdateFrisbeeRound(FrisbeeCore * core)
                     {
                         disc_travel_margin = 48;
                     }
-                    SetFrisbeeFlightDistance(
-                        &FRISBEE_ROUND_FIELD(i32, disc_flight_distance),
-                        &FRISBEE_ROUND_FIELD(i32, throw_distance), disc_travel_margin + 16);
-                    FRISBEE_ROUND_FIELD(i32, throw_distance) <<= 16;
-                    FRISBEE_ROUND_FIELD(i32, disc_flight_distance) <<= 16;
-                    FRISBEE_ROUND_FIELD(i32, disc_progress_decay) = 0x200;
-                    FRISBEE_ROUND_FIELD(i32, disc_progress_step) =
-                        Sqrt((FRISBEE_ROUND_FIELD(i32, disc_flight_distance) >> 8) * 4) << 8;
-                    FRISBEE_ROUND_FIELD(i32, dog_target_speed) =
-                        (FRISBEE_ROUND_FIELD(i32, disc_progress_step) >> 3) * 5;
-                    if (FRISBEE_ROUND_FIELD(i32, dog_target_speed) < 0x10000)
+
+                    i32 & flight_distance = core->disc_flight_distance;
+                    i32 & throw_distance = core->throw_distance;
+                    disc_travel_margin += 16;
+                    flight_distance = throw_distance + disc_travel_margin;
+                    throw_distance <<= 16;
+                    flight_distance <<= 16;
+                    core->disc_progress_decay = 0x200;
+                    core->disc_progress_step = Sqrt((flight_distance >> 8) * 4) << 8;
+                    core->dog_target_speed = (core->disc_progress_step >> 3) * 5;
+                    if (core->dog_target_speed < 0x10000)
                     {
-                        FRISBEE_ROUND_FIELD(i32, dog_target_speed) = 0x10000;
+                        core->dog_target_speed = 0x10000;
                     }
-                    FRISBEE_ROUND_FIELD(i32, dog_initial_target_speed) =
-                        FRISBEE_ROUND_FIELD(i32, dog_target_speed);
-                    FRISBEE_ROUND_FIELD(i32, disc_descent_end_progress) =
-                        FRISBEE_ROUND_FIELD(i32, disc_flight_distance) >> 2;
+                    core->dog_initial_target_speed = core->dog_target_speed;
+                    core->disc_descent_end_progress = flight_distance >> 2;
                     i32 interval_divisor;
-                    if (FRISBEE_ROUND_FIELD(i32, disc_flight_distance) > 0x12C0000)
+                    if (flight_distance > 0x12C0000)
                     {
                         interval_divisor = 16;
                     }
-                    else if (FRISBEE_ROUND_FIELD(i32, disc_flight_distance) > 0xC80000)
+                    else if (flight_distance > 0xC80000)
                     {
                         interval_divisor = 12;
                     }
@@ -992,98 +944,95 @@ extern "C" i32 UpdateFrisbeeRound(FrisbeeCore * core)
                     {
                         interval_divisor = 8;
                     }
-                    FRISBEE_ROUND_FIELD(i32, disc_descent_interval) =
-                        FRISBEE_ROUND_FIELD(i32, disc_descent_end_progress) / interval_divisor;
-                    FRISBEE_ROUND_FIELD(i32, disc_next_descent_progress) =
-                        FRISBEE_ROUND_FIELD(i32, disc_descent_interval);
-                    FRISBEE_ROUND_FIELD(i32, disc_next_rise_progress) =
-                        FRISBEE_ROUND_FIELD(i32, disc_descent_end_progress) * 3;
-                    if (FRISBEE_ROUND_FIELD(i16, throw_outcome) != 2)
+                    core->disc_descent_interval =
+                        core->disc_descent_end_progress / interval_divisor;
+                    core->disc_next_descent_progress = core->disc_descent_interval;
+                    core->disc_next_rise_progress = core->disc_descent_end_progress * 3;
+                    if (core->throw_outcome != 2)
                     {
-                        FRISBEE_ROUND_FIELD(i32, disc_rise_interval) =
-                            FRISBEE_ROUND_FIELD(i32, disc_descent_end_progress) / (interval_divisor + 12);
+                        core->disc_rise_interval =
+                            core->disc_descent_end_progress / (interval_divisor + 12);
                     }
                     else
                     {
-                        FRISBEE_ROUND_FIELD(i32, disc_next_rise_progress) +=
-                            FRISBEE_ROUND_FIELD(i32, disc_descent_end_progress) >> 1;
-                        FRISBEE_ROUND_FIELD(i32, disc_rise_interval) =
-                            (FRISBEE_ROUND_FIELD(i32, disc_descent_end_progress) -
-                             (FRISBEE_ROUND_FIELD(i32, disc_descent_end_progress) >> 1)) /
+                        core->disc_next_rise_progress +=
+                            core->disc_descent_end_progress >> 1;
+                        core->disc_rise_interval =
+                            (core->disc_descent_end_progress -
+                             (core->disc_descent_end_progress >> 1)) /
                             (interval_divisor + 12);
                     }
-                    reinterpret_cast<HardwareMusicPlayerSlot *>(state_bytes + offsetof(FrisbeeCore, music_player_2))->Start(AUDIO_SFX_DOCTOR_EXAMINATION);
-                    FRISBEE_ROUND_FIELD(i32, disc_flight_progress) = 0;
-                    i16 * phase = &FRISBEE_ROUND_FIELD(i16, disc_phase);
+                    core->music_player_2.Start(AUDIO_SFX_DOCTOR_EXAMINATION);
+                    core->disc_flight_progress = 0;
+                    i16 * phase = &core->disc_phase;
                     asm("" : : "l"(phase));
                     register u8 visible asm("r2") = 1;
                     asm("" : : "l"(visible));
                     *phase = 1;
-                    FRISBEE_ROUND_SPRITE_FIELD(u8, sprite_318, visible) = visible;
+                    core->sprite_318.visible = visible;
                 }
             }
-            if ((i8)(FRISBEE_ROUND_SPRITE_FIELD(u8, sprite_200, animation_update) << 5) < 0)
+            if (core->sprite_200.animation_update.flags.wrapped)
             {
-                ResolveIndexedResourceHandle(reinterpret_cast<IndexedResourceHandle *>(state_bytes + offsetof(FrisbeeCore, sprite_200)), 0x195);
-                FRISBEE_ROUND_FIELD(i16, round_action_phase)++;
+                ResolveIndexedResourceHandle(&core->sprite_200.resource, 0x195);
+                core->round_action_phase++;
             }
             break;
         case 9:
             break;
     }
-    switch (FRISBEE_ROUND_FIELD(i16, disc_phase))
+    switch (core->disc_phase)
     {
         case 1:
-            FRISBEE_ROUND_FIELD(i32, disc_flight_progress) +=
-                FRISBEE_ROUND_FIELD(i32, disc_progress_step);
-            FRISBEE_ROUND_FIELD(i32, disc_x) =
-                FRISBEE_ROUND_FIELD(i32, disc_flight_progress) + 0x500000;
-            if (FRISBEE_ROUND_FIELD(i32, disc_flight_progress) <
-                FRISBEE_ROUND_FIELD(i32, disc_descent_end_progress))
+            core->disc_flight_progress +=
+                core->disc_progress_step;
+            core->disc_x = core->disc_flight_progress + 0x500000;
+            if (core->disc_flight_progress <
+                core->disc_descent_end_progress)
             {
-                if (FRISBEE_ROUND_FIELD(i32, disc_flight_progress) >
-                    FRISBEE_ROUND_FIELD(i32, disc_next_descent_progress))
+                if (core->disc_flight_progress >
+                    core->disc_next_descent_progress)
                 {
-                    FRISBEE_ROUND_FIELD(i32, disc_y) -= 0x10000;
-                    FRISBEE_ROUND_FIELD(i32, disc_next_descent_progress) +=
-                        FRISBEE_ROUND_FIELD(i32, disc_descent_interval);
+                    core->disc_y -= 0x10000;
+                    core->disc_next_descent_progress +=
+                        core->disc_descent_interval;
                 }
             }
             else if (
-                FRISBEE_ROUND_FIELD(i32, disc_flight_progress) >=
-                FRISBEE_ROUND_FIELD(i32, disc_next_rise_progress))
+                core->disc_flight_progress >=
+                core->disc_next_rise_progress)
             {
-                FRISBEE_ROUND_FIELD(i32, disc_y) += 0x10000;
-                FRISBEE_ROUND_FIELD(i32, disc_next_rise_progress) +=
-                    FRISBEE_ROUND_FIELD(i32, disc_rise_interval);
-                if ((FRISBEE_ROUND_FIELD(i32, disc_y) >> 16) > 80)
+                core->disc_y += 0x10000;
+                core->disc_next_rise_progress +=
+                    core->disc_rise_interval;
+                if ((core->disc_y >> 16) > 80)
                 {
-                    FRISBEE_ROUND_FIELD(i32, disc_y) = 0x500000;
-                    if (FRISBEE_ROUND_FIELD(i16, disc_landing_effect_started) == 0)
+                    core->disc_y = 0x500000;
+                    if (core->disc_landing_effect_started == 0)
                     {
-                        FRISBEE_ROUND_SPRITE_FIELD(u8, sprite_388, visible) = 1;
-                        FRISBEE_ROUND_FIELD(i16, disc_landing_effect_started) = 1;
+                        core->sprite_388.visible = 1;
+                        core->disc_landing_effect_started = 1;
                     }
                 }
             }
-            FRISBEE_ROUND_FIELD(i32, disc_progress_step) -=
-                FRISBEE_ROUND_FIELD(i32, disc_progress_decay);
-            if (FRISBEE_ROUND_FIELD(i32, disc_progress_step) < 0)
+            core->disc_progress_step -=
+                core->disc_progress_decay;
+            if (core->disc_progress_step < 0)
             {
-                FRISBEE_ROUND_FIELD(i32, disc_progress_step) = 0;
-                FRISBEE_ROUND_FIELD(i16, disc_phase) = 0;
+                core->disc_progress_step = 0;
+                core->disc_phase = 0;
             }
             break;
         case 0:
-            ResolveIndexedResourceHandle(reinterpret_cast<IndexedResourceHandle *>(state_bytes + offsetof(FrisbeeCore, sprite_318)), 0xC9);
+            ResolveIndexedResourceHandle(&core->sprite_318.resource, 0xC9);
             break;
         case 2:
         {
             i32 anim;
-            FRISBEE_ROUND_FIELD(i32, disc_x) = FRISBEE_ROUND_FIELD(i32, dog_x);
-            FRISBEE_ROUND_FIELD(i32, disc_y) = FRISBEE_ROUND_FIELD(i32, dog_y);
+            core->disc_x = core->dog_x;
+            core->disc_y = core->dog_y;
             anim = 0xB9;
-            switch (FRISBEE_ROUND_FIELD(i16, dog_animation_id))
+            switch (core->dog_animation_id)
             {
                 case 0x34C:
                     anim = 0xB9;
@@ -1104,63 +1053,59 @@ extern "C" i32 UpdateFrisbeeRound(FrisbeeCore * core)
                     anim = 0xC8;
                     break;
             }
-            ResolveIndexedResourceHandle(reinterpret_cast<IndexedResourceHandle *>(state_bytes + offsetof(FrisbeeCore, sprite_318)), anim);
+            ResolveIndexedResourceHandle(&core->sprite_318.resource, anim);
             break;
         }
     }
-    if (FRISBEE_ROUND_FIELD(i16, previous_dog_animation_id) !=
-        FRISBEE_ROUND_FIELD(i16, dog_animation_id))
+    if (core->previous_dog_animation_id !=
+        core->dog_animation_id)
     {
-        ResolveIndexedResourceHandle(reinterpret_cast<IndexedResourceHandle *>(state_bytes + offsetof(FrisbeeCore, sprite_238)), FRISBEE_ROUND_FIELD(i16, dog_animation_id));
-        FRISBEE_ROUND_FIELD(i16, previous_dog_animation_id) =
-            FRISBEE_ROUND_FIELD(i16, dog_animation_id);
+        ResolveIndexedResourceHandle(&core->sprite_238.resource, core->dog_animation_id);
+        core->previous_dog_animation_id = core->dog_animation_id;
     }
-    if (FRISBEE_ROUND_FIELD(u16, dog_movement_flags) & 1)
+    if (core->dog_movement_flags & 1)
     {
-        if (FRISBEE_ROUND_FIELD(i32, dog_x) >
-            FRISBEE_ROUND_FIELD(i32, disc_x) - 0x100000)
+        if (core->dog_x >
+            core->disc_x - 0x100000)
         {
-            FRISBEE_ROUND_FIELD(i32, dog_speed) -=
-                FRISBEE_ROUND_FIELD(i32, dog_target_speed) >> 4;
-            if (FRISBEE_ROUND_FIELD(i32, dog_speed) <
-                FRISBEE_ROUND_FIELD(i32, dog_target_speed) >> 1)
+            core->dog_speed -=
+                core->dog_target_speed >> 4;
+            if (core->dog_speed <
+                core->dog_target_speed >> 1)
             {
-                FRISBEE_ROUND_FIELD(i32, dog_speed) =
-                    FRISBEE_ROUND_FIELD(i32, dog_target_speed) >> 1;
+                core->dog_speed = core->dog_target_speed >> 1;
             }
         }
         else
         {
-            FRISBEE_ROUND_FIELD(i32, dog_speed) +=
-                FRISBEE_ROUND_FIELD(i32, dog_target_speed) >> 4;
-            if (FRISBEE_ROUND_FIELD(i32, dog_speed) >
-                FRISBEE_ROUND_FIELD(i32, dog_target_speed))
+            core->dog_speed +=
+                core->dog_target_speed >> 4;
+            if (core->dog_speed >
+                core->dog_target_speed)
             {
-                FRISBEE_ROUND_FIELD(i32, dog_speed) =
-                    FRISBEE_ROUND_FIELD(i32, dog_target_speed);
+                core->dog_speed = core->dog_target_speed;
             }
         }
-        FRISBEE_ROUND_FIELD(i32, dog_x) += FRISBEE_ROUND_FIELD(i32, dog_speed);
+        core->dog_x += core->dog_speed;
         {
-            i16 y = (FRISBEE_ROUND_FIELD(i32, dog_x) >> 16) - 96;
-            FRISBEE_ROUND_FIELD(i16, best_distance) = y;
+            i16 y = (core->dog_x >> 16) - 96;
+            core->best_distance = y;
         }
-        if (FRISBEE_ROUND_FIELD(i16, best_distance) >
-            (FRISBEE_ROUND_FIELD(i32, throw_distance) >> 16))
+        if (core->best_distance >
+            (core->throw_distance >> 16))
         {
-            FRISBEE_ROUND_FIELD(i16, best_distance) =
-                (FRISBEE_ROUND_FIELD(i32, throw_distance) >> 16);
+            core->best_distance = (core->throw_distance >> 16);
         }
-        FRISBEE_ROUND_SPRITE_FIELD(u8, sprite_350, visible) = 1;
+        core->sprite_350.visible = 1;
     }
     else
     {
-        FRISBEE_ROUND_SPRITE_FIELD(u8, sprite_350, visible) = 0;
+        core->sprite_350.visible = 0;
     }
-    switch (FRISBEE_ROUND_FIELD(i16, dog_action_phase))
+    switch (core->dog_action_phase)
     {
         case 0:
-            switch (FRISBEE_ROUND_FIELD(i16, throw_outcome))
+            switch (core->throw_outcome)
             {
                 case 1:
                 case 2:
@@ -1168,289 +1113,289 @@ extern "C" i32 UpdateFrisbeeRound(FrisbeeCore * core)
                 case 4:
                 case 5:
                 case 8:
-                    FRISBEE_ROUND_FIELD(i16, dog_action_phase) = 1;
+                    core->dog_action_phase = 1;
                     break;
                 case 6:
-                    SetFrisbeeDogPoseAndMovement(state_bytes, &FRISBEE_ROUND_FIELD(i16, dog_animation_id), 0, 0x33B);
-                    FRISBEE_ROUND_FIELD(i32, dog_action_timer) = 60;
-                    FRISBEE_ROUND_FIELD(i16, dog_action_phase) = 8;
+                    core->dog_animation_id = 0x33B;
+                    core->dog_movement_flags = 0;
+                    core->dog_action_timer = 60;
+                    core->dog_action_phase = 8;
                     break;
                 case 7:
-                    FRISBEE_ROUND_FIELD(i32, dog_action_timer) = 60;
-                    FRISBEE_ROUND_FIELD(i16, dog_action_phase) = 13;
+                    core->dog_action_timer = 60;
+                    core->dog_action_phase = 13;
                     break;
             }
             break;
         case 1:
-            if (FRISBEE_ROUND_FIELD(i32, disc_x) - 0x100000 >
-                FRISBEE_ROUND_FIELD(i32, dog_x))
+            if (core->disc_x - 0x100000 >
+                core->dog_x)
             {
-                SetFrisbeeDogPoseAndSpeed(state_bytes, &FRISBEE_ROUND_FIELD(i16, dog_animation_id), 0, 0x343);
-                FRISBEE_ROUND_FIELD(i16, dog_movement_flags) = 3;
-                switch (FRISBEE_ROUND_FIELD(i16, throw_outcome))
+                core->dog_animation_id = 0x343;
+                core->dog_speed = 0;
+                core->dog_movement_flags = 3;
+                switch (core->throw_outcome)
                 {
                     case 1:
-                        FRISBEE_ROUND_FIELD(i32, dog_action_timer) = 0;
-                        FRISBEE_ROUND_FIELD(i16, dog_action_phase) = 2;
+                        core->dog_action_timer = 0;
+                        core->dog_action_phase = 2;
                         break;
                     case 2:
-                        FRISBEE_ROUND_FIELD(i32, dog_action_timer) = 0;
-                        FRISBEE_ROUND_FIELD(i16, dog_action_phase) = 5;
+                        core->dog_action_timer = 0;
+                        core->dog_action_phase = 5;
                         break;
                     case 3:
-                        if (FRISBEE_ROUND_FIELD(i32, throw_distance) <= 0xDBFFFF)
+                        if (core->throw_distance <= 0xDBFFFF)
                         {
-                            FRISBEE_ROUND_FIELD(i32, throw_distance) =
-                                FRISBEE_ROUND_FIELD(i32, throw_distance) > 0x13FFFF
-                                ? FRISBEE_ROUND_FIELD(i32, throw_distance) - 0x140000
+                            core->throw_distance =
+                                core->throw_distance > 0x13FFFF
+                                ? core->throw_distance - 0x140000
                                 : 0;
                         }
-                        if (FRISBEE_ROUND_FIELD(i32, throw_distance) <= 0x13FFFF)
+                        if (core->throw_distance <= 0x13FFFF)
                         {
-                            FRISBEE_ROUND_FIELD(i32, dog_target_speed) -=
-                                FRISBEE_ROUND_FIELD(i32, disc_progress_step) >> 3;
+                            core->dog_target_speed -=
+                                core->disc_progress_step >> 3;
                         }
                         else
                         {
-                            FRISBEE_ROUND_FIELD(i32, dog_target_speed) -=
-                                FRISBEE_ROUND_FIELD(i32, disc_progress_step) >> 4;
+                            core->dog_target_speed -=
+                                core->disc_progress_step >> 4;
                         }
-                        FRISBEE_ROUND_FIELD(i16, dog_action_phase) = 10;
+                        core->dog_action_phase = 10;
                         break;
                     case 4:
-                        FRISBEE_ROUND_FIELD(i32, throw_distance) =
-                            FRISBEE_ROUND_FIELD(i32, throw_distance) > 0x3BFFFF
-                            ? FRISBEE_ROUND_FIELD(i32, throw_distance) - 0x1E0000
+                        core->throw_distance =
+                            core->throw_distance > 0x3BFFFF
+                            ? core->throw_distance - 0x1E0000
                             : 0;
-                        FRISBEE_ROUND_FIELD(i16, dog_action_phase) = 5;
+                        core->dog_action_phase = 5;
                         break;
                     case 5:
                     case 8:
-                        FRISBEE_ROUND_FIELD(i16, dog_action_phase) = 7;
+                        core->dog_action_phase = 7;
                         break;
                 }
             }
             break;
         case 2:
-            if (FRISBEE_ROUND_FIELD(i32, dog_x) - 0x600000 >=
-                FRISBEE_ROUND_FIELD(i32, throw_distance))
+            if (core->dog_x - 0x600000 >=
+                core->throw_distance)
             {
-                FRISBEE_ROUND_FIELD(i32, dog_x) =
-                    FRISBEE_ROUND_FIELD(i32, throw_distance) + 0x600000;
-                FRISBEE_ROUND_FIELD(i32, dog_speed) =
-                    FRISBEE_ROUND_FIELD(i32, dog_target_speed) >> 1;
-                FRISBEE_ROUND_FIELD(i32, dog_action_timer) = 60;
-                FRISBEE_ROUND_FIELD(i16, dog_movement_flags) = 0;
-                SetFrisbeeAnimationId(&FRISBEE_ROUND_FIELD(i16, dog_animation_id), 0x33F);
-                FRISBEE_ROUND_FIELD(i16, disc_phase) = 2;
-                FRISBEE_ROUND_FIELD(i16, dog_action_phase) = 3;
+                core->dog_x = core->throw_distance + 0x600000;
+                core->dog_speed = core->dog_target_speed >> 1;
+                core->dog_action_timer = 60;
+                core->dog_movement_flags = 0;
+                core->dog_animation_id = 0x33F;
+                core->disc_phase = 2;
+                core->dog_action_phase = 3;
             }
             else
             {
-                if ((++FRISBEE_ROUND_FIELD(i32, dog_action_timer) & 0x3F) == 0 && (rand() & 1))
+                if ((++core->dog_action_timer & 0x3F) == 0 && (rand() & 1))
                 {
-                    reinterpret_cast<HardwareMusicPlayerSlot *>(state_bytes + offsetof(FrisbeeCore, music_player_2))->Start(AUDIO_SFX_DOG_BARK);
+                    core->music_player_2.Start(AUDIO_SFX_DOG_BARK);
                 }
             }
             break;
         case 3:
-            FRISBEE_ROUND_FIELD(i32, dog_x) +=
-                FRISBEE_ROUND_FIELD(i32, dog_speed);
-            if (--FRISBEE_ROUND_FIELD(i32, dog_action_timer) < 0)
+            core->dog_x +=
+                core->dog_speed;
+            if (--core->dog_action_timer < 0)
             {
-                SetFrisbeeAnimationId(&FRISBEE_ROUND_FIELD(i16, dog_animation_id), 0x34F);
-                FRISBEE_ROUND_FIELD(i16, dog_action_phase) = 4;
+                core->dog_animation_id = 0x34F;
+                core->dog_action_phase = 4;
             }
             break;
         case 4:
             round_finished = 1;
             break;
         case 5:
-            if (FRISBEE_ROUND_FIELD(i32, dog_x) - 0x600000 >=
-                FRISBEE_ROUND_FIELD(i32, throw_distance) - 0x100000)
+            if (core->dog_x - 0x600000 >=
+                core->throw_distance - 0x100000)
             {
-                reinterpret_cast<HardwareMusicPlayerSlot *>(state_bytes + offsetof(FrisbeeCore, music_player_2))->Start(AUDIO_SFX_DOG_BARK);
-                FRISBEE_ROUND_FIELD(i32, dog_jump_velocity) = 0x10000;
-                FRISBEE_ROUND_FIELD(i16, dog_action_phase)++;
+                core->music_player_2.Start(AUDIO_SFX_DOG_BARK);
+                core->dog_jump_velocity = 0x10000;
+                core->dog_action_phase++;
             }
             else
             {
-                if ((++FRISBEE_ROUND_FIELD(i32, dog_action_timer) & 0x3F) == 0 && (rand() & 1))
+                if ((++core->dog_action_timer & 0x3F) == 0 && (rand() & 1))
                 {
-                    reinterpret_cast<HardwareMusicPlayerSlot *>(state_bytes + offsetof(FrisbeeCore, music_player_2))->Start(AUDIO_SFX_DOG_BARK);
+                    core->music_player_2.Start(AUDIO_SFX_DOG_BARK);
                 }
             }
             break;
         case 6:
         {
             i32 v;
-            FRISBEE_ROUND_FIELD(i32, dog_y) -=
-                FRISBEE_ROUND_FIELD(i32, dog_jump_velocity);
-            v = FRISBEE_ROUND_FIELD(i32, dog_jump_velocity) - 0x1000;
-            FRISBEE_ROUND_FIELD(i32, dog_jump_velocity) = v;
-            if (FRISBEE_ROUND_FIELD(i32, dog_y) > 0x4FFFFF)
+            core->dog_y -=
+                core->dog_jump_velocity;
+            v = core->dog_jump_velocity - 0x1000;
+            core->dog_jump_velocity = v;
+            if (core->dog_y > 0x4FFFFF)
             {
-                if (FRISBEE_ROUND_FIELD(i16, throw_outcome) == 2)
+                if (core->throw_outcome == 2)
                 {
-                    FRISBEE_ROUND_FIELD(i32, dog_y) = 0x500000;
-                    FRISBEE_ROUND_FIELD(i32, dog_jump_velocity) = 0;
-                    FRISBEE_ROUND_FIELD(i32, dog_speed) =
-                        FRISBEE_ROUND_FIELD(i32, dog_target_speed) >> 1;
-                    FRISBEE_ROUND_FIELD(i32, dog_action_timer) = 60;
-                    FRISBEE_ROUND_FIELD(i16, dog_movement_flags) = 0;
-                    SetFrisbeeAnimationId(&FRISBEE_ROUND_FIELD(i16, dog_animation_id), 0x33F);
-                    FRISBEE_ROUND_FIELD(i16, dog_action_phase) = 3;
+                    core->dog_y = 0x500000;
+                    core->dog_jump_velocity = 0;
+                    core->dog_speed = core->dog_target_speed >> 1;
+                    core->dog_action_timer = 60;
+                    core->dog_movement_flags = 0;
+                    core->dog_animation_id = 0x33F;
+                    core->dog_action_phase = 3;
                 }
                 else
                 {
-                    SetFrisbeeDogPoseAndMovement(state_bytes, &FRISBEE_ROUND_FIELD(i16, dog_animation_id), 0, 0x33B);
-                    FRISBEE_ROUND_FIELD(i32, dog_action_timer) = 60;
-                    FRISBEE_ROUND_FIELD(i16, dog_action_phase) = 12;
+                    core->dog_animation_id = 0x33B;
+                    core->dog_movement_flags = 0;
+                    core->dog_action_timer = 60;
+                    core->dog_action_phase = 12;
                 }
             }
             else if (v > 0x8000)
             {
-                SetFrisbeeAnimationId(&FRISBEE_ROUND_FIELD(i16, dog_animation_id), 0x367);
+                core->dog_animation_id = 0x367;
             }
             else if (v < -0x8000)
             {
-                SetFrisbeeAnimationId(&FRISBEE_ROUND_FIELD(i16, dog_animation_id), 0x36F);
+                core->dog_animation_id = 0x36F;
             }
             else
             {
-                FRISBEE_ROUND_FIELD(u16, dog_movement_flags) &= 0xFFFD;
-                SetFrisbeeAnimationId(&FRISBEE_ROUND_FIELD(i16, dog_animation_id), 0x36B);
-                if (FRISBEE_ROUND_FIELD(i16, throw_outcome) == 2)
+                core->dog_movement_flags &= 0xFFFD;
+                core->dog_animation_id = 0x36B;
+                if (core->throw_outcome == 2)
                 {
-                    FRISBEE_ROUND_FIELD(i16, disc_phase) = 2;
+                    core->disc_phase = 2;
                 }
             }
             break;
         }
         case 7:
-            if (FRISBEE_ROUND_FIELD(i32, dog_x) - 0x600000 > 0xC7FFFF)
+            if (core->dog_x - 0x600000 > 0xC7FFFF)
             {
-                if (FRISBEE_ROUND_FIELD(i32, dog_speed) == 0)
+                if (core->dog_speed == 0)
                 {
-                    SetFrisbeeAnimationId(&FRISBEE_ROUND_FIELD(i16, dog_animation_id), 0x33B);
-                    FRISBEE_ROUND_FIELD(i16, dog_movement_flags) = 0;
-                    FRISBEE_ROUND_FIELD(i32, dog_action_timer) = 60;
-                    FRISBEE_ROUND_FIELD(i16, dog_action_phase) = 8;
+                    core->dog_animation_id = 0x33B;
+                    core->dog_movement_flags = 0;
+                    core->dog_action_timer = 60;
+                    core->dog_action_phase = 8;
                 }
                 else
                 {
-                    SetFrisbeeAnimationId(&FRISBEE_ROUND_FIELD(i16, dog_animation_id), 0x33F);
-                    FRISBEE_ROUND_FIELD(i32, dog_target_speed) -=
-                        FRISBEE_ROUND_FIELD(i32, dog_initial_target_speed) >> 6;
-                    if (FRISBEE_ROUND_FIELD(i32, dog_target_speed) < 0)
+                    core->dog_animation_id = 0x33F;
+                    core->dog_target_speed -=
+                        core->dog_initial_target_speed >> 6;
+                    if (core->dog_target_speed < 0)
                     {
-                        FRISBEE_ROUND_FIELD(i32, dog_target_speed) = 0;
+                        core->dog_target_speed = 0;
                     }
                 }
             }
             else
             {
-                if ((++FRISBEE_ROUND_FIELD(i32, dog_action_timer) & 0x3F) == 0 && (rand() & 1))
+                if ((++core->dog_action_timer & 0x3F) == 0 && (rand() & 1))
                 {
-                    reinterpret_cast<HardwareMusicPlayerSlot *>(state_bytes + offsetof(FrisbeeCore, music_player_2))->Start(AUDIO_SFX_DOG_BARK);
+                    core->music_player_2.Start(AUDIO_SFX_DOG_BARK);
                 }
             }
             break;
         case 8:
-            if (--FRISBEE_ROUND_FIELD(i32, dog_action_timer) < 0)
+            if (--core->dog_action_timer < 0)
             {
-                if (FRISBEE_ROUND_FIELD(i16, throw_outcome) != 8)
+                if (core->throw_outcome != 8)
                 {
-                    FRISBEE_ROUND_FIELD(i32, dog_action_timer) = 60;
-                    SetFrisbeeAnimationId(&FRISBEE_ROUND_FIELD(i16, dog_animation_id), ANIMATION_FARM_DOG_IDLE);
-                    FRISBEE_ROUND_FIELD(i16, dog_action_phase) = 9;
+                    core->dog_action_timer = 60;
+                    core->dog_animation_id = ANIMATION_FARM_DOG_IDLE;
+                    core->dog_action_phase = 9;
                 }
                 else
                 {
-                    FRISBEE_ROUND_FIELD(i32, dog_action_timer) = 30;
-                    SetFrisbeeAnimationId(&FRISBEE_ROUND_FIELD(i16, dog_animation_id), ANIMATION_FARM_DOG_IDLE);
-                    FRISBEE_ROUND_FIELD(i16, dog_action_phase) = 14;
-                    ResolveIndexedResourceHandle(reinterpret_cast<IndexedResourceHandle *>(state_bytes + offsetof(FrisbeeCore, sprite_3F8)), 2);
-                    FRISBEE_ROUND_SPRITE_FIELD(u8, sprite_3F8, visible) = 1;
+                    core->dog_action_timer = 30;
+                    core->dog_animation_id = ANIMATION_FARM_DOG_IDLE;
+                    core->dog_action_phase = 14;
+                    ResolveIndexedResourceHandle(&core->sprite_3F8.resource, 2);
+                    core->sprite_3F8.visible = 1;
                 }
             }
             break;
         case 9:
-            if (--FRISBEE_ROUND_FIELD(i32, dog_action_timer) < 0)
+            if (--core->dog_action_timer < 0)
             {
-                FRISBEE_ROUND_FIELD(i32, dog_action_timer) = 0;
+                core->dog_action_timer = 0;
                 round_finished = 1;
             }
             break;
         case 10:
-            if (FRISBEE_ROUND_FIELD(i32, dog_x) - 0x600000 >=
-                FRISBEE_ROUND_FIELD(i32, throw_distance))
+            if (core->dog_x - 0x600000 >=
+                core->throw_distance)
             {
-                FRISBEE_ROUND_FIELD(i32, dog_speed) = 0x8000;
-                FRISBEE_ROUND_FIELD(i32, dog_action_timer) = 30;
-                if ((FRISBEE_ROUND_FIELD(i32, throw_distance) >> 16) < 20)
+                core->dog_speed = 0x8000;
+                core->dog_action_timer = 30;
+                if ((core->throw_distance >> 16) < 20)
                 {
-                    FRISBEE_ROUND_FIELD(i32, dog_action_timer) = 15;
+                    core->dog_action_timer = 15;
                 }
-                FRISBEE_ROUND_FIELD(i16, dog_movement_flags) = 0;
-                SetFrisbeeAnimationId(&FRISBEE_ROUND_FIELD(i16, dog_animation_id), 0x33F);
-                FRISBEE_ROUND_FIELD(i16, dog_action_phase) = 11;
+                core->dog_movement_flags = 0;
+                core->dog_animation_id = 0x33F;
+                core->dog_action_phase = 11;
             }
             else
             {
-                if ((++FRISBEE_ROUND_FIELD(i32, dog_action_timer) & 0x3F) == 0 && (rand() & 1))
+                if ((++core->dog_action_timer & 0x3F) == 0 && (rand() & 1))
                 {
-                    reinterpret_cast<HardwareMusicPlayerSlot *>(state_bytes + offsetof(FrisbeeCore, music_player_2))->Start(AUDIO_SFX_DOG_BARK);
+                    core->music_player_2.Start(AUDIO_SFX_DOG_BARK);
                 }
             }
             break;
         case 11:
-            FRISBEE_ROUND_FIELD(i32, dog_x) +=
-                FRISBEE_ROUND_FIELD(i32, dog_speed);
-            if (--FRISBEE_ROUND_FIELD(i32, dog_action_timer) < 0)
+            core->dog_x +=
+                core->dog_speed;
+            if (--core->dog_action_timer < 0)
             {
-                FRISBEE_ROUND_FIELD(i32, dog_action_timer) = 60;
-                SetFrisbeeAnimationId(&FRISBEE_ROUND_FIELD(i16, dog_animation_id), 0x347);
-                FRISBEE_ROUND_FIELD(i16, dog_action_phase) = 12;
+                core->dog_action_timer = 60;
+                core->dog_animation_id = 0x347;
+                core->dog_action_phase = 12;
             }
             break;
         case 12:
-            if (--FRISBEE_ROUND_FIELD(i32, dog_action_timer) < 0)
+            if (--core->dog_action_timer < 0)
             {
-                FRISBEE_ROUND_FIELD(i32, dog_action_timer) = 60;
-                SetFrisbeeAnimationId(&FRISBEE_ROUND_FIELD(i16, dog_animation_id), ANIMATION_FARM_DOG_IDLE);
-                FRISBEE_ROUND_FIELD(i16, dog_action_phase) = 13;
+                core->dog_action_timer = 60;
+                core->dog_animation_id = ANIMATION_FARM_DOG_IDLE;
+                core->dog_action_phase = 13;
             }
             break;
         case 13:
-            if (--FRISBEE_ROUND_FIELD(i32, dog_action_timer) < 0)
+            if (--core->dog_action_timer < 0)
             {
-                FRISBEE_ROUND_FIELD(i32, dog_action_timer) = 0;
-                if (FRISBEE_ROUND_FIELD(i16, disc_phase) == 0)
+                core->dog_action_timer = 0;
+                if (core->disc_phase == 0)
                 {
                     round_finished = 1;
                 }
             }
             break;
         case 14:
-            if (--FRISBEE_ROUND_FIELD(i32, dog_action_timer) < 0)
+            if (--core->dog_action_timer < 0)
             {
-                FRISBEE_ROUND_SPRITE_FIELD(u8, sprite_3F8, visible) = 0;
-                FRISBEE_ROUND_FIELD(i32, dog_action_timer) = 30;
-                SetFrisbeeAnimationId(&FRISBEE_ROUND_FIELD(i16, dog_animation_id), ANIMATION_FARM_DOG_IDLE);
-                FRISBEE_ROUND_FIELD(i16, dog_action_phase) = 15;
+                core->sprite_3F8.visible = 0;
+                core->dog_action_timer = 30;
+                core->dog_animation_id = ANIMATION_FARM_DOG_IDLE;
+                core->dog_action_phase = 15;
             }
             break;
         case 15:
-            if (--FRISBEE_ROUND_FIELD(i32, dog_action_timer) < 0)
+            if (--core->dog_action_timer < 0)
             {
-                FRISBEE_ROUND_FIELD(i32, dog_action_timer) = 60;
-                SetFrisbeeAnimationId(&FRISBEE_ROUND_FIELD(i16, dog_animation_id), 0x344);
-                FRISBEE_ROUND_FIELD(i16, dog_action_phase) = 16;
+                core->dog_action_timer = 60;
+                core->dog_animation_id = 0x344;
+                core->dog_action_phase = 16;
             }
             break;
         case 16:
-            if (--FRISBEE_ROUND_FIELD(i32, dog_action_timer) < 0)
+            if (--core->dog_action_timer < 0)
             {
                 if ((rand() >> 4) & 1)
                 {
@@ -1463,15 +1408,16 @@ extern "C" i32 UpdateFrisbeeRound(FrisbeeCore * core)
                     i32 weight_index = 0;
                     u8 const * weights = gAnimalFestivalRewardChanceWeights;
                     void * reward_slot = article_storage;
-                    IndexedResourceResult * resolved_entries = reinterpret_cast<IndexedResourceResult *>(
-                        state_bytes + offsetof(FrisbeeCore, sprite_430) + offsetof(IndexedResourceHandle, resolved_resource));
+                    IndexedResourceResult * resolved_entries = &core->sprite_430.resource.resolved_resource;
                     // Form the palette range address before the resource group call.
                     do
                     {
-                        palette_range = &reinterpret_cast<IndexedResourceGroupResult *>(group_return_storage)->palettes;
+                        palette_range =
+                            &reinterpret_cast<IndexedResourceGroupResult *>(group_return_storage)->palettes;
                     } while (0);
                     descriptor = &transfer;
-                    tile_range = &reinterpret_cast<IndexedResourceGroupResult *>(group_return_storage)->tiles;
+                    tile_range =
+                        &reinterpret_cast<IndexedResourceGroupResult *>(group_return_storage)->tiles;
                     if (ticket < weights[weight_index])
                     {
                         reward_index = weight_index;
@@ -1492,180 +1438,109 @@ extern "C" i32 UpdateFrisbeeRound(FrisbeeCore * core)
                         }
                     }
                     i32 article_id = gAnimalFestivalRewardArticleIds[reward_index];
-                    (*reinterpret_cast<i16 *>(state_bytes + offsetof(FrisbeeCore, text_variables) + offsetof(FrisbeeTextVariables, article_id))) = article_id;
-                    reinterpret_cast<Rucksack *>(
-                        *reinterpret_cast<u8 **>(state_bytes + offsetof(FrisbeeCore, save)) + offsetof(GameStateSaveImage, farmer) + offsetof(Farmer, rucksack))
-                        ->AddAmountOfArticle(article_id, 1);
-                    u8 * reward_handle = state_bytes + offsetof(FrisbeeCore, sprite_430);
+                    core->text_variables.article_id = article_id;
+                    core->save->farmer.rucksack.AddAmountOfArticle(article_id, 1);
+                    IndexedResourceHandle * reward_handle = &core->sprite_430.resource;
                     new (InPlace, reward_slot) Article(article_id);
                     Article const * article = static_cast<Article *>(reward_slot);
-                    ResolveIndexedResourceHandle(reinterpret_cast<IndexedResourceHandle *>(reward_handle), article->GetIconId());
-                    void ** provider = *reinterpret_cast<void ***>(reward_handle);
-                    FrisbeeRewardGroupEntry const * const vtable = reinterpret_cast<FrisbeeRewardGroupEntry const *>(*provider);
+                    ResolveIndexedResourceHandle(reward_handle, article->GetIconId());
+                    IndexedResourceProvider * provider = reward_handle->resource;
+                    FrisbeeRewardGroupEntry const * const vtable =
+                        *reinterpret_cast<FrisbeeRewardGroupEntry const * const *>(provider);
                     // Read the vtable before computing the resource group index.
                     asm("" : : "l"(vtable));
                     ReadFrisbeeRewardGroup(
                         reinterpret_cast<IndexedResourceGroupResult *>(group_return_storage), provider,
-                        (*resolved_entries)[*reinterpret_cast<u16 *>(
-                            reward_handle + offsetof(IndexedResourceHandle, current_entry_index))].group_index,
+                        (*resolved_entries)[reward_handle->current_entry_index].group_index,
                         &vtable[4]);
-                    HardwareDmaQueue * palette_queue = GetHardwareDmaQueue(reinterpret_cast<HardwareCoreState * const *>(state_bytes));
-                    void const * source = reinterpret_cast<IndexedResourceGroupResult *>(group_return_storage)->palettes.data;
-                    i32 slot_index = ReadFrisbeeUpdatePaletteIndex(state_bytes + offsetof(FrisbeeCore, palette_4F8));
-                    u16 byte_count = reinterpret_cast<IndexedResourceGroupResult *>(group_return_storage)->palettes.data != 0 ? palette_range->byte_count : 0;
+
+                    // Reload each range from the return slot after the virtual call. The length
+                    // uses the earlier range pointer to preserve the original load order.
+                    IndexedResourcePaletteRange const & palettes =
+                        reinterpret_cast<IndexedResourceGroupResult *>(group_return_storage)->palettes;
+                    HardwareDmaQueue * palette_queue = GetHardwareDmaQueue(&core->state);
+                    void const * source = palettes.GetData();
+                    i32 slot_index = core->palette_4F8.GetIndex();
+                    u16 byte_count = palettes.data ? palette_range->byte_count : 0;
                     {
                         HardwareDmaQueue * active_queue;
-                        i32 destination_address;
                         // Keep the queue pointer live across the descriptor setup.
-                        do
-                        {
-                            do
-                            {
-                                do
-                                {
-                                    active_queue = palette_queue;
-                                } while (0);
-                            } while (0);
-                        } while (0);
-                        destination_address = (slot_index * TILE_SIZE_4BPP) + OBJ_PLTT;
+                        THUMB_REGISTER_SCOPE(3, active_queue = palette_queue);
+                        i32 destination_address = (slot_index * TILE_SIZE_4BPP) + OBJ_PLTT;
                         transfer.SetCopy(source, reinterpret_cast<void *>(destination_address), byte_count);
                         AppendFrisbeeDmaTransfer(active_queue, descriptor);
                     }
-                    HardwareDmaQueue * tile_queue = GetHardwareDmaQueue(reinterpret_cast<HardwareCoreState * const *>(state_bytes));
-                    source = reinterpret_cast<IndexedResourceGroupResult *>(group_return_storage)->tiles.data;
-                    slot_index = ReadFrisbeeUpdateTileIndex(state_bytes + offsetof(FrisbeeCore, tiles_4F0));
-                    byte_count = reinterpret_cast<IndexedResourceGroupResult *>(group_return_storage)->tiles.data != 0 ? tile_range->byte_count : 0;
+
+                    IndexedResourceTileRange const & tiles =
+                        reinterpret_cast<IndexedResourceGroupResult *>(group_return_storage)->tiles;
+
+                    HardwareDmaQueue * tile_queue = GetHardwareDmaQueue(&core->state);
+                    source = tiles.GetData();
+                    slot_index = core->tiles_4F0.GetTileIndex();
+                    byte_count = tiles.data ? tile_range->byte_count : 0;
                     {
                         HardwareDmaQueue * active_queue;
-                        i32 destination_address;
                         // Keep the queue pointer live across the descriptor setup.
-                        do
-                        {
-                            do
-                            {
-                                do
-                                {
-                                    active_queue = tile_queue;
-                                } while (0);
-                            } while (0);
-                        } while (0);
-                        destination_address = (slot_index * TILE_SIZE_4BPP) + OBJ_VRAM0;
+                        THUMB_REGISTER_SCOPE(3, active_queue = tile_queue);
+                        i32 destination_address = (slot_index * TILE_SIZE_4BPP) + OBJ_VRAM0;
                         transfer.SetCopy(source, reinterpret_cast<void *>(destination_address), byte_count);
                         AppendFrisbeeDmaTransfer(active_queue, descriptor);
                     }
-                    FRISBEE_ROUND_SPRITE_FIELD(u8, sprite_430, visible) = 1;
+                    core->sprite_430.visible = 1;
                 }
                 else
                 {
-                    FRISBEE_ROUND_FIELD(i16, throw_outcome) = 9;
+                    core->throw_outcome = 9;
                 }
-                FRISBEE_ROUND_FIELD(i16, reward_icon_rise) = 0;
-                FRISBEE_ROUND_FIELD(i32, dog_action_timer) = 30;
-                SetFrisbeeAnimationId(&FRISBEE_ROUND_FIELD(i16, dog_animation_id), ANIMATION_FARM_DOG_IDLE);
-                FRISBEE_ROUND_FIELD(i16, dog_action_phase) = 17;
+                core->reward_icon_rise = 0;
+                core->dog_action_timer = 30;
+                core->dog_animation_id = ANIMATION_FARM_DOG_IDLE;
+                core->dog_action_phase = 17;
             }
             break;
         case 17:
-            if (FRISBEE_ROUND_FIELD(i32, dog_action_timer) & 1)
+            if (core->dog_action_timer & 1)
             {
-                FRISBEE_ROUND_FIELD(i16, reward_icon_rise)++;
+                core->reward_icon_rise++;
             }
-            if (--FRISBEE_ROUND_FIELD(i32, dog_action_timer) < 0)
+            if (--core->dog_action_timer < 0)
             {
-                FRISBEE_ROUND_FIELD(i16, dog_action_phase) = 4;
+                core->dog_action_phase = 4;
                 round_finished = 1;
             }
             break;
     }
     {
-        i16 dog_position = (FRISBEE_ROUND_FIELD(i32, dog_x) >> 16);
-        if (dog_position - FRISBEE_ROUND_FIELD(u16, course_scroll_x) > 127)
+        i16 dog_position = (core->dog_x >> 16);
+        if (dog_position - core->course_scroll_x > 127)
         {
-            FRISBEE_ROUND_FIELD(i16, course_scroll_x) = dog_position - 128;
+            core->course_scroll_x = dog_position - 128;
         }
     }
-    AdvanceFrisbeeAnimation(
-        &FRISBEE_ROUND_SPRITE_FIELD(i32, sprite_200, animation_update),
-        state_bytes + offsetof(FrisbeeCore, sprite_200));
-    AdvanceFrisbeeAnimation(
-        &FRISBEE_ROUND_SPRITE_FIELD(i32, sprite_238, animation_update),
-        state_bytes + offsetof(FrisbeeCore, sprite_238));
-    if (FRISBEE_ROUND_SPRITE_FIELD(u8, sprite_318, visible) == 1)
+    core->sprite_200.animation_update = UpdateIndexedResourceHandle(&core->sprite_200.resource);
+    core->sprite_238.animation_update = UpdateIndexedResourceHandle(&core->sprite_238.resource);
+    if (core->sprite_318.visible == 1)
     {
-        AdvanceFrisbeeAnimation(
-            &FRISBEE_ROUND_SPRITE_FIELD(i32, sprite_318, animation_update),
-            state_bytes + offsetof(FrisbeeCore, sprite_318));
+        core->sprite_318.animation_update = UpdateIndexedResourceHandle(&core->sprite_318.resource);
     }
-    if (FRISBEE_ROUND_SPRITE_FIELD(u8, sprite_350, visible) == 1)
+    if (core->sprite_350.visible == 1)
     {
-        AdvanceFrisbeeAnimation(
-            &FRISBEE_ROUND_SPRITE_FIELD(i32, sprite_350, animation_update),
-            state_bytes + offsetof(FrisbeeCore, sprite_350));
+        core->sprite_350.animation_update = UpdateIndexedResourceHandle(&core->sprite_350.resource);
     }
-    if (FRISBEE_ROUND_SPRITE_FIELD(u8, sprite_388, visible) == 1)
+    if (core->sprite_388.visible == 1)
     {
-        AdvanceFrisbeeAnimation(
-            &FRISBEE_ROUND_SPRITE_FIELD(i32, sprite_388, animation_update),
-            state_bytes + offsetof(FrisbeeCore, sprite_388));
-        if ((i8)(FRISBEE_ROUND_SPRITE_FIELD(u8, sprite_388, animation_update) << 5) < 0)
+        core->sprite_388.animation_update = UpdateIndexedResourceHandle(&core->sprite_388.resource);
+        if (core->sprite_388.animation_update.flags.wrapped)
         {
-            FRISBEE_ROUND_SPRITE_FIELD(u8, sprite_388, visible) = 0;
+            core->sprite_388.visible = 0;
         }
     }
-    if (FRISBEE_ROUND_SPRITE_FIELD(u8, sprite_3F8, visible) == 1)
+    if (core->sprite_3F8.visible == 1)
     {
-        AdvanceFrisbeeAnimation(
-            &FRISBEE_ROUND_SPRITE_FIELD(i32, sprite_3F8, animation_update),
-            state_bytes + offsetof(FrisbeeCore, sprite_3F8));
+        core->sprite_3F8.animation_update = UpdateIndexedResourceHandle(&core->sprite_3F8.resource);
     }
     return round_finished;
 }
-
-extern "C" int rand();
-extern "C" i32 __modsi3(i32, i32);
-extern "C" i32 __divsi3(i32 dividend, i32 divisor);
-
-extern "C" int rand();
-extern "C" i32 __modsi3(i32, i32);
-extern "C" i32 __divsi3(i32 dividend, i32 divisor);
-
-extern "C" int rand();
-extern "C" i32 __modsi3(i32, i32);
-extern "C" i32 __divsi3(i32 dividend, i32 divisor);
-
-extern "C" int rand();
-extern "C" i32 __modsi3(i32, i32);
-extern "C" i32 __divsi3(i32 dividend, i32 divisor);
-
-extern "C" int rand();
-extern "C" i32 __modsi3(i32, i32);
-extern "C" i32 __divsi3(i32 dividend, i32 divisor);
-
-extern "C" int rand();
-extern "C" i32 __modsi3(i32, i32);
-extern "C" i32 __divsi3(i32 dividend, i32 divisor);
-
-extern "C" int rand();
-extern "C" i32 __modsi3(i32, i32);
-extern "C" i32 __divsi3(i32 dividend, i32 divisor);
-
-extern "C" int rand();
-extern "C" i32 __modsi3(i32, i32);
-extern "C" i32 __divsi3(i32 dividend, i32 divisor);
-
-extern "C" int rand();
-extern "C" i32 __modsi3(i32, i32);
-extern "C" i32 __divsi3(i32 dividend, i32 divisor);
-#undef FRISBEE_ROUND_SPRITE_FIELD
-#undef FRISBEE_ROUND_FIELD
-
-extern "C" int rand();
-extern "C" i32 __modsi3(i32, i32);
-extern "C" i32 __divsi3(i32 dividend, i32 divisor);
-
-extern "C" int rand();
-extern "C" i32 __modsi3(i32, i32);
-extern "C" i32 __divsi3(i32 dividend, i32 divisor);
 
 extern "C" i32 SelectFrisbeeThrowResult(FrisbeeCore * core)
 {
