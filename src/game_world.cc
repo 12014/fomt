@@ -166,31 +166,11 @@ failure:
     return false;
 }
 
-typedef void (*DestroyChangeMapIconEntry)(GameSceneGroupSprite *, i32);
-
-// The legacy sprite ABI places its vtable pointer after the base fields.
-enum
-{
-    GroupSpriteVtableOffset = sizeof(GameSceneSpriteBase) - sizeof(void *),
-    DeletingDestructorOffset = 8,
-    DestroyAndReleaseSprite = 3,
-};
-static inline void DestroyChangeMapIcon(GameSceneGroupSprite * sprite)
-{
-    u8 * const vtable = *reinterpret_cast<u8 **>(reinterpret_cast<u8 *>(sprite) + GroupSpriteVtableOffset);
-    DestroyChangeMapIconEntry const destroy = *reinterpret_cast<DestroyChangeMapIconEntry *>(vtable + DeletingDestructorOffset);
-    destroy(sprite, DestroyAndReleaseSprite);
-}
-
 static inline void ReplaceChangeMapIcon(SmartPtr<GameSceneGroupSprite> * owner, GameSceneGroupSprite * replacement)
 {
     SmartPtr<GameSceneGroupSprite> * slot = owner;
-    GameSceneGroupSprite * previous = slot->Get();
-    if (replacement != previous && previous)
-        DestroyChangeMapIcon(previous);
-    // SmartPtr stores only the owned pointer. Keep the legacy destructor dispatch above.
-    *reinterpret_cast<GameSceneGroupSprite **>(slot) = replacement;
-    // This dead assignment keeps the native Thumb register allocation.
+    *slot = replacement;
+    // Clear only the local pointer to preserve Thumb register allocation.
     owner = nullptr;
 }
 
@@ -892,32 +872,13 @@ void GameSceneWorld::RefreshMapTimeOfDayPalette()
 
 extern "C" void RepositionBlockedFarmHouseEntities(GameSceneWorld & world);
 
-static inline void ClearChangeMapIcon(SmartPtr<GameSceneGroupSprite> * slot, GameSceneGroupSprite * replacement)
+void GameSceneWorld::ChangeMap(Location const & location, bool update_audio)
 {
-    GameSceneGroupSprite * previous = slot->Get();
-    if (replacement != previous && previous)
-        DestroyChangeMapIcon(previous);
-    // SmartPtr stores only the owned pointer. Keep the legacy destructor dispatch above.
-    *reinterpret_cast<GameSceneGroupSprite **>(slot) = replacement;
-}
-
-// Keep the original Thumb entry and its byte-sized audio flag.
-extern "C" void ChangeWorldMap(GameSceneWorld * world, Location const * location, u8 update_audio) asm(
-    "ChangeMap__14GameSceneWorldRC8Locationb");
-void ChangeWorldMap(GameSceneWorld * world, Location const * location, u8 update_audio)
-{
-    AEntity ** entity;
-    AEntity ** entity_end;
-    GameSceneEventIconRecord const * icon_records;
     u32 icon_index;
-    u32 icon_count;
     u32 icon_state;
-    void ** weather_slot;
-    AEntity ** first_entity;
-    AEntity ** end_entity;
     {
-        entity = world->data.entities;
-        entity_end = world->data.EntitiesEnd();
+        AEntity ** entity = data.entities;
+        AEntity ** entity_end = data.EntitiesEnd();
         if (entity != entity_end)
             do
             {
@@ -927,44 +888,48 @@ void ChangeWorldMap(GameSceneWorld * world, Location const * location, u8 update
                 entity++;
             } while (entity != entity_end);
     }
-    icon_records = gCurrentGameSceneScriptController->event_icon_records;
+    GameSceneEventIconRecord const * icon_records = gCurrentGameSceneScriptController->event_icon_records;
 
+    SmartPtr<GameSceneWeatherEffect> * weather_slot;
+    AEntity ** first_entity;
+    AEntity ** end_entity;
     {
         u32 slot_index = 0;
-        first_entity = world->data.entities;
-        end_entity = world->data.EntitiesEnd();
-        weather_slot = reinterpret_cast<void **>(&world->weather_effect);
+        first_entity = data.entities;
+        end_entity = data.EntitiesEnd();
+        weather_slot = &weather_effect;
         u32 slot_count;
         do
         {
-            ClearChangeMapIcon(world->event_icon_sprites.Begin() + slot_index, nullptr);
+            event_icon_sprites[slot_index] = nullptr;
             slot_index++;
-            slot_count = ARRAY_COUNT(((GameSceneWorldEventIconSprites *)nullptr)->slots);
+            slot_count = ARRAY_COUNT(event_icon_sprites.slots);
         } while (slot_index < slot_count);
     }
-    if (location->map != MAP_FARM)
+    if (location.map != MAP_FARM)
     {
-        GameSceneWorldMap * map = world->data.map.value;
+        GameSceneWorldMap * map = data.map.value;
         if (map->map == MAP_FARM)
         {
-            void * farm_tiles = world->farm_tile_attributes;
+            FieldRenderTileAttributes * farm_tiles = farm_tile_attributes;
             if (farm_tiles)
                 CopyHardwareDma3(map->tile_attributes, farm_tiles, 128 * 88 * sizeof(FieldRenderTileAttributes));
         }
     }
     {
-        GameSceneWorldMap * map = world->data.map.value;
+        GameSceneWorldMap * map = data.map.value;
         map->SetLocation(
-            *location, world->time_of_day_period, world->time_palette_blend,
-            30 - world->time_palette_blend);
+            location, time_of_day_period, time_palette_blend,
+            30 - time_palette_blend);
     }
-    world->data.entity_auxiliary_sprites = nullptr;
+    data.entity_auxiliary_sprites = nullptr;
     {
-        SmartPtr<GameSceneWeatherEffect> * weather = reinterpret_cast<SmartPtr<GameSceneWeatherEffect> *>(weather_slot);
-        *weather = nullptr;
+        SmartPtr<GameSceneWeatherEffect> & weather = *weather_slot;
+        weather = nullptr;
     }
-    world->data.sprite_effects = nullptr;
+    data.sprite_effects = nullptr;
     icon_index = 0;
+    u32 icon_count;
     do
     {
         GameSceneEventIconRecord const * entry = &icon_records[icon_index];
@@ -972,35 +937,23 @@ void ChangeWorldMap(GameSceneWorld * world, Location const * location, u8 update
         if (icon_state == 1)
         {
             u32 icon_map = entry->location.map;
-            if (icon_map == world->vfunc_14())
+            if (icon_map == vfunc_14())
             {
-                SmartPtr<GameSceneGroupSprite> * slot;
-                slot = world->event_icon_sprites.Begin();
-                slot += icon_index;
-                // These scopes keep the owning slot live across the sprite construction.
-                do
-                {
-                    do
-                    {
-                        ReplaceChangeMapIcon(
-                            slot,
-                            new GameSceneGroupSprite(
-                                world->GetObjectIconArchive(), entry->icon_id,
-                                world, 2, 0x1B));
-                    } while (0);
-                } while (0);
+                SmartPtr<GameSceneGroupSprite> * slot = &event_icon_sprites[icon_index];
+                // Keep the destination live across construction of the new icon.
+                THUMB_REGISTER_SCOPE(2, ReplaceChangeMapIcon(slot, new GameSceneGroupSprite(
+                    GetObjectIconArchive(), entry->icon_id, this, 2, 0x1B)));
             }
         }
 
         icon_index++;
-        icon_count = ARRAY_COUNT(((GameSceneWorldEventIconSprites *)nullptr)->slots);
+        icon_count = ARRAY_COUNT(event_icon_sprites.slots);
     } while (icon_index < icon_count);
-    world->data.entity_auxiliary_sprites =
-        new EntityAuxiliarySprites(world);
-    if (GetMapData(world->data.map->map_data_id)->environment == MAP_ENVIRONMENT_OUTDOOR_RULES)
+    data.entity_auxiliary_sprites = new EntityAuxiliarySprites(this);
+    if (GetMapData(data.map->map_data_id)->environment == MAP_ENVIRONMENT_OUTDOOR_RULES)
     {
-        i32 map_id = world->data.map->map;
-        u32 const * saved_weather = &world->save->clock.weather_today;
+        i32 map_id = data.map->map;
+        u32 const * saved_weather = &save->clock.weather_today;
         i32 weather;
         switch (static_cast<MaryMapId>(map_id))
         {
@@ -1021,21 +974,20 @@ void ChangeWorldMap(GameSceneWorld * world, Location const * location, u8 update
         switch (weather)
         {
             case WEATHER_RAIN:
-                SetWorldWeatherEffect(*world, GameSceneWeatherEffect::RAIN);
+                SetWorldWeatherEffect(*this, GameSceneWeatherEffect::RAIN);
                 break;
             case WEATHER_SNOW:
-                SetWorldWeatherEffect(*world, GameSceneWeatherEffect::SNOW);
+                SetWorldWeatherEffect(*this, GameSceneWeatherEffect::SNOW);
                 break;
         }
     }
-    world->data.sprite_effects =
-        new WorldSpriteEffects(world, world->data.map->map_data_id);
-    RefreshWorldFireplaceSprite(*world);
-    RefreshWorldVase(*world);
-    RefreshWorldBeachHouseSprite(*world);
-    RefreshWorldHillSeasonalSprites(*world);
-    RefreshWorldWinterAndFireplaceSprites(*world);
-    RepositionBlockedFarmHouseEntities(*world);
+    data.sprite_effects = new WorldSpriteEffects(this, data.map->map_data_id);
+    RefreshWorldFireplaceSprite(*this);
+    RefreshWorldVase(*this);
+    RefreshWorldBeachHouseSprite(*this);
+    RefreshWorldHillSeasonalSprites(*this);
+    RefreshWorldWinterAndFireplaceSprites(*this);
+    RepositionBlockedFarmHouseEntities(*this);
     {
         AEntity ** entity = first_entity;
         AEntity ** entity_end = end_entity;
@@ -1049,13 +1001,13 @@ void ChangeWorldMap(GameSceneWorld * world, Location const * location, u8 update
             } while (entity != entity_end);
     }
     if (update_audio &&
-        (!world->save->event_state.HasRegisteredEvents() ||
-         !world->scene->IsBackgroundMusicActive()))
-        UpdateWorldBackgroundAudio(*world);
-    if (GetMapData(world->data.map->map_data_id)->environment == MAP_ENVIRONMENT_OUTDOOR_RULES)
+        (!save->event_state.HasRegisteredEvents() ||
+         !scene->IsBackgroundMusicActive()))
+        UpdateWorldBackgroundAudio(*this);
+    if (GetMapData(data.map->map_data_id)->environment == MAP_ENVIRONMENT_OUTDOOR_RULES)
     {
-        GameCalendar const & calendar = *world->calendar;
-        UpdateWorldTimeOfDayPalettes(*world, calendar.time.clock_hour, calendar.time.clock_minute, 1);
+        GameCalendar const & calendar = *this->calendar;
+        UpdateWorldTimeOfDayPalettes(*this, calendar.time.clock_hour, calendar.time.clock_minute, 1);
     }
 }
 
