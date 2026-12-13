@@ -8,6 +8,7 @@
 #include "hardware_sound.hh"
 #include "hardware_blend.hh"
 #include "resource_handle.hh"
+#include "smart_ptr.hh"
 #include "new_game_ui.hh"
 #include "sprite_oam.h"
 
@@ -15,37 +16,6 @@ struct HarvestSpriteAnimalCareSetup {
     HarvestSpriteAnimalCareSetup() : sprite_variant(2), experience(18) {}
     u32 sprite_variant;
     u8 experience;
-};
-
-struct AnimalCareMinigameResourceHandleOwner {
-    IndexedResourceHandle * value;
-    AnimalCareMinigameResourceHandleOwner() : value(nullptr) {}
-    IndexedResourceHandle * Get() const { return value; }
-    void Reset(IndexedResourceHandle * replacement)
-    {
-        if (replacement != value)
-            delete value;
-        value = replacement;
-    }
-    ~AnimalCareMinigameResourceHandleOwner() { delete value; }
-};
-
-struct AnimalCareMinigameSpriteParametersOwner {
-    IndexedResourceSpriteParameters * value;
-    AnimalCareMinigameSpriteParametersOwner() : value(nullptr) {}
-    void Reset(IndexedResourceSpriteParameters * replacement)
-    {
-        if (replacement != value)
-            delete value;
-        value = replacement;
-    }
-    ~AnimalCareMinigameSpriteParametersOwner() { delete value; }
-};
-
-struct AnimalCareMinigameArchiveOwner {
-    IndexedResourceArchive * value;
-    AnimalCareMinigameArchiveOwner(IndexedResourceArchive * archive) : value(archive) {}
-    ~AnimalCareMinigameArchiveOwner() { delete value; }
 };
 
 // Native construction and cleanup visit these eleven handles individually.
@@ -68,7 +38,6 @@ struct AnimalCareMinigameTileHandles {
 #pragma interface "scene_animal_care_minigame.hh"
 struct HarvestSpriteAnimalCareCore;
 
-// The UI methods below still have native implementations with these actual ABIs.
 struct HarvestSpriteAnimalCareUiScene : AScene {
     HarvestSpriteAnimalCareUiScene(HarvestSpriteAnimalCareSetup const & setup);
     virtual ~HarvestSpriteAnimalCareUiScene();
@@ -111,51 +80,51 @@ struct HarvestSpriteAnimalCareCore : HardwareContext {
     NewGameTextTileBuffer<4> timer_tiles;
     UiTextTileBuffer4x2 result_tiles[3];
     GameSceneTalkWindowOwner ui_state;
-    AnimalCareMinigameArchiveOwner start_banner_archive;
-    AnimalCareMinigameArchiveOwner pause_banner_archive;
-    AnimalCareMinigameArchiveOwner golden_swirl_archive;
-    AnimalCareMinigameArchiveOwner actor_archive;
-    AnimalCareMinigameArchiveOwner feed_archive;
-    AnimalCareMinigameArchiveOwner emotion_bubble_archive;
-    AnimalCareMinigameArchiveOwner clear_banner_archive;
-    AnimalCareMinigameArchiveOwner miss_banner_archive;
+    SmartPtr<IndexedResourceArchive> start_banner_archive;
+    SmartPtr<IndexedResourceArchive> pause_banner_archive;
+    SmartPtr<IndexedResourceArchive> golden_swirl_archive;
+    SmartPtr<IndexedResourceArchive> actor_archive;
+    SmartPtr<IndexedResourceArchive> feed_archive;
+    SmartPtr<IndexedResourceArchive> emotion_bubble_archive;
+    SmartPtr<IndexedResourceArchive> clear_banner_archive;
+    SmartPtr<IndexedResourceArchive> miss_banner_archive;
     HardwareBlendOwner blend;
     HardwareSpriteOamEntry timer_sprite;
     HardwareSpriteOamEntry result_sprites[3];
     // Resource handles and drawing parameters own separate allocations. Groups borrow archive data.
-    AnimalCareMinigameResourceHandleOwner sprite_460_handle;
-    AnimalCareMinigameSpriteParametersOwner sprite_460_parameters;
+    SmartPtr<IndexedResourceHandle> sprite_460_handle;
+    SmartPtr<IndexedResourceSpriteParameters> sprite_460_parameters;
     IndexedResourceGroupResult sprite_460_group;
-    AnimalCareMinigameResourceHandleOwner sprite_488_handle;
-    AnimalCareMinigameSpriteParametersOwner sprite_488_parameters;
+    SmartPtr<IndexedResourceHandle> sprite_488_handle;
+    SmartPtr<IndexedResourceSpriteParameters> sprite_488_parameters;
     IndexedResourceGroupResult sprite_488_group;
-    AnimalCareMinigameResourceHandleOwner sprite_4B0_handle;
-    AnimalCareMinigameSpriteParametersOwner sprite_4B0_parameters;
+    SmartPtr<IndexedResourceHandle> sprite_4B0_handle;
+    SmartPtr<IndexedResourceSpriteParameters> sprite_4B0_parameters;
     IndexedResourceGroupResult sprite_4B0_group;
-    AnimalCareMinigameResourceHandleOwner sprite_4D8_handle;
-    AnimalCareMinigameSpriteParametersOwner sprite_4D8_parameters;
+    SmartPtr<IndexedResourceHandle> sprite_4D8_handle;
+    SmartPtr<IndexedResourceSpriteParameters> sprite_4D8_parameters;
     IndexedResourceGroupResult sprite_4D8_group;
-    AnimalCareMinigameResourceHandleOwner sprite_500_handle;
-    AnimalCareMinigameSpriteParametersOwner sprite_500_parameters;
+    SmartPtr<IndexedResourceHandle> sprite_500_handle;
+    SmartPtr<IndexedResourceSpriteParameters> sprite_500_parameters;
     IndexedResourceGroupResult sprite_500_group;
-    AnimalCareMinigameResourceHandleOwner sprite_528_handle;
-    AnimalCareMinigameSpriteParametersOwner sprite_528_parameters;
+    SmartPtr<IndexedResourceHandle> sprite_528_handle;
+    SmartPtr<IndexedResourceSpriteParameters> sprite_528_parameters;
     IndexedResourceGroupResult sprite_528_group;
-    AnimalCareMinigameResourceHandleOwner handles_550[5];
-    AnimalCareMinigameSpriteParametersOwner parameters_564[5];
+    SmartPtr<IndexedResourceHandle> handles_550[5];
+    SmartPtr<IndexedResourceSpriteParameters> parameters_564[5];
     IndexedResourceGroupResult groups_578[5];
-    AnimalCareMinigameResourceHandleOwner handles_618[5];
-    AnimalCareMinigameSpriteParametersOwner parameters_62C[5];
+    SmartPtr<IndexedResourceHandle> handles_618[5];
+    SmartPtr<IndexedResourceSpriteParameters> parameters_62C[5];
     IndexedResourceGroupResult groups_640[5];
-    AnimalCareMinigameSpriteParametersOwner parameters_6E0[5];
-    AnimalCareMinigameResourceHandleOwner handles_6F4[5];
-    AnimalCareMinigameSpriteParametersOwner parameters_708[5];
+    SmartPtr<IndexedResourceSpriteParameters> parameters_6E0[5];
+    SmartPtr<IndexedResourceHandle> handles_6F4[5];
+    SmartPtr<IndexedResourceSpriteParameters> parameters_708[5];
     IndexedResourceGroupResult groups_71C[5];
-    AnimalCareMinigameResourceHandleOwner sprite_7BC_handle;
-    AnimalCareMinigameSpriteParametersOwner sprite_7BC_parameters;
+    SmartPtr<IndexedResourceHandle> sprite_7BC_handle;
+    SmartPtr<IndexedResourceSpriteParameters> sprite_7BC_parameters;
     IndexedResourceGroupResult sprite_7BC_group;
-    AnimalCareMinigameResourceHandleOwner sprite_7E4_handle;
-    AnimalCareMinigameSpriteParametersOwner sprite_7E4_parameters;
+    SmartPtr<IndexedResourceHandle> sprite_7E4_handle;
+    SmartPtr<IndexedResourceSpriteParameters> sprite_7E4_parameters;
     IndexedResourceGroupResult sprite_7E4_group;
     HardwareMusicPlayerSlot music_player_0;
     HardwareMusicPlayerSlot music_player_1;
@@ -244,7 +213,6 @@ extern u16 const gAnimalCareFeedResourceIndices[3];
 extern u16 const gAnimalCareChickenResourceIndices[5];
 extern u16 const gAnimalCareTimerResourceIndices[3];
 extern u16 const gAnimalCareInstructionPortraits[7];
-
 
 extern "C" void LoadAnimalCareMinigameGraphics(HarvestSpriteAnimalCareCore * core);
 extern u8 const gUiResourcePageMap0[];

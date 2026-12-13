@@ -8,6 +8,7 @@
 #include "hardware_sound.hh"
 #include "hardware_blend.hh"
 #include "resource_handle.hh"
+#include "smart_ptr.hh"
 #include "new_game_ui.hh"
 #include "sprite_oam.h"
 
@@ -20,24 +21,6 @@ struct HarvestSpriteWateringSetup {
     HarvestSpriteWateringSetup() : sprite_variant(3), experience(15) {}
     u32 sprite_variant;
     u8 experience;
-};
-
-struct WateringMinigameHandleOwner {
-    IndexedResourceHandle * value;
-    WateringMinigameHandleOwner() : value(nullptr) {}
-    ~WateringMinigameHandleOwner() { delete value; }
-};
-
-struct WateringMinigameParametersOwner {
-    IndexedResourceSpriteParameters * value;
-    WateringMinigameParametersOwner() : value(nullptr) {}
-    ~WateringMinigameParametersOwner() { delete value; }
-};
-
-struct WateringMinigameArchiveOwner {
-    IndexedResourceArchive * value;
-    WateringMinigameArchiveOwner(IndexedResourceArchive * archive) : value(archive) {}
-    ~WateringMinigameArchiveOwner() { delete value; }
 };
 
 // The native constructor visits twelve independent handles in this order.
@@ -122,54 +105,54 @@ struct HarvestSpriteWateringCore : HardwareContext {
     NewGameTextTileBuffer<4> timer_tiles;
     UiTextTileBuffer4x2 result_tiles[4];
     GameSceneTalkWindowOwner ui_state;
-    WateringMinigameArchiveOwner start_banner_archive;
-    WateringMinigameArchiveOwner pause_banner_archive;
-    WateringMinigameArchiveOwner golden_swirl_archive;
-    WateringMinigameArchiveOwner actor_archive;
-    WateringMinigameArchiveOwner soil_tile_archive;
-    WateringMinigameArchiveOwner seedling_archive;
-    WateringMinigameArchiveOwner emotion_bubble_archive;
-    WateringMinigameArchiveOwner clear_banner_archive;
-    WateringMinigameArchiveOwner miss_banner_archive;
+    SmartPtr<IndexedResourceArchive> start_banner_archive;
+    SmartPtr<IndexedResourceArchive> pause_banner_archive;
+    SmartPtr<IndexedResourceArchive> golden_swirl_archive;
+    SmartPtr<IndexedResourceArchive> actor_archive;
+    SmartPtr<IndexedResourceArchive> soil_tile_archive;
+    SmartPtr<IndexedResourceArchive> seedling_archive;
+    SmartPtr<IndexedResourceArchive> emotion_bubble_archive;
+    SmartPtr<IndexedResourceArchive> clear_banner_archive;
+    SmartPtr<IndexedResourceArchive> miss_banner_archive;
     HardwareBlendOwner blend;
     HardwareSpriteOamEntry timer_sprite;
     // Resource handles and drawing parameters own separate allocations. Groups borrow archive data.
-    WateringMinigameHandleOwner sprite_550_handle;
-    WateringMinigameParametersOwner sprite_550_parameters;
+    SmartPtr<IndexedResourceHandle> sprite_550_handle;
+    SmartPtr<IndexedResourceSpriteParameters> sprite_550_parameters;
     IndexedResourceGroupResult sprite_550_group;
-    WateringMinigameHandleOwner sprite_578_handle;
-    WateringMinigameParametersOwner sprite_578_parameters;
+    SmartPtr<IndexedResourceHandle> sprite_578_handle;
+    SmartPtr<IndexedResourceSpriteParameters> sprite_578_parameters;
     IndexedResourceGroupResult sprite_578_group;
-    WateringMinigameHandleOwner sprite_5A0_handle;
-    WateringMinigameParametersOwner sprite_5A0_parameters;
+    SmartPtr<IndexedResourceHandle> sprite_5A0_handle;
+    SmartPtr<IndexedResourceSpriteParameters> sprite_5A0_parameters;
     IndexedResourceGroupResult sprite_5A0_group;
-    WateringMinigameHandleOwner actor_shadow_handle;
-    WateringMinigameParametersOwner actor_shadow_parameters;
+    SmartPtr<IndexedResourceHandle> actor_shadow_handle;
+    SmartPtr<IndexedResourceSpriteParameters> actor_shadow_parameters;
     IndexedResourceGroupResult actor_shadow_group;
-    WateringMinigameHandleOwner sprite_5F0_handle;
-    WateringMinigameParametersOwner sprite_5F0_parameters;
+    SmartPtr<IndexedResourceHandle> sprite_5F0_handle;
+    SmartPtr<IndexedResourceSpriteParameters> sprite_5F0_parameters;
     IndexedResourceGroupResult sprite_5F0_group;
-    WateringMinigameHandleOwner sprites_618_handle;
-    WateringMinigameParametersOwner sprites_618_parameters[25];
+    SmartPtr<IndexedResourceHandle> sprites_618_handle;
+    SmartPtr<IndexedResourceSpriteParameters> sprites_618_parameters[25];
     IndexedResourceGroupResult sprites_618_group;
-    WateringMinigameHandleOwner sprites_6A0_handle;
-    WateringMinigameParametersOwner sprites_6A0_parameters[25];
+    SmartPtr<IndexedResourceHandle> sprites_6A0_handle;
+    SmartPtr<IndexedResourceSpriteParameters> sprites_6A0_parameters[25];
     IndexedResourceGroupResult sprites_6A0_group;
-    WateringMinigameHandleOwner sprite_728_handle;
-    WateringMinigameParametersOwner sprite_728_parameters;
+    SmartPtr<IndexedResourceHandle> sprite_728_handle;
+    SmartPtr<IndexedResourceSpriteParameters> sprite_728_parameters;
     IndexedResourceGroupResult sprite_728_group;
-    WateringMinigameHandleOwner result_banner_handle;
-    WateringMinigameParametersOwner result_banner_parameters;
+    SmartPtr<IndexedResourceHandle> result_banner_handle;
+    SmartPtr<IndexedResourceSpriteParameters> result_banner_parameters;
     IndexedResourceGroupResult result_banner_group;
     HardwareSpriteOamEntry result_sprites[4];
-    WateringMinigameHandleOwner sprite_798_handle;
-    WateringMinigameParametersOwner sprite_798_parameters;
+    SmartPtr<IndexedResourceHandle> sprite_798_handle;
+    SmartPtr<IndexedResourceSpriteParameters> sprite_798_parameters;
     IndexedResourceGroupResult sprite_798_group;
-    WateringMinigameHandleOwner sprite_7C0_handle;
-    WateringMinigameParametersOwner sprite_7C0_parameters;
+    SmartPtr<IndexedResourceHandle> sprite_7C0_handle;
+    SmartPtr<IndexedResourceSpriteParameters> sprite_7C0_parameters;
     IndexedResourceGroupResult sprite_7C0_group;
-    WateringMinigameHandleOwner sprite_7E8_handle;
-    WateringMinigameParametersOwner sprite_7E8_parameters;
+    SmartPtr<IndexedResourceHandle> sprite_7E8_handle;
+    SmartPtr<IndexedResourceSpriteParameters> sprite_7E8_parameters;
     IndexedResourceGroupResult sprite_7E8_group;
     HardwareMusicPlayerSlot music_player_0;
     HardwareMusicPlayerSlot music_player_1;
@@ -259,7 +242,6 @@ extern u8 const gWateringMinigameSeedlingArchive[];
 extern u8 const gCharacterEmotionBubbleArchive[];
 extern u8 const gMinigameClearBannerArchive[];
 extern u8 const gMinigameMissBannerArchive[];
-
 
 extern "C" void LoadWateringMinigameGraphics(HarvestSpriteWateringCore * core);
 extern u8 const gWateringMinigameBg2TilemapLz[];

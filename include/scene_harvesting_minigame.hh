@@ -8,6 +8,7 @@
 #include "hardware_sound.hh"
 #include "hardware_blend.hh"
 #include "resource_handle.hh"
+#include "smart_ptr.hh"
 #include "new_game_ui.hh"
 #include "sprite_oam.h"
 
@@ -15,37 +16,6 @@ struct HarvestSpriteHarvestingSetup {
     HarvestSpriteHarvestingSetup() : sprite_variant(4), experience(18) {}
     u32 sprite_variant;
     u8 experience;
-};
-
-struct HarvestingMinigameHandleOwner {
-    HarvestingMinigameHandleOwner() : value(nullptr) {}
-    ~HarvestingMinigameHandleOwner() { delete value; }
-    IndexedResourceHandle * operator->() const { return value; }
-    void Reset(IndexedResourceHandle * replacement)
-    {
-        if (replacement != value)
-            delete value;
-        value = replacement;
-    }
-    IndexedResourceHandle * value;
-};
-
-struct HarvestingMinigameParametersOwner {
-    HarvestingMinigameParametersOwner() : value(nullptr) {}
-    ~HarvestingMinigameParametersOwner() { delete value; }
-    void Reset(IndexedResourceSpriteParameters * replacement)
-    {
-        if (replacement != value)
-            delete value;
-        value = replacement;
-    }
-    IndexedResourceSpriteParameters * value;
-};
-
-struct HarvestingMinigameArchiveOwner {
-    explicit HarvestingMinigameArchiveOwner(IndexedResourceArchive * input) : value(input) {}
-    IndexedResourceArchive * value;
-    ~HarvestingMinigameArchiveOwner() { delete value; }
 };
 
 // These are nine individually constructed handles. Their native cleanup
@@ -94,38 +64,38 @@ struct HarvestSpriteHarvestingCore : HardwareContext {
     NewGameTextTileBuffer<4> timer_tiles;
     UiTextTileBuffer4x2 result_tiles[3];
     GameSceneTalkWindowOwner ui_state;
-    HarvestingMinigameArchiveOwner start_banner_archive;
-    HarvestingMinigameArchiveOwner pause_banner_archive;
-    HarvestingMinigameArchiveOwner common_sprite_archive;
-    HarvestingMinigameArchiveOwner golden_swirl_archive;
-    HarvestingMinigameArchiveOwner actor_archive;
-    HarvestingMinigameArchiveOwner emotion_bubble_archive;
-    HarvestingMinigameArchiveOwner clear_banner_archive;
-    HarvestingMinigameArchiveOwner miss_banner_archive;
+    SmartPtr<IndexedResourceArchive> start_banner_archive;
+    SmartPtr<IndexedResourceArchive> pause_banner_archive;
+    SmartPtr<IndexedResourceArchive> common_sprite_archive;
+    SmartPtr<IndexedResourceArchive> golden_swirl_archive;
+    SmartPtr<IndexedResourceArchive> actor_archive;
+    SmartPtr<IndexedResourceArchive> emotion_bubble_archive;
+    SmartPtr<IndexedResourceArchive> clear_banner_archive;
+    SmartPtr<IndexedResourceArchive> miss_banner_archive;
     HardwareBlendOwner blend;
     HardwareSpriteOamEntry timer_sprite;
     HardwareSpriteOamEntry result_sprites[3];
     // Resource handles and drawing parameters own separate allocations. Groups borrow archive data.
-    HarvestingMinigameHandleOwner start_banner_handle;
-    HarvestingMinigameParametersOwner start_banner_parameters;
+    SmartPtr<IndexedResourceHandle> start_banner_handle;
+    SmartPtr<IndexedResourceSpriteParameters> start_banner_parameters;
     IndexedResourceGroupResult start_banner_group;
-    HarvestingMinigameHandleOwner score_summary_decoration_handle;
-    HarvestingMinigameParametersOwner score_summary_decoration_parameters;
+    SmartPtr<IndexedResourceHandle> score_summary_decoration_handle;
+    SmartPtr<IndexedResourceSpriteParameters> score_summary_decoration_parameters;
     IndexedResourceGroupResult score_summary_decoration_group;
-    HarvestingMinigameHandleOwner golden_swirl_handle;
-    HarvestingMinigameParametersOwner golden_swirl_parameters;
+    SmartPtr<IndexedResourceHandle> golden_swirl_handle;
+    SmartPtr<IndexedResourceSpriteParameters> golden_swirl_parameters;
     IndexedResourceGroupResult golden_swirl_group;
-    HarvestingMinigameHandleOwner harvesting_sprite_handle;
-    HarvestingMinigameParametersOwner harvesting_sprite_parameters;
+    SmartPtr<IndexedResourceHandle> harvesting_sprite_handle;
+    SmartPtr<IndexedResourceSpriteParameters> harvesting_sprite_parameters;
     IndexedResourceGroupResult harvesting_sprite_group;
-    HarvestingMinigameHandleOwner actor_shadow_handle;
-    HarvestingMinigameParametersOwner actor_shadow_parameters;
+    SmartPtr<IndexedResourceHandle> actor_shadow_handle;
+    SmartPtr<IndexedResourceSpriteParameters> actor_shadow_parameters;
     IndexedResourceGroupResult actor_shadow_group;
-    HarvestingMinigameHandleOwner emotion_bubble_handle;
-    HarvestingMinigameParametersOwner emotion_bubble_parameters;
+    SmartPtr<IndexedResourceHandle> emotion_bubble_handle;
+    SmartPtr<IndexedResourceSpriteParameters> emotion_bubble_parameters;
     IndexedResourceGroupResult emotion_bubble_group;
-    HarvestingMinigameHandleOwner result_banner_handle;
-    HarvestingMinigameParametersOwner result_banner_parameters;
+    SmartPtr<IndexedResourceHandle> result_banner_handle;
+    SmartPtr<IndexedResourceSpriteParameters> result_banner_parameters;
     IndexedResourceGroupResult result_banner_group;
     HardwareMusicPlayerSlot music_player_0;
     HardwareMusicPlayerSlot music_player_1;
@@ -186,7 +156,6 @@ extern char const gText_HarvestSpriteMiniGame_Harvest_ScoreResultSuffix[];
 extern char const gText_HarvestSpriteMiniGame_Harvest_ScoreSummary[];
 extern u16 const gHarvestingSpriteAnimationOffsets[11];
 extern u16 const gHarvestingInstructionPortraits[7];
-
 
 extern u8 const gMinigamePauseBannerArchive[];
 extern u8 const gActorIndexedResourceArchive[];

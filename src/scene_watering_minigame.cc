@@ -3,6 +3,7 @@
 #include "obj_palette_collection.hh"
 #include "prelude.h"
 #include "scene_watering_minigame.hh"
+#include "harvest_sprite_minigame_graphics.hh"
 #include "hardware_input.hh"
 // The UI scene allocates its concrete minigame core.
 #include <new>
@@ -171,36 +172,8 @@ extern "C" void LoadWateringMinigameGraphics(HarvestSpriteWateringCore * core)
         BGCNT_PRIORITY(2) | BGCNT_MOSAIC | BGCNT_SCREENBASE(31));
 }
 
-static inline void SetWateringDisplayOwner(WateringMinigameHandleOwner & owner,
-    IndexedResourceHandle * handle)
-{
-    if (handle != owner.value)
-        delete owner.value;
-    owner.value = handle;
-}
-
-static inline void SetWateringDisplayOwner(WateringMinigameParametersOwner & owner,
-    IndexedResourceSpriteParameters * parameters)
-{
-    if (parameters != owner.value)
-        delete owner.value;
-    owner.value = parameters;
-}
-
-// Index from the scene base before applying the offset of the soil or seedling grid.
-static inline WateringMinigameParametersOwner * WateringGridSlot(
-    HarvestSpriteWateringCore * core, i32 index, u32 offset)
-{
-    u8 * storage = reinterpret_cast<u8 *>(
-        index * sizeof(WateringMinigameParametersOwner) + reinterpret_cast<uptr>(core));
-    storage += offset;
-    return reinterpret_cast<WateringMinigameParametersOwner *>(storage);
-}
-
 extern "C" void InitializeWateringMinigameDisplay(HarvestSpriteWateringCore * core)
 {
-    const u32 seedling_grid = offsetof(HarvestSpriteWateringCore, sprites_6A0_parameters);
-    const u32 soil_grid = offsetof(HarvestSpriteWateringCore, sprites_618_parameters);
     i32 row, column, index;
 
     CopyHardwareDma3(gUiSharedPalette, OBJ_PLTT_BANKS[11],
@@ -237,17 +210,16 @@ extern "C" void InitializeWateringMinigameDisplay(HarvestSpriteWateringCore * co
     core->timer_sprite = InitializeMosaicSpriteOam(timer_x, 8,
         core->tiles.timer.GetTileIndex(), 2, 0, ST_OAM_SIZE_2, ST_OAM_H_RECTANGLE);
 
-    SetWateringDisplayOwner(core->sprite_550_handle,
-        new IndexedResourceHandle(core->start_banner_archive.value, 0, 256));
-    SetWateringDisplayOwner(core->sprite_550_parameters, new IndexedResourceSpriteParameters);
-    ResolveIndexedResourceHandle(core->sprite_550_handle.value, 0);
-    core->sprite_550_parameters.value->x = 64;
-    core->sprite_550_parameters.value->y = 64;
-    IndexedResourceSpriteParameters * const start_banner = core->sprite_550_parameters.value;
+    core->sprite_550_handle = new IndexedResourceHandle(core->start_banner_archive.Get(), 0, 256);
+    core->sprite_550_parameters = new IndexedResourceSpriteParameters;
+    ResolveIndexedResourceHandle(core->sprite_550_handle.Get(), 0);
+    core->sprite_550_parameters->x = 64;
+    core->sprite_550_parameters->y = 64;
+    IndexedResourceSpriteParameters * const start_banner = core->sprite_550_parameters.Get();
     start_banner->tile_offset = core->tiles.round_banner.GetTileIndex();
-    core->sprite_550_parameters.value->palette_offset = 3;
-    core->sprite_550_parameters.value->mosaic = 1;
-    core->sprite_550_group = core->sprite_550_handle.value->GetGroupData();
+    core->sprite_550_parameters->palette_offset = 3;
+    core->sprite_550_parameters->mosaic = 1;
+    core->sprite_550_group = core->sprite_550_handle->GetGroupData();
     QueueObjTileTransfer(GetHardwareDmaQueue(&core->state),
         core->sprite_550_group.tiles.GetData(), core->tiles.round_banner.GetTileIndex(),
         0, core->sprite_550_group.tiles.GetByteCount());
@@ -255,18 +227,17 @@ extern "C" void InitializeWateringMinigameDisplay(HarvestSpriteWateringCore * co
         core->sprite_550_group.palettes.GetData(), OBJ_PLTT_BANKS[3],
         core->sprite_550_group.palettes.GetByteCount());
 
-    SetWateringDisplayOwner(core->sprite_578_handle,
-        new IndexedResourceHandle(core->golden_swirl_archive.value, 0, 256));
-    SetWateringDisplayOwner(core->sprite_578_parameters, new IndexedResourceSpriteParameters);
-    ResolveIndexedResourceHandle(core->sprite_578_handle.value, 0);
-    core->sprite_578_parameters.value->x = 192;
-    core->sprite_578_parameters.value->y = 0;
-    IndexedResourceSpriteParameters * const swirl = core->sprite_578_parameters.value;
+    core->sprite_578_handle = new IndexedResourceHandle(core->golden_swirl_archive.Get(), 0, 256);
+    core->sprite_578_parameters = new IndexedResourceSpriteParameters;
+    ResolveIndexedResourceHandle(core->sprite_578_handle.Get(), 0);
+    core->sprite_578_parameters->x = 192;
+    core->sprite_578_parameters->y = 0;
+    IndexedResourceSpriteParameters * const swirl = core->sprite_578_parameters.Get();
     swirl->tile_offset = core->tiles.golden_swirl.GetTileIndex();
-    core->sprite_578_parameters.value->palette_offset = 7;
-    core->sprite_578_parameters.value->priority = 1;
-    core->sprite_578_parameters.value->mosaic = 1;
-    core->sprite_578_group = core->sprite_578_handle.value->GetGroupData();
+    core->sprite_578_parameters->palette_offset = 7;
+    core->sprite_578_parameters->priority = 1;
+    core->sprite_578_parameters->mosaic = 1;
+    core->sprite_578_group = core->sprite_578_handle->GetGroupData();
     QueueObjTileTransfer(GetHardwareDmaQueue(&core->state),
         core->sprite_578_group.tiles.GetData(), core->tiles.golden_swirl.GetTileIndex(),
         0, core->sprite_578_group.tiles.GetByteCount());
@@ -274,15 +245,14 @@ extern "C" void InitializeWateringMinigameDisplay(HarvestSpriteWateringCore * co
         core->sprite_578_group.palettes.GetData(), OBJ_PLTT_BANKS[7],
         core->sprite_578_group.palettes.GetByteCount());
 
-    SetWateringDisplayOwner(core->sprite_728_handle,
-        new IndexedResourceHandle(core->emotion_bubble_archive.value, 0, 256));
-    SetWateringDisplayOwner(core->sprite_728_parameters, new IndexedResourceSpriteParameters);
-    ResolveIndexedResourceHandle(core->sprite_728_handle.value, 6);
-    IndexedResourceSpriteParameters * const field_marker = core->sprite_728_parameters.value;
+    core->sprite_728_handle = new IndexedResourceHandle(core->emotion_bubble_archive.Get(), 0, 256);
+    core->sprite_728_parameters = new IndexedResourceSpriteParameters;
+    ResolveIndexedResourceHandle(core->sprite_728_handle.Get(), 6);
+    IndexedResourceSpriteParameters * const field_marker = core->sprite_728_parameters.Get();
     field_marker->tile_offset = core->tiles.emotion_bubble.GetTileIndex();
-    core->sprite_728_parameters.value->palette_offset = 8;
-    core->sprite_728_parameters.value->mosaic = 1;
-    core->sprite_728_group = core->sprite_728_handle.value->GetGroupData();
+    core->sprite_728_parameters->palette_offset = 8;
+    core->sprite_728_parameters->mosaic = 1;
+    core->sprite_728_group = core->sprite_728_handle->GetGroupData();
     QueueObjTileTransfer(GetHardwareDmaQueue(&core->state),
         core->sprite_728_group.tiles.GetData(), core->tiles.emotion_bubble.GetTileIndex(),
         0, core->sprite_728_group.tiles.GetByteCount());
@@ -290,27 +260,25 @@ extern "C" void InitializeWateringMinigameDisplay(HarvestSpriteWateringCore * co
         core->sprite_728_group.palettes.GetData(), OBJ_PLTT_BANKS[8],
         core->sprite_728_group.palettes.GetByteCount());
 
-    SetWateringDisplayOwner(core->sprite_5A0_handle,
-        new IndexedResourceHandle(core->actor_archive.value, 0, 256));
+    core->sprite_5A0_handle = new IndexedResourceHandle(core->actor_archive.Get(), 0, 256);
     IndexedResourceSpriteParameters * actor = new IndexedResourceSpriteParameters;
-    SetWateringDisplayOwner(core->sprite_5A0_parameters, actor);
+    core->sprite_5A0_parameters = actor;
     actor->x = core->sprite_x;
     actor->y = core->sprite_y;
     actor->tile_offset = core->tiles.player.GetTileIndex();
-    core->sprite_5A0_parameters.value->palette_offset = 12;
-    core->sprite_5A0_parameters.value->priority = 1;
-    core->sprite_5A0_parameters.value->mosaic = 1;
+    core->sprite_5A0_parameters->palette_offset = 12;
+    core->sprite_5A0_parameters->priority = 1;
+    core->sprite_5A0_parameters->mosaic = 1;
 
-    SetWateringDisplayOwner(core->actor_shadow_handle,
-        new IndexedResourceHandle(core->actor_archive.value, 0, 256));
-    SetWateringDisplayOwner(core->actor_shadow_parameters, new IndexedResourceSpriteParameters);
-    ResolveIndexedResourceHandle(core->actor_shadow_handle.value, 2330);
-    IndexedResourceSpriteParameters * const actor_effect = core->actor_shadow_parameters.value;
+    core->actor_shadow_handle = new IndexedResourceHandle(core->actor_archive.Get(), 0, 256);
+    core->actor_shadow_parameters = new IndexedResourceSpriteParameters;
+    ResolveIndexedResourceHandle(core->actor_shadow_handle.Get(), 2330);
+    IndexedResourceSpriteParameters * const actor_effect = core->actor_shadow_parameters.Get();
     actor_effect->tile_offset = core->tiles.actor_shadow.GetTileIndex();
-    core->actor_shadow_parameters.value->palette_offset = 10;
-    core->actor_shadow_parameters.value->priority = 1;
-    core->actor_shadow_parameters.value->mosaic = 1;
-    core->actor_shadow_group = core->actor_shadow_handle.value->GetGroupData();
+    core->actor_shadow_parameters->palette_offset = 10;
+    core->actor_shadow_parameters->priority = 1;
+    core->actor_shadow_parameters->mosaic = 1;
+    core->actor_shadow_group = core->actor_shadow_handle->GetGroupData();
     QueueObjTileTransfer(GetHardwareDmaQueue(&core->state),
         core->actor_shadow_group.tiles.GetData(), core->tiles.actor_shadow.GetTileIndex(),
         0, core->actor_shadow_group.tiles.GetByteCount());
@@ -318,23 +286,22 @@ extern "C" void InitializeWateringMinigameDisplay(HarvestSpriteWateringCore * co
         core->actor_shadow_group.palettes.GetData(), OBJ_PLTT_BANKS[10],
         core->actor_shadow_group.palettes.GetByteCount());
 
-    SetWateringDisplayOwner(core->sprite_5F0_handle,
-        new IndexedResourceHandle(core->actor_archive.value, 0, 256));
-    SetWateringDisplayOwner(core->sprite_5F0_parameters, new IndexedResourceSpriteParameters);
+    core->sprite_5F0_handle = new IndexedResourceHandle(core->actor_archive.Get(), 0, 256);
+    core->sprite_5F0_parameters = new IndexedResourceSpriteParameters;
     const u32 first_sprite_animation = 1068;
     const u32 animations_per_sprite = 84;
-    ResolveIndexedResourceHandle(core->sprite_5F0_handle.value,
+    ResolveIndexedResourceHandle(core->sprite_5F0_handle.Get(),
         first_sprite_animation + core->sprite_variant * animations_per_sprite);
-    core->sprite_5F0_parameters.value->x = core->sprite_x;
-    core->sprite_5F0_parameters.value->y = core->sprite_y;
-    IndexedResourceSpriteParameters * const selected_sprite = core->sprite_5F0_parameters.value;
+    core->sprite_5F0_parameters->x = core->sprite_x;
+    core->sprite_5F0_parameters->y = core->sprite_y;
+    IndexedResourceSpriteParameters * const selected_sprite = core->sprite_5F0_parameters.Get();
     selected_sprite->tile_offset = core->tiles.cell_effect.GetTileIndex();
-    core->sprite_5F0_parameters.value->palette_offset = 4;
-    core->sprite_5F0_parameters.value->priority = 1;
-    core->sprite_5F0_parameters.value->mosaic = 1;
+    core->sprite_5F0_parameters->palette_offset = 4;
+    core->sprite_5F0_parameters->priority = 1;
+    core->sprite_5F0_parameters->mosaic = 1;
 
-    IndexedResourceHandle * foreground_cells = new IndexedResourceHandle(core->seedling_archive.value, 0, 256);
-    SetWateringDisplayOwner(core->sprites_6A0_handle, foreground_cells);
+    IndexedResourceHandle * foreground_cells = new IndexedResourceHandle(core->seedling_archive.Get(), 0, 256);
+    core->sprites_6A0_handle = foreground_cells;
     ResolveIndexedResourceHandle(foreground_cells, 0);
     for (row = 0; row < HarvestSpriteWateringCore::GRID_WIDTH; ++row) {
         ObjTileCollectionEntry const * row_tiles;
@@ -342,20 +309,20 @@ extern "C" void InitializeWateringMinigameDisplay(HarvestSpriteWateringCore * co
             index = row * HarvestSpriteWateringCore::GRID_WIDTH + column;
             {
                 IndexedResourceSpriteParameters * parameters = new IndexedResourceSpriteParameters;
-                SetWateringDisplayOwner(*WateringGridSlot(core, index, seedling_grid), parameters);
+                core->sprites_6A0_parameters[index] = parameters;
             }
-            WateringGridSlot(core, index, seedling_grid)->value->x = 80 + column * 16;
-            WateringGridSlot(core, index, seedling_grid)->value->y = 40 + row * 16;
+            core->sprites_6A0_parameters[index]->x = 80 + column * 16;
+            core->sprites_6A0_parameters[index]->y = 40 + row * 16;
             {
-                IndexedResourceSpriteParameters * cell = WateringGridSlot(core, index, seedling_grid)->value;
+                IndexedResourceSpriteParameters * cell = core->sprites_6A0_parameters[index].Get();
                 row_tiles = &core->tiles.seedlings;
                 cell->tile_offset = row_tiles->GetTileIndex();
             }
-            WateringGridSlot(core, index, seedling_grid)->value->palette_offset = 5;
-            WateringGridSlot(core, index, seedling_grid)->value->priority = 1;
-            WateringGridSlot(core, index, seedling_grid)->value->mosaic = 1;
+            core->sprites_6A0_parameters[index]->palette_offset = 5;
+            core->sprites_6A0_parameters[index]->priority = 1;
+            core->sprites_6A0_parameters[index]->mosaic = 1;
         }
-        core->sprites_6A0_group = core->sprites_6A0_handle.value->GetGroupData();
+        core->sprites_6A0_group = core->sprites_6A0_handle->GetGroupData();
         QueueObjTileTransfer(GetHardwareDmaQueue(&core->state),
             core->sprites_6A0_group.tiles.GetData(), row_tiles->GetTileIndex(),
             0, core->sprites_6A0_group.tiles.GetByteCount());
@@ -364,8 +331,8 @@ extern "C" void InitializeWateringMinigameDisplay(HarvestSpriteWateringCore * co
             core->sprites_6A0_group.palettes.GetByteCount());
     }
 
-    IndexedResourceHandle * background_cells = new IndexedResourceHandle(core->soil_tile_archive.value, 0, 256);
-    SetWateringDisplayOwner(core->sprites_618_handle, background_cells);
+    IndexedResourceHandle * background_cells = new IndexedResourceHandle(core->soil_tile_archive.Get(), 0, 256);
+    core->sprites_618_handle = background_cells;
     ResolveIndexedResourceHandle(background_cells, 0);
     for (row = 0; row < HarvestSpriteWateringCore::GRID_WIDTH; ++row) {
         ObjTileCollectionEntry const * row_tiles;
@@ -373,20 +340,20 @@ extern "C" void InitializeWateringMinigameDisplay(HarvestSpriteWateringCore * co
             index = row * HarvestSpriteWateringCore::GRID_WIDTH + column;
             {
                 IndexedResourceSpriteParameters * parameters = new IndexedResourceSpriteParameters;
-                SetWateringDisplayOwner(*WateringGridSlot(core, index, soil_grid), parameters);
+                core->sprites_618_parameters[index] = parameters;
             }
-            WateringGridSlot(core, index, soil_grid)->value->x = 80 + column * 16;
-            WateringGridSlot(core, index, soil_grid)->value->y = 40 + row * 16;
+            core->sprites_618_parameters[index]->x = 80 + column * 16;
+            core->sprites_618_parameters[index]->y = 40 + row * 16;
             {
-                IndexedResourceSpriteParameters * cell = WateringGridSlot(core, index, soil_grid)->value;
+                IndexedResourceSpriteParameters * cell = core->sprites_618_parameters[index].Get();
                 row_tiles = &core->tiles.soil;
                 cell->tile_offset = row_tiles->GetTileIndex();
             }
-            WateringGridSlot(core, index, soil_grid)->value->palette_offset = 6;
-            WateringGridSlot(core, index, soil_grid)->value->priority = 1;
-            WateringGridSlot(core, index, soil_grid)->value->mosaic = 1;
+            core->sprites_618_parameters[index]->palette_offset = 6;
+            core->sprites_618_parameters[index]->priority = 1;
+            core->sprites_618_parameters[index]->mosaic = 1;
         }
-        core->sprites_618_group = core->sprites_618_handle.value->GetGroupData();
+        core->sprites_618_group = core->sprites_618_handle->GetGroupData();
         QueueObjTileTransfer(GetHardwareDmaQueue(&core->state),
             core->sprites_618_group.tiles.GetData(), row_tiles->GetTileIndex(),
             0, core->sprites_618_group.tiles.GetByteCount());
@@ -401,54 +368,6 @@ extern "C" void InitializeWateringMinigameDisplay(HarvestSpriteWateringCore * co
 
 extern "C" u16 GetWateringSpriteResourceIndex(HarvestSpriteWateringCore * core);
 
-static inline DmaTransferDescriptor * SetWateringFrameTransfer(DmaTransferDescriptor * transfer,
-    void const * source, void * destination, u32 bytes)
-{
-    transfer->SetCopy(source, destination, bytes);
-    return transfer;
-}
-
-static inline void UploadWateringFramePalette(HardwareDmaQueue * queue,
-    IndexedResourcePaletteRange const & range, void * address)
-{
-    DmaTransferDescriptor transfer;
-    // Keep the palette address separate from the range during DMA setup.
-    IndexedResourcePaletteBank const * data = range.data;
-    IndexedResourcePaletteBank const * palette = data;
-    u32 bytes = 0;
-    if (palette != nullptr)
-        bytes = range.byte_count;
-    HardwareDmaQueue * destination = queue;
-    destination->PushBack(*SetWateringFrameTransfer(&transfer, palette, address, bytes));
-}
-
-// Borrow the range after obtaining the buffer, and use it for both loads.
-#define SUBMIT_WATERING_SPRITES(sprite_range, parameters) { \
-    HardwareSpriteBufferState * buffer = GetHardwareSpriteBuffer(&core->state); \
-    IndexedResourceSpriteRange const * range; \
-    range = &(sprite_range); \
-    HardwareSpriteOamRecord const * data = range->data; \
-    HardwareSpriteOamRecord const * sprites = data; \
-    u16 count = 0; \
-    if (sprites != nullptr) \
-        count = range->count; \
-    DrawIndexedResourceSprites(buffer, sprites, count, (parameters)); \
-}
-
-#define UPLOAD_WATERING_FRAME(group, tile, palette) { \
-    { \
-        HardwareDmaQueue * queue = GetHardwareDmaQueue(&core->state); \
-        IndexedResourceTileRange const & tiles = (group).tiles; \
-        IndexedResourceTileUnit const * data = tiles.data; \
-        u32 index = (tile).GetTileIndex(); \
-        u32 bytes = tiles.GetByteCount(); \
-        DmaTransferDescriptor transfer; \
-        HardwareDmaQueue * destination = queue; \
-        destination->PushBack(*SetWateringFrameTransfer(&transfer, data, OBJ_VRAM_TILES[index], bytes)); \
-    } \
-    UploadWateringFramePalette(GetHardwareDmaQueue(&core->state), (group).palettes, OBJ_PLTT_BANKS[(palette)]); \
-}
-
 extern "C" void DrawWateringMinigameFrame(HarvestSpriteWateringCore * core)
 {
     enum {
@@ -458,9 +377,15 @@ extern "C" void DrawWateringMinigameFrame(HarvestSpriteWateringCore * core)
     };
 
     if (core->show_score_summary) {
-        SUBMIT_WATERING_SPRITES(core->sprite_798_group.sprites, core->sprite_798_parameters.value)
-        SUBMIT_WATERING_SPRITES(core->sprite_7C0_group.sprites, core->sprite_7C0_parameters.value)
-        SUBMIT_WATERING_SPRITES(core->sprite_7E8_group.sprites, core->sprite_7E8_parameters.value)
+        DrawIndexedResourceSprites(GetHardwareSpriteBuffer(&core->state),
+            core->sprite_798_group.sprites.Data(),
+            core->sprite_798_group.sprites.Count(), core->sprite_798_parameters.Get());
+        DrawIndexedResourceSprites(GetHardwareSpriteBuffer(&core->state),
+            core->sprite_7C0_group.sprites.Data(),
+            core->sprite_7C0_group.sprites.Count(), core->sprite_7C0_parameters.Get());
+        DrawIndexedResourceSprites(GetHardwareSpriteBuffer(&core->state),
+            core->sprite_7E8_group.sprites.Data(),
+            core->sprite_7E8_group.sprites.Count(), core->sprite_7E8_parameters.Get());
         HardwareSpriteOamEntry const * sprite = core->result_sprites;
         i32 remaining = ARRAY_COUNT(core->result_sprites) - 1;
         do {
@@ -494,71 +419,87 @@ extern "C" void DrawWateringMinigameFrame(HarvestSpriteWateringCore * core)
 
     u32 phase = core->phase;
     if ((phase == 4 && core->animations_paused == 1) || (phase == 3 && core->unk_8A0 != 2))
-        SUBMIT_WATERING_SPRITES(core->sprite_550_group.sprites, core->sprite_550_parameters.value)
-    SUBMIT_WATERING_SPRITES(core->sprite_578_group.sprites, core->sprite_578_parameters.value)
+        DrawIndexedResourceSprites(GetHardwareSpriteBuffer(&core->state),
+            core->sprite_550_group.sprites.Data(),
+            core->sprite_550_group.sprites.Count(), core->sprite_550_parameters.Get());
+    DrawIndexedResourceSprites(GetHardwareSpriteBuffer(&core->state),
+        core->sprite_578_group.sprites.Data(),
+        core->sprite_578_group.sprites.Count(), core->sprite_578_parameters.Get());
     if (core->show_result_banner)
-        SUBMIT_WATERING_SPRITES(core->result_banner_group.sprites, core->result_banner_parameters.value)
+        DrawIndexedResourceSprites(GetHardwareSpriteBuffer(&core->state),
+            core->result_banner_group.sprites.Data(),
+            core->result_banner_group.sprites.Count(), core->result_banner_parameters.Get());
 
     if (core->motion_state == HarvestSpriteWateringCore::MOTION_WATER_MISS) {
-        core->sprite_728_parameters.value->x = core->sprite_x - 8;
-        core->sprite_728_parameters.value->y = core->sprite_y - 32;
+        core->sprite_728_parameters->x = core->sprite_x - 8;
+        core->sprite_728_parameters->y = core->sprite_y - 32;
         {
-            WateringMinigameHandleOwner * handle = &core->sprite_728_handle;
-            IndexedResourceUpdateResult update = UpdateIndexedResourceHandle(handle->value);
+            IndexedResourceUpdateResult update = UpdateIndexedResourceHandle(core->sprite_728_handle.Get());
             if (update.flags.group_changed) {
                 if (update.flags.wrapped)
-                    handle->value->SetScrollDelta(0);
-                core->sprite_728_group = handle->value->GetGroupData();
-                UPLOAD_WATERING_FRAME(core->sprite_728_group, core->tiles.emotion_bubble, EmotionPalette)
+                    core->sprite_728_handle->SetScrollDelta(0);
+                core->sprite_728_group = core->sprite_728_handle->GetGroupData();
+                UPLOAD_MINIGAME_GROUP(&core->state, core->sprite_728_group,
+                    core->tiles.emotion_bubble, EmotionPalette);
             }
         }
-        SUBMIT_WATERING_SPRITES(core->sprite_728_group.sprites, core->sprite_728_parameters.value)
+        DrawIndexedResourceSprites(GetHardwareSpriteBuffer(&core->state),
+            core->sprite_728_group.sprites.Data(),
+            core->sprite_728_group.sprites.Count(), core->sprite_728_parameters.Get());
     }
 
     if (core->show_cell_effect) {
         u32 effect_phase = core->phase;
         if (effect_phase != 2 && effect_phase != 0) {
-            core->sprite_5F0_parameters.value->x = core->sprite_x;
-            core->sprite_5F0_parameters.value->y = core->sprite_y + 15;
+            core->sprite_5F0_parameters->x = core->sprite_x;
+            core->sprite_5F0_parameters->y = core->sprite_y + 15;
         } else {
-            core->sprite_5F0_parameters.value->x = core->cell_effect_x;
-            core->sprite_5F0_parameters.value->y = core->cell_effect_y;
+            core->sprite_5F0_parameters->x = core->cell_effect_x;
+            core->sprite_5F0_parameters->y = core->cell_effect_y;
         }
         {
-            WateringMinigameHandleOwner * handle = &core->sprite_5F0_handle;
-            if (UpdateIndexedResourceHandle(handle->value).flags.group_changed) {
-                core->sprite_5F0_group = handle->value->GetGroupData();
-                UPLOAD_WATERING_FRAME(core->sprite_5F0_group, core->tiles.cell_effect, CellEffectPalette)
+            SmartPtr<IndexedResourceHandle> & handle = core->sprite_5F0_handle;
+            if (UpdateIndexedResourceHandle(handle.Get()).flags.group_changed) {
+                core->sprite_5F0_group = handle->GetGroupData();
+                UPLOAD_MINIGAME_GROUP(&core->state, core->sprite_5F0_group,
+                    core->tiles.cell_effect, CellEffectPalette);
             }
         }
-        SUBMIT_WATERING_SPRITES(core->sprite_5F0_group.sprites, core->sprite_5F0_parameters.value)
+        DrawIndexedResourceSprites(GetHardwareSpriteBuffer(&core->state),
+            core->sprite_5F0_group.sprites.Data(),
+            core->sprite_5F0_group.sprites.Count(), core->sprite_5F0_parameters.Get());
     }
 
-    core->sprite_5A0_parameters.value->x = core->sprite_x;
-    core->sprite_5A0_parameters.value->y = core->sprite_y;
+    core->sprite_5A0_parameters->x = core->sprite_x;
+    core->sprite_5A0_parameters->y = core->sprite_y;
     if (core->direction_changed) {
-        IndexedResourceHandle * handle = core->sprite_5A0_handle.value;
+        IndexedResourceHandle * handle = core->sprite_5A0_handle.Get();
         u16 index = GetWateringSpriteResourceIndex(core);
         ResolveIndexedResourceHandle(handle, index);
         core->direction_changed = 0;
     }
     {
-        WateringMinigameHandleOwner * handle = &core->sprite_5A0_handle;
-        if (UpdateIndexedResourceHandle(handle->value).flags.group_changed) {
-            core->sprite_5A0_group = handle->value->GetGroupData();
-            UPLOAD_WATERING_FRAME(core->sprite_5A0_group, core->tiles.player, PlayerPalette)
+        SmartPtr<IndexedResourceHandle> & handle = core->sprite_5A0_handle;
+        if (UpdateIndexedResourceHandle(handle.Get()).flags.group_changed) {
+            core->sprite_5A0_group = handle->GetGroupData();
+            UPLOAD_MINIGAME_GROUP(&core->state, core->sprite_5A0_group,
+                core->tiles.player, PlayerPalette);
         }
     }
-    SUBMIT_WATERING_SPRITES(core->sprite_5A0_group.sprites, core->sprite_5A0_parameters.value)
+    DrawIndexedResourceSprites(GetHardwareSpriteBuffer(&core->state),
+        core->sprite_5A0_group.sprites.Data(),
+        core->sprite_5A0_group.sprites.Count(), core->sprite_5A0_parameters.Get());
 
     {
-        WateringMinigameParametersOwner const * cell = core->sprites_6A0_parameters;
+        SmartPtr<IndexedResourceSpriteParameters> const * cell = core->sprites_6A0_parameters;
         u8 const * sparkling = reinterpret_cast<u8 const *>(&core->cell_animations)
             + offsetof(WateringMinigameCellAnimationState, sparkling);
         i32 remaining = ARRAY_COUNT(core->cell_animations) - 1;
         do {
             if (*sparkling)
-                SUBMIT_WATERING_SPRITES(core->sprites_6A0_group.sprites, cell->value)
+                DrawIndexedResourceSprites(GetHardwareSpriteBuffer(&core->state),
+                    core->sprites_6A0_group.sprites.Data(),
+                    core->sprites_6A0_group.sprites.Count(), cell->Get());
             ++cell;
             sparkling += sizeof(WateringMinigameCellAnimationState);
             // Keep the countdown in the original low register around each draw.
@@ -566,17 +507,21 @@ extern "C" void DrawWateringMinigameFrame(HarvestSpriteWateringCore * core)
         } while (remaining >= 0);
     }
     if (core->unk_96C) {
-        core->actor_shadow_parameters.value->x = core->sprite_x;
-        core->actor_shadow_parameters.value->y = core->sprite_y;
-        SUBMIT_WATERING_SPRITES(core->actor_shadow_group.sprites, core->actor_shadow_parameters.value)
+        core->actor_shadow_parameters->x = core->sprite_x;
+        core->actor_shadow_parameters->y = core->sprite_y;
+        DrawIndexedResourceSprites(GetHardwareSpriteBuffer(&core->state),
+            core->actor_shadow_group.sprites.Data(),
+            core->actor_shadow_group.sprites.Count(), core->actor_shadow_parameters.Get());
     }
     {
-        WateringMinigameParametersOwner const * cell = core->sprites_618_parameters;
+        SmartPtr<IndexedResourceSpriteParameters> const * cell = core->sprites_618_parameters;
         WateringMinigameCellAnimationState const * animation = core->cell_animations;
         i32 remaining = ARRAY_COUNT(core->cell_animations) - 1;
         do {
             if (animation->watered)
-                SUBMIT_WATERING_SPRITES(core->sprites_618_group.sprites, cell->value)
+                DrawIndexedResourceSprites(GetHardwareSpriteBuffer(&core->state),
+                    core->sprites_618_group.sprites.Data(),
+                    core->sprites_618_group.sprites.Count(), cell->Get());
             ++cell;
             ++animation;
             // Keep the countdown in the original low register around each draw.
@@ -584,9 +529,6 @@ extern "C" void DrawWateringMinigameFrame(HarvestSpriteWateringCore * core)
         } while (remaining >= 0);
     }
 }
-
-#undef UPLOAD_WATERING_FRAME
-#undef SUBMIT_WATERING_SPRITES
 
 WateringMinigameDifficulty const gWateringMinigameDifficulties[8] ALIGN(4) = {
     { 60,  3, 120 },
@@ -949,7 +891,6 @@ extern "C" void RunWateringMinigameInstructions(HarvestSpriteWateringCore * core
         case 6:
             break;
         }
-
 
         i32 next_frame;
 
@@ -1395,8 +1336,8 @@ extern "C" void RunWateringMinigameInstructions(HarvestSpriteWateringCore * core
                             core->motion_state = core->watering_motion_state;
                             core->direction_changed = 1;
                             action_frame = 0;
-                            core->sprite_728_handle.value->SetScrollDelta(256);
-                            ResolveIndexedResourceHandle(core->sprite_728_handle.value, 6);
+                            core->sprite_728_handle->SetScrollDelta(256);
+                            ResolveIndexedResourceHandle(core->sprite_728_handle.Get(), 6);
                         }
                         break;
                     }
@@ -1865,12 +1806,10 @@ extern "C" void RunWateringMinigameRound(HarvestSpriteWateringCore * core)
     };
     i32 frame = 0;
     IndexedResourceHandle * handle = new IndexedResourceHandle(
-        core->pause_banner_archive.value, 0, PlaybackDelta);
-    if (handle != core->sprite_550_handle.value)
-        delete core->sprite_550_handle.value;
-    core->sprite_550_handle.value = handle;
+        core->pause_banner_archive.Get(), 0, PlaybackDelta);
+    core->sprite_550_handle = handle;
     ResolveIndexedResourceHandle(handle, 0);
-    core->sprite_550_group = core->sprite_550_handle.value->GetGroupData();
+    core->sprite_550_group = core->sprite_550_handle->GetGroupData();
 
     DmaTransferDescriptor transfer;
     {
@@ -2002,10 +1941,10 @@ extern "C" void RunWateringMinigameTimeUp(HarvestSpriteWateringCore * core)
     u32 reset;
     frame = 0;
     reset = 0;
-    core->sprite_5F0_handle.value->scroll_delta = frame;
-    core->sprite_5A0_handle.value->scroll_delta = frame;
-    core->sprite_728_handle.value->scroll_delta = PlaybackDelta;
-    ResolveIndexedResourceHandle(core->sprite_728_handle.value, 6);
+    core->sprite_5F0_handle->scroll_delta = frame;
+    core->sprite_5A0_handle->scroll_delta = frame;
+    core->sprite_728_handle->scroll_delta = PlaybackDelta;
+    ResolveIndexedResourceHandle(core->sprite_728_handle.Get(), 6);
     core->show_cell_effect = 0;
     core->motion_state = 3;
     core->direction_changed = 1;
@@ -2022,14 +1961,14 @@ extern "C" void RunWateringMinigameTimeUp(HarvestSpriteWateringCore * core)
                     // Keep allocation, archive lookup and ownership transfer separate for the DMA stack slots.
                     void * storage = ::operator new(sizeof(IndexedResourceHandle));
                     asm("" : : "l"(storage));
-                    IndexedResourceArchive * resource = core->start_banner_archive.value;
+                    IndexedResourceArchive * resource = core->start_banner_archive.Get();
                     asm("" : : "l"(resource));
                     IndexedResourceHandle * const handle = new (InPlace, storage) IndexedResourceHandle(
                         resource, 0, PlaybackDelta);
-                    SetWateringDisplayOwner(core->sprite_550_handle, handle);
+                    core->sprite_550_handle = handle;
                 }
-                ResolveIndexedResourceHandle(core->sprite_550_handle.value, 0);
-                core->sprite_550_group = core->sprite_550_handle.value->GetGroupData();
+                ResolveIndexedResourceHandle(core->sprite_550_handle.Get(), 0);
+                core->sprite_550_group = core->sprite_550_handle->GetGroupData();
 
                 {
                     DmaTransferDescriptor transfer;
@@ -2105,12 +2044,12 @@ extern "C" void RunWateringMinigameTimeUp(HarvestSpriteWateringCore * core)
             GetHardwareCommandList(&core->state)->Append(*slot);
         }
         {
-            IndexedResourceHandle * shadow = core->sprite_5F0_handle.value;
+            IndexedResourceHandle * shadow = core->sprite_5F0_handle.Get();
             u32 delta = PlaybackDelta;
             i32 background = 0;
             shadow->scroll_delta = delta;
-            core->sprite_5A0_handle.value->scroll_delta = delta;
-            core->sprite_728_handle.value->scroll_delta = delta;
+            core->sprite_5A0_handle->scroll_delta = delta;
+            core->sprite_728_handle->scroll_delta = delta;
             core->seconds_remaining = RoundSeconds;
 #if defined(REGION_JP)
             FormatFullWidthDecimal(RoundSeconds, text, 0);
@@ -2176,52 +2115,12 @@ struct WateringResultScores
     i32 const & operator[](u32 index) const { return values[index]; }
 };
 
-// Storage from the ordinary allocation entry already has the required type and alignment.
-inline void * operator new(size_t, IndexedResourceSpriteParameters * storage)
-{
-    return storage;
-}
-
-static inline IndexedResourceSpriteParameters * InitializeWateringResultsSprite(void * storage)
-{
-    return new (static_cast<IndexedResourceSpriteParameters *>(storage)) IndexedResourceSpriteParameters();
-}
-
 static inline void WriteWateringResultsDisplay(u16 * destination)
 {
     u16 value;
     u16 * flags = &value;
     *flags = DISPCNT_OBJ_1D_MAP | DISPCNT_BG0_ON | DISPCNT_BG1_ON | DISPCNT_BG2_ON | DISPCNT_OBJ_ON;
     *destination = *flags;
-}
-
-static inline DmaTransferDescriptor * SetWateringResultsDmaCopy(DmaTransferDescriptor * transfer,
-    void const * source, uptr destination, i32 size)
-{
-    transfer->SetCopy(source, reinterpret_cast<void *>(destination), static_cast<u16>(size));
-    return transfer;
-}
-
-static inline void QueueWateringResultsTiles(HardwareDmaQueue * queue, void const * source,
-    u32 tile, u32 size, uptr base)
-{
-    DmaTransferDescriptor transfer;
-    HardwareDmaQueue * destination = queue;
-    destination->PushBack(*SetWateringResultsDmaCopy(&transfer, source, (tile << 5) + base, size));
-}
-
-static inline void QueueWateringResultsPalette(HardwareDmaQueue * queue,
-    IndexedResourcePaletteRange const & range, uptr address)
-{
-    DmaTransferDescriptor transfer;
-    // Keep the palette address separate from the range during DMA setup.
-    IndexedResourcePaletteBank const * data = range.data;
-    IndexedResourcePaletteBank const * palette = data;
-    u32 size = 0;
-    if (palette != nullptr)
-        size = range.byte_count;
-    HardwareDmaQueue * destination = queue;
-    destination->PushBack(*SetWateringResultsDmaCopy(&transfer, palette, address, size));
 }
 
 // Keep the hardware accessors and UI call in one expression scope.
@@ -2235,17 +2134,6 @@ static inline void QueueWateringResultsPalette(HardwareDmaQueue * queue,
     HardwareMusicPlayerSlot * music = &(scene)->music_player_1; \
     dialog->Update(&input->input, sprites, display, commands, events, music); \
 })
-
-#define UPLOAD_WATERING_RESULTS_GROUP(tile_range, tile_slot, palette_range, bank) \
-    { \
-        HardwareDmaQueue * queue = GetHardwareDmaQueue(&core->state); \
-        IndexedResourceTileRange const & tiles = (tile_range); \
-        IndexedResourceTileUnit const * pixels = tiles.data; \
-        ObjTileCollectionEntry const * group_tile_slot = (tile_slot); \
-        u32 index = group_tile_slot->GetTileIndex(); \
-        QueueWateringResultsTiles(queue, pixels, index, tiles.GetByteCount(), OBJ_VRAM0); \
-    } \
-    QueueWateringResultsPalette(GetHardwareDmaQueue(&core->state), (palette_range), (bank));
 
 static inline void DrawWateringResultsNumber(HarvestSpriteWateringCore * const core, u32 row, i32 value, char * text)
 {
@@ -2286,16 +2174,8 @@ static inline void DrawWateringResultsNumber(HarvestSpriteWateringCore * const c
         } while (0);
         u32 tile = row * 8 + reinterpret_cast<ObjTileCollectionEntry const *>(slot)->GetTileIndex();
         u32 bytes = sizeof(core->result_tiles[row].tiles);
-        QueueWateringResultsTiles(queue, pixels, tile, bytes, OBJ_VRAM0);
+        UploadMinigameTiles(queue, pixels, tile, bytes);
     }
-}
-
-static inline void ReplaceWateringResultAnimation(WateringMinigameHandleOwner & owner,
-    IndexedResourceHandle * handle)
-{
-    if (handle != owner.value)
-        delete owner.value;
-    owner.value = handle;
 }
 
 // The archive's GCC 2.95 table places the destructor before these lookups.
@@ -2311,14 +2191,6 @@ static inline IndexedResourceGroupResult GetWateringResultArchiveGroup(
     WateringArchiveDispatch const * dispatch, IndexedResourceArchive const * archive, u32 group)
 {
     return dispatch->get_group(archive, group);
-}
-
-static inline void ReplaceWateringResultSprite(WateringMinigameParametersOwner & owner,
-    IndexedResourceSpriteParameters * value)
-{
-    if (value != owner.value)
-        delete owner.value;
-    owner.value = value;
 }
 
 extern "C" void ShowWateringMinigameResults(HarvestSpriteWateringCore * const core)
@@ -2364,28 +2236,27 @@ extern "C" void ShowWateringMinigameResults(HarvestSpriteWateringCore * const co
     // Declare the shared row index before banner setup to preserve spill order.
     i32 row;
     if (!core->succeeded)
-        ReplaceWateringResultAnimation(core->result_banner_handle,
-            new IndexedResourceHandle(core->miss_banner_archive.value, 0, PlaybackDelta));
+        core->result_banner_handle =
+            new IndexedResourceHandle(core->miss_banner_archive.Get(), 0, PlaybackDelta);
     else
-        ReplaceWateringResultAnimation(core->result_banner_handle,
-            new IndexedResourceHandle(core->clear_banner_archive.value, 0, PlaybackDelta));
+        core->result_banner_handle =
+            new IndexedResourceHandle(core->clear_banner_archive.Get(), 0, PlaybackDelta);
 
-    ReplaceWateringResultSprite(core->result_banner_parameters,
-        InitializeWateringResultsSprite(::operator new(sizeof(IndexedResourceSpriteParameters))));
-    ResolveIndexedResourceHandle(core->result_banner_handle.value, 0);
-    core->result_banner_parameters.value->x = 64;
-    core->result_banner_parameters.value->y = 64;
+    core->result_banner_parameters = new IndexedResourceSpriteParameters;
+    ResolveIndexedResourceHandle(core->result_banner_handle.Get(), 0);
+    core->result_banner_parameters->x = 64;
+    core->result_banner_parameters->y = 64;
     {
-        IndexedResourceSpriteParameters * banner = core->result_banner_parameters.value;
+        IndexedResourceSpriteParameters * banner = core->result_banner_parameters.Get();
         banner->tile_offset = core->tiles.result_banner.GetTileIndex();
     }
-    core->result_banner_parameters.value->palette_offset = BannerPalette;
-    core->result_banner_parameters.value->mosaic = true;
+    core->result_banner_parameters->palette_offset = BannerPalette;
+    core->result_banner_parameters->mosaic = true;
     {
-        core->result_banner_group = core->result_banner_handle.value->GetGroupData();
+        core->result_banner_group = core->result_banner_handle->GetGroupData();
     }
-    UPLOAD_WATERING_RESULTS_GROUP(core->result_banner_group.tiles, &core->tiles.result_banner,
-        core->result_banner_group.palettes, OBJ_PLTT + BannerPalette * sizeof(OBJ_PLTT_BANKS[0]))
+    UPLOAD_MINIGAME_GROUP(&core->state, core->result_banner_group,
+        core->tiles.result_banner, BannerPalette);
 
     char text[8];
     for (row = 0; row <= 3; ++row) {
@@ -2402,32 +2273,29 @@ extern "C" void ShowWateringMinigameResults(HarvestSpriteWateringCore * const co
         }
     }
 
-    ReplaceWateringResultAnimation(core->sprite_798_handle,
-        new IndexedResourceHandle(core->actor_archive.value, 0, PlaybackDelta));
-    ReplaceWateringResultSprite(core->sprite_798_parameters,
-        InitializeWateringResultsSprite(::operator new(sizeof(IndexedResourceSpriteParameters))));
-    ResolveIndexedResourceHandle(core->sprite_798_handle.value,
+    core->sprite_798_handle = new IndexedResourceHandle(core->actor_archive.Get(), 0, PlaybackDelta);
+    core->sprite_798_parameters = new IndexedResourceSpriteParameters;
+    ResolveIndexedResourceHandle(core->sprite_798_handle.Get(),
         core->sprite_variant * SequencesPerVariant + ActorSequenceBase);
-    core->sprite_798_parameters.value->x = 112;
-    core->sprite_798_parameters.value->y = 133;
+    core->sprite_798_parameters->x = 112;
+    core->sprite_798_parameters->y = 133;
     {
-        IndexedResourceSpriteParameters * actor = core->sprite_798_parameters.value;
+        IndexedResourceSpriteParameters * actor = core->sprite_798_parameters.Get();
         actor->tile_offset = core->tiles.result_actor.GetTileIndex();
     }
-    core->sprite_798_parameters.value->palette_offset = ActorPalette;
-    core->sprite_798_parameters.value->mosaic = true;
+    core->sprite_798_parameters->palette_offset = ActorPalette;
+    core->sprite_798_parameters->mosaic = true;
     {
-        core->sprite_798_group = core->sprite_798_handle.value->GetGroupData();
+        core->sprite_798_group = core->sprite_798_handle->GetGroupData();
     }
-    UPLOAD_WATERING_RESULTS_GROUP(core->sprite_798_group.tiles, &core->tiles.result_actor,
-        core->sprite_798_group.palettes, OBJ_PLTT + ActorPalette * sizeof(OBJ_PLTT_BANKS[0]))
+    UPLOAD_MINIGAME_GROUP(&core->state, core->sprite_798_group,
+        core->tiles.result_actor, ActorPalette);
 
-    ReplaceWateringResultAnimation(core->sprite_7C0_handle,
-        new IndexedResourceHandle(core->seedling_archive.value, 0, PlaybackDelta));
+    core->sprite_7C0_handle = new IndexedResourceHandle(core->seedling_archive.Get(), 0, PlaybackDelta);
     {
         IndexedResourceSpriteParameters * seedlings =
-            InitializeWateringResultsSprite(::operator new(sizeof(IndexedResourceSpriteParameters)));
-        ReplaceWateringResultSprite(core->sprite_7C0_parameters, seedlings);
+            new IndexedResourceSpriteParameters;
+        core->sprite_7C0_parameters = seedlings;
         seedlings->x = 104;
         seedlings->y = 125;
         {
@@ -2435,34 +2303,33 @@ extern "C" void ShowWateringMinigameResults(HarvestSpriteWateringCore * const co
             seedlings->tile_offset = slot->GetTileIndex();
         }
     }
-    core->sprite_7C0_parameters.value->palette_offset = SeedlingPalette;
-    core->sprite_7C0_parameters.value->mosaic = true;
+    core->sprite_7C0_parameters->palette_offset = SeedlingPalette;
+    core->sprite_7C0_parameters->mosaic = true;
     {
-        core->sprite_7C0_group = core->sprite_7C0_handle.value->GetGroupData();
+        core->sprite_7C0_group = core->sprite_7C0_handle->GetGroupData();
     }
-    UPLOAD_WATERING_RESULTS_GROUP(core->sprite_7C0_group.tiles, &core->tiles.seedlings,
-        core->sprite_7C0_group.palettes, OBJ_PLTT + SeedlingPalette * sizeof(OBJ_PLTT_BANKS[0]))
+    UPLOAD_MINIGAME_GROUP(&core->state, core->sprite_7C0_group,
+        core->tiles.seedlings, SeedlingPalette);
 
     {
         IndexedResourceSpriteParameters * emotion =
-            InitializeWateringResultsSprite(::operator new(sizeof(IndexedResourceSpriteParameters)));
-        ReplaceWateringResultSprite(core->sprite_7E8_parameters, emotion);
+            new IndexedResourceSpriteParameters;
+        core->sprite_7E8_parameters = emotion;
         emotion->x = 104;
         emotion->y = 141;
         ObjTileCollectionEntry const * slot = &core->tiles.emotion_bubble;
         emotion->tile_offset = core->tiles.emotion_bubble.GetTileIndex();
-        core->sprite_7E8_parameters.value->palette_offset = EmotionPalette;
-        core->sprite_7E8_parameters.value->mosaic = true;
+        core->sprite_7E8_parameters->palette_offset = EmotionPalette;
+        core->sprite_7E8_parameters->mosaic = true;
         {
             IndexedResourceGroupResult * group = &core->sprite_7E8_group;
-            IndexedResourceArchive const * archive = core->emotion_bubble_archive.value;
+            IndexedResourceArchive const * archive = core->emotion_bubble_archive.Get();
             WateringArchiveDispatch const * dispatch =
                 *reinterpret_cast<WateringArchiveDispatch const * const *>(archive);
             IndexedResourceResult sequence = dispatch->resolve(archive, 6);
             *group = GetWateringResultArchiveGroup(dispatch, archive, sequence[3].group_index);
         }
-        UPLOAD_WATERING_RESULTS_GROUP(core->sprite_7E8_group.tiles, slot,
-            core->sprite_7E8_group.palettes, OBJ_PLTT + EmotionPalette * sizeof(OBJ_PLTT_BANKS[0]))
+        UPLOAD_MINIGAME_GROUP(&core->state, core->sprite_7E8_group, *slot, EmotionPalette);
     }
 
     core->music_player_0.SetVolume(205, 0xFFFF);
@@ -2553,9 +2420,7 @@ extern "C" void ShowWateringMinigameResults(HarvestSpriteWateringCore * const co
 }
 
 #undef WATERING_RESULTS_WINDOW_STEP
-#undef UPLOAD_WATERING_RESULTS_GROUP
 
-#undef UPLOAD_WATERING_RESULTS_GROUP
 #undef WATERING_RESULTS_WINDOW_STEP
 
 void HarvestSpriteWateringCore::UpdateMotion()
@@ -2686,8 +2551,8 @@ void HarvestSpriteWateringCore::UpdateMotion()
             miss_frame = 0;
             motion_state = watering_motion_state;
             direction_changed = 1;
-            sprite_728_handle.value->SetScrollDelta(256);
-            ResolveIndexedResourceHandle(sprite_728_handle.value, 6);
+            sprite_728_handle->SetScrollDelta(256);
+            ResolveIndexedResourceHandle(sprite_728_handle.Get(), 6);
             if (keys.value & A_BUTTON)
                 input_enabled = 0;
         }
@@ -2786,15 +2651,15 @@ void HarvestSpriteWateringCore::TogglePause()
         switch (animations_paused) {
         case 0:
             animations_paused = 1;
-            sprite_5F0_handle.value->SetScrollDelta(0);
-            sprite_5A0_handle.value->SetScrollDelta(0);
-            sprite_728_handle.value->SetScrollDelta(0);
+            sprite_5F0_handle->SetScrollDelta(0);
+            sprite_5A0_handle->SetScrollDelta(0);
+            sprite_728_handle->SetScrollDelta(0);
             break;
         case 1:
             animations_paused = 0;
-            sprite_5F0_handle.value->SetScrollDelta(256);
-            sprite_5A0_handle.value->SetScrollDelta(256);
-            sprite_728_handle.value->SetScrollDelta(256);
+            sprite_5F0_handle->SetScrollDelta(256);
+            sprite_5A0_handle->SetScrollDelta(256);
+            sprite_728_handle->SetScrollDelta(256);
             break;
         }
     }
