@@ -20,10 +20,6 @@ struct CookingSceneCoreOwner {
 };
 
 #pragma interface "scene_cooking.hh"
-
-
-
-#pragma interface "scene_cooking.hh"
 struct CookingScene : AScene {
     CookingScene(SceneTransitionOwner next, GameStateSaveImage * image, u8 show_recipes);
     virtual ~CookingScene();
@@ -45,7 +41,6 @@ struct CookingTextVariables : ScriptTextVariableStore {
     u8 stamina_description;
     u8 fatigue_description;
 };
-
 
 #pragma interface "scene_cooking.hh"
 
@@ -134,11 +129,7 @@ struct CookingSceneCore : GameSceneMenuCorePrefix {
     CookingTextVariables text_variables;
 };
 
-
 #pragma interface "scene_cooking.hh"
-
-#pragma interface "scene_cooking.hh"
-
 
 EXTERN_C
 
@@ -146,14 +137,9 @@ EXTERN_C
 extern char const gText_Cooking_Recipe_PageBreak[];
 extern u16 const gCookingRecipeUtensilIconIds[8];
 
-// Direct reference to the actual GCC 2.9 continuation-slot constructor ABI.
-CookingScene * __12CookingSceneG20SceneTransitionOwnerP18GameStateSaveImageUc(
-    void * object, SceneTransition ** next, GameStateSaveImage * image, u8 show_recipes);
-
 EXTERN_C_END
 
 #pragma interface "scene_cooking.hh"
-
 
 // The native formatter indexes these fixed 29-byte recovery descriptions.
 extern char const gText_StaminaRecoveryStatus[9][29];
@@ -208,7 +194,6 @@ inline UiTextSubstitution CookingTextVariables::Lookup(u32 code)
     }
     return UiTextSubstitution(false, FixedStr<31>());
 }
-
 
 extern "C" u8 ReadCookingIngredient(CookingSceneCore *, RucksackItem &, i32 page, i32 slot);
 

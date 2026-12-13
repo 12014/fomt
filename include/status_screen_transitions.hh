@@ -8,14 +8,6 @@
 
 struct GameStateSaveImage;
 
-extern "C" FarmMapScreenScene * ConstructFarmMapScreenScene(void * storage,
-    GameStateSaveImage * save, SceneTransition ** next)
-    asm("__18FarmMapScreenSceneP18GameStateSaveImageG20SceneTransitionOwner");
-extern "C" RecordsScreenScene * ConstructRecordsScreenScene(void * storage,
-    SceneTransition ** next, GameStateSaveImage * save)
-    asm("__18RecordsScreenSceneG20SceneTransitionOwnerP18GameStateSaveImage");
-
-
 #pragma interface "status_screen_transitions.hh"
 
 // The three factories and their tables occupy consecutive native ranges.
@@ -37,9 +29,7 @@ struct RecordsScreenTransition : SceneTransition
     inline RecordsScreenTransition(SceneTransitionOwner next, GameStateSaveImage * image);
     virtual SceneOwner CreateScene()
     {
-        SceneTransition * next = continuation.release();
-        return SceneOwner(ConstructRecordsScreenScene(
-            ::operator new(sizeof(RecordsScreenScene)), &next, save));
+        return SceneOwner(new RecordsScreenScene(SceneTransitionOwner(continuation.release()), save));
     }
     SceneTransitionOwner continuation;
     GameStateSaveImage * save;
@@ -50,14 +40,10 @@ struct FarmMapScreenTransition : SceneTransition
     inline FarmMapScreenTransition(GameStateSaveImage * image, SceneTransitionOwner next);
     virtual SceneOwner CreateScene()
     {
-        SceneTransition * next = continuation.release();
-        return SceneOwner(ConstructFarmMapScreenScene(
-            ::operator new(sizeof(FarmMapScreenScene)), save, &next));
+        return SceneOwner(new FarmMapScreenScene(save, SceneTransitionOwner(continuation.release())));
     }
     GameStateSaveImage * save;
     SceneTransitionOwner continuation;
 };
-
-
 
 #endif // STATUS_SCREEN_TRANSITIONS_HH

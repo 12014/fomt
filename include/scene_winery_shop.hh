@@ -39,21 +39,8 @@ struct WineryShopSceneCore : ShopScreenCore {
     FixedStr<99> description;
 };
 
-
 // Member order releases the continuation before this owned core.
 #pragma interface "scene_winery_shop.hh"
-
-
-EXTERN_C
-
-// The real constructor's GCC 2.9 continuation-slot ABI, without a wrapper body.
-WineryShopScene * __15WineryShopSceneG20SceneTransitionOwnerP18GameStateSaveImage(
-    void * object, SceneTransition ** next, GameStateSaveImage * image);
-
-EXTERN_C_END
-
-#pragma interface "scene_winery_shop.hh"
-
 
 struct WineryShopCatalogEntry
 {

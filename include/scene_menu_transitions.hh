@@ -44,8 +44,7 @@ struct SupermarketTransition : SceneTransition {
     SupermarketTransition(SceneTransitionOwner next, GameStateSaveImage * image);
     virtual SceneOwner CreateScene()
     {
-        SceneTransition * next = continuation.release();
-        return SceneOwner(__16SupermarketSceneG20SceneTransitionOwnerP18GameStateSaveImage(::operator new(sizeof(SupermarketScene)), &next, save));
+        return SceneOwner(new SupermarketScene(SceneTransitionOwner(continuation.release()), save));
     }
 
     SceneTransitionOwner continuation;
@@ -57,9 +56,8 @@ struct SupermarketPurchaseTransition : SceneTransition {
         MarySupermarketItemId item);
     virtual SceneOwner CreateScene()
     {
-        SceneTransition * next = continuation.release();
-        return SceneOwner(__24SupermarketPurchaseSceneG20SceneTransitionOwnerP18GameStateSaveImage21MarySupermarketItemId(::operator new(sizeof(SupermarketPurchaseScene)),
-            &next, save, item_id));
+        return SceneOwner(new SupermarketPurchaseScene(
+            SceneTransitionOwner(continuation.release()), save, item_id));
     }
 
     SceneTransitionOwner continuation;
@@ -75,10 +73,9 @@ struct BlacksmithShopTransition : SceneTransition {
 
     virtual SceneOwner CreateScene()
     {
-        SceneTransition * next = continuation.release();
-        return SceneOwner(__19BlacksmithShopSceneG20SceneTransitionOwnerP18GameStateSaveImageUcUiUiUiUi(
-            ::operator new(sizeof(BlacksmithShopScene)), &next, save,
-            has_purchased, tool_id, ore_id, order_price, work_days));
+        return SceneOwner(new BlacksmithShopScene(
+            SceneTransitionOwner(continuation.release()), save, has_purchased,
+            tool_id, ore_id, order_price, work_days));
     }
     SceneTransitionOwner continuation;
     GameStateSaveImage * save;
@@ -93,9 +90,7 @@ struct ClinicShopTransition : SceneTransition {
     ClinicShopTransition(SceneTransitionOwner next, GameStateSaveImage * image);
     virtual SceneOwner CreateScene()
     {
-        SceneTransition * next = continuation.release();
-        return SceneOwner(__15ClinicShopSceneG20SceneTransitionOwnerP18GameStateSaveImage(
-            ::operator new(sizeof(ClinicShopScene)), &next, save));
+        return SceneOwner(new ClinicShopScene(SceneTransitionOwner(continuation.release()), save));
     }
 
     SceneTransitionOwner continuation;
@@ -106,9 +101,8 @@ struct CarpenterShopTransition : SceneTransition {
     CarpenterShopTransition(SceneTransitionOwner next, GameStateSaveImage * image);
     virtual SceneOwner CreateScene()
     {
-        SceneTransition * next = continuation.release();
-        return SceneOwner(__18CarpenterShopSceneG20SceneTransitionOwnerP18GameStateSaveImage(
-            ::operator new(sizeof(CarpenterShopScene)), &next, save));
+        return SceneOwner(new CarpenterShopScene(
+            SceneTransitionOwner(continuation.release()), save));
     }
 
     SceneTransitionOwner continuation;
@@ -119,8 +113,7 @@ struct WonShopTransition : SceneTransition {
     WonShopTransition(SceneTransitionOwner next, GameStateSaveImage * image);
     virtual SceneOwner CreateScene()
     {
-        SceneTransition * next = continuation.release();
-        return SceneOwner(__12WonShopSceneG20SceneTransitionOwnerP18GameStateSaveImage(::operator new(sizeof(WonShopScene)), &next, save));
+        return SceneOwner(new WonShopScene(SceneTransitionOwner(continuation.release()), save));
     }
 
     SceneTransitionOwner continuation;
@@ -131,9 +124,8 @@ struct BeachCafeShopTransition : SceneTransition {
     BeachCafeShopTransition(SceneTransitionOwner next, GameStateSaveImage * image);
     virtual SceneOwner CreateScene()
     {
-        SceneTransition * next = continuation.release();
-        return SceneOwner(__18BeachCafeShopSceneG20SceneTransitionOwnerP18GameStateSaveImage(
-            ::operator new(sizeof(BeachCafeShopScene)), &next, save));
+        return SceneOwner(new BeachCafeShopScene(
+            SceneTransitionOwner(continuation.release()), save));
     }
 
     SceneTransitionOwner continuation;
@@ -144,9 +136,7 @@ struct InnShopTransition : SceneTransition {
     InnShopTransition(SceneTransitionOwner next, GameStateSaveImage * image);
     virtual SceneOwner CreateScene()
     {
-        SceneTransition * next = continuation.release();
-        return SceneOwner(__12InnShopSceneG20SceneTransitionOwnerP18GameStateSaveImage(
-            ::operator new(sizeof(InnShopScene)), &next, save));
+        return SceneOwner(new InnShopScene(SceneTransitionOwner(continuation.release()), save));
     }
 
     SceneTransitionOwner continuation;
@@ -157,9 +147,7 @@ struct WineryShopTransition : SceneTransition {
     WineryShopTransition(SceneTransitionOwner next, GameStateSaveImage * image);
     virtual SceneOwner CreateScene()
     {
-        SceneTransition * next = continuation.release();
-        return SceneOwner(__15WineryShopSceneG20SceneTransitionOwnerP18GameStateSaveImage(
-            ::operator new(sizeof(WineryShopScene)), &next, save));
+        return SceneOwner(new WineryShopScene(SceneTransitionOwner(continuation.release()), save));
     }
 
     SceneTransitionOwner continuation;
@@ -170,9 +158,8 @@ struct PoultryFarmShopTransition : SceneTransition {
     PoultryFarmShopTransition(SceneTransitionOwner next, GameStateSaveImage * image, u32 input);
     virtual SceneOwner CreateScene()
     {
-        SceneTransition * next = continuation.release();
-        return SceneOwner(__20PoultryFarmShopSceneG20SceneTransitionOwnerP18GameStateSaveImageUi(
-            ::operator new(sizeof(PoultryFarmShopScene)), &next, save, unk_0C));
+        return SceneOwner(new PoultryFarmShopScene(
+            SceneTransitionOwner(continuation.release()), save, unk_0C));
     }
     SceneTransitionOwner continuation;
     GameStateSaveImage * save;
@@ -183,9 +170,8 @@ struct YodelRanchShopTransition : SceneTransition {
     YodelRanchShopTransition(SceneTransitionOwner next, GameStateSaveImage * image, u32 input);
     virtual SceneOwner CreateScene()
     {
-        SceneTransition * next = continuation.release();
-        return SceneOwner(__19YodelRanchShopSceneG20SceneTransitionOwnerP18GameStateSaveImageUi(
-            ::operator new(sizeof(YodelRanchShopScene)), &next, save, unk_0C));
+        return SceneOwner(new YodelRanchShopScene(
+            SceneTransitionOwner(continuation.release()), save, unk_0C));
     }
     SceneTransitionOwner continuation;
     GameStateSaveImage * save;
@@ -196,9 +182,8 @@ struct GiftWrappingTransition : SceneTransition {
     GiftWrappingTransition(SceneTransitionOwner next, GameStateSaveImage * image);
     virtual SceneOwner CreateScene()
     {
-        SceneTransition * next = continuation.release();
-        return SceneOwner(__17GiftWrappingSceneG20SceneTransitionOwnerP18GameStateSaveImage(
-            ::operator new(sizeof(GiftWrappingScene)), &next, save));
+        return SceneOwner(new GiftWrappingScene(
+            SceneTransitionOwner(continuation.release()), save));
     }
 
     SceneTransitionOwner continuation;
@@ -218,9 +203,8 @@ struct SpecialMerchantShopTransition : SceneTransition {
     SpecialMerchantShopTransition(SceneTransitionOwner next, GameStateSaveImage * image);
     virtual SceneOwner CreateScene()
     {
-        SceneTransition * next = continuation.release();
-        return SceneOwner(__24SpecialMerchantShopSceneG20SceneTransitionOwnerP18GameStateSaveImage(
-            ::operator new(sizeof(SpecialMerchantShopScene)), &next, save));
+        return SceneOwner(new SpecialMerchantShopScene(
+            SceneTransitionOwner(continuation.release()), save));
     }
 
     SceneTransitionOwner continuation;
@@ -231,9 +215,8 @@ struct ReferencePageTransition : SceneTransition {
     ReferencePageTransition(SceneTransitionOwner next, GameStateSaveImage * image, i32 page);
     virtual SceneOwner CreateScene()
     {
-        SceneTransition * next = continuation.release();
-        return SceneOwner(__18ReferencePageSceneG20SceneTransitionOwnerP18GameStateSaveImagei(
-            ::operator new(sizeof(ReferencePageScene)), &next, save, page_id));
+        return SceneOwner(new ReferencePageScene(
+            SceneTransitionOwner(continuation.release()), save, page_id));
     }
 
     SceneTransitionOwner continuation;
@@ -245,9 +228,8 @@ struct CookingTransition : SceneTransition {
     CookingTransition(SceneTransitionOwner next, GameStateSaveImage * image, u8 show_recipes);
     virtual SceneOwner CreateScene()
     {
-        SceneTransition * next = continuation.release();
-        return SceneOwner(__12CookingSceneG20SceneTransitionOwnerP18GameStateSaveImageUc(
-            ::operator new(sizeof(CookingScene)), &next, save, recipe_list));
+        return SceneOwner(new CookingScene(
+            SceneTransitionOwner(continuation.release()), save, recipe_list));
     }
 
     SceneTransitionOwner continuation;
@@ -271,9 +253,8 @@ struct HorseRaceMedalExchangeTransition : SceneTransition {
     HorseRaceMedalExchangeTransition(SceneTransitionOwner next, GameStateSaveImage * image);
     virtual SceneOwner CreateScene()
     {
-        SceneTransition * next = continuation.release();
-        return SceneOwner(__27HorseRaceMedalExchangeSceneG20SceneTransitionOwnerP18GameStateSaveImage(
-            ::operator new(sizeof(HorseRaceMedalExchangeScene)), &next, save));
+        return SceneOwner(new HorseRaceMedalExchangeScene(
+            SceneTransitionOwner(continuation.release()), save));
     }
     SceneTransitionOwner continuation;
     GameStateSaveImage * save;
@@ -294,9 +275,8 @@ struct FrisbeeScoreboardTransition : SceneTransition {
     FrisbeeScoreboardTransition(SceneTransitionOwner next, GameStateSaveImage * image);
     virtual SceneOwner CreateScene()
     {
-        SceneTransition * next = continuation.release();
-        return SceneOwner(__22FrisbeeScoreboardSceneG20SceneTransitionOwnerP18GameStateSaveImage(
-            ::operator new(sizeof(FrisbeeScoreboardScene)), &next, save));
+        return SceneOwner(new FrisbeeScoreboardScene(
+            SceneTransitionOwner(continuation.release()), save));
     }
     SceneTransitionOwner continuation;
     GameStateSaveImage * save;
@@ -306,9 +286,8 @@ struct RucksackMenuTransition : SceneTransition {
     RucksackMenuTransition(SceneTransitionOwner next, GameStateSaveImage * image);
     virtual SceneOwner CreateScene()
     {
-        SceneTransition * next = continuation.release();
-        return SceneOwner(ConstructRucksackMenuScene(
-            ::operator new(sizeof(RucksackMenuScene)), &next, save));
+        return SceneOwner(new RucksackMenuScene(
+            SceneTransitionOwner(continuation.release()), save));
     }
     SceneTransitionOwner continuation;
     GameStateSaveImage * save;
@@ -318,9 +297,7 @@ struct ToolChestTransition : SceneTransition {
     ToolChestTransition(SceneTransitionOwner next, GameStateSaveImage * image);
     virtual SceneOwner CreateScene()
     {
-        SceneTransition * next = continuation.release();
-        return SceneOwner(__14ToolChestSceneG20SceneTransitionOwnerP18GameStateSaveImage(
-            ::operator new(sizeof(ToolChestScene)), &next, save));
+        return SceneOwner(new ToolChestScene(SceneTransitionOwner(continuation.release()), save));
     }
 
     SceneTransitionOwner continuation;
@@ -331,9 +308,7 @@ struct ShelfTransition : SceneTransition {
     ShelfTransition(SceneTransitionOwner next, GameStateSaveImage * image);
     virtual SceneOwner CreateScene()
     {
-        SceneTransition * next = continuation.release();
-        return SceneOwner(__10ShelfSceneG20SceneTransitionOwnerP18GameStateSaveImage(
-            ::operator new(sizeof(ShelfScene)), &next, save));
+        return SceneOwner(new ShelfScene(SceneTransitionOwner(continuation.release()), save));
     }
 
     SceneTransitionOwner continuation;
@@ -344,9 +319,8 @@ struct RefrigeratorTransition : SceneTransition {
     RefrigeratorTransition(SceneTransitionOwner next, GameStateSaveImage * image);
     virtual SceneOwner CreateScene()
     {
-        SceneTransition * next = continuation.release();
-        return SceneOwner(__17RefrigeratorSceneG20SceneTransitionOwnerP18GameStateSaveImage(
-            ::operator new(sizeof(RefrigeratorScene)), &next, save));
+        return SceneOwner(new RefrigeratorScene(
+            SceneTransitionOwner(continuation.release()), save));
     }
 
     SceneTransitionOwner continuation;
@@ -357,9 +331,7 @@ struct CalendarTransition : SceneTransition {
     CalendarTransition(SceneTransitionOwner next, GameStateSaveImage * image);
     virtual SceneOwner CreateScene()
     {
-        SceneTransition * next = continuation.release();
-        return SceneOwner(__13CalendarSceneG20SceneTransitionOwnerP18GameStateSaveImage(
-            ::operator new(sizeof(CalendarScene)), &next, save));
+        return SceneOwner(new CalendarScene(SceneTransitionOwner(continuation.release()), save));
     }
 
     SceneTransitionOwner continuation;
@@ -455,7 +427,6 @@ struct GameCubeLinkTransition : SceneTransition {
     SceneTransitionOwner continuation;
     GameStateSaveImage * save;
 };
-
 
 #pragma interface "game_scene.hh"
 
@@ -567,6 +538,5 @@ inline IntroStoryTransition::IntroStoryTransition(SceneTransitionOwner next, Gam
 
 inline GameCubeLinkTransition::GameCubeLinkTransition(SceneTransitionOwner next, GameStateSaveImage * image)
     : continuation(next), save(image) {}
-
 
 #endif // SCENE_MENU_TRANSITIONS_HH

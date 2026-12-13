@@ -131,10 +131,6 @@ struct ReferencePageSceneCore : HardwareContext {
 
 #pragma interface "scene_reference_page.hh"
 
-
-#pragma interface "scene_reference_page.hh"
-
-
 EXTERN_C
 
 extern u8 const gUiNavigationArrowArchive[];
@@ -150,14 +146,9 @@ void InitializeReferencePageSprites(ReferencePageSceneCore *);
 void RenderReferencePageSprites(ReferencePageSceneCore *);
 void ScrollReferenceArticle(ReferencePageSceneCore *, i32 delta);
 
-// Direct reference to the actual GCC 2.9 continuation-slot constructor ABI.
-ReferencePageScene * __18ReferencePageSceneG20SceneTransitionOwnerP18GameStateSaveImagei(
-    void * object, SceneTransition ** next, GameStateSaveImage * image, i32 page);
-
 EXTERN_C_END
 
 #pragma interface "scene_reference_page.hh"
-
 
 // The list initializer reads 32-bit source slots before storing each low
 // halfword in the active Library entry list.

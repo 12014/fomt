@@ -27,11 +27,6 @@ struct RucksackMenuScene : AScene {
     SceneTransitionOwner continuation;
 };
 
-// Direct native constructor ABI for the transitional scene factory.
-extern "C" RucksackMenuScene * ConstructRucksackMenuScene(void * storage,
-    SceneTransition ** continuation, GameStateSaveImage * save)
-    asm("__17RucksackMenuSceneG20SceneTransitionOwnerP18GameStateSaveImage");
-
 // This is the player's held tool, held item and rucksack menu. Its remaining
 // menu/update logic is still native; no keyboard buffer belongs to this core.
 struct RucksackMenuCore : GameSceneMenuSelectionCore {
@@ -54,7 +49,6 @@ struct RucksackMenuCore : GameSceneMenuSelectionCore {
 };
 
 #pragma interface "scene_rucksack.hh"
-
 
 extern char const gText_HomeStorage_ConfirmationYes[];
 extern char const gText_HomeStorage_ConfirmationNo[];

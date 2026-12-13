@@ -77,20 +77,7 @@ struct InnShopSceneCore : ShopScreenCore {
     InnShopOrderOwner order;
 };
 
-
 #pragma interface "scene_inn_shop.hh"
-
-
-EXTERN_C
-
-// The real constructor's GCC 2.9 continuation-slot ABI, without a wrapper body.
-InnShopScene * __12InnShopSceneG20SceneTransitionOwnerP18GameStateSaveImage(
-    void * object, SceneTransition ** next, GameStateSaveImage * image);
-
-EXTERN_C_END
-
-#pragma interface "scene_inn_shop.hh"
-
 
 // Run applies the stamina and fatigue changes and copies them to
 // InnShopOrder.

@@ -57,18 +57,6 @@ struct ShelfSceneCore : GameSceneMenuSelectionCore {
 
 #pragma interface "scene_shelf.hh"
 
-
-EXTERN_C
-
-// Direct reference to the actual GCC 2.9 continuation-slot constructor ABI.
-ShelfScene * __10ShelfSceneG20SceneTransitionOwnerP18GameStateSaveImage(
-    void * object, SceneTransition ** next, GameStateSaveImage * image);
-
-EXTERN_C_END
-
-#pragma interface "scene_shelf.hh"
-
-
 extern char const gText_Shelf_EmptyDescription[];
 extern char const gText_Shelf_WrappedGiftWarning[];
 extern char const gText_Shelf_Yes[];

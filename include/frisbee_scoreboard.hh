@@ -38,7 +38,6 @@ struct FrisbeeScoreboardSpriteState {
         : resource(archive, index, 256), parameters() {}
 };
 
-
 #pragma interface "frisbee_scoreboard.hh"
 struct FrisbeeScoreboardCore;
 
@@ -86,14 +85,5 @@ struct FrisbeeScoreboardCore : HardwareContext {
 // occupy two columns; western glyphs occupy one. Both use two tile rows.
 extern "C" void WriteFrisbeeScoreboardGlyphTiles(FrisbeeScoreboardCore * core,
     unsigned x, unsigned y, unsigned glyph);
-
-
-
-
-// Direct ABI declaration of this compiler constructor, not a wrapper.
-// Retained until ordinary owner-return lowering matches the native factory.
-// The second argument is the actual single-word continuation transfer slot.
-extern "C" FrisbeeScoreboardScene * __22FrisbeeScoreboardSceneG20SceneTransitionOwnerP18GameStateSaveImage(
-    void * storage, SceneTransition ** next, GameStateSaveImage * image);
 
 #endif // FRISBEE_SCOREBOARD_HH

@@ -39,7 +39,6 @@ struct HorseRacePrize {
     i16 medal_cost;
 };
 
-
 extern HorseRacePrize const gHorseRacePrizeCatalog[HORSE_RACE_PRIZE_COUNT];
 extern char const gText_HorseRace_PrizeExchangePrompt[];
 extern char const gText_HorseRace_PrizeExchangeYes[];
@@ -135,7 +134,6 @@ struct HorseRaceMedalExchangeCore : HardwareContext {
     HorseRacePrizeTextVariables text_variables;
 };
 
-
 #pragma interface "horse_race_medal_exchange.hh"
 inline UiTextSubstitution HorseRacePrizeTextVariables::Lookup(u32 code)
 {
@@ -145,17 +143,6 @@ inline UiTextSubstitution HorseRacePrizeTextVariables::Lookup(u32 code)
 }
 
 #pragma interface "horse_race_medal_exchange.hh"
-
-
-#pragma interface "horse_race_medal_exchange.hh"
-
-
-// Direct ABI declaration of this compiler constructor, not a wrapper.
-// Retained until ordinary owner-return lowering matches the native factory.
-// The second argument is the actual single-word continuation transfer slot.
-extern "C" HorseRaceMedalExchangeScene * __27HorseRaceMedalExchangeSceneG20SceneTransitionOwnerP18GameStateSaveImage(
-    void * storage, SceneTransition ** next, GameStateSaveImage * image);
-
 
 extern u8 const gUiNavigationArrowArchive[];
 

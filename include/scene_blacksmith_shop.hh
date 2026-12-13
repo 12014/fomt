@@ -20,7 +20,6 @@ struct BlacksmithShopLabelTiles {
 };
 #pragma interface "scene_blacksmith_shop.hh"
 
-
 struct BlacksmithShopSceneCore;
 
 #pragma interface "src/scene_blacksmith_shop.cc"
@@ -74,20 +73,7 @@ struct BlacksmithShopSceneCore : ShopScreenCore {
     u32 work_days;
 };
 
-
 #pragma interface "scene_blacksmith_shop.hh"
-
-EXTERN_C
-
-// Sole C++ constructor body, declared in its actual GCC 2.9 owner-slot ABI.
-BlacksmithShopScene * __19BlacksmithShopSceneG20SceneTransitionOwnerP18GameStateSaveImageUcUiUiUiUi(
-    void * object, SceneTransition ** next, GameStateSaveImage * save,
-    u8 input, u32 tool_id, u32 ore_id, u32 order_price, u32 work_days);
-
-EXTERN_C_END
-
-#pragma interface "scene_blacksmith_shop.hh"
-
 
 extern char const gText_Blacksmith_ToolUpgradeMenuLabel[];
 extern char const gText_Blacksmith_ToolUpgradeTitle[];

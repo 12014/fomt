@@ -41,21 +41,8 @@ struct SpecialMerchantShopSceneCore : ShopScreenCore {
     FixedStr<99> description;
 };
 
-
 // Member order releases the continuation before this owned core.
 #pragma interface "scene_special_merchant_shop.hh"
-
-
-EXTERN_C
-
-// The real constructor's GCC 2.9 continuation-slot ABI, without a wrapper body.
-SpecialMerchantShopScene * __24SpecialMerchantShopSceneG20SceneTransitionOwnerP18GameStateSaveImage(
-    void * object, SceneTransition ** next, GameStateSaveImage * image);
-
-EXTERN_C_END
-
-#pragma interface "scene_special_merchant_shop.hh"
-
 
 struct SpecialMerchantShopCatalogEntry
 {

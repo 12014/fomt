@@ -22,7 +22,6 @@ struct CarpenterShopLabelTiles {
 };
 #pragma interface "scene_carpenter_shop.hh"
 
-
 struct CarpenterShopSceneCore;
 
 #pragma interface "src/scene_carpenter_shop.cc"
@@ -62,19 +61,6 @@ struct CarpenterShopSceneCore : ShopScreenCore {
 #pragma interface "src/scene_carpenter_shop.cc"
 inline CarpenterShopSceneCoreOwner::~CarpenterShopSceneCoreOwner() { delete value; }
 #pragma interface "scene_carpenter_shop.hh"
-
-
-EXTERN_C
-
-// Direct GCC 2.9 constructor ABI: caller-made owner slot, returned this pointer.
-// This names the sole C++ constructor body; it defines no additional function.
-CarpenterShopScene * __18CarpenterShopSceneG20SceneTransitionOwnerP18GameStateSaveImage(
-    void * object, SceneTransition ** continuation, GameStateSaveImage * save);
-
-EXTERN_C_END
-
-#pragma interface "scene_carpenter_shop.hh"
-
 
 // The catalog includes stock, construction jobs and remodel menu entries.
 struct CarpenterCatalogEntry

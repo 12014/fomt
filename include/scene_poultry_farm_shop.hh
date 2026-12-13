@@ -60,20 +60,8 @@ struct PoultryFarmShopSceneCore : ShopScreenCore {
     i32 naming_chicken_index;
 };
 
-
 // Member order releases the continuation before this owned core.
 #pragma interface "scene_poultry_farm_shop.hh"
-
-EXTERN_C
-
-// Direct reference to the real GCC 2.9 continuation-slot constructor ABI.
-PoultryFarmShopScene * __20PoultryFarmShopSceneG20SceneTransitionOwnerP18GameStateSaveImageUi(
-    void * object, SceneTransition ** next, GameStateSaveImage * image, u32 input);
-
-EXTERN_C_END
-
-#pragma interface "scene_poultry_farm_shop.hh"
-
 
 // The original shop directory consists of five contiguous 32-bit fields.
 // Keep both text pointers: some entries intentionally point at one text twice.

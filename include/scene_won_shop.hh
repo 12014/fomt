@@ -28,7 +28,6 @@ struct WonShopSceneCoreOwner {
 };
 #pragma interface "scene_won_shop.hh"
 
-
 struct WonShopScene : AScene {
     WonShopScene(SceneTransitionOwner next, GameStateSaveImage * image);
     virtual ~WonShopScene();
@@ -58,19 +57,6 @@ inline WonShopSceneCoreOwner::WonShopSceneCoreOwner(WonShopSceneCore * input)
 
 inline WonShopSceneCoreOwner::~WonShopSceneCoreOwner() { delete value; }
 #pragma interface "scene_won_shop.hh"
-
-
-EXTERN_C
-
-// Direct GCC 2.9 constructor ABI: caller-made owner slot, returned this pointer.
-// This names the sole C++ constructor body; it defines no additional function.
-WonShopScene * __12WonShopSceneG20SceneTransitionOwnerP18GameStateSaveImage(
-    void * object, SceneTransition ** continuation, GameStateSaveImage * save);
-
-EXTERN_C_END
-
-#pragma interface "scene_won_shop.hh"
-
 
 // The original menu determines item kind from position: entries 0-2 are
 // ArticleUi items, while entries 3-9 are ToolUi items.

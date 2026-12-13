@@ -57,18 +57,6 @@ struct RefrigeratorSceneCore : GameSceneMenuSelectionCore {
 
 #pragma interface "scene_refrigerator.hh"
 
-
-EXTERN_C
-
-// Direct reference to the actual GCC 2.9 continuation-slot constructor ABI.
-RefrigeratorScene * __17RefrigeratorSceneG20SceneTransitionOwnerP18GameStateSaveImage(
-    void * object, SceneTransition ** next, GameStateSaveImage * image);
-
-EXTERN_C_END
-
-#pragma interface "scene_refrigerator.hh"
-
-
 extern char const gText_Fridge_EmptyDescription[];
 extern char const gText_Fridge_WrappedGiftWarning[];
 extern char const gText_Fridge_Yes[];

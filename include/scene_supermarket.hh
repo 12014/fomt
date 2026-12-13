@@ -39,7 +39,6 @@ struct SupermarketPurchaseSceneCoreOwner {
 };
 #pragma interface "scene_supermarket.hh"
 
-
 // Native scene destructors release the continuation before deleting the core.
 struct SupermarketScene : AScene {
     SupermarketScene(SceneTransitionOwner next, GameStateSaveImage * image);
@@ -96,21 +95,6 @@ inline SupermarketPurchaseSceneCoreOwner::~SupermarketPurchaseSceneCoreOwner()
     delete value;
 }
 #pragma interface "scene_supermarket.hh"
-
-
-EXTERN_C
-
-// Direct references to the real GCC 2.9 continuation-slot constructor ABI.
-SupermarketScene * __16SupermarketSceneG20SceneTransitionOwnerP18GameStateSaveImage(
-    void * object, SceneTransition ** next, GameStateSaveImage * image);
-SupermarketPurchaseScene * __24SupermarketPurchaseSceneG20SceneTransitionOwnerP18GameStateSaveImage21MarySupermarketItemId(
-    void * object, SceneTransition ** next, GameStateSaveImage * image, MarySupermarketItemId item);
-
-EXTERN_C_END
-
-#pragma interface "scene_supermarket.hh"
-
-
 
 // Both catalogs store an item identifier and price. The seed menu uses
 // ToolUi; the separate grocery purchase flow uses FoodUi and MarySupermarketItemId.

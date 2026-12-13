@@ -40,21 +40,8 @@ struct ClinicShopSceneCore : ShopScreenCore {
     bool has_purchased;
 };
 
-
 // Member order releases the continuation before this owned core.
 #pragma interface "scene_clinic_shop.hh"
-
-
-EXTERN_C
-
-// Sole C++ constructor body, declared in its actual GCC 2.9 owner-slot ABI.
-ClinicShopScene * __15ClinicShopSceneG20SceneTransitionOwnerP18GameStateSaveImage(
-    void * object, SceneTransition ** next, GameStateSaveImage * save);
-
-EXTERN_C_END
-
-#pragma interface "scene_clinic_shop.hh"
-
 
 struct ClinicCatalogEntry
 {

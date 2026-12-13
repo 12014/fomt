@@ -47,18 +47,6 @@ struct GiftWrappingSceneCore : GameSceneMenuSelectionCore {
 
 #pragma interface "scene_gift_wrapping.hh"
 
-
-EXTERN_C
-
-// Direct reference to the actual GCC 2.9 continuation-slot constructor ABI.
-GiftWrappingScene * __17GiftWrappingSceneG20SceneTransitionOwnerP18GameStateSaveImage(
-    void * object, SceneTransition ** next, GameStateSaveImage * image);
-
-EXTERN_C_END
-
-#pragma interface "scene_gift_wrapping.hh"
-
-
 extern char const gText_GiftWrap_EmptyDescription[];
 extern char const gText_GiftWrap_CannotWrap[];
 extern char const gText_GiftWrap_Confirm[];

@@ -89,15 +89,6 @@ struct YodelRanchShopSceneCore : ShopScreenCore {
 inline YodelRanchShopSceneCoreOwner::~YodelRanchShopSceneCoreOwner() { delete value; }
 #pragma interface "scene_yodel_ranch_shop.hh"
 
-EXTERN_C
-
-// Actual GCC 2.9 constructor ABI: the continuation is transferred through
-// its single pointer slot.
-YodelRanchShopScene * __19YodelRanchShopSceneG20SceneTransitionOwnerP18GameStateSaveImageUi(
-    void * storage, SceneTransition ** next, GameStateSaveImage * image, u32 input);
-
-EXTERN_C_END
-
 // Mode selects Article, animal purchase, Tool, animal sale, or a sale-list
 // description. The code belongs to that mode, not one global item-ID domain.
 struct LivestockShopCatalogEntry
