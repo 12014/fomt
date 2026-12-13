@@ -1930,49 +1930,15 @@ static void DrawFrisbeePaletteMappedSprites(
     FrisbeePalettePairTiles *);
 extern "C" void DrawFrisbeeDistanceInterface(FrisbeeCore * core);
 
-// This ABI entry preserves the copy emitted for the original virtual aggregate return.
-extern "C" void * CopyFrisbeeGroupReturnSlot(void *, void const *, unsigned long) asm("memcpy");
-
-// The result of a resource lookup is copied out before this slot is reused for DMA.
-struct FrisbeeDrawWorkspace
-{
-    u8 storage[sizeof(IndexedResourceGroupResult)];
-} ALIGN(4);
-
-static inline DmaTransferDescriptor * SetFrisbeeDrawTransfer(
-    DmaTransferDescriptor * transfer, void const * source, u32 destination, u32 byte_count)
-{
-    transfer->SetCopy(source, reinterpret_cast<void *>(destination), byte_count);
-    return transfer;
-}
-
-static inline void QueueFrisbeeDrawTransfer(FrisbeeDrawWorkspace & workspace, HardwareDmaQueue * pending_queue,
+static inline void QueueFrisbeeDrawTransfer(HardwareDmaQueue * pending_queue,
     void const * source, u32 slot_index, u32 byte_count, u32 base, u32 source_offset = 0)
 {
     // Keep the queue live across descriptor initialization.
     HardwareDmaQueue * queue = pending_queue;
-    DmaTransferDescriptor * transfer = reinterpret_cast<DmaTransferDescriptor *>(workspace.storage);
-    queue->PushBack(*SetFrisbeeDrawTransfer(transfer, static_cast<u8 const *>(source) + source_offset,
-        slot_index * TILE_SIZE_4BPP + base, byte_count));
-}
-
-typedef void (*FrisbeeGroupEntry)(IndexedResourceGroupResult *, IndexedResourceProvider const *, u32);
-
-static inline void ReadFrisbeeSpriteGroupInto(FrisbeeDrawWorkspace * workspace, IndexedResourceHandle const & handle)
-{
-    IndexedResourceProvider * provider = handle.resource;
-    FrisbeeGroupEntry * vtable = *reinterpret_cast<FrisbeeGroupEntry **>(provider);
-    u32 group = handle.CurrentGroupIndex();
-
-    // Form the hidden return address before loading the virtual method.
-    register IndexedResourceGroupResult * destination asm("r0") =
-        reinterpret_cast<IndexedResourceGroupResult *>(workspace->storage);
-    vtable[4](destination, provider, group);
-}
-
-static inline IndexedResourceGroupResult const & FrisbeeReturnedGroup(FrisbeeDrawWorkspace const & workspace)
-{
-    return *reinterpret_cast<IndexedResourceGroupResult const *>(workspace.storage);
+    DmaTransferDescriptor transfer;
+    transfer.SetCopy(static_cast<u8 const *>(source) + source_offset,
+        reinterpret_cast<void *>(slot_index * TILE_SIZE_4BPP + base), byte_count);
+    queue->PushBack(transfer);
 }
 
 static inline void DrawFrisbeeSpriteGroup(FrisbeeCore * core, IndexedResourceGroupResult const & group,
@@ -1988,15 +1954,13 @@ extern "C" void DrawFrisbeeRound(FrisbeeCore * core)
 {
     IndexedResourceSpriteParameters parameters;
     IndexedResourceGroupResult group;
-    FrisbeeDrawWorkspace workspace;
 
     if ((core->pause_flags & 3) == 3)
     {
-        group = *new (InPlace, workspace.storage) IndexedResourceGroupResult(
-            core->pause_banner_archive.GetGroupData(0));
-        QueueFrisbeeDrawTransfer(workspace, GetHardwareDmaQueue(&core->state),
+        group = core->pause_banner_archive.GetGroupData(0);
+        QueueFrisbeeDrawTransfer(GetHardwareDmaQueue(&core->state),
             group.tiles.GetData(), core->tiles_498.GetTileIndex(), group.tiles.GetByteCount(), OBJ_VRAM0);
-        QueueFrisbeeDrawTransfer(workspace, GetHardwareDmaQueue(&core->state),
+        QueueFrisbeeDrawTransfer(GetHardwareDmaQueue(&core->state),
             group.palettes.GetData(), core->palette_4A0.GetIndex(), group.palettes.GetByteCount(), OBJ_PLTT);
         parameters.x = 64;
         parameters.y = 64;
@@ -2013,42 +1977,39 @@ extern "C" void DrawFrisbeeRound(FrisbeeCore * core)
         switch (banner)
         {
             case FRISBEE_ROUND_BANNER_START:
-                group = *new (InPlace, workspace.storage) IndexedResourceGroupResult(
-                    core->start_banner_archive.GetGroupData(0));
+                group = core->start_banner_archive.GetGroupData(0);
                 if (core->loaded_round_banner != FRISBEE_ROUND_BANNER_START)
                 {
-                    QueueFrisbeeDrawTransfer(workspace, GetHardwareDmaQueue(&core->state),
+                    QueueFrisbeeDrawTransfer(GetHardwareDmaQueue(&core->state),
                         group.tiles.GetData(), core->tiles_498.GetTileIndex(),
                         group.tiles.GetByteCount(), OBJ_VRAM0);
-                    QueueFrisbeeDrawTransfer(workspace, GetHardwareDmaQueue(&core->state),
+                    QueueFrisbeeDrawTransfer(GetHardwareDmaQueue(&core->state),
                         group.palettes.GetData(), core->palette_4A0.GetIndex(),
                         group.palettes.GetByteCount(), OBJ_PLTT);
                     core->loaded_round_banner = FRISBEE_ROUND_BANNER_START;
                 }
                 break;
             case FRISBEE_ROUND_BANNER_MISS:
-                group = *new (InPlace, workspace.storage) IndexedResourceGroupResult(
-                    core->miss_banner_archive.GetGroupData(0));
+                group = core->miss_banner_archive.GetGroupData(0);
                 if (core->loaded_round_banner != FRISBEE_ROUND_BANNER_MISS)
                 {
-                    QueueFrisbeeDrawTransfer(workspace, GetHardwareDmaQueue(&core->state),
+                    QueueFrisbeeDrawTransfer(GetHardwareDmaQueue(&core->state),
                         group.tiles.GetData(), core->tiles_498.GetTileIndex(),
                         group.tiles.GetByteCount(), OBJ_VRAM0);
-                    QueueFrisbeeDrawTransfer(workspace, GetHardwareDmaQueue(&core->state),
+                    QueueFrisbeeDrawTransfer(GetHardwareDmaQueue(&core->state),
                         group.palettes.GetData(), core->palette_4A0.GetIndex(),
                         group.palettes.GetByteCount(), OBJ_PLTT);
                     core->loaded_round_banner = FRISBEE_ROUND_BANNER_MISS;
                 }
                 break;
             case FRISBEE_ROUND_BANNER_GOOD:
-                group = *new (InPlace, workspace.storage) IndexedResourceGroupResult(
-                    core->good_banner_archive.GetGroupData(0));
+                group = core->good_banner_archive.GetGroupData(0);
                 if (core->loaded_round_banner != FRISBEE_ROUND_BANNER_GOOD)
                 {
-                    QueueFrisbeeDrawTransfer(workspace, GetHardwareDmaQueue(&core->state),
+                    QueueFrisbeeDrawTransfer(GetHardwareDmaQueue(&core->state),
                         group.tiles.GetData(), core->tiles_498.GetTileIndex(),
                         group.tiles.GetByteCount(), OBJ_VRAM0);
-                    QueueFrisbeeDrawTransfer(workspace, GetHardwareDmaQueue(&core->state),
+                    QueueFrisbeeDrawTransfer(GetHardwareDmaQueue(&core->state),
                         group.palettes.GetData(), core->palette_4A0.GetIndex(),
                         group.palettes.GetByteCount(), OBJ_PLTT);
                     core->loaded_round_banner = FRISBEE_ROUND_BANNER_GOOD;
@@ -2067,9 +2028,7 @@ extern "C" void DrawFrisbeeRound(FrisbeeCore * core)
     DrawFrisbeeDistanceInterface(core);
     {
         core->sprite_2A8.animation_update = UpdateIndexedResourceHandle(&core->sprite_2A8.resource);
-        ReadFrisbeeSpriteGroupInto(&workspace, core->sprite_2A8.resource);
-        CopyFrisbeeGroupReturnSlot(&workspace, &workspace, sizeof(IndexedResourceGroupResult));
-        group = FrisbeeReturnedGroup(workspace);
+        group = core->sprite_2A8.resource.GetGroupData();
         parameters = core->sprite_2A8.parameters;
         parameters.x = 24;
         parameters.y = core->power_gauge_cursor_y;
@@ -2091,9 +2050,7 @@ extern "C" void DrawFrisbeeRound(FrisbeeCore * core)
             ResolveIndexedResourceHandle(
                 &core->sprite_3C0.resource,
                 gFrisbeeContestantPaletteResourceIds[marker->kind]);
-            ReadFrisbeeSpriteGroupInto(&workspace, core->sprite_3C0.resource);
-            CopyFrisbeeGroupReturnSlot(&workspace, &workspace, sizeof(IndexedResourceGroupResult));
-            group = FrisbeeReturnedGroup(workspace);
+            group = core->sprite_3C0.resource.GetGroupData();
             parameters = core->sprite_3C0.parameters;
             parameters.x = marker->position - core->course_scroll_x;
             if (static_cast<u16>(parameters.x + 24) <= 272)
@@ -2105,9 +2062,7 @@ extern "C" void DrawFrisbeeRound(FrisbeeCore * core)
                 parameters.mosaic = 1;
                 DrawFrisbeeSpriteGroup(core, group, parameters);
                 ResolveIndexedResourceHandle(&core->sprite_2E0.resource, ANIMATION_ID_2331);
-                ReadFrisbeeSpriteGroupInto(&workspace, core->sprite_2E0.resource);
-                CopyFrisbeeGroupReturnSlot(&workspace, &workspace, sizeof(IndexedResourceGroupResult));
-                group = FrisbeeReturnedGroup(workspace);
+                group = core->sprite_2E0.resource.GetGroupData();
                 parameters = core->sprite_2E0.parameters;
                 parameters.x = marker->position - core->course_scroll_x;
                 parameters.y = 144;
@@ -2122,9 +2077,7 @@ extern "C" void DrawFrisbeeRound(FrisbeeCore * core)
 
     if (core->course_scroll_x <= 255)
     {
-        ReadFrisbeeSpriteGroupInto(&workspace, core->sprite_200.resource);
-        CopyFrisbeeGroupReturnSlot(&workspace, &workspace, sizeof(IndexedResourceGroupResult));
-        group = FrisbeeReturnedGroup(workspace);
+        group = core->sprite_200.resource.GetGroupData();
         parameters = core->sprite_200.parameters;
         parameters.x = 64 - core->course_scroll_x;
         parameters.y = 80;
@@ -2134,17 +2087,17 @@ extern "C" void DrawFrisbeeRound(FrisbeeCore * core)
         parameters.mosaic = 1;
         if (core->sprite_200.animation_update.flags.group_changed)
         {
-            QueueFrisbeeDrawTransfer(workspace, GetHardwareDmaQueue(&core->state),
+            QueueFrisbeeDrawTransfer(GetHardwareDmaQueue(&core->state),
                 group.tiles.GetData(), core->palette_pair_tiles.tiles.GetTileIndex(),
                 group.tiles.GetByteCount(), OBJ_VRAM0);
-            QueueFrisbeeDrawTransfer(workspace, GetHardwareDmaQueue(&core->state),
+            QueueFrisbeeDrawTransfer(GetHardwareDmaQueue(&core->state),
                 group.palettes.GetData(), core->palette_pair_tiles.palettes[0].GetIndex(),
                 group.palettes.GetByteCount() >> 1, OBJ_PLTT);
             {
                 HardwareDmaQueue * queue = GetHardwareDmaQueue(&core->state);
                 IndexedResourcePaletteBank const * palette_source = group.palettes.GetData();
                 u32 half_size = group.palettes.GetByteCount() >> 1;
-                QueueFrisbeeDrawTransfer(workspace, queue, palette_source,
+                QueueFrisbeeDrawTransfer(queue, palette_source,
                     core->palette_pair_tiles.palettes[1].GetIndex(),
                     group.palettes.GetByteCount() >> 1, OBJ_PLTT, half_size);
             }
@@ -2162,9 +2115,7 @@ extern "C" void DrawFrisbeeRound(FrisbeeCore * core)
 
     if (core->sprite_350.visible == 1)
     {
-        ReadFrisbeeSpriteGroupInto(&workspace, core->sprite_350.resource);
-        CopyFrisbeeGroupReturnSlot(&workspace, &workspace, sizeof(IndexedResourceGroupResult));
-        group = FrisbeeReturnedGroup(workspace);
+        group = core->sprite_350.resource.GetGroupData();
         parameters = core->sprite_350.parameters;
         parameters.x = (core->dog_x >> 16) - core->course_scroll_x;
         parameters.y = core->dog_y >> 16;
@@ -2174,15 +2125,13 @@ extern "C" void DrawFrisbeeRound(FrisbeeCore * core)
         parameters.mosaic = 1;
         if (core->sprite_350.animation_update.flags.group_changed)
         {
-            QueueFrisbeeDrawTransfer(workspace, GetHardwareDmaQueue(&core->state),
+            QueueFrisbeeDrawTransfer(GetHardwareDmaQueue(&core->state),
                 group.tiles.GetData(), core->tiles_4C8.GetTileIndex(), group.tiles.GetByteCount(), OBJ_VRAM0);
         }
         DrawFrisbeeSpriteGroup(core, group, parameters);
     }
 
-    ReadFrisbeeSpriteGroupInto(&workspace, core->sprite_238.resource);
-    CopyFrisbeeGroupReturnSlot(&workspace, &workspace, sizeof(IndexedResourceGroupResult));
-    group = FrisbeeReturnedGroup(workspace);
+    group = core->sprite_238.resource.GetGroupData();
     parameters = core->sprite_238.parameters;
     parameters.x = (core->dog_x >> 16) - core->course_scroll_x;
     parameters.y = core->dog_y >> 16;
@@ -2192,15 +2141,13 @@ extern "C" void DrawFrisbeeRound(FrisbeeCore * core)
     parameters.mosaic = 1;
     if (core->sprite_238.animation_update.flags.group_changed)
     {
-        QueueFrisbeeDrawTransfer(workspace, GetHardwareDmaQueue(&core->state),
+        QueueFrisbeeDrawTransfer(GetHardwareDmaQueue(&core->state),
             group.tiles.GetData(), core->tiles_468.GetTileIndex(), group.tiles.GetByteCount(), OBJ_VRAM0);
     }
     DrawFrisbeeSpriteGroup(core, group, parameters);
     if (core->sprite_3F8.visible == 1)
     {
-        ReadFrisbeeSpriteGroupInto(&workspace, core->sprite_3F8.resource);
-        CopyFrisbeeGroupReturnSlot(&workspace, &workspace, sizeof(IndexedResourceGroupResult));
-        group = FrisbeeReturnedGroup(workspace);
+        group = core->sprite_3F8.resource.GetGroupData();
         parameters = core->sprite_3F8.parameters;
         parameters.x = (core->dog_x >> 16) - core->course_scroll_x - 8;
         parameters.y = (core->dog_y >> 16) - 24;
@@ -2210,7 +2157,7 @@ extern "C" void DrawFrisbeeRound(FrisbeeCore * core)
         parameters.mosaic = 1;
         if (core->sprite_3F8.animation_update.flags.group_changed)
         {
-            QueueFrisbeeDrawTransfer(workspace, GetHardwareDmaQueue(&core->state),
+            QueueFrisbeeDrawTransfer(GetHardwareDmaQueue(&core->state),
                 group.tiles.GetData(), core->tiles_4E0.GetTileIndex(), group.tiles.GetByteCount(), OBJ_VRAM0);
         }
         DrawFrisbeeSpriteGroup(core, group, parameters);
@@ -2218,9 +2165,7 @@ extern "C" void DrawFrisbeeRound(FrisbeeCore * core)
 
     if (core->sprite_430.visible == 1)
     {
-        ReadFrisbeeSpriteGroupInto(&workspace, core->sprite_430.resource);
-        CopyFrisbeeGroupReturnSlot(&workspace, &workspace, sizeof(IndexedResourceGroupResult));
-        group = FrisbeeReturnedGroup(workspace);
+        group = core->sprite_430.resource.GetGroupData();
         parameters = core->sprite_430.parameters;
         parameters.x = (core->dog_x >> 16) - core->course_scroll_x;
         parameters.y = (core->dog_y >> 16) - (core->reward_icon_rise + 8);
@@ -2230,7 +2175,7 @@ extern "C" void DrawFrisbeeRound(FrisbeeCore * core)
         parameters.mosaic = 1;
         if (core->sprite_430.animation_update.flags.group_changed)
         {
-            QueueFrisbeeDrawTransfer(workspace, GetHardwareDmaQueue(&core->state),
+            QueueFrisbeeDrawTransfer(GetHardwareDmaQueue(&core->state),
                 group.tiles.GetData(), core->tiles_4F0.GetTileIndex(), group.tiles.GetByteCount(), OBJ_VRAM0);
         }
         DrawFrisbeeSpriteGroup(core, group, parameters);
@@ -2238,9 +2183,7 @@ extern "C" void DrawFrisbeeRound(FrisbeeCore * core)
 
     if (core->sprite_388.visible == 1)
     {
-        ReadFrisbeeSpriteGroupInto(&workspace, core->sprite_388.resource);
-        CopyFrisbeeGroupReturnSlot(&workspace, &workspace, sizeof(IndexedResourceGroupResult));
-        group = FrisbeeReturnedGroup(workspace);
+        group = core->sprite_388.resource.GetGroupData();
         parameters = core->sprite_388.parameters;
         parameters.x = (core->disc_x >> 16) - core->course_scroll_x;
         parameters.y = core->disc_y >> 16;
@@ -2250,7 +2193,7 @@ extern "C" void DrawFrisbeeRound(FrisbeeCore * core)
         parameters.mosaic = 1;
         if (core->sprite_388.animation_update.flags.group_changed)
         {
-            QueueFrisbeeDrawTransfer(workspace, GetHardwareDmaQueue(&core->state),
+            QueueFrisbeeDrawTransfer(GetHardwareDmaQueue(&core->state),
                 group.tiles.GetData(), core->tiles_4D0.GetTileIndex(), group.tiles.GetByteCount(), OBJ_VRAM0);
         }
         DrawFrisbeeSpriteGroup(core, group, parameters);
@@ -2258,9 +2201,7 @@ extern "C" void DrawFrisbeeRound(FrisbeeCore * core)
 
     if (core->sprite_318.visible == 1)
     {
-        ReadFrisbeeSpriteGroupInto(&workspace, core->sprite_318.resource);
-        CopyFrisbeeGroupReturnSlot(&workspace, &workspace, sizeof(IndexedResourceGroupResult));
-        group = FrisbeeReturnedGroup(workspace);
+        group = core->sprite_318.resource.GetGroupData();
         parameters = core->sprite_318.parameters;
         parameters.x = (core->disc_x >> 16) - core->course_scroll_x;
         parameters.y = core->disc_y >> 16;
@@ -2270,7 +2211,7 @@ extern "C" void DrawFrisbeeRound(FrisbeeCore * core)
         parameters.mosaic = 1;
         if (core->sprite_318.animation_update.flags.group_changed)
         {
-            QueueFrisbeeDrawTransfer(workspace, GetHardwareDmaQueue(&core->state),
+            QueueFrisbeeDrawTransfer(GetHardwareDmaQueue(&core->state),
                 group.tiles.GetData(), core->tiles_4B8.GetTileIndex(), group.tiles.GetByteCount(), OBJ_VRAM0);
         }
         DrawFrisbeeSpriteGroup(core, group, parameters);
@@ -2279,9 +2220,7 @@ extern "C" void DrawFrisbeeRound(FrisbeeCore * core)
     if (core->course_scroll_x <= 255)
     {
         ResolveIndexedResourceHandle(&core->sprite_2E0.resource, ANIMATION_ID_2331);
-        ReadFrisbeeSpriteGroupInto(&workspace, core->sprite_2E0.resource);
-        CopyFrisbeeGroupReturnSlot(&workspace, &workspace, sizeof(IndexedResourceGroupResult));
-        group = FrisbeeReturnedGroup(workspace);
+        group = core->sprite_2E0.resource.GetGroupData();
         parameters = core->sprite_2E0.parameters;
         parameters.x = 64 - core->course_scroll_x;
         parameters.y = 80;
@@ -2293,13 +2232,7 @@ extern "C" void DrawFrisbeeRound(FrisbeeCore * core)
     }
 
     ResolveIndexedResourceHandle(&core->sprite_2E0.resource, ANIMATION_ID_2330);
-    {
-        // Retain this group's destination across the native return call.
-        IndexedResourceGroupResult * group_destination = &group;
-        ReadFrisbeeSpriteGroupInto(&workspace, core->sprite_2E0.resource);
-        CopyFrisbeeGroupReturnSlot(&workspace, &workspace, sizeof(IndexedResourceGroupResult));
-        *group_destination = FrisbeeReturnedGroup(workspace);
-    }
+    group = core->sprite_2E0.resource.GetGroupData();
 
     parameters = core->sprite_2E0.parameters;
     parameters.x = (core->dog_x >> 16) - core->course_scroll_x;
@@ -2312,9 +2245,7 @@ extern "C" void DrawFrisbeeRound(FrisbeeCore * core)
     if (core->sprite_318.visible == 1)
     {
         ResolveIndexedResourceHandle(&core->sprite_2E0.resource, ANIMATION_ID_2330);
-        ReadFrisbeeSpriteGroupInto(&workspace, core->sprite_2E0.resource);
-        CopyFrisbeeGroupReturnSlot(&workspace, &workspace, sizeof(IndexedResourceGroupResult));
-        group = FrisbeeReturnedGroup(workspace);
+        group = core->sprite_2E0.resource.GetGroupData();
         parameters = core->sprite_2E0.parameters;
         parameters.x = (core->disc_x >> 16) - core->course_scroll_x;
         parameters.y = 80;
