@@ -98,7 +98,7 @@ struct HarvestSpriteWateringCore : HardwareContext {
     void UpdateDirection();
     void HandleWateringInput();
     void UpdateMotion();
-    void FinishRound();
+    void PrepareRound();
 
     // Four-by-two tile buffers: one timer and the result rows.
     // Drawing starts at +4 in each 0x104-byte buffer; the prefix stays unk.
@@ -163,10 +163,10 @@ struct HarvestSpriteWateringCore : HardwareContext {
     HardwareSoundMainCommand sound_main;
     WateringMinigameTileHandles tiles;
     u32 phase;
-    u32 unk_8A0;
+    i32 demonstration_state;
     u32 animations_paused;
     u32 result_phase;
-    u32 unk_8AC;
+    i32 round_index;
     u32 difficulty_index;
     u8 sprite_x;
     u8 sprite_y;
@@ -206,13 +206,6 @@ struct HarvestSpriteWateringCore : HardwareContext {
     u8 experience;
 };
 
-struct WateringMinigameDifficulty {
-    u8 unk_00;
-    u8 plant_count;
-    u16 unk_02;
-};
-extern WateringMinigameDifficulty const gWateringMinigameDifficulties[8];
-extern "C" void UpdateWateringCountdown(HarvestSpriteWateringCore * core, i32 frame);
 extern char const gText_HarvestSpriteMiniGame_Watering_ExplanationQuestion[];
 extern char const gText_HarvestSpriteMiniGame_Watering_Yes[];
 extern char const gText_HarvestSpriteMiniGame_Watering_No[];
@@ -243,7 +236,6 @@ extern u8 const gCharacterEmotionBubbleArchive[];
 extern u8 const gMinigameClearBannerArchive[];
 extern u8 const gMinigameMissBannerArchive[];
 
-extern "C" void LoadWateringMinigameGraphics(HarvestSpriteWateringCore * core);
 extern u8 const gWateringMinigameBg2TilemapLz[];
 extern u8 const gWateringMinigameBg1TilemapLz[];
 extern u8 const gWateringMinigameBgTilesLz[];
