@@ -322,14 +322,6 @@ void RenderNameInputName(NewGameNameInputCore * core)
     AppendTextDmaTransfer(queue, transfer);
 }
 
-static inline void QueueNameInputButtons(HardwareDmaQueue * queue,
-    NewGameNameInputKeyboardBuffer const & buffer, u32 end_offset, u32 bytes)
-{
-    DmaTransferDescriptor transfer;
-    transfer.SetCopy(buffer.TileData(), BG_CHAR_BLOCKS[0] + (end_offset - bytes), bytes);
-    AppendTextDmaTransfer(queue, transfer);
-}
-
 static inline void QueueNameInputRow(HardwareDmaQueue * queue, void const * source, u32 offset, u32 bytes)
 {
     QueueNameInputTiles(queue, source, BG_CHAR_BLOCKS[0] + offset, bytes);
@@ -377,13 +369,8 @@ void RenderNameInputKeyboard(NewGameNameInputCore * core)
 #endif
         break;
     }
-#if defined(REGION_DE)
     QueueNameInputTiles(GetHardwareDmaQueue(&core->state),
         core->keyboard_buffers[Buttons].TileData(), BG_CHAR_BLOCKS[0] + Buttons * bytes, bytes);
-#elif defined(REGION_JP) || defined(REGION_US) || defined(REGION_EU)
-    QueueNameInputButtons(GetHardwareDmaQueue(&core->state),
-        core->keyboard_buffers[Buttons], NEW_GAME_NAME_INPUT_KEYBOARD_BUFFER_COUNT * bytes, bytes);
-#endif
     core->keyboard_redraw_pending = 0;
 }
 

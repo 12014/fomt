@@ -307,55 +307,27 @@ enum NewGameDisplayOptionBit {
     NAMEPLATE_DISPLAY_BIT = 3,
 };
 
-static inline void ApplyDisplayVisibility(NewGameMenuCore * core,
-    GameDisplayOptions const & display, NewGameMenuSpriteAttributes const & sprite)
-{
-    u8 const & options = reinterpret_cast<u8 const &>(display);
-    u8 hide_clock = !((options >> CLOCK_DISPLAY_BIT) & 1);
-    core->choices[3] = hide_clock;
-    SubmitNewGameMenuChoiceSprite(core, 3, sprite);
-    u8 hide_portrait = !((options >> PORTRAIT_DISPLAY_BIT) & 1);
-    core->choices[4] = hide_portrait;
-    SubmitNewGameMenuChoiceSprite(core, 4, sprite);
-    u8 hide_nameplate = !((options >> NAMEPLATE_DISPLAY_BIT) & 1);
-    core->choices[5] = hide_nameplate;
-    SubmitNewGameMenuChoiceSprite(core, 5, sprite);
-}
-
 // The running scene and the title menu read their options from different owners.
-static inline void ApplyCurrentDisplayOptions(NewGameMenuCore * core, GameDisplayOptions const & display)
+static inline void ApplyDisplayOptions(NewGameMenuCore * core, GameDisplayOptions const & display)
 {
     NewGameMenuSpriteAttributes const & sprite = core->option_attributes;
-    // Keep the packed-bit test as the Thumb conditional used by the original menu.
-    register u32 choice asm("r1") = 0;
-    u32 raw;
-    memcpy(&raw, &display, sizeof(raw));
-    register u32 bit asm("r0") = raw << 31;
-    asm("cmp %1, #0\n\t"
-        "beq 1f\n\t"
-        "mov %0, #1\n"
-        "1:"
-        : "+l"(choice) : "l"(bit) : "cc");
-    core->choices[2] = choice;
-    SubmitNewGameMenuChoiceSprite(core, 2, sprite);
-    ApplyDisplayVisibility(core, display, sprite);
-}
-
-static inline void ApplySlotDisplayOptions(NewGameMenuCore * core, GameDisplayOptions const & display)
-{
-    NewGameMenuSpriteAttributes const & sprite = core->option_attributes;
+    // Keep the packed option test separate from the conditional choice update.
     register u32 choice asm("r1") = 0;
     asm ("" : : "l"(choice));
-    u32 raw;
-    memcpy(&raw, &display, sizeof(raw));
-    register u32 bit asm("r0") = raw << 31;
+    register u32 bit asm("r0") = static_cast<u32>(display.control_scheme) << 31;
     asm ("" : : "l"(bit));
     if (bit != 0)
         choice = 1;
     asm ("" : : "l"(choice));
     core->choices[2] = choice;
     SubmitNewGameMenuChoiceSprite(core, 2, sprite);
-    ApplyDisplayVisibility(core, display, sprite);
+
+    core->choices[3] = (display.show_clock == false);
+    SubmitNewGameMenuChoiceSprite(core, 3, sprite);
+    core->choices[4] = (display.show_portrait == false);
+    SubmitNewGameMenuChoiceSprite(core, 4, sprite);
+    core->choices[5] = (display.show_nameplate == false);
+    SubmitNewGameMenuChoiceSprite(core, 5, sprite);
 }
 
 NewGameMenuCore::NewGameMenuCore(GameStateSaveImage * save, SceneTransitionOwner next)
@@ -404,10 +376,12 @@ NewGameMenuCore::NewGameMenuCore(GameStateSaveImage * save, SceneTransitionOwner
     if (current_save != nullptr) {
         choices[0] = 0;
         choices[1] = last_save_slot != 0;
+        // Keep the running save and its display settings in separate registers.
         register GameStateSaveImage const * image asm("r0") = current_save;
         asm ("" : "+l"(image));
-        GameDisplayOptions const & display = image->display_options;
-        ApplyCurrentDisplayOptions(this, display);
+        register GameDisplayOptions const * settings asm("r5") = &image->display_options;
+        asm("" : : "l"(settings));
+        ApplyDisplayOptions(this, *settings);
     } else {
         active_row = 1;
         choices[0] = 1;
@@ -415,29 +389,22 @@ NewGameMenuCore::NewGameMenuCore(GameStateSaveImage * save, SceneTransitionOwner
         // Form the indexed byte address first, then project the save-options member.
         register u32 offset asm("r0") = choices[1] * sizeof(GameDisplayOptions);
         asm("" : "+l"(offset));
-        register u8 const * object asm("r4");
-        asm ("add %0, %1, %2" : "=l"(object) : "l"(offset), "l"(this));
+        register uptr object asm("r4") = offset + reinterpret_cast<uptr>(this);
+        asm("" : : "l"(object));
         GameDisplayOptions const & display = *reinterpret_cast<GameDisplayOptions const *>(
             object + offsetof(NewGameMenuCore, saved_display_options));
-        ApplySlotDisplayOptions(this, display);
+        ApplyDisplayOptions(this, display);
     }
 }
 
-// Pass the hidden return slot before loading the virtual entry, so the
-// subsequent native copy materializes its own stack address.
-static inline void ReadNewGameCursorGroup(IndexedResourceGroupResult * storage,
-    NewGameMenuCore * core, IndexedResourceHandle * selector)
+// Bind the returned group by reference to keep the cursor copy in its return slot.
+static inline void SetNewGameCursorSprite(NewGameMenuCore * core,
+    IndexedResourceGroupResult const & cursor_group)
 {
-    IndexedResourceProvider const * provider = core->selector_resource.resource;
-    typedef void (*ReadGroup)(IndexedResourceGroupResult *, IndexedResourceProvider const *, u16);
-    ReadGroup const * vtable = *reinterpret_cast<ReadGroup const * const *>(provider);
-    u16 const group = core->selector_resource.resolved_resource[selector->current_entry_index].group_index;
-
-    register IndexedResourceGroupResult * output asm("r0") = storage;
-    asm volatile ("" : "+l"(output) : "l"(group) : "memory");
-    // The provider ABI places GetGroupData at byte offset 0x10.
-    enum { GET_GROUP_DATA_ENTRY = 4 };
-    vtable[GET_GROUP_DATA_ENTRY](output, provider, group);
+    HardwareSpriteOamRecord const & sprite = *cursor_group.sprites.Data();
+    // Copy the raw OAM byte without sign-extending the Y bitfield.
+    core->selector_attributes.bits.y = static_cast<u32>(sprite.y) & 0xff;
+    core->selector_attributes.bits.x = sprite.x;
 }
 
 // The zero high halfword keeps the input masks live until register allocation.
@@ -499,37 +466,11 @@ SceneTransitionOwner RunNewGameMenuCore(NewGameMenuCore * core)
         switch (*current_phase) {
         case NEW_GAME_MENU_SELECTION: {
             {
-                // Keep the selector in r4 across the animation update and draw.
-                register IndexedResourceHandle * selector asm("r4") = &core->selector_resource;
-                register i32 group_changed asm("r0");
-                asm volatile ("add %1, %0, #0\n\t"
-                              "bl UpdateIndexedResourceHandle\n\t"
-                              "lsl %1, %1, #30"
-                    : "+l"(selector), "=l"(group_changed)
-                    : : "r1", "r2", "r3", "lr", "cc", "memory");
-                if (group_changed < 0) {
-                    u32 storage[sizeof(IndexedResourceGroupResult) / sizeof(u32)];
-                    ReadNewGameCursorGroup(reinterpret_cast<IndexedResourceGroupResult *>(storage), core, selector);
-
-                    // The native aggregate copy uses the same return slot on both sides.
-                    register IndexedResourceGroupResult * source asm("r1") =
-                        reinterpret_cast<IndexedResourceGroupResult *>(storage);
-                    asm volatile ("add r0, %0, #0\n\t"
-                                  "mov r2, %1\n\t"
-                                  "bl memcpy"
-                        : "+l"(source) : "I"(sizeof(IndexedResourceGroupResult))
-                        : "r0", "r2", "r3", "lr", "cc", "memory");
-
-                    IndexedResourceGroupResult const & cursor_group =
-                        *reinterpret_cast<IndexedResourceGroupResult *>(storage);
-                    HardwareSpriteOamRecord const & sprite = *cursor_group.sprites.Data();
-                    core->selector_attributes.bits.y = *reinterpret_cast<u8 const *>(&sprite);
-                    core->selector_attributes.bits.x = sprite.x;
-
-                    // Reuse the live selector address when finding the active row.
-                    asm ("" : "+l"(selector));
-                    u32 const & active_row = *reinterpret_cast<u32 const *>(reinterpret_cast<uptr>(selector)
-                        + offsetof(NewGameMenuCore, active_row) - offsetof(NewGameMenuCore, selector_resource));
+                IndexedResourceHandle * selector = &core->selector_resource;
+                IndexedResourceUpdateResult update = UpdateIndexedResourceHandle(selector);
+                if (update.flags.group_changed) {
+                    SetNewGameCursorSprite(core, selector->GetGroupData());
+                    u32 const & active_row = core->active_row;
                     SubmitNewGameMenuChoiceSprite(core, active_row, core->selector_attributes);
                     SubmitNewGameMenuCursorSprite(core, active_row,
                         core->current_save ? core->selector_attributes : core->option_attributes);
@@ -647,24 +588,18 @@ SceneTransitionOwner RunNewGameMenuCore(NewGameMenuCore * core)
                     UpdateNewGameMenuStatusText(core);
 
                     u32 slot = core->choices[1];
-                    u32 offset = slot * sizeof(GameDisplayOptions);
-                    u32 options_offset;
-                    register GameDisplayOptions const * options asm("r4");
-                    // Keep the slot stride addition ahead of the member offset.
-                    asm ("add %0, %2, %3\n\t"
-                         "mov %1, %4\n\t"
-                         "lsl %1, %1, #1\n\t"
-                         "add %0, %0, %1"
-                        : "=&l"(options), "=&l"(options_offset)
-                        : "l"(offset), "l"(core),
-                          "I"(offsetof(NewGameMenuCore, saved_display_options) / 2)
-                        : "cc");
-
+                    // Form the slot stride before adding the saved options offset.
+                    register u32 offset asm("r0") = slot * sizeof(GameDisplayOptions);
+                    asm("" : "+l"(offset));
+                    register uptr object asm("r4") = offset + reinterpret_cast<uptr>(core);
+                    asm("" : : "l"(object));
+                    GameDisplayOptions const * options = reinterpret_cast<GameDisplayOptions const *>(
+                        object + offsetof(NewGameMenuCore, saved_display_options));
                     u8 const * flags = reinterpret_cast<u8 const *>(options);
                     {
                         // The control choice reads the packed word, while the other choices read its low byte.
                         u8 control_choice = 0;
-                        if ((*reinterpret_cast<u32 const *>(flags) << 31) != 0) {
+                        if (options->control_scheme != 0) {
                             control_choice = 1;
                             // Keep the initializer's row counter live on this path.
                             row = 7;

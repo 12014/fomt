@@ -1291,12 +1291,6 @@ static inline void QueueFlashDmaTile(HardwareDmaQueue * queue, DmaTransferDescri
     }
 }
 
-static inline void SetFlashBackgroundControl(u16 * destination, u16 * shadow, u16 value)
-{
-    *shadow = value;
-    *destination = value;
-}
-
 void GameScene::FlashScreenColor(u32 color)
 {
     u32 map_entry;
@@ -1317,8 +1311,8 @@ void GameScene::FlashScreenColor(u32 color)
     {
         HardwareDisplayRegisterValue shadow;
         DmaTransferDescriptor palette;
-        SetFlashBackgroundControl(&current->display.registers.background_control[0], &shadow.value,
-            BGCNT_CHARBASE(3) | BGCNT_SCREENBASE(31));
+        shadow.value = BGCNT_CHARBASE(3) | BGCNT_SCREENBASE(31);
+        current->display.registers.background_control[0] = shadow.value;
         // The two offset writes each pass through the halfword scratch slot.
         static_cast<volatile u16 &>(shadow.value) = 0;
         registers->background_scroll[0][0] = 0;

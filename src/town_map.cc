@@ -478,14 +478,6 @@ static inline char * AppendTownMapFarmName(char * text, GameStateSaveImage const
     return AppendTownMapFarmName(text, name);
 }
 
-static inline void SetTownMapShelfLocation(Location * location)
-{
-    u32 map = MAP_FARMHOUSE;
-    location->map = static_cast<MaryMapId>(map);
-    location->x = 0;
-    location->y = 0;
-}
-
 enum TownMapMarkerIndex {
     TOWN_MAP_MARKER_PLAYER,
     TOWN_MAP_MARKER_DOG,
@@ -719,7 +711,10 @@ TownMapUiScene::TownMapUiScene(GameStateSaveImage * image, SceneTransitionOwner 
                 AddTownMapMarker(core, &core->save->ball_location, TOWN_MAP_MARKER_BALL);
             } else {
                 Location * location = TOWN_MAP_CONSTRUCT_LOCATION(state, TOWN_MAP_HALFWORD_DEPENDENCY(core));
-                SetTownMapShelfLocation(location);
+                MaryMapId map = MAP_FARMHOUSE;
+                location->map = map;
+                location->x = 0;
+                location->y = 0;
                 AddTownMapMarker(core, location, TOWN_MAP_MARKER_BALL);
             }
         }
