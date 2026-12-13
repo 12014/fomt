@@ -1080,7 +1080,7 @@ MapTerrainView GameSceneWorld::GetMapTerrain(u32 map_id)
     return MapTerrainView(attributes, indices, width, height);
 }
 
-// Keep library calls for fixed-size palettes and six-byte locations instead of inline copies.
+// Keep the library copy for palette banks instead of expanding it into word transfers.
 extern "C" void * CopyWorldBytes(void *, void const *, size_t) asm("memcpy");
 
 static inline void FillSpritePaletteTint(u16 * first, u16 * last, u32 const * value)
@@ -3235,28 +3235,7 @@ bool GameSceneWorld::GrazeNearestMatureGrass(Vec2 const & position)
 
 extern "C" void ClearWeedsUnderFarmEntities(GameSceneWorld & world);
 
-// The packed location starts with the map ID, followed by two signed coordinates.
-struct RecoveryLocationBits
-{
-    u32 map : 10;
-    u32 x_low : 6;
-    u32 x_high : 10;
-    u32 y_low : 6;
-    u32 y_high : 10;
-    u32 padding : 6;
-};
-
-typedef void (*RecoveryBoxEntry)(Box *, AEntity const *);
-
-static inline void GetRecoveryBox(Box * result, AEntity const * entity, RecoveryBoxEntry * vtable)
-{
-    // The hidden Box result must be in r0 before loading the virtual method.
-    register Box * target asm("r0") = result;
-    RecoveryBoxEntry method = vtable[3];
-    method(target, entity);
-}
-
-static inline void InitializeRecoveryTerrain(MapTerrainView * out, GameSceneWorld * world)
+static inline MapTerrainView * InitializeRecoveryTerrain(void * out, GameSceneWorld * world)
 {
     MapData const * descriptor = GetMapData(world->data.map.value->map_data_id);
     u16 width = descriptor->width;
@@ -3266,88 +3245,30 @@ static inline void InitializeRecoveryTerrain(MapTerrainView * out, GameSceneWorl
     GetMapData(map->map_data_id);
     u8 const * indices = nullptr;
     FieldRenderTileAttributes const * attributes = map->tile_attributes;
-    new (out) MapTerrainView(attributes, indices, width, height);
+    return new (InPlace, out) MapTerrainView(attributes, indices, width, height);
 }
 
-static inline void InitializeFarmRecoveryTerrain(MapTerrainView * terrain, FieldRenderTileAttributes const * attributes, u16 width, u16 height)
+static inline void SetRecoveredActorLocation(AActorEntity * actor, void * storage,
+    Location const & destination, u8 facing)
 {
-    new (terrain) MapTerrainView;
-    terrain->attributes = attributes;
-    terrain->indices = nullptr;
-    terrain->width = width;
-    terrain->height = height;
+    ActorLocation * position = new (InPlace, storage) ActorLocation;
+    // Keep the facing value in a word across the six-byte base assignment.
+    u32 const direction = facing;
+    Location & location = *position;
+    location = destination;
+    position->facing = direction;
+    actor->SetLocation(*position);
 }
 
-static inline void CopyRecoveryActorLocation(ActorLocation * out, RecoveryLocationBits * encoded, u8 flag)
+static inline Location & PackRecoveryLocation(void * storage, u32 map, u32 x, u32 y)
 {
-    new (out) ActorLocation;
-    CopyWorldBytes(out, encoded, sizeof(Location));
-    out->facing = flag;
-}
-
-static inline void PackRecoveryLocation(RecoveryLocationBits * encoded, u32 map, i16 x, i16 y)
-{
-    u32 coordinate_bits = map;
-    new (encoded) RecoveryLocationBits;
-    encoded->map = coordinate_bits;
-    coordinate_bits = static_cast<u16>(x);
-    coordinate_bits &= 63;
-    encoded->x_low = coordinate_bits;
-    coordinate_bits = static_cast<u16>(x) >> 6;
-    encoded->x_high = coordinate_bits;
-    coordinate_bits = static_cast<u16>(y);
-    coordinate_bits &= 63;
-    encoded->y_low = coordinate_bits;
-    coordinate_bits = static_cast<u16>(y) >> 6;
-    encoded->y_high = coordinate_bits;
-}
-
-static inline void SetRecoveryMapOrigin(Location * position, u32 map, u32 zero)
-{
-    position->map = static_cast<MaryMapId>(map);
-    position->x = zero;
-    position->y = zero;
-}
-// Stall coordinates use separate temporaries for the original halfword write order.
-static inline void PackRecoveryLocationFromStall(RecoveryLocationBits * encoded, u32 map, i16 x, i16 y)
-{
-    new (encoded) RecoveryLocationBits;
-    encoded->map = map;
-    {
-        u32 coordinate_bits = static_cast<u16>(x);
-        coordinate_bits &= 63;
-        encoded->x_low = coordinate_bits;
-    }
-    {
-        u32 coordinate_bits = static_cast<u16>(x) >> 6;
-        encoded->x_high = coordinate_bits;
-    }
-    {
-        u32 coordinate_bits = static_cast<u16>(y);
-        coordinate_bits &= 63;
-        encoded->y_low = coordinate_bits;
-    }
-    {
-        u32 coordinate_bits = static_cast<u16>(y) >> 6;
-        encoded->y_high = coordinate_bits;
-    }
-}
-
-static inline void CopyRecoveryLocationFacingDown(ActorLocation * out, RecoveryLocationBits * encoded)
-{
-    u8 facing = 0;
-    new (out) ActorLocation;
-    CopyWorldBytes(out, encoded, sizeof(Location));
-    out->facing = facing;
+    return *new (InPlace, storage) Location(map, x, y);
 }
 
 void GameSceneWorld::RecoverWorldEntitiesForNewDay()
 {
-    // The terrain view and relocation data occupy the same stack storage in separate phases.
-    u8 recovery_storage[sizeof(MapTerrainView) + sizeof(ActorLocation)] ALIGN(4);
-    Box current_map_box;
-    Box farm_box;
-    Box other_map_box;
+    // Terrain checks finish before the actor and its source location reuse this storage.
+    u8 recovery_storage[sizeof(MapTerrainView) + sizeof(Location)] ALIGN(4);
     ClearWeedsUnderFarmEntities(*this);
     bool map_changed = false;
     for (i32 slot = 0; slot < static_cast<i32>(ARRAY_COUNT(data.entities)); slot++)
@@ -3405,45 +3326,30 @@ void GameSceneWorld::RecoverWorldEntitiesForNewDay()
                 if (entity_map == MAP_NONE)
                     goto RepositionEntity;
                 GameSceneWorldMap * current_map = data.map.value;
-                Box * local_box;
-                // Read the dispatch table before selecting the Box return slot.
-                RecoveryBoxEntry * const * vtable_slot = reinterpret_cast<RecoveryBoxEntry **>(
-                    reinterpret_cast<u8 *>(entity) + offsetof(AEntity, unk_10) + sizeof(entity->unk_10));
-                RecoveryBoxEntry * entity_vtable;
                 if (entity_map == current_map->map)
                 {
-                    InitializeRecoveryTerrain(reinterpret_cast<MapTerrainView *>(recovery_storage), this);
-                    entity_vtable = *vtable_slot;
-                    local_box = &current_map_box;
-                    // Both loaded terrain paths use this collision test.
-                    goto TestCurrentTerrain;
+                    MapTerrainView const * terrain = InitializeRecoveryTerrain(recovery_storage, this);
+                    Box const box = entity->GetBox();
+                    if (IsMapTerrainBoxBlocked(*terrain, box))
+                        needs_recovery = true;
                 }
                 else if (entity_map == MAP_FARM)
                 {
-                    {
-                        MapTerrainView * terrain = reinterpret_cast<MapTerrainView *>(recovery_storage);
-                        InitializeFarmRecoveryTerrain(terrain, farm_tile_attributes, 128, 88);
-                    }
-
-                    entity_vtable = *vtable_slot;
-                    local_box = &farm_box;
-                TestCurrentTerrain:
-                    GetRecoveryBox(local_box, entity, entity_vtable);
-                    if (!IsMapTerrainBoxBlocked(*reinterpret_cast<MapTerrainView *>(recovery_storage), *local_box))
-                        break;
-                    goto RepositionEntity;
+                    MapTerrainView const * terrain = new (InPlace, recovery_storage)
+                        MapTerrainView(farm_tile_attributes, 128, 88);
+                    Box const box = entity->GetBox();
+                    if (IsMapTerrainBoxBlocked(*terrain, box))
+                        needs_recovery = true;
                 }
                 else
                 {
                     // Temporarily open the entity map so its terrain can be tested.
-                    Location * origin = new (InPlace, recovery_storage) Location;
-                    SetRecoveryMapOrigin(origin, entity_map, 0);
+                    Location * origin = new (InPlace, recovery_storage) Location(entity_map, 0, 0);
                     current_map->SetLocation(*origin, 3, 0, 30);
                     map_changed = true;
-                    InitializeRecoveryTerrain(reinterpret_cast<MapTerrainView *>(recovery_storage), this);
-                    entity_vtable = *vtable_slot;
-                    GetRecoveryBox(&other_map_box, entity, entity_vtable);
-                    if (IsMapTerrainBoxBlocked(*reinterpret_cast<MapTerrainView *>(recovery_storage), other_map_box))
+                    MapTerrainView const * terrain = InitializeRecoveryTerrain(recovery_storage, this);
+                    Box const box = entity->GetBox();
+                    if (IsMapTerrainBoxBlocked(*terrain, box))
                         needs_recovery = true;
                 }
                 break;
@@ -3458,21 +3364,18 @@ void GameSceneWorld::RecoverWorldEntitiesForNewDay()
             case ENTITY_FARM_DOG:
                 if (entity)
                 {
-                    PackRecoveryLocation(reinterpret_cast<RecoveryLocationBits *>(recovery_storage + sizeof(MapTerrainView)), MAP_FARM, 382, 82);
-                    CopyRecoveryLocationFacingDown(
-                        reinterpret_cast<ActorLocation *>(recovery_storage),
-                        reinterpret_cast<RecoveryLocationBits *>(recovery_storage + sizeof(MapTerrainView)));
-                    static_cast<AActorEntity *>(entity)->SetLocation(*reinterpret_cast<ActorLocation *>(recovery_storage));
+                    // Only the dog uses the slot immediately after the full terrain view.
+                    Location const & destination = PackRecoveryLocation(recovery_storage + sizeof(MapTerrainView),
+                        MAP_FARM, 382, 82);
+                    SetRecoveredActorLocation(static_cast<AActorEntity *>(entity), recovery_storage, destination, 0);
                 }
                 break;
             case ENTITY_FARM_HORSE:
                 if (entity)
                 {
-                    PackRecoveryLocation(reinterpret_cast<RecoveryLocationBits *>(recovery_storage + sizeof(ActorLocation)), MAP_FARM, 752, 132);
-                    CopyRecoveryLocationFacingDown(
-                        reinterpret_cast<ActorLocation *>(recovery_storage),
-                        reinterpret_cast<RecoveryLocationBits *>(recovery_storage + sizeof(ActorLocation)));
-                    static_cast<AActorEntity *>(entity)->SetLocation(*reinterpret_cast<ActorLocation *>(recovery_storage));
+                    Location const & destination = PackRecoveryLocation(recovery_storage + sizeof(ActorLocation),
+                        MAP_FARM, 752, 132);
+                    SetRecoveredActorLocation(static_cast<AActorEntity *>(entity), recovery_storage, destination, 0);
                 }
                 break;
             case ENTITY_ANIMAL_CHICKEN_SLOT_1:
@@ -3491,21 +3394,16 @@ void GameSceneWorld::RecoverWorldEntitiesForNewDay()
                         i32 stall_index = slot_id - ENTITY_ANIMAL_CHICKEN_SLOT_1;
                         Vec2 stall_location;
                         stall_location = save->farm.coop.method_0800C6F0(stall_index);
-                        PackRecoveryLocationFromStall(
-                            reinterpret_cast<RecoveryLocationBits *>(recovery_storage + sizeof(ActorLocation)),
+                        Location const & destination = PackRecoveryLocation(recovery_storage + sizeof(ActorLocation),
                             MAP_CHICKEN_COOP, stall_location.x, stall_location.y);
-                        CopyRecoveryActorLocation(
-                            reinterpret_cast<ActorLocation *>(recovery_storage),
-                            reinterpret_cast<RecoveryLocationBits *>(recovery_storage + sizeof(ActorLocation)), 1);
+                        SetRecoveredActorLocation(static_cast<AActorEntity *>(entity), recovery_storage, destination, 1);
                     }
                     else
                     {
-                        PackRecoveryLocation(reinterpret_cast<RecoveryLocationBits *>(recovery_storage + sizeof(ActorLocation)), MAP_FARM, 143, 524);
-                        CopyRecoveryLocationFacingDown(
-                            reinterpret_cast<ActorLocation *>(recovery_storage),
-                            reinterpret_cast<RecoveryLocationBits *>(recovery_storage + sizeof(ActorLocation)));
+                        Location const & destination = PackRecoveryLocation(recovery_storage + sizeof(ActorLocation),
+                            MAP_FARM, 143, 524);
+                        SetRecoveredActorLocation(static_cast<AActorEntity *>(entity), recovery_storage, destination, 0);
                     }
-                    static_cast<AActorEntity *>(entity)->SetLocation(*reinterpret_cast<ActorLocation *>(recovery_storage));
                 }
                 break;
             case COOP_EGG_ENTITY_SLOT_1:
@@ -3546,23 +3444,17 @@ void GameSceneWorld::RecoverWorldEntitiesForNewDay()
                         i32 stall_index = slot_id - ENTITY_BARN_ANIMAL_SLOT_1;
                         Vec2 stall_location;
                         stall_location = save->farm.barn.method_0800D074(stall_index);
-                        PackRecoveryLocationFromStall(
-                            reinterpret_cast<RecoveryLocationBits *>(recovery_storage + sizeof(ActorLocation)),
+                        Location const & destination = PackRecoveryLocation(recovery_storage + sizeof(ActorLocation),
                             MAP_BARN, stall_location.x, stall_location.y);
-                        stall_index = (u32)stall_index >> 2;
-                        stall_index &= 1;
-                        CopyRecoveryActorLocation(
-                            reinterpret_cast<ActorLocation *>(recovery_storage),
-                            reinterpret_cast<RecoveryLocationBits *>(recovery_storage + sizeof(ActorLocation)), stall_index);
+                        u32 const facing = (static_cast<u32>(stall_index) >> 2) & 1;
+                        SetRecoveredActorLocation(static_cast<AActorEntity *>(entity), recovery_storage, destination, facing);
                     }
                     else
                     {
-                        PackRecoveryLocation(reinterpret_cast<RecoveryLocationBits *>(recovery_storage + sizeof(ActorLocation)), MAP_FARM, 504, 132);
-                        CopyRecoveryLocationFacingDown(
-                            reinterpret_cast<ActorLocation *>(recovery_storage),
-                            reinterpret_cast<RecoveryLocationBits *>(recovery_storage + sizeof(ActorLocation)));
+                        Location const & destination = PackRecoveryLocation(recovery_storage + sizeof(ActorLocation),
+                            MAP_FARM, 504, 132);
+                        SetRecoveredActorLocation(static_cast<AActorEntity *>(entity), recovery_storage, destination, 0);
                     }
-                    static_cast<AActorEntity *>(entity)->SetLocation(*reinterpret_cast<ActorLocation *>(recovery_storage));
                 }
                 break;
             case ENTITY_BASKET:
