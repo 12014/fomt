@@ -16,32 +16,36 @@ struct BeachCafeShopOrder {
     i32 fatigue_change;
 };
 
-// The transfer retains the erased owner slot and its cached typed order.
-
 #pragma interface "src/scene_beach_cafe_shop.cc"
 struct BeachCafeShopOrderTransfer {
-    void * & source;
+    BeachCafeShopOrder * & source;
     BeachCafeShopOrder * value;
-    BeachCafeShopOrderTransfer(void * & input, BeachCafeShopOrder * order)
+    BeachCafeShopOrderTransfer(BeachCafeShopOrder * & input, BeachCafeShopOrder * order)
         : source(input), value(order) {}
-    BeachCafeShopOrder * release() const { source = nullptr; return value; }
+
+    BeachCafeShopOrder * release() const
+    {
+        BeachCafeShopOrder * result = value;
+        source = nullptr;
+        return result;
+    }
 };
 
 struct BeachCafeShopOrderOwner {
-    void * value;
+    BeachCafeShopOrder * value;
     BeachCafeShopOrder * release()
     {
-        BeachCafeShopOrder * result = static_cast<BeachCafeShopOrder *>(value);
+        BeachCafeShopOrder * result = value;
         value = nullptr;
         return result;
     }
     explicit BeachCafeShopOrderOwner(BeachCafeShopOrder * input = nullptr) : value(input) {}
     BeachCafeShopOrderOwner(BeachCafeShopOrderOwner & other) : value(other.release()) {}
     BeachCafeShopOrderOwner(BeachCafeShopOrderTransfer transfer) : value(transfer.release()) {}
-    ~BeachCafeShopOrderOwner() { delete static_cast<BeachCafeShopOrder *>(value); }
+    ~BeachCafeShopOrderOwner() { delete value; }
     operator BeachCafeShopOrderTransfer()
     {
-        return BeachCafeShopOrderTransfer(value, static_cast<BeachCafeShopOrder *>(value));
+        return BeachCafeShopOrderTransfer(value, value);
     }
 };
 #pragma interface "scene_beach_cafe_shop.hh"
