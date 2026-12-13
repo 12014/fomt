@@ -602,39 +602,30 @@ void SupermarketPurchaseSceneCore::Run()
                             goto deliver_food;
                     }
 
-                    {
-                        // Load the shop receiver before the message address.
-                        register ShopScreenCore * screen asm("r0") = this;
-                        SetShopMessageText(screen, gText_Supermarket_ThankYou);
-                    }
+                    SetShopMessageText(this, gText_Supermarket_ThankYou);
                     dialog.ShowPortrait(TALK_PORTRAIT_JEFF_HAPPY);
                     *current_phase = receipt_phase;
                     break;
 
 deliver_food:
                     save->farm.farm_house.GetFridge()->AddAmountOf(selected->item_id, unplaced);
-                    // Keep the receiver in r0 before loading either regional receipt.
                     if (all_delivered) {
-                        register ShopScreenCore * screen asm("r0") = this;
 #if defined(REGION_JP)
-                        SetShopMessageText(screen, gText_Supermarket_FoodDelivery);
+                        SetShopMessageText(this, gText_Supermarket_FoodDelivery);
 #elif defined(REGION_US) || defined(REGION_EU) || defined(REGION_DE)
-                        SetShopMessageText(screen, gText_Supermarket_DeliveryPartial);
+                        SetShopMessageText(this, gText_Supermarket_DeliveryPartial);
 #endif
                     } else {
-                        register ShopScreenCore * screen asm("r0") = this;
 #if defined(REGION_JP)
-                        SetShopMessageText(screen, gText_Supermarket_FoodDelivery_2);
+                        SetShopMessageText(this, gText_Supermarket_FoodDelivery_2);
 #elif defined(REGION_US) || defined(REGION_EU) || defined(REGION_DE)
-                        SetShopMessageText(screen, gText_Supermarket_FoodDelivery);
+                        SetShopMessageText(this, gText_Supermarket_FoodDelivery);
 #endif
                     }
                     dialog.ShowPortrait(TALK_PORTRAIT_JEFF_HAPPY);
                     phase = receipt_phase;
                 } else if (static_cast<u16>(GetHardwarePressedKeys(&state)) & B_BUTTON) {
-                    // Preserve the same receiver-first order on cancellation.
-                    register ShopScreenCore * screen asm("r0") = this;
-                    SetShopMessageText(screen, gText_Supermarket_FoodPurchaseConfirmation);
+                    SetShopMessageText(this, gText_Supermarket_FoodPurchaseConfirmation);
                     dialog.ShowPortrait(TALK_PORTRAIT_JEFF_AFRAID);
                     *current_phase = receipt_phase;
                 } else if (quantity_selector.IsActive()) {

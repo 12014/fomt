@@ -72,7 +72,7 @@ void SpecialMerchantShopSceneCore::DrawCatalog()
     register ShopScreenRow * first asm("r12") = rows.Begin();
     ShopScreenRow * const last = &rows[static_cast<u32 const volatile &>(rows.count)];
     register ShopScreenRow const * finish asm("r2") = last;
-    register ShopScreenRow * current asm("r1") = first;
+    ShopScreenRow * current = first;
     asm ("" : "+r"(first), "+r"(count_address));
     u32 const previous_count = *count_address;
     asm ("" : : "r"(current), "r"(finish));

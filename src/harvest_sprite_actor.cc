@@ -736,7 +736,7 @@ extern "C" bool IsHarvestSpriteWorkTargetAvailable(HarvestSpriteWorkTarget const
     }
     case HARVEST_SPRITE_TARGET_BARN_ANIMAL:
     {
-        register u32 entity_id asm("r1") = target->x_or_index + ENTITY_BARN_ANIMAL_SLOT_1;
+        u32 entity_id = target->x_or_index + ENTITY_BARN_ANIMAL_SLOT_1;
         // Evaluate the slot before fetching the GetEntity virtual function.
         asm("" : "+l"(entity_id));
         AnimalActor * animal = static_cast<AnimalActor *>(world->GetEntity(entity_id));
@@ -748,7 +748,7 @@ extern "C" bool IsHarvestSpriteWorkTargetAvailable(HarvestSpriteWorkTarget const
     }
     case HARVEST_SPRITE_TARGET_CHICKEN:
     {
-        register u32 entity_id asm("r1") = target->x_or_index + ENTITY_ANIMAL_CHICKEN_SLOT_1;
+        u32 entity_id = target->x_or_index + ENTITY_ANIMAL_CHICKEN_SLOT_1;
         // Evaluate the slot before fetching the GetEntity virtual function.
         asm("" : "+l"(entity_id));
         // The original queries the chicken entity and still rejects this target.
@@ -757,7 +757,7 @@ extern "C" bool IsHarvestSpriteWorkTargetAvailable(HarvestSpriteWorkTarget const
     }
     case HARVEST_SPRITE_TARGET_EGG:
     {
-        register u32 entity_id asm("r1") = target->x_or_index + COOP_EGG_ENTITY_SLOT_1;
+        u32 entity_id = target->x_or_index + COOP_EGG_ENTITY_SLOT_1;
         // Evaluate the slot before fetching the GetEntity virtual function.
         asm("" : "+l"(entity_id));
         return world->GetEntity(entity_id) != nullptr;

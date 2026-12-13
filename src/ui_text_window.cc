@@ -330,7 +330,7 @@ u32 UiTextWindow::Update(HardwareDisplayState * display, HardwareLinkedList * up
         if (upload_mode == 1) {
             UiTextWindowTileUploadCommand * tile_upload = &upload;
             if (!tile_upload->IsLinked()) {
-                register HardwareLinkedListVTable const * vtable asm("r0");
+                HardwareLinkedListVTable const * vtable;
                 // Load the append dispatch table with the original scratch register.
                 asm (
                     "mov r1, %1\n\t"
@@ -345,7 +345,7 @@ u32 UiTextWindow::Update(HardwareDisplayState * display, HardwareLinkedList * up
         display->registers.control.dispcnt &= ~(DISPCNT_BG0_ON << background);
         UiTextWindowTileUploadCommand * tile_upload = &upload;
         if (tile_upload->IsLinked()) {
-            register HardwareLinkedListVTable const * vtable asm("r0");
+            HardwareLinkedListVTable const * vtable;
             // The hidden path reads the same dispatch table through a different register.
             asm (
                 "mov r4, %1\n\t"

@@ -2480,7 +2480,7 @@ extern "C" void UpdatePlayerFootstepEffect(PlayerSpriteController & controller)
 
     // Keep the facing and alternating frame in the native register order.
     register i32 facing asm("r6") = actor.GetFacing();
-    register i32 variant asm("r5") = index & 1;
+    i32 variant = index & 1;
     asm("" : "+l"(variant), "+l"(facing));
 
     PlayerSpriteSlot & slot = *reinterpret_cast<PlayerSpriteSlot *>(storage + offset);
@@ -3856,7 +3856,7 @@ extern "C" void UpdatePlayerToolChargeInput(PlayerActor * player, HardwareInputS
     }
     // The held B key and the pressed L key occupy the same bit within
     // their respective bytes in a GBA key snapshot.
-    register u32 tool_key_bit asm("r5") = B_BUTTON;
+    u32 tool_key_bit = B_BUTTON;
     asm ("" : "+l"(tool_key_bit));
     if (static_cast<u8>(held.value & tool_key_bit)) {
         if (IsHeldItemEmpty(&player->farmer->held_item))
@@ -3884,11 +3884,11 @@ extern "C" void UpdatePlayerToolChargeInput(PlayerActor * player, HardwareInputS
             }
             return;
         }
-        register u8 const * key_bytes asm("r1") = pressed.bytes;
-        register u32 shoulder_keys asm("r3") = key_bytes[1];
-        register u32 primary_bit asm("r0") = A_BUTTON;
+        u8 const * key_bytes = pressed.bytes;
+        u32 shoulder_keys = key_bytes[1];
+        u32 primary_bit = A_BUTTON;
         asm ("" : "+l"(primary_bit));
-        register u32 cancel_pressed asm("r4") = primary_bit & shoulder_keys;
+        u32 cancel_pressed = primary_bit & shoulder_keys;
         if (cancel_pressed) {
             // The direction path already returned, so this is the cleared state.
             player->action_state = direction_bits;
@@ -4285,7 +4285,7 @@ extern "C" void UpdatePlayerPrimaryActionInput(PlayerActor * player, HardwareInp
         new (target) PrimaryActionLocation(*location);
         // The decision tree keeps separate Thumb registers for the two axes.
         register u32 direction asm("r0") = player->facing;
-        register u32 horizontal asm("r1") = direction;
+        u32 horizontal = direction;
         asm("" : "+l"(horizontal) : "l"(direction));
         if (direction == FACING_UP)
             goto tile_up;
@@ -4323,7 +4323,7 @@ tile_ready:
         // Keep the byte and halfword portions of Y in separate low registers.
         register PrimaryActionInputFrame const * source asm("r1") = &frame;
         asm("" : "+l"(source));
-        register u32 low_y asm("r2") = source->pickup_storage[3] >> 2;
+        u32 low_y = source->pickup_storage[3] >> 2;
         register u32 high_y asm("r0") = *reinterpret_cast<u16 const *>(source->pickup_storage + 4)
             & ((1u << MapBits) - 1);
         asm("" : "+l"(low_y), "+l"(high_y));

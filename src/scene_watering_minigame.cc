@@ -1455,12 +1455,12 @@ extern "C" void ShowWateringMinigameTargetScore(HarvestSpriteWateringCore * core
     // The score follows the translated prefix directly in JP and DE.
     {
         // Form the stack-buffer arguments before loading the text symbols.
-        register char * prefix_buffer asm("r0") = prefix_copy;
+        char * prefix_buffer = prefix_copy;
         asm("" : "+l"(prefix_buffer));
-        register char const * prefix asm("r4") = gText_HarvestSpriteMiniGame_Watering_ScorePrefix;
+        char const * prefix = gText_HarvestSpriteMiniGame_Watering_ScorePrefix;
         asm("" : : "l"(prefix));
         memcpy(prefix_buffer, prefix, PrefixBytes);
-        register char * suffix_buffer asm("r0") = suffix_copy;
+        char * suffix_buffer = suffix_copy;
         asm("" : "+l"(suffix_buffer));
         char const * suffix = gText_HarvestSpriteMiniGame_Watering_ScoreResultSuffix;
         asm("" : : "l"(suffix));

@@ -107,15 +107,11 @@ i32 CarpenterShopSceneCore::DrawCatalog()
     // The folded high half keeps the destruction cursor distinct from the first row.
     if (static_cast<u16>(rows.count) >> 16)
         current = list->entries;
-    register ShopScreenRow * it asm("r1") = current;
-    u32 old_count;
-    {
-        register u32 before asm("r2") = list->count;
-        old_count = before;
-        for (; it != stop; ++it)
-            it->~ShopScreenRow();
-        current = first;
-    }
+    ShopScreenRow * it = current;
+    u32 old_count = list->count;
+    for (; it != stop; ++it)
+        it->~ShopScreenRow();
+    current = first;
     list->count = old_count - (last - current);
 
     CarpenterCatalogEntry entry;

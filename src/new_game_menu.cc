@@ -314,7 +314,7 @@ static inline void ApplyDisplayOptions(NewGameMenuCore * core, GameDisplayOption
     // Keep the packed option test separate from the conditional choice update.
     register u32 choice asm("r1") = 0;
     asm ("" : : "l"(choice));
-    register u32 bit asm("r0") = static_cast<u32>(display.control_scheme) << 31;
+    u32 bit = static_cast<u32>(display.control_scheme) << 31;
     asm ("" : : "l"(bit));
     if (bit != 0)
         choice = 1;
@@ -379,7 +379,7 @@ NewGameMenuCore::NewGameMenuCore(GameStateSaveImage * save, SceneTransitionOwner
         // Keep the running save and its display settings in separate registers.
         register GameStateSaveImage const * image asm("r0") = current_save;
         asm ("" : "+l"(image));
-        register GameDisplayOptions const * settings asm("r5") = &image->display_options;
+        GameDisplayOptions const * settings = &image->display_options;
         asm("" : : "l"(settings));
         ApplyDisplayOptions(this, *settings);
     } else {

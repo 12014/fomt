@@ -688,10 +688,7 @@ static inline void DrawEventGroup(GameSceneGroupSprite * sprite, GameSceneSprite
         THUMB_REGISTER_SCOPE(4, asm("" : : "l"(group)));
         sprite->QueueTileUpload(*context->queue, group->tiles);
 
-        // Prepare the palette range and receiver before loading the tint.
-        register IndexedResourcePaletteRange * palettes asm("r1") = &group->palettes;
-        register GameSceneSpriteBase * target asm("r0") = sprite;
-        target->UploadPalettes(*palettes, tint);
+        sprite->UploadPalettes(group->palettes, tint);
         sprite->upload_pending = 0;
     }
 }

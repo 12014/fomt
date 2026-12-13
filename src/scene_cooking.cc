@@ -99,7 +99,7 @@ SceneTransitionOwner CookingSceneCore::Run()
                 asm ("" : "+l"(page_offset));
                 register u8 * page asm("r0") = reinterpret_cast<u8 *>(this) + page_offset;
                 asm ("" : "+l"(page));
-                register u8 zero asm("r5") = 0;
+                u8 zero = 0;
                 asm ("" : "+l"(zero));
                 *page = zero;
                 register u8 const * count asm("r1") = &recipe_count;
@@ -377,11 +377,11 @@ extern "C" void RenderCookingSelectionMarkers(CookingSceneCore *, u16, u16, u8);
 static inline void AppendCookingBlend(HardwareLinkedList * list, HardwareBlendObject * const & object)
 {
     // Keep the virtual table fetch before the queued object load.
-    register HardwareLinkedListVTable const * dispatch asm("r2") =
+    HardwareLinkedListVTable const * dispatch =
         *reinterpret_cast<HardwareLinkedListVTable const * const *>(
             reinterpret_cast<u8 const *>(&list->next) + sizeof(list->next));
     asm ("" : "+l"(dispatch));
-    register HardwareLinkBase * link asm("r1") = object;
+    HardwareLinkBase * link = object;
     asm ("" : "+l"(link));
     dispatch->append(list, link);
 }
@@ -431,7 +431,7 @@ extern "C" i16 RunSelectedCookingRecipe(CookingSceneCore * core)
             register HardwareDisplayRegisterValue * registers asm("r1") =
                 new (const_cast<u32 *>(&preparation_storage)) HardwareDisplayRegisterValue;
             asm ("" : "+l"(registers));
-            register u16 control asm("r2") = BLDCNT_TGT1_ALL;
+            u16 control = BLDCNT_TGT1_ALL;
             asm ("" : "+l"(control));
             WriteHardwareDisplayHalfword(registers->value, control);
             WriteHardwareDisplayHalfword(display->registers.blend_control, control);
@@ -616,7 +616,7 @@ extern "C" i16 SelectCookingUtensils(CookingSceneCore * core)
         UpdateHardwareFrame(core);
         UpdateHardwareInput(&core->state);
         // The Thumb switch dispatches on the state in r0.
-        register i32 current_state asm("r0") = state;
+        i32 current_state = state;
         asm("" : "+l"(current_state));
         switch (current_state) {
         case 0:
@@ -826,7 +826,7 @@ extern "C" i16 SelectCookingIngredients(CookingSceneCore * core)
         UpdateHardwareFrame(core);
         UpdateHardwareInput(&core->state);
         // The Thumb switch dispatches on the state in r0.
-        register u32 current_state asm("r0") = state;
+        u32 current_state = state;
         asm("" : "+l"(current_state));
         switch (current_state) {
         case 0:

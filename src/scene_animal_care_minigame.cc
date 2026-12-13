@@ -479,8 +479,8 @@ extern "C" void DrawAnimalCareMinigameFrame(HarvestSpriteAnimalCareCore * core)
                     *group = handle->Get()->GetGroupData();
                     HardwareDmaQueue * queue = GetHardwareDmaQueue(&core->state);
 
-                    // Keep the tile source in r5 across the tile-index lookup.
-                    register IndexedResourceTileUnit const * tile_source asm("r5") = group->tiles.data;
+                    // Preserve the tile source across the tile-index lookup.
+                    IndexedResourceTileUnit const * tile_source = group->tiles.data;
                     IndexedResourceTileUnit const * data;
                     asm("" : "=l"(data) : "0"(tile_source));
                     u32 offset = i * 4 + core->tiles.unk_40.GetTileIndex();
@@ -531,8 +531,8 @@ extern "C" void DrawAnimalCareMinigameFrame(HarvestSpriteAnimalCareCore * core)
                     *group = handle->Get()->GetGroupData();
                     HardwareDmaQueue * queue = GetHardwareDmaQueue(&core->state);
 
-                    // Keep the tile source in r5 across the tile-index lookup.
-                    register IndexedResourceTileUnit const * tile_source asm("r5") = group->tiles.data;
+                    // Preserve the tile source across the tile-index lookup.
+                    IndexedResourceTileUnit const * tile_source = group->tiles.data;
                     IndexedResourceTileUnit const * data;
                     asm("" : "=l"(data) : "0"(tile_source));
                     u32 offset = i * 4 + core->tiles.unk_38.GetTileIndex();
@@ -577,7 +577,7 @@ extern "C" void DrawAnimalCareMinigameFrame(HarvestSpriteAnimalCareCore * core)
         ResolveIndexedResourceHandle(FRAME_SLOT(handles_550, i)->value,
                                      GetAnimalCareFeedResourceIndex(core, i));
         if (UpdateIndexedResourceHandle(FRAME_SLOT(handles_550, i)->value).flags.group_changed) {
-            // Reuse r5 for the group offset and the tile range across both calls.
+            // Keep the tile range live across both calls.
             register u8 * fields asm("r5") = reinterpret_cast<u8 *>(
                 i * sizeof(IndexedResourceGroupResult) + reinterpret_cast<uptr>(core));
             IndexedResourceGroupResult * group = reinterpret_cast<IndexedResourceGroupResult *>(
@@ -604,11 +604,11 @@ extern "C" void DrawAnimalCareMinigameFrame(HarvestSpriteAnimalCareCore * core)
             }
         }
         {
-            // Keep the output buffer in r6 while r5 serves the count lookup.
-            register HardwareSpriteBufferState * buffer asm("r6") =
+            // Preserve the output buffer across the count lookup.
+            HardwareSpriteBufferState * buffer =
                 GetHardwareSpriteBuffer(&core->state);
             HardwareSpriteOamRecord const * sprites = FRAME_GROUP_RANGE(groups_578, i, sprites)->data;
-            register IndexedResourceSpriteRange const * range asm("r5") =
+            IndexedResourceSpriteRange const * range =
                 FRAME_GROUP_RANGE(groups_578, i, sprites);
             asm("" : : "l"(range));
             u16 count = range->Count();
@@ -1416,23 +1416,19 @@ extern "C" void ShowAnimalCareMinigameTargetScore(HarvestSpriteAnimalCareCore * 
 #endif
 
     // Form each stack-buffer argument before loading its source symbol.
-    register char * prefix_copy_buffer asm("r0") = prompt.prefix_copy;
+    char * prefix_copy_buffer = prompt.prefix_copy;
     asm("" : "+l"(prefix_copy_buffer));
     register char const * prefix asm("r4") = gText_HarvestSpriteMiniGame_AnimalHusbandry_ScorePrefix;
     memcpy(prefix_copy_buffer, prefix, PrefixBytes);
 #if defined(REGION_US) || defined(REGION_EU) || defined(REGION_DE)
     register char * lead_copy_buffer asm("r0") = prompt.lead_copy;
     asm("" : "+l"(lead_copy_buffer));
-    register char const * lead asm("r6") = gText_HarvestSpriteMiniGame_AnimalHusbandry_ScoreResultPrefix;
+    char const * lead = gText_HarvestSpriteMiniGame_AnimalHusbandry_ScoreResultPrefix;
     memcpy(lead_copy_buffer, lead, LeadBytes);
 #endif
-    register char * suffix_copy_buffer asm("r0") = prompt.suffix_copy;
+    char * suffix_copy_buffer = prompt.suffix_copy;
     asm("" : "+l"(suffix_copy_buffer));
-#if defined(REGION_JP)
-    register char const * suffix asm("r6") = gText_HarvestSpriteMiniGame_AnimalHusbandry_ScoreResultSuffix;
-#elif defined(REGION_US) || defined(REGION_EU) || defined(REGION_DE)
-    register char const * suffix asm("r8") = gText_HarvestSpriteMiniGame_AnimalHusbandry_ScoreResultSuffix;
-#endif
+    char const * suffix = gText_HarvestSpriteMiniGame_AnimalHusbandry_ScoreResultSuffix;
     memcpy(suffix_copy_buffer, suffix, SuffixBytes);
 
     // Keep the concatenation pointer separate from the later window argument.
@@ -1479,7 +1475,7 @@ extern "C" void ShowAnimalCareMinigameTargetScore(HarvestSpriteAnimalCareCore * 
                          | DISPCNT_BG2_ON | DISPCNT_OBJ_ON,
         };
         // Form the local halfword address before expanding the display mask.
-        register u16 * flags asm("r2") = &prompt.display_flags;
+        u16 * flags = &prompt.display_flags;
         asm("" : "+l"(flags));
         // Expand the mask in r3 and keep the halfword value in r1 for both stores.
         register u32 mask asm("r3") = DisplayFlags;
@@ -1546,7 +1542,7 @@ extern "C" void ShowAnimalCareMinigameTargetScore(HarvestSpriteAnimalCareCore * 
                     SetUiWindowText(core->ui_state.Get(), prompt.message);
                     core->ui_state.Get()->DisableResume();
                     // Store the cleared pending flag from the return register.
-                    register i32 shown asm("r0") = 0;
+                    i32 shown = 0;
                     asm("" : "+l"(shown));
                     prompt.score_pending = shown;
                 }

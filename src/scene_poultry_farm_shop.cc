@@ -141,7 +141,7 @@ u32 PoultryFarmShopSceneCore::DrawChickenSaleList()
 
     i32 tile_row = FIRST_SALE_TILE_ROW;
     // Keep the save pointer live across the row traversal.
-    register GameStateSaveImage * image asm("r3");
+    GameStateSaveImage * image;
     {
         u32 * count_address = &rows.count;
         ShopScreenRow * first = SaleRowBegin<5>(rows.Begin());

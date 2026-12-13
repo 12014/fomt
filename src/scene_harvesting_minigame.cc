@@ -781,23 +781,19 @@ extern "C" void ShowHarvestingMinigameTargetScore(HarvestSpriteHarvestingCore * 
 #endif
 
     // Form each stack-buffer argument before loading its source symbol.
-    register char * prefix_copy_buffer asm("r0") = prompt.prefix_copy;
+    char * prefix_copy_buffer = prompt.prefix_copy;
     asm("" : "+l"(prefix_copy_buffer));
     register char const * prefix asm("r4") = gText_HarvestSpriteMiniGame_Harvest_ScorePrefix;
     memcpy(prefix_copy_buffer, prefix, PrefixBytes);
 #if defined(REGION_US) || defined(REGION_EU) || defined(REGION_DE)
     register char * lead_copy_buffer asm("r0") = prompt.lead_copy;
     asm("" : "+l"(lead_copy_buffer));
-    register char const * lead asm("r6") = gText_HarvestSpriteMiniGame_Harvest_ScoreResultPrefix;
+    char const * lead = gText_HarvestSpriteMiniGame_Harvest_ScoreResultPrefix;
     memcpy(lead_copy_buffer, lead, LeadBytes);
 #endif
-    register char * suffix_copy_buffer asm("r0") = prompt.suffix_copy;
+    char * suffix_copy_buffer = prompt.suffix_copy;
     asm("" : "+l"(suffix_copy_buffer));
-#if defined(REGION_JP)
-    register char const * suffix asm("r6") = gText_HarvestSpriteMiniGame_Harvest_ScoreResultSuffix;
-#elif defined(REGION_US) || defined(REGION_EU) || defined(REGION_DE)
-    register char const * suffix asm("r8") = gText_HarvestSpriteMiniGame_Harvest_ScoreResultSuffix;
-#endif
+    char const * suffix = gText_HarvestSpriteMiniGame_Harvest_ScoreResultSuffix;
     memcpy(suffix_copy_buffer, suffix, SuffixBytes);
 
     // Keep the concatenation pointer separate from the later window argument.
@@ -848,7 +844,7 @@ extern "C" void ShowHarvestingMinigameTargetScore(HarvestSpriteHarvestingCore * 
                          | DISPCNT_BG2_ON | DISPCNT_OBJ_ON,
         };
         // Form the local halfword address before expanding the display mask.
-        register u16 * flags asm("r2") = &prompt.display_flags;
+        u16 * flags = &prompt.display_flags;
         asm("" : "+l"(flags));
         // Expand the mask in r3 and keep the halfword value in r1 for both stores.
         register u32 mask asm("r3") = DisplayFlags;
@@ -922,7 +918,7 @@ extern "C" void ShowHarvestingMinigameTargetScore(HarvestSpriteHarvestingCore * 
                     SetUiWindowText(core->ui_state.Get(), prompt.message);
                     core->ui_state.Get()->DisableResume();
                     // Store the cleared pending flag from the return register.
-                    register i32 shown asm("r0") = 0;
+                    i32 shown = 0;
                     asm("" : "+l"(shown));
                     prompt.score_pending = shown;
                 }

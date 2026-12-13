@@ -647,8 +647,7 @@ i32 YodelRanchShopSceneCore::Run()
                         i32 empty = -1;
                         u32 i;
                         i32 contest;
-                        // Keep the sale row in r9 across the animal and price lookups.
-                        register u32 slot asm("r9");
+                        u32 slot;
                         for (i32 j = 15; j >= 0; --j)
                             animals[j].animal_index = empty;
                         if (animal_kind == 7) {
