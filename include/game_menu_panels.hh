@@ -98,17 +98,17 @@ struct GameMenuTilemapPanel : GameMenuPanel {
     virtual void PruneCompletedCommands();
     void DrawFrame();
     void SetCellIcon(u32 index, IndexedResourceTileUnit const * tiles,
-        IndexedResourcePaletteBank const * palette, u32 quantity) asm("SetMenuGridCellIconFromData");
-    void SetCellIcon(u32 index, u8 const * archive, u16 icon, u32 quantity)
-        asm("SetMenuGridCellIconFromArchive");
+        IndexedResourcePaletteBank const * palette, u32 quantity);
+    void SetCellIcon(u32 index, u8 const * archive, u16 icon, u32 quantity);
     void SetHeaderIcon(IndexedResourceTileUnit const * tiles,
-        IndexedResourcePaletteBank const * palette, u32 quantity) asm("SetMenuGridHeaderIconFromData");
-    void SetHeaderIcon(u8 const * archive, u16 icon, u32 quantity) asm("SetMenuGridHeaderIconFromArchive");
-    GameMenuItemIcon * GetCellIcon(u32 index) asm("GetMenuPanelItemIcon");
-    void ClearCellIcon(u32 index) asm("ClearMenuGridCellIcon");
-    void SetCellQuantity(u32 index, u32 quantity) asm("SetMenuGridCellQuantity");
-    void ClearHeaderIcon() asm("ClearMenuGridHeaderIcon");
-    void SetHeaderQuantity(u32 quantity) asm("SetMenuGridHeaderQuantity");
+        IndexedResourcePaletteBank const * palette, u32 quantity);
+    void SetHeaderIcon(u8 const * archive, u16 icon, u32 quantity);
+    GameMenuItemIcon * GetCellIcon(u32 index);
+    GameMenuItemIcon * GetHeaderIcon();
+    void ClearCellIcon(u32 index);
+    void SetCellQuantity(u32 index, u32 quantity);
+    void ClearHeaderIcon();
+    void SetHeaderQuantity(u32 quantity);
     GameMenuIconList icons;
     HardwareDmaQueue * dma_queue;
     u8 show_header;
@@ -127,16 +127,18 @@ struct GameMenuSpritePanel : GameMenuPanel {
     void DrawItemIcons(HardwareSpriteBufferState * buffer);
     GameMenuSpritePanel(HardwareDmaQueue *, HardwareLinkedList *, u32 count,
         char const * heading, bool show_header);
-    void SetCellIcon(u32 index, u8 const * archive, u16 icon, u32 quantity)
-        asm("SetSpriteMenuCellIconFromArchive");
-    GameMenuItemIcon * GetCellIcon(u32 index) asm("GetSpriteMenuCellIcon");
-    void ClearCellIcon(u32 index) asm("ClearSpriteMenuCellIcon");
-    void SetCellQuantity(u32 index, u32 quantity) asm("SetSpriteMenuCellQuantity");
     void SetCellIcon(u32 index, IndexedResourceTileUnit const * tiles,
-        IndexedResourcePaletteBank const * palette, u32 quantity) asm("SetSpriteMenuCellIconFromData");
+        IndexedResourcePaletteBank const * palette, u32 quantity);
+    void SetCellIcon(u32 index, u8 const * archive, u16 icon, u32 quantity);
     void SetHeaderIcon(IndexedResourceTileUnit const * tiles,
-        IndexedResourcePaletteBank const * palette, u32 quantity) asm("SetSpriteMenuHeaderIconFromData");
-    void ClearHeaderIcon() asm("ClearSpriteMenuHeaderIcon");
+        IndexedResourcePaletteBank const * palette, u32 quantity);
+    void SetHeaderIcon(u8 const * archive, u16 icon, u32 quantity);
+    GameMenuItemIcon * GetCellIcon(u32 index);
+    GameMenuItemIcon * GetHeaderIcon();
+    void ClearCellIcon(u32 index);
+    void SetCellQuantity(u32 index, u32 quantity);
+    void ClearHeaderIcon();
+    void SetHeaderQuantity(u32 quantity);
     GameMenuIconList icons;
     HardwareDmaQueue * dma_queue;
     u8 show_header;
@@ -155,32 +157,8 @@ void QueueMenuPanelTilemapRect(GameMenuPanel *, u16 * destination, u16 first_til
     u32 width, u32 height, u16 palette, u32 row_stride);
 void QueueMenuPanelDecimal(GameMenuPanel *, u32 value, u16 * right_tile,
     u16 base_tile, u16 palette, u32 row_stride);
-void SetMenuGridCellQuantity(GameMenuTilemapPanel *, u32 index, u32 quantity);
-void SetMenuGridHeaderQuantity(GameMenuTilemapPanel *, u32 quantity);
-void ClearMenuGridCellIcon(GameMenuTilemapPanel *, u32 index);
-void ClearMenuGridHeaderIcon(GameMenuTilemapPanel *);
-void SetSpriteMenuCellQuantity(GameMenuSpritePanel *, u32 index, u32 quantity);
-void ClearSpriteMenuCellIcon(GameMenuSpritePanel *, u32 index);
-void SetSpriteMenuHeaderQuantity(GameMenuSpritePanel *, u32 quantity);
-void ClearSpriteMenuHeaderIcon(GameMenuSpritePanel *);
 extern u8 const gActorIndexedResourceArchive[];
 extern u8 const gCommonIndexedResourceArchive[];
-void SetSpriteMenuCellIconFromArchive(GameMenuSpritePanel *, u32 index, u8 const * archive,
-    u16 icon, u32 quantity);
-void SetSpriteMenuCellIconFromData(GameMenuSpritePanel *, u32 index, IndexedResourceTileUnit const *,
-    IndexedResourcePaletteBank const *, u32 quantity);
-void SetSpriteMenuHeaderIconFromData(GameMenuSpritePanel *, IndexedResourceTileUnit const *,
-    IndexedResourcePaletteBank const *, u32 quantity);
-void SetSpriteMenuHeaderIconFromArchive(GameMenuSpritePanel *, u8 const * archive,
-    u16 icon, u32 quantity);
-void SetMenuGridCellIconFromArchive(GameMenuTilemapPanel *, u32 index, u8 const * archive,
-    u16 icon, u32 quantity);
-void SetMenuGridCellIconFromData(GameMenuTilemapPanel *, u32 index, IndexedResourceTileUnit const *,
-    IndexedResourcePaletteBank const *, u32 quantity);
-void SetMenuGridHeaderIconFromData(GameMenuTilemapPanel *, IndexedResourceTileUnit const *,
-    IndexedResourcePaletteBank const *, u32 quantity);
-void SetMenuGridHeaderIconFromArchive(GameMenuTilemapPanel *, u8 const * archive,
-    u16 icon, u32 quantity);
 GameMenuItemIcon * InitializeMenuItemIconFromData(GameMenuItemIcon *,
     IndexedResourceTileUnit const *, IndexedResourcePaletteBank const *, u32 quantity);
 void SetMenuItemIconQuantity(GameMenuItemIcon *, u32 quantity);
@@ -191,10 +169,6 @@ void SetMenuItemIconData(GameMenuItemIcon *, IndexedResourceTileUnit const *,
     IndexedResourcePaletteBank const *, u32 quantity);
 void ClearMenuItemIcon(GameMenuItemIcon *);
 // index must refer to one of the panel's active icon entries.
-GameMenuItemIcon * GetMenuPanelItemIcon(GameMenuTilemapPanel *, u32 index);
-GameMenuItemIcon * GetMenuPanelHeaderIcon(GameMenuTilemapPanel *);
-GameMenuItemIcon * GetSpriteMenuCellIcon(GameMenuSpritePanel *, u32 index);
-GameMenuItemIcon * GetSpriteMenuHeaderIcon(GameMenuSpritePanel *);
 }
 
 // Coordinate readers retain the native unused panel argument, without

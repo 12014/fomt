@@ -51,9 +51,9 @@ void ToolChestSceneCore::DrawToolChestPage(u32 page)
             Tool tool = stack.GetTool();
             u16 icon = save->farmer.GetUpgradedTool(tool).GetIconId();
             GameMenuSpritePanel * panel = right_panel.value;
-            SetSpriteMenuCellIconFromArchive(panel, slot, gCommonIndexedResourceArchive, icon, stack.GetAmount());
+            panel->SetCellIcon(slot, gCommonIndexedResourceArchive, icon, stack.GetAmount());
         } else {
-            ClearSpriteMenuCellIcon(right_panel.value, slot);
+            right_panel.value->ClearCellIcon(slot);
         }
     }
 }
@@ -107,7 +107,7 @@ bool ToolChestSceneCore::ExchangeHeldTool(i32 selection, u32 page)
                     *held_tool = taken;
                 }
             } else {
-                GameMenuItemIcon header = *GetMenuPanelHeaderIcon(left_panel.value);
+                GameMenuItemIcon header = *left_panel.value->GetHeaderIcon();
                 GameMenuItemIcon icon = *left_panel->GetCellIcon(GetItemIndex(selection, 0));
                 ToolStack held = *held_tool;
                 if (IsCursedTool(held.GetTool())) {
@@ -222,7 +222,7 @@ bool ToolChestSceneCore::MoveTool(i32 source, i32 destination)
         if (destination <= 8) {
             success = ExchangeHeldTool(destination, 0);
         } else {
-            GameMenuItemIcon header = *GetMenuPanelHeaderIcon(left_panel.value);
+            GameMenuItemIcon header = *left_panel.value->GetHeaderIcon();
             GameMenuItemIcon icon = *right_panel->GetCellIcon(GetItemIndex(destination, 0));
             ToolStack held = *held_tool;
             u32 index = GetItemIndex(destination, tilemap.value->page_index);
@@ -476,11 +476,11 @@ void ToolChestSceneCore::ShowCannotDiscard(i32 selection)
 {
     InitializedGameMenuItemIcon icon;
     if (selection == 0)
-        icon.GameMenuItemIcon::operator=(*GetMenuPanelHeaderIcon(left_panel.value));
+        icon.GameMenuItemIcon::operator=(*left_panel.value->GetHeaderIcon());
     else if (selection <= 8)
-        icon.GameMenuItemIcon::operator=(*GetMenuPanelItemIcon(left_panel.value, GetItemIndex(selection, 0)));
+        icon.GameMenuItemIcon::operator=(*left_panel.value->GetCellIcon(GetItemIndex(selection, 0)));
     else
-        icon.GameMenuItemIcon::operator=(*GetSpriteMenuCellIcon(right_panel.value, GetItemIndex(selection, 0)));
+        icon.GameMenuItemIcon::operator=(*right_panel.value->GetCellIcon(GetItemIndex(selection, 0)));
 
     bool empty = icon.tiles == nullptr || icon.palette == nullptr;
     if (!empty) {

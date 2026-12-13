@@ -1322,7 +1322,7 @@ extern "C" void DeselectMatchingCookingIngredients(CookingSceneCore * core, Ruck
                 id = item.GetArticle().GetId();
             if (id == item_id) {
                 core->ingredients[slot] = RucksackItem();
-                ClearMenuGridCellIcon(core->left_panel.value, slot);
+                core->left_panel.value->ClearCellIcon(slot);
             }
         }
     }
@@ -2119,7 +2119,7 @@ extern "C" void InitializeCookingRecipePanels(CookingSceneCore * core, CookingRe
     core->left_panel.value->DrawFrame();
     for (i32 i = 0; i < 8; ++i) {
         if ((core->owned_utensils >> i) & 1) {
-            SetMenuGridCellIconFromArchive(core->left_panel.value, i,
+            core->left_panel.value->SetCellIcon(i,
                 gCommonIndexedResourceArchive,
                 gCookingRecipeUtensilIconIds[i], 1);
         }
@@ -2143,7 +2143,7 @@ extern "C" void InitializeCookingRecipePanels(CookingSceneCore * core, CookingRe
                 item = RucksackItem(Article(recipe.ingredients[i] - (ITEM_FOOD_NONE + 1)));
                 icon = Article(recipe.ingredients[i] - (ITEM_FOOD_NONE + 1)).GetIconId();
             }
-            SetSpriteMenuCellIconFromArchive(core->right_panel.value, i,
+            core->right_panel.value->SetCellIcon(i,
                 gCommonIndexedResourceArchive,
                 icon, 1);
             core->ingredients[i] = item;
@@ -2173,7 +2173,7 @@ extern "C" void InitializeCookingUtensilSelection(CookingSceneCore * core, Cooki
     core->left_panel.value->DrawFrame();
     for (i32 i = 0; i < 8; ++i) {
         if ((core->owned_utensils >> i) & 1) {
-            SetMenuGridCellIconFromArchive(core->left_panel.value, i,
+            core->left_panel.value->SetCellIcon(i,
                 gCommonIndexedResourceArchive,
                 gCookingRecipeUtensilIconIds[i], 1);
         }

@@ -41,7 +41,7 @@ bool RucksackMenuCore::ExchangeHeldSlot(i32 selection)
                     *held_tool = selected;
                 }
             } else {
-                GameMenuItemIcon held_icon = *GetMenuPanelHeaderIcon(left_panel.value);
+                GameMenuItemIcon held_icon = *left_panel.value->GetHeaderIcon();
                 GameMenuItemIcon slot_icon = *left_panel->GetCellIcon(GetItemIndex(selection, 0));
                 ToolStack previous = *held_tool;
                 if (IsCursedTool(previous.GetTool())) {
@@ -91,7 +91,7 @@ bool RucksackMenuCore::ExchangeHeldSlot(i32 selection)
                 case HeldItem::KIND_ARTICLE:
                 {
                     GameMenuItemIcon icon = *right_panel->GetCellIcon(GetItemIndex(selection, 0));
-                    GameMenuItemIcon held_icon = *GetSpriteMenuHeaderIcon(right_panel.value);
+                    GameMenuItemIcon held_icon = *right_panel.value->GetHeaderIcon();
                     if (!IsMenuItemIconEmpty(&icon)) {
                         right_panel->SetHeaderIcon(icon.GetTiles(), icon.GetPalette(), 1);
                         right_panel->SetCellIcon(GetItemIndex(selection, 0), held_icon.GetTiles(), held_icon.GetPalette(), 1);
@@ -138,7 +138,7 @@ bool RucksackMenuCore::MoveSlot(i32 source, i32 destination)
                 *held_tool = taken;
             }
         } else {
-            GameMenuItemIcon header = *GetMenuPanelHeaderIcon(left_panel.value);
+            GameMenuItemIcon header = *left_panel.value->GetHeaderIcon();
             GameMenuItemIcon icon = *left_panel->GetCellIcon(GetItemIndex(destination, 0));
             ToolStack held = *held_tool;
             if (IsCursedTool(held.GetTool())) {
@@ -255,9 +255,9 @@ void RucksackMenuCore::BeginDiscard(i32 selection)
     if (selection <= 8) {
         GameMenuItemIcon const * icon;
         if (selection == 0)
-            icon = GetMenuPanelHeaderIcon(left_panel.value);
+            icon = left_panel.value->GetHeaderIcon();
         else
-            icon = GetMenuPanelItemIcon(left_panel.value, GetItemIndex(selection, 0));
+            icon = left_panel.value->GetCellIcon(GetItemIndex(selection, 0));
         if (!IsMenuItemIconEmpty(icon)) {
             SetUiWindowTextAtSpeedWithVariables(&ui,
                 gItemDiscardCannotDiscardTextRef, 0, nullptr);
@@ -293,8 +293,7 @@ void RucksackMenuCore::BeginDiscard(i32 selection)
             break;
         }
     } else {
-        GameMenuItemIcon const & icon = *GetSpriteMenuCellIcon(
-            right_panel.value, GetItemIndex(selection, 0));
+        GameMenuItemIcon const & icon = *right_panel.value->GetCellIcon(GetItemIndex(selection, 0));
         if (IsMenuItemIconEmpty(&icon))
             return;
         RucksackItem item = rucksack->GetItemAt(GetItemIndex(selection, 0));
@@ -332,7 +331,7 @@ void RucksackMenuCore::DiscardItem(i32 selection)
         }
 
         ClearHeldItem(this->held_item);
-        ClearSpriteMenuHeaderIcon(this->right_panel.value);
+        this->right_panel.value->ClearHeaderIcon();
     }
     else
     {
@@ -347,7 +346,7 @@ void RucksackMenuCore::DiscardItem(i32 selection)
                 this->save->farmer.ClearDogBallOwnership();
         }
 
-        ClearSpriteMenuCellIcon(this->right_panel.value,
+        this->right_panel.value->ClearCellIcon(
             this->GetItemIndex(selection, 0));
     }
 }
@@ -390,7 +389,7 @@ void RucksackMenuCore::DrawItems(u32 count)
             }
             if (item.IsWrapped())
                 icon = GAME_MENU_ICON_WRAPPED_ITEM;
-            SetSpriteMenuCellIconFromArchive(right_panel.value, slot, gCommonIndexedResourceArchive, icon, 1);
+            right_panel.value->SetCellIcon(slot, gCommonIndexedResourceArchive, icon, 1);
         }
     }
     if (IsHeldItemEmpty(held_item))
@@ -400,35 +399,35 @@ void RucksackMenuCore::DrawItems(u32 count)
         u16 icon = GetHeldFood(held_item).GetIconId();
         if (MakeRucksackItemFromHeldItem(held_item).IsWrapped())
             icon = GAME_MENU_ICON_WRAPPED_ITEM;
-        SetSpriteMenuHeaderIconFromArchive(right_panel.value, gCommonIndexedResourceArchive, icon, 1);
+        right_panel.value->SetHeaderIcon(gCommonIndexedResourceArchive, icon, 1);
         break;
     }
     case HeldItem::KIND_ARTICLE: {
         u16 icon = held_item->GetArticle().GetIconId();
         if (MakeRucksackItemFromHeldItem(held_item).IsWrapped())
             icon = GAME_MENU_ICON_WRAPPED_ITEM;
-        SetSpriteMenuHeaderIconFromArchive(right_panel.value, gCommonIndexedResourceArchive, icon, 1);
+        right_panel.value->SetHeaderIcon(gCommonIndexedResourceArchive, icon, 1);
         break;
     }
     case HeldItem::KIND_DOG:
         if (save->dog.GetGrowthStage() == Dog::STAGE_0)
-            SetSpriteMenuHeaderIconFromArchive(right_panel.value, gActorIndexedResourceArchive, ANIMATION_ID_0986, 1);
+            right_panel.value->SetHeaderIcon(gActorIndexedResourceArchive, ANIMATION_ID_0986, 1);
         else
-            SetSpriteMenuHeaderIconFromArchive(right_panel.value, gActorIndexedResourceArchive, ANIMATION_ID_0884, 1);
+            right_panel.value->SetHeaderIcon(gActorIndexedResourceArchive, ANIMATION_ID_0884, 1);
         break;
     case HeldItem::KIND_CHICKEN: {
         u32 slot = GetHeldChickenSlot(held_item);
         Chicken * chicken = save->farm.coop.GetChicken(slot);
         if (chicken) {
             if (chicken->GetGrowthStage() == Chicken::STAGE_0)
-                SetSpriteMenuHeaderIconFromArchive(right_panel.value, gActorIndexedResourceArchive, ANIMATION_ID_1853, 1);
+                right_panel.value->SetHeaderIcon(gActorIndexedResourceArchive, ANIMATION_ID_1853, 1);
             else
-                SetSpriteMenuHeaderIconFromArchive(right_panel.value, gActorIndexedResourceArchive, ANIMATION_CHICKEN_HELD, 1);
+                right_panel.value->SetHeaderIcon(gActorIndexedResourceArchive, ANIMATION_CHICKEN_HELD, 1);
         }
         break;
     }
     case HeldItem::KIND_BASKET:
-        SetSpriteMenuHeaderIconFromArchive(right_panel.value, gCommonIndexedResourceArchive, GAME_MENU_ICON_BASKET, 1);
+        right_panel.value->SetHeaderIcon(gCommonIndexedResourceArchive, GAME_MENU_ICON_BASKET, 1);
         break;
     case HeldItem::KIND_ACTOR_GRAPHIC:
         break;

@@ -207,189 +207,187 @@ void GameMenuTilemapPanel::DrawFrame()
         0x58, 8, 2, 0, 32);
 }
 
-
-GameMenuItemIcon * GetMenuPanelItemIcon(GameMenuTilemapPanel * panel, u32 index)
+GameMenuItemIcon * GameMenuTilemapPanel::GetCellIcon(u32 index)
 {
-    return &panel->icons[index];
+    return &this->icons[index];
 }
 
-GameMenuItemIcon * GetMenuPanelHeaderIcon(GameMenuTilemapPanel * panel)
+GameMenuItemIcon * GameMenuTilemapPanel::GetHeaderIcon()
 {
-    return &panel->header_icon;
+    return &this->header_icon;
 }
 
-extern "C" void SetMenuGridCellIconFromArchive(GameMenuTilemapPanel * panel, u32 index,
-    u8 const * archive, u16 icon, u32 quantity)
+void GameMenuTilemapPanel::SetCellIcon(u32 index, u8 const * archive, u16 icon, u32 quantity)
 {
-    LoadMenuItemIconFromArchive(&panel->icons[index], archive, icon, quantity);
+    LoadMenuItemIconFromArchive(&this->icons[index], archive, icon, quantity);
     {
-        IndexedResourceTileUnit const * source = panel->icons[index].GetTiles();
-        HardwareDmaQueue * queue = panel->dma_queue;
+        IndexedResourceTileUnit const * source = this->icons[index].GetTiles();
+        HardwareDmaQueue * queue = this->dma_queue;
         QueueHardwareDmaTransfer(queue, source,
             &BG_CHAR_BLOCKS[0][0x34 * TILE_SIZE_4BPP + index * (4 * TILE_SIZE_4BPP)], 4 * TILE_SIZE_4BPP);
     }
     {
-        IndexedResourcePaletteBank const * source = panel->icons[index].GetPalette();
-        HardwareDmaQueue * queue = panel->dma_queue;
+        IndexedResourcePaletteBank const * source = this->icons[index].GetPalette();
+        HardwareDmaQueue * queue = this->dma_queue;
         QueueHardwareDmaTransfer(queue, source,
             BG_PLTT_BANKS[index + 3], PLTT_SIZE_4BPP);
     }
 
     MenuGridPosition position = (&gMenuGridTilePositions[1])[index];
-    QueueMenuPanelTilemapRect(panel,
+    QueueMenuPanelTilemapRect(this,
         BG_VRAM_DATA->screen_rows[30][position.GetY()] + position.GetX(),
         0x34 + index * 4, 2, 2, index + 3, 32);
-    QueueMenuPanelTilemapRect(panel,
+    QueueMenuPanelTilemapRect(this,
         BG_VRAM_DATA->screen_rows[30][position.GetY() + 2] + position.GetX(),
         0x54, 2, 1, 0, 32);
     if (quantity > 1)
-        QueueMenuPanelDecimal(panel, quantity,
+        QueueMenuPanelDecimal(this, quantity,
             &BG_VRAM_DATA->screen_rows[30][position.GetY() + 2][position.GetX() + 1],
             0x20, 0, 32);
 }
 
 
-extern "C" void SetMenuGridCellIconFromData(GameMenuTilemapPanel * panel, u32 index,
-    IndexedResourceTileUnit const * tiles, IndexedResourcePaletteBank const * palette, u32 quantity)
+void GameMenuTilemapPanel::SetCellIcon(u32 index,
+    IndexedResourceTileUnit const * tiles,
+    IndexedResourcePaletteBank const * palette, u32 quantity)
 {
-    SetMenuItemIconData(&panel->icons[index], tiles, palette, quantity);
+    SetMenuItemIconData(&this->icons[index], tiles, palette, quantity);
     {
         IndexedResourceTileUnit const * source = tiles;
-        HardwareDmaQueue * queue = panel->dma_queue;
+        HardwareDmaQueue * queue = this->dma_queue;
         QueueHardwareDmaTransfer(queue, source,
             &BG_CHAR_BLOCKS[0][0x34 * TILE_SIZE_4BPP + index * (4 * TILE_SIZE_4BPP)], 4 * TILE_SIZE_4BPP);
     }
     {
         IndexedResourcePaletteBank const * source = palette;
-        HardwareDmaQueue * queue = panel->dma_queue;
+        HardwareDmaQueue * queue = this->dma_queue;
         QueueHardwareDmaTransfer(queue, source,
             BG_PLTT_BANKS[index + 3], PLTT_SIZE_4BPP);
     }
 
     MenuGridPosition position = (&gMenuGridTilePositions[1])[index];
-    QueueMenuPanelTilemapRect(panel,
+    QueueMenuPanelTilemapRect(this,
         BG_VRAM_DATA->screen_rows[30][position.GetY()] + position.GetX(),
         0x34 + index * 4, 2, 2, index + 3, 32);
-    QueueMenuPanelTilemapRect(panel,
+    QueueMenuPanelTilemapRect(this,
         BG_VRAM_DATA->screen_rows[30][position.GetY() + 2] + position.GetX(),
         0x54, 2, 1, 0, 32);
     if (quantity > 1)
-        QueueMenuPanelDecimal(panel, quantity,
+        QueueMenuPanelDecimal(this, quantity,
             &BG_VRAM_DATA->screen_rows[30][position.GetY() + 2][position.GetX() + 1],
             0x20, 0, 32);
 }
 
 
 
-extern "C" void SetMenuGridCellQuantity(GameMenuTilemapPanel * panel, u32 index, u32 quantity)
+void GameMenuTilemapPanel::SetCellQuantity(u32 index, u32 quantity)
 {
-    SetMenuItemIconQuantity(&panel->icons[index], quantity);
+    SetMenuItemIconQuantity(&this->icons[index], quantity);
     MenuGridPosition position = (&gMenuGridTilePositions[1])[index];
-    QueueMenuPanelTilemapRect(panel,
+    QueueMenuPanelTilemapRect(this,
         BG_VRAM_DATA->screen_rows[30][position.GetY() + 2] + position.GetX(),
         0x54, 2, 1, 0, 32);
     if (quantity > 1)
-        QueueMenuPanelDecimal(panel, quantity,
+        QueueMenuPanelDecimal(this, quantity,
             &BG_VRAM_DATA->screen_rows[30][position.GetY() + 2][position.GetX() + 1],
             0x20, 0, 32);
 }
 
-extern "C" void SetMenuGridHeaderQuantity(GameMenuTilemapPanel * panel, u32 quantity)
+void GameMenuTilemapPanel::SetHeaderQuantity(u32 quantity)
 {
-    SetMenuItemIconQuantity(&panel->header_icon, quantity);
+    SetMenuItemIconQuantity(&this->header_icon, quantity);
     MenuGridPosition position = gMenuGridTilePositions[0];
-    QueueMenuPanelTilemapRect(panel,
+    QueueMenuPanelTilemapRect(this,
         BG_VRAM_DATA->screen_rows[30][position.GetY() + 2] + position.GetX(),
         0x54, 2, 1, 0, 32);
     if (quantity > 1)
-        QueueMenuPanelDecimal(panel, quantity,
+        QueueMenuPanelDecimal(this, quantity,
             &BG_VRAM_DATA->screen_rows[30][position.GetY() + 2][position.GetX() + 1],
             0x20, 0, 32);
 }
 
-extern "C" void ClearMenuGridCellIcon(GameMenuTilemapPanel * panel, u32 index)
+void GameMenuTilemapPanel::ClearCellIcon(u32 index)
 {
-    ClearMenuItemIcon(&panel->icons[index]);
+    ClearMenuItemIcon(&this->icons[index]);
     MenuGridPosition position = (&gMenuGridTilePositions[1])[index];
-    QueueMenuPanelTilemapRect(panel,
+    QueueMenuPanelTilemapRect(this,
         BG_VRAM_DATA->screen_rows[30][position.GetY()] + position.GetX(),
         0x54, 2, 2, 0, 32);
-    QueueMenuPanelTilemapRect(panel,
+    QueueMenuPanelTilemapRect(this,
         BG_VRAM_DATA->screen_rows[30][position.GetY() + 2] + position.GetX(),
         0x54, 2, 1, 0, 32);
 }
 
-extern "C" void SetMenuGridHeaderIconFromArchive(GameMenuTilemapPanel * panel,
-    u8 const * archive, u16 icon, u32 quantity)
+void GameMenuTilemapPanel::SetHeaderIcon(u8 const * archive, u16 icon, u32 quantity)
 {
-    LoadMenuItemIconFromArchive(&panel->header_icon, archive, icon, quantity);
+    LoadMenuItemIconFromArchive(&this->header_icon, archive, icon, quantity);
     {
-        IndexedResourceTileUnit const * source = panel->header_icon.GetTiles();
-        HardwareDmaQueue * queue = panel->dma_queue;
+        IndexedResourceTileUnit const * source = this->header_icon.GetTiles();
+        HardwareDmaQueue * queue = this->dma_queue;
         QueueHardwareDmaTransfer(queue, source,
             &BG_CHAR_BLOCKS[0][0x30 * TILE_SIZE_4BPP], 4 * TILE_SIZE_4BPP);
     }
     {
-        IndexedResourcePaletteBank const * source = panel->header_icon.GetPalette();
-        HardwareDmaQueue * queue = panel->dma_queue;
+        IndexedResourcePaletteBank const * source = this->header_icon.GetPalette();
+        HardwareDmaQueue * queue = this->dma_queue;
         QueueHardwareDmaTransfer(queue, source,
             BG_PLTT_BANKS[2], PLTT_SIZE_4BPP);
     }
 
     MenuGridPosition position = gMenuGridTilePositions[0];
-    QueueMenuPanelTilemapRect(panel,
+    QueueMenuPanelTilemapRect(this,
         BG_VRAM_DATA->screen_rows[30][position.GetY()] + position.GetX(),
         0x30, 2, 2, 2, 32);
-    QueueMenuPanelTilemapRect(panel,
+    QueueMenuPanelTilemapRect(this,
         BG_VRAM_DATA->screen_rows[30][position.GetY() + 2] + position.GetX(),
         0x54, 2, 1, 0, 32);
-    if (GetMenuItemIconQuantity(&panel->header_icon) > 1)
-        QueueMenuPanelDecimal(panel, GetMenuItemIconQuantity(&panel->header_icon),
+    if (GetMenuItemIconQuantity(&this->header_icon) > 1)
+        QueueMenuPanelDecimal(this, GetMenuItemIconQuantity(&this->header_icon),
             &BG_VRAM_DATA->screen_rows[30][position.GetY() + 2][position.GetX() + 1],
             0x20, 0, 32);
 }
 
 
 
-extern "C" void SetMenuGridHeaderIconFromData(GameMenuTilemapPanel * panel,
-    IndexedResourceTileUnit const * tiles, IndexedResourcePaletteBank const * palette, u32 quantity)
+void GameMenuTilemapPanel::SetHeaderIcon(IndexedResourceTileUnit const * tiles,
+    IndexedResourcePaletteBank const * palette, u32 quantity)
 {
-    SetMenuItemIconData(&panel->header_icon, tiles, palette, quantity);
+    SetMenuItemIconData(&this->header_icon, tiles, palette, quantity);
     {
-        IndexedResourceTileUnit const * source = panel->header_icon.GetTiles();
-        HardwareDmaQueue * queue = panel->dma_queue;
+        IndexedResourceTileUnit const * source = this->header_icon.GetTiles();
+        HardwareDmaQueue * queue = this->dma_queue;
         QueueHardwareDmaTransfer(queue, source,
             &BG_CHAR_BLOCKS[0][0x30 * TILE_SIZE_4BPP], 4 * TILE_SIZE_4BPP);
     }
     {
-        IndexedResourcePaletteBank const * source = panel->header_icon.GetPalette();
-        HardwareDmaQueue * queue = panel->dma_queue;
+        IndexedResourcePaletteBank const * source = this->header_icon.GetPalette();
+        HardwareDmaQueue * queue = this->dma_queue;
         QueueHardwareDmaTransfer(queue, source,
             BG_PLTT_BANKS[2], PLTT_SIZE_4BPP);
     }
 
     MenuGridPosition position = gMenuGridTilePositions[0];
-    QueueMenuPanelTilemapRect(panel,
+    QueueMenuPanelTilemapRect(this,
         BG_VRAM_DATA->screen_rows[30][position.GetY()] + position.GetX(),
         0x30, 2, 2, 2, 32);
-    QueueMenuPanelTilemapRect(panel,
+    QueueMenuPanelTilemapRect(this,
         BG_VRAM_DATA->screen_rows[30][position.GetY() + 2] + position.GetX(),
         0x54, 2, 1, 0, 32);
-    if (GetMenuItemIconQuantity(&panel->header_icon) > 1)
-        QueueMenuPanelDecimal(panel, GetMenuItemIconQuantity(&panel->header_icon),
+    if (GetMenuItemIconQuantity(&this->header_icon) > 1)
+        QueueMenuPanelDecimal(this, GetMenuItemIconQuantity(&this->header_icon),
             &BG_VRAM_DATA->screen_rows[30][position.GetY() + 2][position.GetX() + 1],
             0x20, 0, 32);
 }
 
 
-extern "C" void ClearMenuGridHeaderIcon(GameMenuTilemapPanel * panel)
+void GameMenuTilemapPanel::ClearHeaderIcon()
 {
-    ClearMenuItemIcon(&panel->header_icon);
+    ClearMenuItemIcon(&this->header_icon);
     MenuGridPosition position = gMenuGridTilePositions[0];
-    QueueMenuPanelTilemapRect(panel,
+    QueueMenuPanelTilemapRect(this,
         BG_VRAM_DATA->screen_rows[30][position.GetY()] + position.GetX(),
         0x54, 2, 2, 0, 32);
-    QueueMenuPanelTilemapRect(panel,
+    QueueMenuPanelTilemapRect(this,
         BG_VRAM_DATA->screen_rows[30][position.GetY() + 2] + position.GetX(),
         0x54, 2, 1, 0, 32);
 }
@@ -594,72 +592,72 @@ void GameMenuSpritePanel::DrawItemIcons(HardwareSpriteBufferState * buffer)
     }
 }
 
-extern "C" GameMenuItemIcon * GetSpriteMenuCellIcon(GameMenuSpritePanel * panel, u32 index)
+GameMenuItemIcon * GameMenuSpritePanel::GetCellIcon(u32 index)
 {
-    return &panel->icons[index];
+    return &this->icons[index];
 }
 
-extern "C" GameMenuItemIcon * GetSpriteMenuHeaderIcon(GameMenuSpritePanel * panel)
+GameMenuItemIcon * GameMenuSpritePanel::GetHeaderIcon()
 {
-    return &panel->header_icon;
+    return &this->header_icon;
 }
 
-extern "C" void SetSpriteMenuCellIconFromArchive(GameMenuSpritePanel * panel, u32 index,
-    u8 const * archive, u16 icon, u32 quantity)
+void GameMenuSpritePanel::SetCellIcon(u32 index, u8 const * archive, u16 icon, u32 quantity)
 {
     InitializedGameMenuItemIcon source_icon(archive, icon, quantity);
-    LoadMenuItemIconFromArchive(&panel->icons[index], archive, icon, quantity);
-    u32 tile_index = panel->item_tiles[index].GetTileIndex();
+    LoadMenuItemIconFromArchive(&this->icons[index], archive, icon, quantity);
+    u32 tile_index = this->item_tiles[index].GetTileIndex();
     // The zero term preserves agbcp's original spill order for the palette and grid position.
     u16 const palette_remainder = (tile_index % 2u) / 2u;
-    u32 palette_bank = palette_remainder + panel->item_palettes[index].GetIndex();
+    u32 palette_bank = palette_remainder + this->item_palettes[index].GetIndex();
     MenuGridPosition position = GetSpriteMenuTilePosition((&gMenuGridTilePositions[1])[index]);
     {
         IndexedResourceTileUnit const * source = source_icon.GetTiles();
-        HardwareDmaQueue * queue = panel->dma_queue;
+        HardwareDmaQueue * queue = this->dma_queue;
         QueueHardwareDmaTransfer(queue, source,
             OBJ_VRAM_TILES[tile_index], 4 * TILE_SIZE_4BPP);
     }
     {
         IndexedResourcePaletteBank const * source = source_icon.GetPalette();
-        HardwareDmaQueue * queue = panel->dma_queue;
+        HardwareDmaQueue * queue = this->dma_queue;
         QueueHardwareDmaTransfer(queue, source,
             OBJ_PLTT_BANKS[palette_bank], PLTT_SIZE_4BPP);
     }
-    QueueMenuPanelTilemapRect(panel,
+    QueueMenuPanelTilemapRect(this,
         BG_VRAM_DATA->screen_rows[30][position.GetY() + 2] + position.GetX(),
         0x54, 2, 1, 0, 32);
     if (quantity > 1)
-        QueueMenuPanelDecimal(panel, quantity,
+        QueueMenuPanelDecimal(this, quantity,
             &BG_VRAM_DATA->screen_rows[30][position.GetY() + 2][position.GetX() + 1],
             0x20, 0, 32);
 }
 
 
-extern "C" void SetSpriteMenuCellIconFromData(GameMenuSpritePanel * panel, u32 index,
-    IndexedResourceTileUnit const * tiles, IndexedResourcePaletteBank const * palette, u32 quantity)
+void GameMenuSpritePanel::SetCellIcon(u32 index,
+    IndexedResourceTileUnit const * tiles,
+    IndexedResourcePaletteBank const * palette, u32 quantity)
 {
-    SetMenuItemIconData(&panel->icons[index], tiles, palette, quantity);
-    u32 tile_index = panel->item_tiles[index].GetTileIndex();
-    u32 palette_bank = panel->item_palettes[index].GetIndex();
+    SetMenuItemIconData(&this->icons[index], tiles, palette, quantity);
+    u32 tile_index = this->item_tiles[index].GetTileIndex();
+    u32 palette_bank = this->item_palettes[index].GetIndex();
     MenuGridPosition position = GetSpriteMenuTilePosition((&gMenuGridTilePositions[1])[index]);
     {
         IndexedResourceTileUnit const * source = tiles;
-        HardwareDmaQueue * queue = panel->dma_queue;
+        HardwareDmaQueue * queue = this->dma_queue;
         QueueHardwareDmaTransfer(queue, source,
             OBJ_VRAM_TILES[tile_index], 4 * TILE_SIZE_4BPP);
     }
     {
         IndexedResourcePaletteBank const * source = palette;
-        HardwareDmaQueue * queue = panel->dma_queue;
+        HardwareDmaQueue * queue = this->dma_queue;
         QueueHardwareDmaTransfer(queue, source,
             OBJ_PLTT_BANKS[palette_bank], PLTT_SIZE_4BPP);
     }
-    QueueMenuPanelTilemapRect(panel,
+    QueueMenuPanelTilemapRect(this,
         BG_VRAM_DATA->screen_rows[30][position.GetY() + 2] + position.GetX(),
         0x54, 2, 1, 0, 32);
     if (quantity > 1)
-        QueueMenuPanelDecimal(panel, quantity,
+        QueueMenuPanelDecimal(this, quantity,
             &BG_VRAM_DATA->screen_rows[30][position.GetY() + 2][position.GetX() + 1],
             0x20, 0, 32);
 }
@@ -667,109 +665,108 @@ extern "C" void SetSpriteMenuCellIconFromData(GameMenuSpritePanel * panel, u32 i
 
 
 
-extern "C" void SetSpriteMenuCellQuantity(GameMenuSpritePanel * panel, u32 index, u32 quantity)
+void GameMenuSpritePanel::SetCellQuantity(u32 index, u32 quantity)
 {
-    SetMenuItemIconQuantity(&panel->icons[index], quantity);
+    SetMenuItemIconQuantity(&this->icons[index], quantity);
     MenuGridPosition position = GetSpriteMenuTilePosition((&gMenuGridTilePositions[1])[index]);
-    QueueMenuPanelTilemapRect(panel,
+    QueueMenuPanelTilemapRect(this,
         BG_VRAM_DATA->screen_rows[30][position.GetY() + 2] + position.GetX(),
         0x54, 2, 1, 0, 32);
     if (quantity > 1)
-        QueueMenuPanelDecimal(panel, quantity,
+        QueueMenuPanelDecimal(this, quantity,
             &BG_VRAM_DATA->screen_rows[30][position.GetY() + 2][position.GetX() + 1],
             0x20, 0, 32);
 }
 
-extern "C" void ClearSpriteMenuCellIcon(GameMenuSpritePanel * panel, u32 index)
+void GameMenuSpritePanel::ClearCellIcon(u32 index)
 {
-    ClearMenuItemIcon(&panel->icons[index]);
+    ClearMenuItemIcon(&this->icons[index]);
     MenuGridPosition position = GetSpriteMenuTilePosition((&gMenuGridTilePositions[1])[index]);
-    QueueMenuPanelTilemapRect(panel,
+    QueueMenuPanelTilemapRect(this,
         BG_VRAM_DATA->screen_rows[30][position.GetY() + 2] + position.GetX(),
         0x54, 2, 1, 0, 32);
 }
 
-extern "C" void SetSpriteMenuHeaderIconFromArchive(GameMenuSpritePanel * panel,
-    u8 const * archive, u16 icon, u32 quantity)
+void GameMenuSpritePanel::SetHeaderIcon(u8 const * archive, u16 icon, u32 quantity)
 {
-    LoadMenuItemIconFromArchive(&panel->header_icon, archive, icon, quantity);
-    u32 tile_index = panel->header_tiles.GetTileIndex();
-    u32 palette_bank = panel->header_palette.GetIndex();
+    LoadMenuItemIconFromArchive(&this->header_icon, archive, icon, quantity);
+    u32 tile_index = this->header_tiles.GetTileIndex();
+    u32 palette_bank = this->header_palette.GetIndex();
 
     // These zero offsets preserve agbcp's spill order for the two uploads and tile position.
     {
-        IndexedResourceTileUnit const * source = panel->header_icon.GetTiles();
-        HardwareDmaQueue * queue = panel->dma_queue;
+        IndexedResourceTileUnit const * source = this->header_icon.GetTiles();
+        HardwareDmaQueue * queue = this->dma_queue;
         QueueHardwareDmaTransfer(queue, source,
             reinterpret_cast<void *>(OBJ_VRAM0 + tile_index * TILE_SIZE_4BPP + (tile_index % 2u) / 2u),
             4 * TILE_SIZE_4BPP);
     }
     {
-        IndexedResourcePaletteBank const * source = panel->header_icon.GetPalette();
-        HardwareDmaQueue * queue = panel->dma_queue;
+        IndexedResourcePaletteBank const * source = this->header_icon.GetPalette();
+        HardwareDmaQueue * queue = this->dma_queue;
         QueueHardwareDmaTransfer(queue, source,
             reinterpret_cast<void *>(OBJ_PLTT + palette_bank * PLTT_SIZE_4BPP + (palette_bank % 2u) / 2u),
             PLTT_SIZE_4BPP);
     }
     MenuGridPosition position = GetSpriteMenuTilePosition(gMenuGridTilePositions[0]);
-    QueueMenuPanelTilemapRect(panel,
+    QueueMenuPanelTilemapRect(this,
         BG_VRAM_DATA->screen_rows[30][position.GetY() + 2]
             + position.GetX() + (quantity % 8u) / 8u,
         0x54, 2, 1, 0, 32);
     if (quantity > 1)
-        QueueMenuPanelDecimal(panel, quantity,
+        QueueMenuPanelDecimal(this, quantity,
             &BG_VRAM_DATA->screen_rows[30][position.GetY() + 2][position.GetX() + 1],
             0x20, 0, 32);
 }
 
 
-extern "C" void SetSpriteMenuHeaderIconFromData(GameMenuSpritePanel * panel,
-    IndexedResourceTileUnit const * tiles, IndexedResourcePaletteBank const * palette, u32 quantity)
+void GameMenuSpritePanel::SetHeaderIcon(IndexedResourceTileUnit const * tiles,
+    IndexedResourcePaletteBank const * palette, u32 quantity)
 {
-    SetMenuItemIconData(&panel->header_icon, tiles, palette, quantity);
-    u32 tile_index = panel->header_tiles.GetTileIndex();
-    u32 palette_bank = panel->header_palette.GetIndex();
+    SetMenuItemIconData(&this->header_icon, tiles, palette, quantity);
+    u32 tile_index = this->header_tiles.GetTileIndex();
+    u32 palette_bank = this->header_palette.GetIndex();
     {
-        IndexedResourceTileUnit const * source = panel->header_icon.GetTiles();
-        HardwareDmaQueue * queue = panel->dma_queue;
+        IndexedResourceTileUnit const * source = this->header_icon.GetTiles();
+        HardwareDmaQueue * queue = this->dma_queue;
         QueueHardwareDmaTransfer(queue, source,
             OBJ_VRAM_TILES[tile_index], 4 * TILE_SIZE_4BPP);
     }
     {
-        IndexedResourcePaletteBank const * source = panel->header_icon.GetPalette();
-        HardwareDmaQueue * queue = panel->dma_queue;
+        IndexedResourcePaletteBank const * source = this->header_icon.GetPalette();
+        HardwareDmaQueue * queue = this->dma_queue;
         QueueHardwareDmaTransfer(queue, source,
             OBJ_PLTT_BANKS[palette_bank], PLTT_SIZE_4BPP);
     }
     MenuGridPosition position = GetSpriteMenuTilePosition(gMenuGridTilePositions[0]);
-    QueueMenuPanelTilemapRect(panel,
+    QueueMenuPanelTilemapRect(this,
         BG_VRAM_DATA->screen_rows[30][position.GetY() + 2] + position.GetX(),
         0x54, 2, 1, 0, 32);
     if (quantity > 1)
-        QueueMenuPanelDecimal(panel, quantity,
+        QueueMenuPanelDecimal(this, quantity,
             &BG_VRAM_DATA->screen_rows[30][position.GetY() + 2][position.GetX() + 1],
             0x20, 0, 32);
 }
 
 
-extern "C" void SetSpriteMenuHeaderQuantity(GameMenuSpritePanel * panel, u32 quantity)
+void GameMenuSpritePanel::SetHeaderQuantity(u32 quantity)
 {
-    SetMenuItemIconQuantity(&panel->header_icon, quantity);
+    SetMenuItemIconQuantity(&this->header_icon, quantity);
     MenuGridPosition position = GetSpriteMenuTilePosition(gMenuGridTilePositions[0]);
-    QueueMenuPanelTilemapRect(panel,
+    QueueMenuPanelTilemapRect(this,
         BG_VRAM_DATA->screen_rows[30][position.GetY() + 2] + position.GetX(),
         0x54, 2, 1, 0, 32);
     if (quantity > 1)
-        QueueMenuPanelDecimal(panel, quantity,
+        QueueMenuPanelDecimal(this, quantity,
             &BG_VRAM_DATA->screen_rows[30][position.GetY() + 2][position.GetX() + 1],
             0x20, 0, 32);
 }
 
-extern "C" void ClearSpriteMenuHeaderIcon(GameMenuSpritePanel * panel)
+void GameMenuSpritePanel::ClearHeaderIcon()
 {
-    ClearMenuItemIcon(&panel->header_icon);
+    ClearMenuItemIcon(&this->header_icon);
     MenuGridPosition position = GetSpriteMenuTilePosition(gMenuGridTilePositions[0]);
-    QueueMenuPanelTilemapRect(panel,
+    QueueMenuPanelTilemapRect(this,
         BG_VRAM_DATA->screen_rows[30][position.GetY() + 2] + position.GetX(),
         0x54, 2, 1, 0, 32);
 }
