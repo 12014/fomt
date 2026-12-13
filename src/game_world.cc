@@ -518,35 +518,9 @@ static inline void SetWorldDrawContext(EntityDrawContext * context, HardwareDmaQ
     context->camera_y = camera_y;
 }
 
-static inline void PrepareWorldAuxiliarySprites(EntityAuxiliarySprites * sprites, HardwareDmaQueue * queue)
-{
-    if (sprites->resources_pending) {
-        sprites->PrepareResources(*queue);
-        sprites->resources_pending = 0;
-    }
-}
-
-static inline void PrepareWorldWeatherSprites(GameSceneWeatherEffect * weather, HardwareDmaQueue * queue)
-{
-    if (weather->resources_need_upload) {
-        weather->PrepareResources(*queue);
-        weather->resources_need_upload = 0;
-    }
-}
-
 static inline AEntity ** WorldEntityEnd(GameSceneWorld * world)
 {
     return world->data.entities + ARRAY_COUNT(world->data.entities);
-}
-
-static inline void DrawWorldEntity(AEntity * entity, EntityDrawContext & context)
-{
-    if (entity) {
-        // Limit the context borrow to the virtual call so the loop cursor stays live.
-        EntityDrawContext * current;
-        entity->Draw(*(current = &context));
-        current = nullptr;
-    }
 }
 
 // Keep the selected sprite separate from the slot while evaluating both camera coordinates.
@@ -621,19 +595,6 @@ static inline void ReleaseWorldPalettes(GameScenePaletteCache & cache)
     }
 }
 
-static inline void UpdateWorldLandingSprite(WorldItemLandingGraphic & item)
-{
-    if (item.timed) {
-        if (--item.remaining_frames == 0)
-            item.sprite = nullptr;
-        else
-            item.sprite->UpdateAnimation();
-        item.flicker_phase = (item.flicker_phase + 1) & 7;
-    } else if (item.sprite->UpdateAnimation().flags.wrapped) {
-        item.sprite = nullptr;
-    }
-}
-
 static inline bool HasWorldLandingSprite(WorldItemLandingGraphic const & item)
 {
     return item.sprite.Get() != nullptr;
@@ -658,10 +619,23 @@ void GameSceneWorld::Draw(GameObjectDrawContext const & context)
 {
     ClearWorldPaletteBanks(data.palette_cache.encoded_palette_banks,
         ARRAY_COUNT(data.palette_cache.encoded_palette_banks), 0);
-    PrepareWorldAuxiliarySprites(data.entity_auxiliary_sprites.Get(), context.queue);
+
+    EntityAuxiliarySprites * auxiliary = data.entity_auxiliary_sprites.Get();
+    HardwareDmaQueue * queue = context.queue;
+    if (auxiliary->resources_pending) {
+        auxiliary->PrepareResources(*queue);
+        auxiliary->resources_pending = 0;
+    }
+
     GameSceneWeatherEffect * weather = weather_effect.Get();
-    if (weather)
-        PrepareWorldWeatherSprites(weather, context.queue);
+    if (weather) {
+        queue = context.queue;
+        if (weather->resources_need_upload) {
+            weather->PrepareResources(*queue);
+            weather->resources_need_upload = 0;
+        }
+    }
+
     data.map->Draw(*context.queue, *context.display, *context.commands);
     BeginWorldPalettes(data.palette_cache);
 
@@ -785,7 +759,17 @@ void GameSceneWorld::Draw(GameObjectDrawContext const & context)
         }
 
         if (HasWorldLandingSprite(data.item_landing_graphic)) {
-            UpdateWorldLandingSprite(data.item_landing_graphic);
+            WorldItemLandingGraphic & item = data.item_landing_graphic;
+            if (item.timed) {
+                if (--item.remaining_frames == 0)
+                    item.sprite = nullptr;
+                else
+                    item.sprite->UpdateAnimation();
+                item.flicker_phase = (item.flicker_phase + 1) & 7;
+            } else if (item.sprite->UpdateAnimation().flags.wrapped) {
+                item.sprite = nullptr;
+            }
+
             i32 x = GetCameraX();
             i32 y = GetCameraY();
             DrawWorldLandingSprite(data.item_landing_graphic, sprites, x, y);
@@ -833,8 +817,15 @@ void GameSceneWorld::Draw(GameObjectDrawContext const & context)
             cursor = it - entities;
         } else {
             do {
-                if (it != head)
-                    DrawWorldEntity(*it, draw);
+                if (it != head) {
+                    AEntity * entity = *it;
+                    if (entity) {
+                        // Limit the context borrow to the virtual call so the loop cursor stays live.
+                        EntityDrawContext * current;
+                        entity->Draw(*(current = &draw));
+                        current = nullptr;
+                    }
+                }
                 if (++it == end)
                     it = entities;
                 if (it == start)
