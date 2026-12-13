@@ -291,10 +291,7 @@ extern "C" void UpdateMapClockStatusHudCalendar(MapClockStatusHudContent const *
     MapClockStatusHudData * state = hud->state;
     WriteCalendarSeason(state, calendar.date.GetSeason());
 
-    // Keep the one-based day in r0 before using it for both the weekday and digits.
-    register u32 display_day asm("r0") = calendar.date.GetDay() + 1;
-    asm("" : : "l"(display_day));
-    u32 day = display_day;
+    u32 const day = calendar.date.GetDay() + 1;
     u32 cycle_year = calendar.year.GetCycleYear();
     u32 season = calendar.date.GetSeason();
     cycle_year += 6;

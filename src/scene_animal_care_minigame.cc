@@ -1459,13 +1459,11 @@ extern "C" void ShowAnimalCareMinigameTargetScore(HarvestSpriteAnimalCareCore * 
     strcat(message, prompt.digits);
     strcat(message, suffix);
 
-    // Keep the two counter initializations in the original scratch registers.
+    // Store the pending flag through r3 before clearing the frame counter.
     register i32 pending_value asm("r3") = 1;
     asm("" : "+l"(pending_value));
     prompt.score_pending = pending_value;
-    register i32 first_frame asm("r0") = 0;
-    asm("" : "+l"(first_frame));
-    prompt.elapsed_frames = first_frame;
+    prompt.elapsed_frames = 0;
     {
         u16 * shadow = &GetHardwareDisplayState(&core->state)->registers.control.dispcnt;
         enum {

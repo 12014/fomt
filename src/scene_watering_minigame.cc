@@ -1608,9 +1608,6 @@ extern "C" void ShowWateringMinigameTargetScore(HarvestSpriteWateringCore * core
                 {
                     if (++elapsed_frames > 120)
                     {
-                        // Use the timeout scratch register for the owner slot.
-                        register u32 owner_offset asm("r2") = offsetof(HarvestSpriteWateringCore, ui_state);
-                        asm ("" : : "l"(&core->ui_state), "l"(owner_offset));
                         core->ui_state.Get()->EnableResume();
                         CloseUiWindow(core->ui_state.Get());
                     }
