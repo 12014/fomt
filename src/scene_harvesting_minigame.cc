@@ -54,7 +54,6 @@ bool HarvestSpriteHarvestingCore::Succeeded()
     return succeeded;
 }
 
-extern "C" void LoadHarvestingMinigameGraphics(HarvestSpriteHarvestingCore * core);
 extern "C" void InitializeHarvestingMinigameDisplay(HarvestSpriteHarvestingCore * core);
 extern "C" void RunHarvestingMinigameInstructions(HarvestSpriteHarvestingCore * core);
 extern "C" void ShowHarvestingMinigameTargetScore(HarvestSpriteHarvestingCore * core);
@@ -732,12 +731,6 @@ extern "C" void RunHarvestingMinigameInstructions(HarvestSpriteHarvestingCore * 
     }
 }
 
-extern char const gText_HarvestSpriteMiniGame_Harvest_ScorePrefix[];
-#if defined(REGION_US) || defined(REGION_EU) || defined(REGION_DE)
-extern char const gText_HarvestSpriteMiniGame_Harvest_ScoreResultPrefix[];
-#endif
-extern char const gText_HarvestSpriteMiniGame_Harvest_ScoreResultSuffix[];
-
 extern "C" void ShowHarvestingMinigameTargetScore(HarvestSpriteHarvestingCore * core)
 {
 #if defined(REGION_JP)
@@ -800,18 +793,22 @@ extern "C" void ShowHarvestingMinigameTargetScore(HarvestSpriteHarvestingCore * 
     char * message = prompt.message;
     asm("" : "+l"(message));
 #if defined(REGION_US) || defined(REGION_EU) || defined(REGION_DE)
-#if defined(REGION_US) || defined(REGION_EU)
-    typedef u16 PrefixTail;
-#elif defined(REGION_DE)
-    typedef u8 PrefixTail;
+    // Write the command prefix twice, reusing its word and tail.
+    typedef char AlignedChar ALIGN(4);
+    AlignedChar const * const source = prefix;
+    u32 control;
+    memcpy(&control, source, sizeof(control));
+    memcpy(prompt.message, &control, sizeof(control));
+#if defined(REGION_DE)
+    char const tail = source[sizeof(control)];
+    char & ending = message[sizeof(control)];
+#elif defined(REGION_US) || defined(REGION_EU)
+    u16 const tail = *reinterpret_cast<u16 const *>(source + sizeof(control));
+    u16 & ending = *reinterpret_cast<u16 *>(message + sizeof(control));
 #endif
-    // Preserve both prefix writes with the original word and tail widths.
-    u32 const control = *reinterpret_cast<u32 const *>(prefix);
-    *reinterpret_cast<volatile u32 *>(prompt.message) = control;
-    PrefixTail const tail = *reinterpret_cast<PrefixTail const *>(prefix + sizeof(control));
-    *reinterpret_cast<volatile PrefixTail *>(message + sizeof(control)) = tail;
-    *reinterpret_cast<volatile u32 *>(prompt.message) = control;
-    *reinterpret_cast<volatile PrefixTail *>(message + sizeof(control)) = tail;
+    ending = tail;
+    memcpy(prompt.message, &control, sizeof(control));
+    ending = tail;
     strcat(message, lead);
 #elif defined(REGION_JP)
     // Both copies start on word boundaries. Keep the first pair in r2/r3

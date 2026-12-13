@@ -70,7 +70,6 @@ bool HarvestSpriteAnimalCareCore::Succeeded()
     return succeeded;
 }
 
-extern "C" void LoadAnimalCareMinigameGraphics(HarvestSpriteAnimalCareCore * core);
 extern "C" void InitializeAnimalCareMinigameDisplay(HarvestSpriteAnimalCareCore * core);
 extern "C" void ShowAnimalCareMinigameTargetScore(HarvestSpriteAnimalCareCore * core);
 extern "C" void RunAnimalCareMinigameRound(HarvestSpriteAnimalCareCore * core);
@@ -1433,14 +1432,17 @@ extern "C" void ShowAnimalCareMinigameTargetScore(HarvestSpriteAnimalCareCore * 
     char * message = prompt.message;
     asm("" : "+l"(message));
 #if defined(REGION_US) || defined(REGION_EU) || defined(REGION_DE)
-    typedef u16 PrefixTail;
-    // Preserve both prefix writes with the original word and tail widths.
-    u32 const control = *reinterpret_cast<u32 const *>(prefix);
-    *reinterpret_cast<volatile u32 *>(prompt.message) = control;
-    PrefixTail const tail = *reinterpret_cast<PrefixTail const *>(prefix + sizeof(control));
-    *reinterpret_cast<volatile PrefixTail *>(message + sizeof(control)) = tail;
-    *reinterpret_cast<volatile u32 *>(prompt.message) = control;
-    *reinterpret_cast<volatile PrefixTail *>(message + sizeof(control)) = tail;
+    // Write the command prefix twice, reusing its word and tail.
+    typedef char AlignedChar ALIGN(4);
+    AlignedChar const * const source = prefix;
+    u32 control;
+    memcpy(&control, source, sizeof(control));
+    memcpy(prompt.message, &control, sizeof(control));
+    u16 const tail = *reinterpret_cast<u16 const *>(source + sizeof(control));
+    u16 & ending = *reinterpret_cast<u16 *>(message + sizeof(control));
+    ending = tail;
+    memcpy(prompt.message, &control, sizeof(control));
+    ending = tail;
     strcat(message, lead);
 #elif defined(REGION_JP)
     // Both copies start on word boundaries. Keep the first pair in r2/r3

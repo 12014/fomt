@@ -61,7 +61,6 @@ bool HarvestSpriteWateringCore::Succeeded()
     return succeeded;
 }
 
-extern "C" void LoadWateringMinigameGraphics(HarvestSpriteWateringCore * core);
 extern "C" void InitializeWateringMinigameDisplay(HarvestSpriteWateringCore * core);
 extern "C" void DrawWateringMinigameFrame(HarvestSpriteWateringCore * core);
 extern "C" void RunWateringMinigameInstructions(HarvestSpriteWateringCore * core);
@@ -1491,12 +1490,17 @@ extern "C" void ShowWateringMinigameTargetScore(HarvestSpriteWateringCore * core
     char const * score_prefix = gText_HarvestSpriteMiniGame_Watering_ScorePrefix;
     char * building_message = message;
     asm("" : "+l"(building_message));
-    u32 const control = *reinterpret_cast<u32 const *>(score_prefix);
-    *reinterpret_cast<volatile u32 *>(message) = control;
-    u16 const tail = *reinterpret_cast<u16 const *>(score_prefix + sizeof(control));
-    *reinterpret_cast<volatile u16 *>(building_message + 4) = tail;
-    *reinterpret_cast<volatile u32 *>(message) = control;
-    *reinterpret_cast<volatile u16 *>(building_message + 4) = tail;
+    // Write the command prefix twice, reusing its word and tail.
+    typedef char AlignedChar ALIGN(4);
+    AlignedChar const * const source = score_prefix;
+    u32 control;
+    memcpy(&control, source, sizeof(control));
+    memcpy(message, &control, sizeof(control));
+    u16 const tail = *reinterpret_cast<u16 const *>(source + sizeof(control));
+    u16 & ending = *reinterpret_cast<u16 *>(building_message + sizeof(control));
+    ending = tail;
+    memcpy(message, &control, sizeof(control));
+    ending = tail;
     strcat(building_message, gText_HarvestSpriteMiniGame_Watering_ScoreResultPrefix);
     strcat(building_message, digits);
     strcat(building_message, gText_HarvestSpriteMiniGame_Watering_ScoreResultSuffix);
