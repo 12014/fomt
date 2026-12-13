@@ -310,19 +310,10 @@ u32 FishingRecordsPage::Draw()
 #define DRAW_RECORD_NUMBER DrawDecimalTo1x2Tilemap
 #endif
 
-typedef void (*ReadRecordGroup)(void *, IndexedResourceProvider const *, u32);
-extern "C" void * CopyRecordGroup(void *, void const *, u32) asm("memcpy");
-
-static inline void LoadMoleIcon(u32 * slot, IndexedResourceProvider const * provider, u16 id)
+static inline void AddMoleIcon(RecordsScreenPage * page, i32 y, IndexedResourceGroupResult const & mole)
 {
-    // GetGroupData returns the group in caller storage passed in r0.
-    enum { GetGroupDataEntry = 4 };
-    ReadRecordGroup const * table = *reinterpret_cast<ReadRecordGroup const * const *>(provider);
-    u16 index = provider->Resolve(id)[0].group_index;
-    register u32 * result asm("r0") = slot;
-    // Keep the result pointer in r0 before loading the virtual entry.
-    asm ("" : : "r"(result));
-    table[GetGroupDataEntry](result, provider, index);
+    AppendRecordsScreenSpriteRow(page, 16, y,
+        mole.tiles.GetData()->bytes, mole.palettes.GetData()->colors);
 }
 
 static inline void WriteLabel(DmaTransferDescriptor & transfer, void const * src, void * dst, u32 size)
@@ -681,16 +672,7 @@ OtherRecordsPage::OtherRecordsPage(ScrollMenu * menu, GameStateSaveImage * image
 
     if (func_0800E988(save_image->farmer) != 0) {
         Fill2DGfxTilemapRect(&state->rows[row][4], MolesTile, moles_heading.TileWidth, 2, 0, 32);
-        u32 storage[sizeof(IndexedResourceGroupResult) / sizeof(u32)];
-        LoadMoleIcon(storage, &actors, MoleIcon);
-        IndexedResourceGroupResult * slot = reinterpret_cast<IndexedResourceGroupResult *>(storage);
-        // The original memcpy call uses the same return slot for both arguments.
-        CopyRecordGroup(slot, slot, sizeof(*slot));
-        IndexedResourceGroupResult const & mole = *slot;
-
-        i32 const mole_y = row * 8;
-        AppendRecordsScreenSpriteRow(this, 16, mole_y,
-            mole.tiles.GetData()->bytes, mole.palettes.GetData()->colors);
+        AddMoleIcon(this, row * 8, ResolveIndexedResourceGroup(&actors, MoleIcon));
         row += 2;
         DRAW_RECORD_NUMBER(func_0800E988(save_image->farmer), &state->rows[row][25], NumberTile, 0, 32);
         Fill2DGfxTilemapRect(&state->rows[row][26],
@@ -699,8 +681,10 @@ OtherRecordsPage::OtherRecordsPage(ScrollMenu * menu, GameStateSaveImage * image
     }
 
     SetScrollBottomLimit(scroll.value, static_cast<i16>(row * 8));
-    // Six empty uses keep the page live through archive cleanup. Fewer
-    // change how agbcp allocates registers for the label buffers.
+    // Keep the page live across archive cleanup. Fewer inputs change
+    // the stack offsets of the label buffers.
+    asm ("" : : "r"(this));
+    asm ("" : : "r"(this));
     asm ("" : : "r"(this));
     asm ("" : : "r"(this));
     asm ("" : : "r"(this));
