@@ -41,10 +41,10 @@ struct NewGameBirthdayInputCore;
 struct NewGameBirthdayInputScene : AScene {
     NewGameBirthdayInputCore * core;
 
-    NewGameBirthdayInputScene(GameDate birthday) asm("InitializeBirthdayInputScene");
-    virtual ~NewGameBirthdayInputScene() asm("DestroyBirthdayInputScene");
-    virtual SceneTransitionOwner Run() asm("RunBirthdayInputScene");
-    GameDate GetDate() const asm("GetBirthdayInputSceneDate");
+    NewGameBirthdayInputScene(GameDate birthday);
+    virtual ~NewGameBirthdayInputScene();
+    virtual SceneTransitionOwner Run();
+    GameDate GetDate() const;
 };
 
 struct NewGameBirthdayInputCore : HardwareContext {

@@ -83,8 +83,7 @@ struct GameSceneMenuTilemapData {
     GameSceneMenuResourceState lower_arrow;
     u32 page_index;
     GameSceneMenuCommandQueue commands;
-    explicit GameSceneMenuTilemapData(GameSceneMenuCorePrefix * owner)
-        asm("ConstructMenuTilemapData");
+    explicit GameSceneMenuTilemapData(GameSceneMenuCorePrefix * owner);
     ~GameSceneMenuTilemapData();
 };
 

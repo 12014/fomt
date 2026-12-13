@@ -21,7 +21,6 @@ extern u16 const gSavedMapFieldItemArchiveSelections[FIELD_ITEM_TOY + 1][2];
 
 EXTERN_C
 u16 GetSavedMapFieldItemArchiveSelection(FieldItemKind kind, u8 use_night_palette);
-u32 SelectSavedWorldMapData(GameSceneSavedMap * map);
 void CopyFarmMapTileAttributes(GameSceneWorldMap * map, u32 destination);
 u8 GetWorldMapEnvironment(GameSceneWorldMap * map);
 EXTERN_C_END

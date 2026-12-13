@@ -83,7 +83,7 @@ struct HardwareDisplayCommand
 #endif
     struct HardwareDisplayState * display;
 #ifdef __cplusplus
-    virtual bool Run() asm("RunHardwareDisplayCommand");
+    virtual bool Run();
     // Command construction is inline in the owning frame operation.
     HardwareDisplayCommand(HardwareDisplayState * state);
 #endif
@@ -101,7 +101,7 @@ struct HardwareSpriteBufferCommand
 #endif
     struct HardwareSpriteBufferState * buffer;
 #ifdef __cplusplus
-    virtual bool Run() asm("RunHardwareSpriteBufferCommand");
+    virtual bool Run();
     HardwareSpriteBufferCommand(HardwareSpriteBufferState * state);
 #endif
 };
@@ -118,7 +118,7 @@ struct HardwareDmaQueueCommand
 #endif
     struct HardwareDmaQueue * queue;
 #ifdef __cplusplus
-    virtual bool Run() asm("RunHardwareDmaQueueCommand");
+    virtual bool Run();
     HardwareDmaQueueCommand(HardwareDmaQueue * state);
 #endif
 };
@@ -135,21 +135,13 @@ extern struct HardwareSpriteBufferCommandVTable const __vt_27HardwareSpriteBuffe
 extern struct HardwareDmaQueueCommandVTable const __vt_23HardwareDmaQueueCommand;
 #endif
 
-// Direct declarations of the actual member ABI for the scene classes whose
-// complete lifecycles are still being recovered. Each asm label names the
-// one compiler-defined constructor/destructor; no wrapper or alias is emitted.
+// Intro and town map setup construct the base in existing storage.
 struct HardwareContext * ConstructHardwareContext(struct HardwareContext * owner) asm("__15HardwareContext");
-struct HardwareContext * ConstructHardwareContextWithInput(struct HardwareContext * owner, struct HardwareInputRepeatParameters const * input) asm("__15HardwareContextRC29HardwareInputRepeatParameters");
-struct HardwareContext * ConstructHardwareContextWithSpriteBuffer(struct HardwareContext * owner, struct HardwareSpriteBufferParameters const * buffer) asm("__15HardwareContextRC30HardwareSpriteBufferParameters");
-struct HardwareContext * ConstructHardwareContextWithInputAndSpriteBuffer(struct HardwareContext * owner, struct HardwareInputRepeatParameters const * input, struct HardwareSpriteBufferParameters const * buffer) asm("__15HardwareContextRC29HardwareInputRepeatParametersRC30HardwareSpriteBufferParameters");
-void DestroyHardwareContext(struct HardwareContext * owner, u32 flags) asm("_._15HardwareContext");
+
 // Update the shadow's forced-blank bit and enqueue its VBlank upload.
 void EnableHardwareForcedBlank(struct HardwareContext * owner);
 void DisableHardwareForcedBlank(struct HardwareContext * owner);
 void UpdateHardwareFrame(struct HardwareContext * owner);
-u32 RunHardwareDisplayCommand(struct HardwareDisplayCommand * command);
-u32 RunHardwareSpriteBufferCommand(struct HardwareSpriteBufferCommand * command);
-u32 RunHardwareDmaQueueCommand(struct HardwareDmaQueueCommand * command);
 
 EXTERN_C_END
 

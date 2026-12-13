@@ -39,11 +39,10 @@ struct NewGameIdentityCore;
 
 struct NewGameIdentityScene : AScene {
     NewGameIdentityScene(char const * player_name, GameDate birthday,
-        char const * farm_name, char const * dog_name)
-        asm("ConstructNewGameIdentityScene");
-    virtual ~NewGameIdentityScene() asm("DestroyNewGameIdentityScene");
-    virtual SceneTransitionOwner Run() asm("RunNewGameIdentityScene");
-    u8 GetConfirmed() const asm("GetNewGameIdentitySceneConfirmed");
+        char const * farm_name, char const * dog_name);
+    virtual ~NewGameIdentityScene();
+    virtual SceneTransitionOwner Run();
+    u8 GetConfirmed() const;
     NewGameIdentityCore * core;
 };
 
@@ -55,7 +54,7 @@ struct NewGameIdentityCore : HardwareContext {
     NewGameIdentityCore(char const * player_name, GameDate birthday,
         char const * farm_name, char const * dog_name)
         asm("InitializeNewGameIdentityCore");
-    virtual ~NewGameIdentityCore() asm("DestroyNewGameIdentityCore");
+    virtual ~NewGameIdentityCore();
 #if defined(REGION_JP)
     NewGameIdentityValueBuffer buffers[2 * NEW_GAME_IDENTITY_FIELD_COUNT];
 #elif defined(REGION_US) || defined(REGION_EU) || defined(REGION_DE)
@@ -84,7 +83,6 @@ EXTERN_C
 // is reset here: the running screen initializes its other control bytes.
 NewGameIdentityCore * InitializeNewGameIdentityCore(NewGameIdentityCore * core,
     char const * player_name, GameDate birthday, char const * farm_name, char const * dog_name);
-void DestroyNewGameIdentityCore(NewGameIdentityCore * core, int flags);
 SceneTransitionOwner RunNewGameIdentityCore(NewGameIdentityCore * core);
 void BlankNewGameIdentityDisplay(NewGameIdentityCore * core);
 void ResetNewGameIdentityControl(NewGameIdentityCore * core);
@@ -95,12 +93,6 @@ void InitializeNewGameIdentityScreen(NewGameIdentityCore * core);
 void UpdateNewGameIdentityDialog(NewGameIdentityCore * core);
 extern int (*__vt_19NewGameIdentityCore[])(...);
 
-// Native ABI declarations for the scene lifecycle and its byte-result accessors.
-NewGameIdentityScene * ConstructNewGameIdentityScene(NewGameIdentityScene * scene,
-    char const * player_name, GameDate birthday, char const * farm_name, char const * dog_name);
-void DestroyNewGameIdentityScene(NewGameIdentityScene * scene, int flags);
-SceneTransitionOwner RunNewGameIdentityScene(NewGameIdentityScene * scene);
-u8 GetNewGameIdentitySceneConfirmed(NewGameIdentityScene const * scene);
 u8 GetNewGameIdentityCoreConfirmed(NewGameIdentityCore const * core);
 
 EXTERN_C_END

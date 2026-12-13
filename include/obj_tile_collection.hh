@@ -10,7 +10,7 @@ struct ObjTileCollection {
 #ifdef __cplusplus
     ObjTileCollection();
     // counts contains GROUP_COUNT per-size-class reservation counts.
-    explicit ObjTileCollection(u8 const * counts) asm("InitializeObjTileCollectionGroups");
+    explicit ObjTileCollection(u8 const * counts);
     ~ObjTileCollection();
     // Return a retained entry, not another owner. Without storage, allocate
     // an independent entry with group_index as the tile-size shift.

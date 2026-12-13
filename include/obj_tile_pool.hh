@@ -22,7 +22,7 @@ struct ObjTilePoolOwner {
     ~ObjTilePoolOwner();
     // Replaces one global reserved range, invalidating whole overlapping
     // allocations even if their handles still have outstanding references.
-    void Reserve(u32 first, u32 count) asm("SetObjTileReservation");
+    void Reserve(u32 first, u32 count);
 #endif
 };
 

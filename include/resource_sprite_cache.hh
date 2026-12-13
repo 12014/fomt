@@ -145,7 +145,7 @@ inline bool operator!=(ResourceSpritePaletteConstIterator const & first,
 }
 
 struct ResourceSpriteRendererStorage {
-    ResourceSpriteRendererStorage() asm("ConstructResourceSpriteRendererStorage");
+    ResourceSpriteRendererStorage();
     inline ~ResourceSpriteRendererStorage();
     ObjTilePoolOwner tiles;
     ResourceSpriteTileCache tile_cache;
@@ -184,7 +184,6 @@ void EraseResourceSpriteTileNodes(ResourceSpriteTileCache * cache, ResourceSprit
 void EraseResourceSpritePaletteNodes(ResourceSpritePaletteCache * cache, ResourceSpritePaletteNode * node);
 void DrawCachedResourceSprites(ResourceSpriteRendererStorage * storage, HardwareSpriteBufferState * buffer,
     IndexedResourceGroupResult const * group, i32 x, i32 y);
-ResourceSpriteRendererStorage * ConstructResourceSpriteRendererStorage(ResourceSpriteRendererStorage * storage);
 
 EXTERN_C_END
 

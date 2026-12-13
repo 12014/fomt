@@ -52,8 +52,8 @@ struct GameMenuItemIcon {
 
 // Header icons and temporary icons are initialized on construction.
 struct InitializedGameMenuItemIcon : GameMenuItemIcon {
-    InitializedGameMenuItemIcon() asm("InitializeMenuItemIcon");
-    InitializedGameMenuItemIcon(u8 const *, u16, u32) asm("InitializeMenuItemIconFromArchive");
+    InitializedGameMenuItemIcon();
+    InitializedGameMenuItemIcon(u8 const *, u16, u32);
 };
 
 static inline bool IsMenuItemIconEmpty(GameMenuItemIcon const * icon)

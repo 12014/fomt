@@ -33,7 +33,7 @@ struct ShopResourceSlotMap {
     u32 count;
     u32 unk_0C;
     ShopResourceSlotIterator InsertWithHint(ShopResourceSlotIterator hint,
-        ShopResourceSlotEntry const & entry) asm("InsertShopResourceSlotWithHint");
+        ShopResourceSlotEntry const & entry);
 };
 
 struct ShopResourceSlotIterator {

@@ -181,16 +181,6 @@ inline SceneTransitionOwner::SceneTransitionOwner(SceneTransitionOwnerTransfer t
 
 extern "C" void SceneMain(SceneOwner scene);
 
-// Direct ABI declaration of the compiler-generated base destructor. The
-// ABI-compatible derived destroyer forwards its original flags here.
-extern "C" void DestroySceneBase(AScene * scene, int flags) asm("_._6AScene");
-
-// Direct declaration of the existing transition-base destructor ABI. Native
-// transition callbacks forward the caller's original destruction flags here.
-extern "C" void DestroySceneTransitionBase(SceneTransition * transition, int flags)
-    asm("_._15SceneTransition");
-
-
 inline SceneTransitionOwner & SceneTransitionOwner::operator=(SceneTransition * transition)
 {
     if (transition != value)

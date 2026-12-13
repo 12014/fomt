@@ -1868,11 +1868,11 @@ bool PlayerActor::GiveBasket()
     return true;
 }
 
-extern "C" void PlayerPrepareForScriptedAnimation(PlayerActor * player)
+void PlayerActor::PrepareForScriptedAnimation()
 {
-    player->unk_A4 = 0;
-    player->held_graphic.state = 0;
-    player->SetAnim(0x192);
+    unk_A4 = 0;
+    held_graphic.state = 0;
+    SetAnim(0x192);
 }
 
 void PlayerActor::RestoreAfterScriptedAnimation()
@@ -1903,23 +1903,23 @@ void PlayerActor::RestoreAfterScriptedAnimation()
     action_active = 1;
 }
 
-extern "C" void PlayerShowHoldingTool(PlayerActor & player, MaryItemToolId tool_id)
+void PlayerActor::ShowHoldingTool(MaryItemToolId tool_id)
 {
-    player.unk_A4 = 1;
-    PlayerHeldGraphic & graphic = player.held_graphic;
+    unk_A4 = 1;
+    PlayerHeldGraphic & graphic = held_graphic;
     graphic.state = 1;
     graphic.shadow_visible = false;
     graphic.SetPosition(-(8 << 16), 0, 17 << 16);
-    PlayerSpriteController * controller = static_cast<PlayerSpriteController *>(player.unk_10.Get());
+    PlayerSpriteController * controller = static_cast<PlayerSpriteController *>(unk_10.Get());
     if (controller != 0) {
         u16 icon = Tool(tool_id).GetIconId();
         controller->held_actor_sprite.SetResource(
             controller->entity->GetGameObject()->GetObjectIconArchive(), icon);
     }
-    player.action_state = 52;
-    player.action_timer = 120;
-    player.SetAnim(static_cast<u16>(SelectPlayerActionAnimation(player)));
-    player.action_active = 1;
+    action_state = 52;
+    action_timer = 120;
+    SetAnim(static_cast<u16>(SelectPlayerActionAnimation(*this)));
+    action_active = 1;
 }
 
 void PlayerActor::EatFood(Food const & food)

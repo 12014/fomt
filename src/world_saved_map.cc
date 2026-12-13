@@ -30,53 +30,53 @@ GameSceneSavedMap::GameSceneSavedMap(GameStateSaveImage * image)
 {
 }
 
-EC void UpdateSavedMapTileAnimationTimers(GameSceneSavedMap * map)
+void GameSceneSavedMap::Update()
 {
-    map->GameSceneWorldMap::Update();
-    GameStateSaveImage * save = map->save;
-    if (map->map == MAP_ROSE_SQUARE
+    GameSceneWorldMap::Update();
+    GameStateSaveImage * save = this->save;
+    if (this->map == MAP_ROSE_SQUARE
         && save->event_state.harvest_festival_active == FESTIVAL_PHASE_INITIAL) {
-        map->harvest_festival_soup_animation.Tick(gRoseSquareHarvestFestivalSoupAnimation);
-        map->harvest_festival_fire_animation.Tick(gRoseSquareHarvestFestivalFireAnimation);
+        this->harvest_festival_soup_animation.Tick(gRoseSquareHarvestFestivalSoupAnimation);
+        this->harvest_festival_fire_animation.Tick(gRoseSquareHarvestFestivalFireAnimation);
     }
 }
 
-EC void DrawSavedWorldMap(GameSceneSavedMap * map, HardwareDmaQueue & queue,
+void GameSceneSavedMap::Draw(HardwareDmaQueue & queue,
     HardwareDisplayState & display, HardwareLinkedList & commands)
 {
-    map->GameSceneWorldMap::Draw(queue, display, commands);
-    GameStateSaveImage * save = map->save;
-    switch (map->map) {
+    GameSceneWorldMap::Draw(queue, display, commands);
+    GameStateSaveImage * save = this->save;
+    switch (this->map) {
     case MAP_FARMHOUSE:
-        if (map->stocking_tile_refresh_pending) {
-            map->stocking_tile_refresh_pending = false;
-            if (map->save->farm.farm_house.HasStocking()) {
-                if (map->save->farm.farm_house.GetStockingArticleId() == ITEM_ARTICLE_NONE)
-                    QueueMapTilePatch(map, gFarmhouseStockingTilePatch, 1, queue);
+        if (this->stocking_tile_refresh_pending) {
+            this->stocking_tile_refresh_pending = false;
+            if (this->save->farm.farm_house.HasStocking()) {
+                if (this->save->farm.farm_house.GetStockingArticleId() == ITEM_ARTICLE_NONE)
+                    QueueMapTilePatch(this, gFarmhouseStockingTilePatch, 1, queue);
                 else
-                    QueueMapTilePatch(map, gFarmhouseStockingTilePatch, 2, queue);
+                    QueueMapTilePatch(this, gFarmhouseStockingTilePatch, 2, queue);
             } else {
-                QueueMapTilePatch(map, gFarmhouseStockingTilePatch, 0, queue);
+                QueueMapTilePatch(this, gFarmhouseStockingTilePatch, 0, queue);
             }
         }
         break;
     case MAP_ROSE_SQUARE:
         if (save->event_state.harvest_festival_active == FESTIVAL_PHASE_INITIAL) {
-            QueueMapAnimationFrame(map->harvest_festival_soup_animation, map,
+            QueueMapAnimationFrame(this->harvest_festival_soup_animation, this,
                 gRoseSquareHarvestFestivalSoupAnimation, queue);
-            QueueMapAnimationFrame(map->harvest_festival_fire_animation, map,
+            QueueMapAnimationFrame(this->harvest_festival_fire_animation, this,
                 gRoseSquareHarvestFestivalFireAnimation, queue);
         }
         break;
     }
 }
 
-EC void RefreshSavedWorldMapAppearance(GameSceneSavedMap * map, i32 period,
+void GameSceneSavedMap::RefreshAppearance(i32 period,
     u32 first_weight, u32 second_weight)
 {
-    map->GameSceneWorldMap::RefreshAppearance(period, first_weight, second_weight);
-    map->harvest_festival_soup_animation.ResetFrame();
-    map->harvest_festival_fire_animation.ResetFrame();
+    GameSceneWorldMap::RefreshAppearance(period, first_weight, second_weight);
+    this->harvest_festival_soup_animation.ResetFrame();
+    this->harvest_festival_fire_animation.ResetFrame();
 }
 
 EC void RebuildSavedMapFieldItemGraphics(GameSceneSavedMap * map);

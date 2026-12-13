@@ -22,12 +22,12 @@ private:
 
 #pragma interface "hardware_interrupt_guard.hh"
 struct HardwareInterruptList : HardwareLinkedList {
-    virtual ~HardwareInterruptList() asm("DestroyHardwareInterruptList");
-    virtual void Append(HardwareLinkBase * link) asm("AppendHardwareInterruptLink");
-    virtual void Remove(HardwareLinkBase * link) asm("RemoveHardwareInterruptLink");
+    virtual ~HardwareInterruptList();
+    virtual void Append(HardwareLinkBase * link);
+    virtual void Remove(HardwareLinkBase * link);
     virtual void Clear() asm("ClearHardwareInterruptList");
-    virtual void Splice(HardwareLinkedList * source) asm("SpliceHardwareInterruptLists");
-    virtual void Swap(HardwareLinkedList * other) asm("SwapHardwareInterruptLists");
+    virtual void Splice(HardwareLinkedList * source);
+    virtual void Swap(HardwareLinkedList * other);
 };
 #else
 struct HardwareInterruptList {
@@ -38,11 +38,6 @@ struct HardwareInterruptList {
 EXTERN_C
 
 void ClearHardwareInterruptList(struct HardwareInterruptList * list);
-void DestroyHardwareInterruptList(struct HardwareInterruptList * list, u32 flags);
-void AppendHardwareInterruptLink(struct HardwareInterruptList * list, struct HardwareLinkBase * link);
-void RemoveHardwareInterruptLink(struct HardwareInterruptList * list, struct HardwareLinkBase * link);
-void SpliceHardwareInterruptLists(struct HardwareInterruptList * list, struct HardwareLinkedList * source);
-void SwapHardwareInterruptLists(struct HardwareInterruptList * list, struct HardwareLinkedList * other);
 
 EXTERN_C_END
 

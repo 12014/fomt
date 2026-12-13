@@ -69,14 +69,10 @@ struct NewGameNameInputCore;
 #pragma interface "new_game_name_input.hh"
 
 struct NewGameNameInputScene : AScene {
-    NewGameNameInputScene(char const * prompt, char const * initial_name)
-        asm("ConstructNameInputScene");
-    virtual ~NewGameNameInputScene()
-        asm("DestroyNameInputScene");
-    virtual SceneTransitionOwner Run()
-        asm("RunNameInputScene");
-    char const * GetName() const
-        asm("GetNameInputSceneName");
+    NewGameNameInputScene(char const * prompt, char const * initial_name);
+    virtual ~NewGameNameInputScene();
+    virtual SceneTransitionOwner Run();
+    char const * GetName() const;
     NewGameNameInputCore * core;
 };
 
@@ -139,16 +135,6 @@ void EraseNameInputCharacter(NewGameNameInputCore * core, u8 index);
 bool NormalizeNameInput(NewGameNameInputCore * core);
 void ProcessNameInputKeys(NewGameNameInputCore * core);
 void UpdateNameInputConfirmation(NewGameNameInputCore * core);
-
-// These C declarations name the actual member ABI for existing native
-// callers; they do not emit extra wrappers or alias symbols.
-// One consecutive keyboard-scene interval: construction, cleanup, running,
-// and the two accessors returning the core's actual runtime name buffer.
-NewGameNameInputScene * ConstructNameInputScene(NewGameNameInputScene * scene,
-    char const * prompt, char const * initial_name);
-void DestroyNameInputScene(NewGameNameInputScene * scene, int flags);
-SceneTransitionOwner RunNameInputScene(NewGameNameInputScene * scene);
-char const * GetNameInputSceneName(NewGameNameInputScene const * scene);
 char const * GetNameInputCoreName(NewGameNameInputCore const * core);
 
 EXTERN_C_END

@@ -9,18 +9,14 @@
 struct ObjPalettePoolOwner
 {
     ObjPalettePoolOwner() asm("ConstructObjPalettePoolOwner");
-    ObjPalettePoolOwner(ObjPalettePoolOwner const &) asm("CopyConstructObjPalettePoolOwner");
+    ObjPalettePoolOwner(ObjPalettePoolOwner const &);
     ~ObjPalettePoolOwner();
-    void Reserve(unsigned int from, unsigned int count) asm("ReserveObjPaletteBanks");
+    void Reserve(unsigned int from, unsigned int count);
 };
 
 
 EXTERN_C
-// ABI declarations for still-native callers. These name the actual members
-// above, not separate wrappers or storage aliases.
 void * ConstructObjPalettePoolOwner(void * self);
-void * CopyConstructObjPalettePoolOwner(void * self, void const * other);
-void ReserveObjPaletteBanks(void * self, unsigned int from, unsigned int count);
 EXTERN_C_END
 
 #include "obj_palette_pool_storage.hh"

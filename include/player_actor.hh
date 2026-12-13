@@ -87,8 +87,8 @@ struct PlayerHeldGraphic
 #pragma interface "player_actor.hh"
 
 struct PlayerActor : PlayerActorBase {
-    PlayerActor(GameObject * world, GameStateSaveImage * save) asm("ConstructPlayerActor");
-    virtual ~PlayerActor() asm("DestroyPlayerActor");
+    PlayerActor(GameObject * world, GameStateSaveImage * save);
+    virtual ~PlayerActor();
     virtual void Update(EntityUpdateContext const & context);
     virtual Box GetBox() const;
     virtual EntityVisualController * CreateVisualController();
@@ -110,7 +110,7 @@ struct PlayerActor : PlayerActorBase {
     void UpdateToolSelectionInput(HardwareInputState * input);
     void SelectNearestAnimal(AnimalInteractionPredicate predicate);
     AnimalActor * GetSelectedAnimal() const;
-    void OrientOffset(PlayerOffset & offset, i32 facing) const asm("OrientPlayerOffset");
+    void OrientOffset(PlayerOffset & offset, i32 facing) const;
     void PickUpDog();
     void PickUpChicken(u8 slot);
     void PickUpBasket();
@@ -140,9 +140,9 @@ struct PlayerActor : PlayerActorBase {
         MaryFatigueDelta fatigue_delta);
     /* vt+68 */ virtual void BeginHoldingActorGraphic(u16 animation_id);
     // Paired player hooks prepare and restore direct script animation control.
-    /* vt+6C */ virtual void PrepareForScriptedAnimation() asm("PlayerPrepareForScriptedAnimation");
-    /* vt+70 */ virtual void RestoreAfterScriptedAnimation() asm("PlayerRestoreAfterScriptedAnimation");
-    /* vt+74 */ virtual void ShowHoldingTool(MaryItemToolId tool_id) asm("PlayerShowHoldingTool");
+    /* vt+6C */ virtual void PrepareForScriptedAnimation();
+    /* vt+70 */ virtual void RestoreAfterScriptedAnimation();
+    /* vt+74 */ virtual void ShowHoldingTool(MaryItemToolId tool_id);
     /* vt+78 */ virtual MaryAnimalSlotIndex GetInteractingAnimalIndex();
     /* vt+7C */ virtual void ObtainMysticBerry();
     /* vt+80 */ virtual void ObtainPowerBerry();
@@ -245,11 +245,6 @@ struct PlayerActor : PlayerActorBase {
 private:
     PlayerActor();
 };
-
-EXTERN_C
-// The actual native implementation still serves the player virtual slot.
-void PlayerShowHoldingTool(PlayerActor & player, MaryItemToolId tool_id);
-EXTERN_C_END
 
 Box GetMountedPlayerBounds(i32 x, i32 y);
 

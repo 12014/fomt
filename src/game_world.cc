@@ -2014,7 +2014,7 @@ u32 GameSceneWorld::ClaimSpritePaletteResource(i32 kind)
     } while (0)
 
 // The byte receiver keeps the original ARM ABI's argument setup order.
-extern "C" void SetWorldSpritePaletteColors(u8 * world_bytes, u16 const * colors, u32 palette_resource, u8 apply_environment_tint)
+void GameSceneWorld::SetSpritePaletteColors(u16 const * colors, u32 palette_resource, u8 apply_environment_tint)
 {
     u16 tint_colors[sizeof(IndexedResourcePaletteBank) / sizeof(u16)];
     u8 * resource_bytes;
@@ -2031,11 +2031,9 @@ extern "C" void SetWorldSpritePaletteColors(u8 * world_bytes, u16 const * colors
     i32 period;
 
     // Interior maps only receive the source bank.
-    if (GetMapData(*reinterpret_cast<i32 const *>(
-            *reinterpret_cast<u8 * const *>(world_bytes + offsetof(GameSceneWorld, data) + offsetof(GameSceneWorldData, map))
-            + offsetof(GameSceneWorldMap, map_data_id)))->environment != MAP_ENVIRONMENT_OUTDOOR_RULES)
+    if (GetMapData(data.map.value->map_data_id)->environment != MAP_ENVIRONMENT_OUTDOOR_RULES)
     {
-        u8 * resource = world_bytes + offsetof(GameSceneWorld, data) + offsetof(GameSceneWorldData, palette_cache) + offsetof(GameScenePaletteCache, resources);
+        u8 * resource = reinterpret_cast<u8 *>(&data.palette_cache.resources);
         resource = resource + palette_resource * sizeof(GameScenePaletteResource);
         CopySpritePaletteBank(resource, colors, sizeof(IndexedResourcePaletteBank));
         resource[offsetof(GameScenePaletteResource, palette_dirty)] = 1;
@@ -2044,12 +2042,8 @@ extern "C" void SetWorldSpritePaletteColors(u8 * world_bytes, u16 const * colors
         return;
     }
     {
-        i32 map = *reinterpret_cast<i32 const *>(
-            *reinterpret_cast<u8 * const *>(world_bytes + offsetof(GameSceneWorld, data) + offsetof(GameSceneWorldData, map))
-            + offsetof(GameSceneWorldMap, map));
-        u32 const * saved_weather = reinterpret_cast<u32 const *>(
-            *reinterpret_cast<u8 * const *>(world_bytes + offsetof(GameSceneWorld, save))
-            + offsetof(GameStateSaveImage, clock) + offsetof(GameStateClock, weather_today));
+        i32 map = data.map.value->map;
+        u32 const * saved_weather = &save->clock.weather_today;
         // The summit maps select their weather independently of the saved weather.
         switch (static_cast<MaryMapId>(map))
         {
@@ -2069,18 +2063,17 @@ extern "C" void SetWorldSpritePaletteColors(u8 * world_bytes, u16 const * colors
         }
     }
     {
-        blend_factor = *reinterpret_cast<u8 const *>(world_bytes + offsetof(GameSceneWorld, time_palette_blend));
+        blend_factor = time_palette_blend;
         transition_weight = 30;
         // Keep the transition-bank base and period in separate registers.
         THUMB_REGISTER_SCOPE(8,
-                             transition_base = world_bytes + offsetof(GameSceneWorld, data) + offsetof(GameSceneWorldData, palette_cache) +
-                                 offsetof(GameScenePaletteCache, resources) - sizeof(IndexedResourcePaletteBank););
-        THUMB_REGISTER_SCOPE(8, period = *reinterpret_cast<i32 const *>(world_bytes + offsetof(GameSceneWorld, time_of_day_period)););
+                             transition_base = reinterpret_cast<u8 *>(&data.palette_cache););
+        THUMB_REGISTER_SCOPE(8, period = time_of_day_period;);
         first_weight = static_cast<u8>(blend_factor);
         second_weight = transition_weight - blend_factor;
     }
     {
-        u8 * resource = world_bytes + offsetof(GameSceneWorld, data) + offsetof(GameSceneWorldData, palette_cache) + offsetof(GameScenePaletteCache, resources);
+        u8 * resource = reinterpret_cast<u8 *>(&data.palette_cache.resources);
         resource = resource + palette_resource * sizeof(GameScenePaletteResource);
         CopySpritePaletteBank(resource, colors, sizeof(IndexedResourcePaletteBank));
         {
@@ -2284,7 +2277,7 @@ extern "C" void SetWorldSpritePaletteColors(u8 * world_bytes, u16 const * colors
     resource_bytes[offsetof(GameScenePaletteResource, palette_dirty)] = 1;
 blend_transitions:
     {
-        u8 * palette_base = transition_base + sizeof(IndexedResourcePaletteBank);
+        u8 * palette_base = transition_base + offsetof(GameScenePaletteCache, resources);
         // Both color temporaries must reach register allocation before this test is folded away.
         // The copies are within the local tint bank and produce no runtime stores.
         if (((reinterpret_cast<uptr>(palette_base) & (1u << 6)) >> 7))
@@ -2424,7 +2417,7 @@ u32 GameSceneWorld::DigFarmSoil(Location const & location)
     return result;
 }
 
-extern "C" void func_0801C3DC(void * self)
+void GameSceneWorld::vfunc_F4()
 {
 }
 

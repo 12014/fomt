@@ -90,7 +90,7 @@ struct NewGameLoadedSaveTransition : SceneTransition {
 // The title-screen menu returns to the intro through this continuation.
 struct MenuIntroTransition : SceneTransition
 {
-    virtual SceneOwner CreateScene() asm("CreateIntroScene");
+    virtual SceneOwner CreateScene();
 };
 
 

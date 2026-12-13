@@ -45,13 +45,13 @@ u16 GetSavedMapFieldItemArchiveSelection(FieldItemKind kind, u8 use_night_palett
     return gSavedMapFieldItemArchiveSelections[kind][use_night_palette];
 }
 
-EC u32 SelectSavedWorldMapData(GameSceneSavedMap * map)
+u32 GameSceneSavedMap::SelectMapData()
 {
-    u32 season = GetCalendarEffectiveSeason(map->save->clock.calendar);
-    u32 house = map->save->farm.farm_house.GetUpgradeLevel();
-    u32 coop = map->save->farm.coop.GetUpgradeLevel();
-    u32 barn = map->save->farm.barn.GetUpgradeLevel();
-    return SelectMapDataId(map->map, season, house, coop, barn);
+    u32 season = GetCalendarEffectiveSeason(this->save->clock.calendar);
+    u32 house = this->save->farm.farm_house.GetUpgradeLevel();
+    u32 coop = this->save->farm.coop.GetUpgradeLevel();
+    u32 barn = this->save->farm.barn.GetUpgradeLevel();
+    return SelectMapDataId(this->map, season, house, coop, barn);
 }
 
 #include "hardware_dma.hh"

@@ -159,7 +159,7 @@ extern "C" void LoadFrisbeeBackground(FrisbeeCore * core);
 extern "C" void InitializeFrisbeeInterfaceResources(FrisbeeCore * core);
 extern "C" i32 UpdateFrisbeeRound(FrisbeeCore * core);
 extern "C" void DrawFrisbeeRound(FrisbeeCore * core);
-static void UpdateFrisbeeDialogue(FrisbeeCore * core) asm("UpdateFrisbeeDialogue");
+static void UpdateFrisbeeDialogue(FrisbeeCore * core);
 
 enum FrisbeeRoundPhase {
     ROUND_OPEN = 0,
@@ -1969,7 +1969,7 @@ extern "C" i32 UpdateFrisbeeDrawResource(void *) asm("UpdateIndexedResourceHandl
 extern "C" void SetFrisbeeDrawAnimation(void *, i32) asm("ResolveIndexedResourceHandle");
 static void DrawFrisbeePaletteMappedSprites(
     FrisbeeCore *, HardwareSpriteOamRecord const *, u32, IndexedResourceSpriteParameters const *,
-    FrisbeePalettePairTiles *) asm("DrawFrisbeePaletteMappedSprites");
+    FrisbeePalettePairTiles *);
 extern "C" void DrawFrisbeeDistanceHudAtNativeEntry(void *) asm("DrawFrisbeeDistanceInterface");
 // This ABI entry preserves the copy emitted for the original virtual aggregate return.
 extern "C" void * CopyFrisbeeGroupReturnSlot(void *, void const *, unsigned long) asm("memcpy");
@@ -2540,10 +2540,6 @@ extern "C" void DrawFrisbeeRound(FrisbeeCore * core)
         }
     }
 }
-
-static void DrawFrisbeePaletteMappedSprites(FrisbeeCore * core, HardwareSpriteOamRecord const * sprites,
-    u32 count, IndexedResourceSpriteParameters const * parameters, FrisbeePalettePairTiles * resources)
-    asm("DrawFrisbeePaletteMappedSprites");
 
 void DrawFrisbeePaletteMappedSprites(FrisbeeCore * core, HardwareSpriteOamRecord const * sprites,
     u32 count, IndexedResourceSpriteParameters const * parameters, FrisbeePalettePairTiles * resources)

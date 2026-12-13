@@ -182,7 +182,7 @@ struct FestivalAnimalSelectionScene : AScene {
 // Only constructed ranges and owned resources participate in destruction.
 struct FestivalAnimalSelectionCore : HardwareContext {
     FestivalAnimalSelectionCore(SceneTransitionOwner next, GameStateSaveImage * image,
-        MaryFestivalAnimalKind kind) asm("ConstructFestivalAnimalSelectionCore");
+        MaryFestivalAnimalKind kind);
     SceneTransitionOwner continuation;
     GameStateSaveImage * save;
     MaryFestivalAnimalKind kind;

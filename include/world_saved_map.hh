@@ -16,16 +16,14 @@ struct GameSceneSavedMap : GameSceneWorldMap {
     // These declarations bind the existing native ABI entries directly.
     // The flag-taking destructor adapter remains the real destructor entry.
     virtual ~GameSceneSavedMap() asm("DestroySavedWorldMap");
-    virtual void Update() asm("UpdateSavedMapTileAnimationTimers");
+    virtual void Update();
     virtual void Draw(HardwareDmaQueue & queue, HardwareDisplayState & display,
-        HardwareLinkedList & commands) asm("DrawSavedWorldMap");
-    virtual void RefreshAppearance(i32 period, u32 first_weight, u32 second_weight)
-        asm("RefreshSavedWorldMapAppearance");
-    virtual u32 SelectMapData() asm("SelectSavedWorldMapData");
-    virtual void LoadTiles(HardwareDmaQueue & queue) asm("LoadSavedWorldMapTiles");
-    virtual void LoadTilemaps() asm("LoadSavedWorldMapTilemaps");
-    virtual void LoadTimeOfDayPalette(i32 period, u32 buffer_index)
-        asm("LoadSavedWorldMapTimeOfDayPalette");
+        HardwareLinkedList & commands);
+    virtual void RefreshAppearance(i32 period, u32 first_weight, u32 second_weight);
+    virtual u32 SelectMapData();
+    virtual void LoadTiles(HardwareDmaQueue & queue);
+    virtual void LoadTilemaps();
+    virtual void LoadTimeOfDayPalette(i32 period, u32 buffer_index);
 
     GameStateSaveImage * save;
     bool stocking_tile_refresh_pending;
@@ -45,15 +43,6 @@ void ResetSavedMapTree(SavedMapTree * tree, u32 first_tile_index, u32 first_pale
 SavedMapGraphicsSlot GetOrAllocateSavedMapGraphicsSlot(SavedMapTree * tree, FieldItemKind kind);
 SavedMapTreeNode * GetFirstSavedMapTreeNode(SavedMapTree * tree);
 SavedMapTreeNode * GetSavedMapTreeEnd(SavedMapTree * tree);
-void UpdateSavedMapTileAnimationTimers(GameSceneSavedMap * map);
-void DrawSavedWorldMap(GameSceneSavedMap * map, HardwareDmaQueue & queue,
-    HardwareDisplayState & display, HardwareLinkedList & commands);
-void RefreshSavedWorldMapAppearance(GameSceneSavedMap * map, i32 period,
-    u32 first_weight, u32 second_weight);
-void LoadSavedWorldMapTiles(GameSceneSavedMap * map, HardwareDmaQueue & queue);
-void LoadSavedWorldMapTilemaps(GameSceneSavedMap * map);
-void LoadSavedWorldMapTimeOfDayPalette(GameSceneSavedMap * map, i32 period,
-    u32 buffer_index);
 void RefreshWorldDoorPatch(GameSceneSavedMap * map, u32 index);
 void ClearSupermarketRucksackDisplay(GameSceneWorldMap * map);
 void ClearSupermarketBlueFeatherDisplay(GameSceneWorldMap * map);

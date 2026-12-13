@@ -12,8 +12,6 @@
 #define INTRO_SCENE_RESOURCE_CAPACITY 0x6A00
 #endif
 
-// ABI layout shared with the remaining assembly consumers. These offsets
-// follow the declared member order.
 #define INTRO_SCENE_RESOURCE_HANDLE_SIZE 0x14
 #define INTRO_SCENE_RESOURCE_HANDLE_OFFSET 0
 #define INTRO_SCENE_RESOURCE_RESOLVED_OFFSET (INTRO_SCENE_RESOURCE_HANDLE_OFFSET + 4)
@@ -153,12 +151,11 @@ struct IntroSceneCore;
 struct GameIntroScene : AScene
 {
     IntroSceneCore * core;
-    GameIntroScene() asm("ConstructGameIntroScene");
-    virtual ~GameIntroScene() asm("DestroyGameIntroScene");
-    virtual SceneTransitionOwner Run() asm("RunGameIntroScene");
+    GameIntroScene();
+    virtual ~GameIntroScene();
+    virtual SceneTransitionOwner Run();
 };
 
-// Member widths follow the constructor and the remaining assembly consumers.
 // Unknown animation state and lifetime-owner bytes are not given meanings
 // merely because their initialization or their physical extent is known.
 struct IntroSceneCore : HardwareContext
@@ -251,9 +248,6 @@ void InitializeIntroSceneSequenceResources(IntroSceneCore * core);
 // and submit the opening scene's sprites. JP also submits resource 9.
 void RenderIntroSceneFrame(IntroSceneCore * core);
 void SubmitIntroSceneSprite(IntroSceneCore * core, int x, int y, int type);
-GameIntroScene * ConstructGameIntroScene(GameIntroScene * scene);
-void DestroyGameIntroScene(GameIntroScene * scene, int flags);
-SceneTransitionOwner RunGameIntroScene(GameIntroScene * scene);
 SceneTransitionOwner RunIntroSceneCore(IntroSceneCore * core);
 
 EXTERN_C_END
